@@ -1,5 +1,7 @@
 # Morgenthal und das erste Wunder
 
+Die folgenden Aufnahmen dokumentieren die erste Fassung. [Hier sind die neuen Figuren, Häuser und Messwerte](markt.md).
+
 Die spielbare Fassung liegt im Arbeitsbaum `proben/presentation` auf `feature/presentation-framework`. Sie nutzt Godot 4.8 und die Spielmechanik des gemeinsamen Basisstands `26c1ee7`. Über `titel.cmd dorf` startet eine neue Partie im eigenen Profil unter `proben/dorf`. `titel.cmd` zeigt den Vorspann.
 
 ![Morgenthal im laufenden Spiel mit geöffneter Bauleiste](dorf.jpg)
