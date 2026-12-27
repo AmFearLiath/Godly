@@ -1,0 +1,421 @@
+extends OmgModule
+## Teilchen, Klänge und Musik. Spielmodule melden nur, was geschah; hier wird es sicht- und hörbar.
+
+const VOICES := 20
+const FIRES := 14
+## Art: Anzahl, Lebenszeit, Tempo, Größe, Farbe Anfang, Farbe Ende, Schwere, leuchtend, Streuung in Grad, Bremse
+const BURSTS := {
+	"dust": [26, 1.9, 3.2, 1.5, Color(0.62, 0.52, 0.4, 0.5), Color(0.7, 0.62, 0.52, 0.0), -0.3, false, 80.0, 2.5],
+	"rubble": [30, 2.6, 4.5, 2.2, Color(0.66, 0.63, 0.58, 0.6), Color(0.75, 0.73, 0.7, 0.0), -0.4, false, 85.0, 2.8],
+	"splinters": [26, 1.3, 7.5, 0.16, Color(0.45, 0.27, 0.13, 1.0), Color(0.36, 0.22, 0.12, 0.8), 12.0, false, 75.0, 0.4],
+	"chips": [22, 1.3, 7.0, 0.2, Color(0.55, 0.53, 0.5, 1.0), Color(0.5, 0.48, 0.46, 0.8), 14.0, false, 75.0, 0.4],
+	"leaves": [30, 2.6, 4.0, 0.3, Color(0.32, 0.5, 0.16, 1.0), Color(0.42, 0.42, 0.14, 0.7), 2.2, false, 90.0, 1.6],
+	"earth": [24, 1.4, 6.0, 0.4, Color(0.3, 0.2, 0.12, 1.0), Color(0.34, 0.24, 0.15, 0.0), 11.0, false, 55.0, 0.6],
+	"splash": [40, 1.3, 8.0, 0.5, Color(0.86, 0.95, 1.0, 0.85), Color(0.8, 0.92, 1.0, 0.0), 11.0, false, 32.0, 0.6],
+	"spark": [34, 1.0, 9.0, 0.12, Color(4.0, 2.2, 0.7, 1.0), Color(2.0, 0.5, 0.1, 0.0), 7.0, true, 90.0, 0.8],
+	"magic": [40, 1.8, 3.0, 0.22, Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.0), -1.6, true, 120.0, 1.8],
+	"heal": [44, 2.2, 2.4, 0.24, Color(1.6, 2.6, 1.2, 1.0), Color(1.2, 2.2, 1.4, 0.0), -2.0, true, 60.0, 1.2],
+	"blast": [46, 1.1, 11.0, 2.6, Color(4.0, 1.9, 0.55, 0.95), Color(0.5, 0.18, 0.1, 0.0), -2.0, true, 100.0, 3.4],
+	"smoke": [24, 3.8, 4.0, 3.0, Color(0.16, 0.14, 0.13, 0.75), Color(0.3, 0.28, 0.27, 0.0), -2.2, false, 60.0, 2.0],
+}
+
+var _root: Node3D
+var _cache: Dictionary = {}
+var _dot: Texture2D
+var _puff: Texture2D
+var _voices: Array[AudioStreamPlayer3D] = []
+var _flat: Array[AudioStreamPlayer] = []
+var _music: Array[AudioStreamPlayer] = []
+var _track := ""
+var _loops: Dictionary = {}
+var _fires: Array = []
+var _names: Dictionary = {}
+var _last: Dictionary = {}
+var _time := 0.0
+var _steps := 0.0
+
+
+func setup() -> void:
+	for b in ["Music", "Effects", "Ambient"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	for v in [["audio/master", 0.8, "Master"], ["audio/music", 0.55, "Music"], ["audio/effects", 0.8, "Effects"], ["audio/ambient", 0.6, "Ambient"]]:
+		Omg.config.define(v[0], v[1], {"min": 0.0, "max": 1.0, "label": "settings." + v[0].replace("/", "."), "group": "audio"})
+		_volume(v[2], Omg.config.get_value(v[0]))
+	Omg.config.changed.connect(func(key: String, value: Variant) -> void:
+		var bus: String = {"audio/master": "Master", "audio/music": "Music", "audio/effects": "Effects", "audio/ambient": "Ambient"}.get(key, "")
+		if bus != "":
+			_volume(bus, value))
+	for f in ResourceLoader.list_directory("res://assets/sfx"):
+		if f.ends_with(".ogg"):
+			var base := f.get_basename()
+			var kind := base.rsplit("_", true, 1)[0] if base[-1].is_valid_int() else base
+			_names.get_or_add(kind, []).append(base)
+	for i in 6:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Effects"
+		add_child(p)
+		_flat.append(p)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Music"
+		add_child(p)
+		_music.append(p)
+	_dot = _soft(0.0)
+	_puff = _soft(0.45)
+
+
+func start() -> void:
+	var ev := Omg.events
+	if Omg.mod("hand") != null:
+		ev.on("hand_grab", func(e: Dictionary) -> void:
+			var h := Omg.mod("hand")
+			play("pick", h.spot, 0.9)
+			if e.type == "plant":
+				burst("earth", h.spot, 1.6)
+				burst("leaves", h.spot + Vector3.UP * 3.0, 1.3))
+		ev.on("hand_throw", func(e: Dictionary) -> void: play("whoosh", e.pos, clampf(1.3 - e.speed * 0.008, 0.6, 1.3)))
+	if Omg.mod("life") != null:
+		ev.on("creature_act", func(e: Dictionary) -> void:
+			if e.act in ["scare", "smash"]:
+				play("roar", e.pos, 0.8, 6.0)
+			elif e.act in ["dance", "greet", "play"]:
+				play("growl", e.pos, 1.5))
+		ev.on("creature_reward", func(e: Dictionary) -> void:
+			var c: OmgCreature = Omg.mod("life").list.get(e.id)
+			if c != null and e.amount < 0.0:
+				play("hurt", c.pos, 0.7)
+				play("slam", c.pos, 1.2)
+			elif c != null and _ready_for("purr", 0.9):
+				play("growl", c.pos, 1.7)
+				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
+
+
+func world_begin(_p: Dictionary) -> void:
+	_root = Node3D.new()
+	_root.name = "Fx"
+	add_child(_root)
+	for i in VOICES:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = "Effects"
+		p.unit_size = 22.0
+		p.max_distance = 900.0
+		p.attenuation_filter_cutoff_hz = 9000.0
+		_root.add_child(p)
+		_voices.append(p)
+	for i in FIRES:
+		_fires.append(_flame())
+	for l in ["amb_day", "amb_night", "amb_water", "rain_loop"]:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Ambient"
+		p.stream = load("res://assets/sfx/%s.ogg" % l)
+		p.stream.loop = true
+		p.volume_db = -60.0
+		_root.add_child(p)
+		p.play()
+		_loops[l] = p
+	var t := Omg.mod("things")
+	if t != null and not t.hit.is_connected(_on_hit):
+		t.hit.connect(_on_hit)
+		t.splash.connect(func(x: OmgThing, at: Vector3, speed: float) -> void:
+			burst("splash", at, clampf(pow(x.mass, 0.33) * 0.18, 0.4, 3.5))
+			play("splash", at, clampf(1.4 - pow(x.mass, 0.3) * 0.04, 0.6, 1.4), clampf(speed * 0.4, 0.0, 6.0)))
+	var b := Omg.mod("structures")
+	if b != null and not b.broke.is_connected(_on_broke):
+		b.broke.connect(_on_broke)
+		b.finished.connect(func(id: int) -> void:
+			play("done", b.list[id].at.origin)
+			burst("magic", b.list[id].at.origin + Vector3.UP * 2.0, 3.0))
+
+
+func world_end() -> void:
+	_voices.clear()
+	_fires.clear()
+	_loops.clear()
+	_root.queue_free()
+	_root = null
+
+
+func _volume(bus: String, v: float) -> void:
+	var i := AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+	AudioServer.set_bus_mute(i, v <= 0.001)
+
+
+func _ready_for(key: String, gap: float) -> bool:
+	if _time - float(_last.get(key, -99.0)) < gap:
+		return false
+	_last[key] = _time
+	return true
+
+
+# ---------------------------------------------------------------- Klang
+
+## Klang am Ort. `kind` ohne Nummer wählt eine zufällige Aufnahme.
+func play(kind: String, at: Vector3, pitch := 1.0, gain := 0.0) -> void:
+	if _voices.is_empty() or not _names.has(kind) or not _ready_for("s" + kind, 0.05):
+		return
+	var v: AudioStreamPlayer3D = _voices.pop_front()
+	_voices.append(v)
+	v.stream = load("res://assets/sfx/%s.ogg" % _names[kind].pick_random())
+	v.position = at
+	v.pitch_scale = clampf(pitch * randf_range(0.93, 1.07), 0.3, 3.0)
+	v.volume_db = gain
+	v.play()
+
+
+## Klang ohne Ort, für Oberfläche und Meldungen.
+func ui(kind: String, gain := -6.0) -> void:
+	if not _names.has(kind):
+		return
+	var v: AudioStreamPlayer = _flat.pop_front()
+	_flat.append(v)
+	v.stream = load("res://assets/sfx/%s.ogg" % _names[kind].pick_random())
+	v.volume_db = gain
+	v.play()
+
+
+## Weicher Wechsel des Musikstücks.
+func music(track: String) -> void:
+	if track == _track:
+		return
+	_track = track
+	_music.reverse()
+	if track != "":
+		_music[0].stream = load("res://assets/music/%s.ogg" % track)
+		_music[0].stream.loop = true
+		_music[0].volume_db = -40.0
+		_music[0].play()
+
+
+# ---------------------------------------------------------------- Teilchen
+
+func _soft(rough: float) -> Texture2D:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var n := FastNoiseLite.new()
+	n.frequency = 0.05
+	n.fractal_octaves = 4
+	for y in 64:
+		for x in 64:
+			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			if rough > 0.0:
+				a = clampf(a * (1.0 + n.get_noise_2d(x, y) * 1.6) - rough * d * 0.5, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _material(glow: bool, solid: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _dot if glow or solid else _puff
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if glow else BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if glow else BaseMaterial3D.BLEND_MODE_MIX
+	if solid:
+		m.albedo_texture = null
+	else:
+		m.proximity_fade_enabled = true
+		m.proximity_fade_distance = 0.8
+	return m
+
+
+func _particles(kind: String) -> GPUParticles3D:
+	var b: Array = BURSTS[kind]
+	var p := GPUParticles3D.new()
+	p.amount = b[0]
+	p.lifetime = b[1]
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.emitting = false
+	p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	p.visibility_aabb = AABB(Vector3.ONE * -12.0, Vector3.ONE * 24.0)
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 0.6
+	m.direction = Vector3.UP
+	m.spread = b[8]
+	m.initial_velocity_min = b[2] * 0.35
+	m.initial_velocity_max = b[2]
+	m.gravity = Vector3(0, -b[6], 0)
+	m.damping_min = b[9] * 0.6
+	m.damping_max = b[9]
+	m.angle_min = -180.0
+	m.angle_max = 180.0
+	m.scale_min = 0.5
+	m.scale_max = 1.2
+	var g := Gradient.new()
+	g.set_color(0, b[4])
+	g.set_color(1, b[5])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = g
+	ramp.use_hdr = true
+	m.color_ramp = ramp
+	p.process_material = m
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * b[3]
+	if kind in ["splinters", "chips"]:
+		q.size = Vector2(b[3] * (2.6 if kind == "splinters" else 1.0), b[3])
+	q.material = _material(b[7], kind in ["splinters", "chips"])
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+## Einmaliger Ausbruch. Teilchenknoten werden wiederverwendet.
+func burst(kind: String, at: Vector3, scale := 1.0, tint := Color.WHITE) -> void:
+	if _root == null or not is_instance_valid(_root):
+		return
+	var pool: Array = _cache.get_or_add(kind, [])
+	pool = pool.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	var p: GPUParticles3D
+	if pool.size() < 5:
+		p = _particles(kind)
+		_root.add_child(p)
+	else:
+		p = pool.pop_front()
+	pool.append(p)
+	_cache[kind] = pool
+	p.global_position = at
+	p.scale = Vector3.ONE * scale
+	(p.process_material as ParticleProcessMaterial).color = tint
+	p.restart()
+
+
+func _flame() -> Node3D:
+	var n := Node3D.new()
+	_root.add_child(n)
+	for k in 2:
+		var p := GPUParticles3D.new()
+		p.amount = 36 if k == 0 else 16
+		p.lifetime = 1.0 if k == 0 else 4.0
+		p.local_coords = false
+		p.visibility_aabb = AABB(Vector3(-8, -2, -8), Vector3(16, 26, 16))
+		var m := ParticleProcessMaterial.new()
+		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		m.emission_sphere_radius = 1.0
+		m.direction = Vector3.UP
+		m.spread = 14.0
+		m.initial_velocity_min = 1.6
+		m.initial_velocity_max = 3.6
+		m.gravity = Vector3(0.4, 2.2, 0.2)
+		m.angle_min = -180.0
+		m.angle_max = 180.0
+		m.scale_min = 0.7
+		m.scale_max = 1.5
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.18, 0.55, 1.0])
+		g.colors = PackedColorArray([Color(3.2, 1.7, 0.5, 0), Color(3.4, 1.5, 0.35, 0.8), Color(1.9, 0.45, 0.08, 0.6), Color(0.5, 0.06, 0.02, 0)] if k == 0 else [Color(0.1, 0.09, 0.08, 0), Color(0.12, 0.11, 0.1, 0.5), Color(0.22, 0.21, 0.2, 0.3), Color(0.35, 0.34, 0.33, 0)])
+		var ramp := GradientTexture1D.new()
+		ramp.gradient = g
+		ramp.use_hdr = true
+		m.color_ramp = ramp
+		p.process_material = m
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * (1.7 if k == 0 else 3.4)
+		q.material = _material(k == 0, false)
+		p.draw_pass_1 = q
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.emitting = false
+		n.add_child(p)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.55, 0.22)
+	l.omni_range = 16.0
+	l.light_energy = 0.0
+	n.add_child(l)
+	return n
+
+
+# ---------------------------------------------------------------- Anlässe
+
+func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
+	if energy < 0.15:
+		return
+	var s := clampf(pow(energy, 0.3) * 0.7, 0.3, 4.0)
+	if energy > 0.8 and _ready_for("dust", 0.04):
+		burst("dust", at, s)
+	var stone: bool = t.kind == "plant" and t.data.kind.begins_with("rock") or t.kind == "piece" and t.data.style in ["stone", "marble"]
+	play("slam" if energy > 25.0 else ("thud" if stone or t.kind == "person" else "planks"), at, clampf(1.25 - s * 0.12, 0.6, 1.3), clampf(linear_to_db(s * 0.5), -16.0, 5.0))
+	if energy > 60.0:
+		Omg.mod("camera").shake(clampf(energy / 900.0, 0.05, 0.6))
+
+
+func _on_broke(_id: int, at: Vector3, material: String, count: int) -> void:
+	var s := clampf(0.7 + count * 0.12, 0.7, 2.8)
+	burst("rubble" if material == "stone" else "dust", at, s)
+	burst("chips" if material == "stone" else "splinters", at, clampf(s, 0.8, 1.6))
+	play("rockbreak" if material == "stone" else "woodbreak", at, 1.0, 2.0)
+	if count > 5:
+		play("rubble" if material == "stone" else "planks", at, 0.9, 3.0)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for i in 2:
+		var goal := -3.0 if i == 0 and _track != "" else -60.0
+		_music[i].volume_db = move_toward(_music[i].volume_db, goal, delta * (18.0 if i == 0 else 14.0))
+		if _music[i].playing and _music[i].volume_db <= -59.0:
+			_music[i].stop()
+	if _root == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var sky := Omg.mod("sky")
+	var high: float = cam.global_position.y - Omg.mod("terrain").height(cam.global_position.x, cam.global_position.z)
+	var near := clampf(1.0 - high / 420.0, 0.1, 1.0)
+	var night: float = sky.night if sky != null else 0.0
+	var rain: float = sky.rain if sky != null else 0.0
+	for l in [["amb_day", (1.0 - night) * near * (1.0 - rain * 0.7)], ["amb_night", night * near], ["rain_loop", rain], ["amb_water", _water(cam.global_position) * near]]:
+		_loops[l[0]].volume_db = lerpf(_loops[l[0]].volume_db, linear_to_db(maxf(l[1], 0.001)), 1.0 - exp(-delta * 2.0))
+	_steps -= delta
+	if _steps <= 0.0:
+		_steps = 0.4
+		_update_fires(cam.global_position)
+
+
+func _water(p: Vector3) -> float:
+	var best := 1e9
+	var river: Array = Omg.mod("terrain").info.river
+	for i in range(0, river.size(), 4):
+		best = minf(best, Vector3(river[i][0], river[i][2], river[i][1]).distance_to(p))
+	return clampf(1.0 - best / 140.0, 0.0, 1.0)
+
+
+## Verteilt die Flammenknoten auf die nächsten Brände.
+func _update_fires(eye: Vector3) -> void:
+	var spots: Array = []
+	var flora := Omg.mod("flora")
+	if flora != null:
+		for id in flora.fires:
+			spots.append([flora.pos[id] + Vector3.UP * flora.size[id] * 3.0, 1.6])
+	var build := Omg.mod("structures")
+	if build != null:
+		for id in build.list:
+			var b: Object = build.list[id]
+			if b.fire > 0.05:
+				for k in 1 + int(b.fire * 2.5):
+					var q: Object = b.pieces[(k * 17 + 5) % b.pieces.size()]
+					if q.whole:
+						spots.append([q.xf.origin + Vector3.UP * 0.8, 0.8 + b.fire])
+			elif b.kind in ["brazier", "campfire"] and b.done:
+				spots.append([b.at.origin + Vector3.UP * (1.25 if b.kind == "brazier" else 0.3), 0.32])
+	var things := Omg.mod("things")
+	if things != null:
+		for t in things.list:
+			if is_instance_valid(t) and t.burning > 0.0:
+				spots.append([t.global_position, 1.0])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0].distance_squared_to(eye) < b[0].distance_squared_to(eye))
+	for i in FIRES:
+		var n: Node3D = _fires[i]
+		var on := i < spots.size()
+		if on:
+			n.global_position = spots[i][0]
+			n.scale = Vector3.ONE * spots[i][1]
+		n.get_child(0).emitting = on
+		n.get_child(1).emitting = on and spots[i][1] > 0.5
+		n.get_child(2).light_energy = 2.6 * spots[i][1] if on else 0.0

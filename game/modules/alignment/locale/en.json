@@ -1,0 +1,12 @@
+{
+	"alignment.name": "Alignment",
+	"alignment.axis.mercy": "Cruel|Merciful",
+	"alignment.axis.order": "Chaotic|Orderly",
+	"alignment.axis.selfless": "Selfish|Selfless",
+	"alignment.axis.peace": "Warlike|Peaceful",
+	"alignment.axis.earnest": "Playful|Earnest",
+	"alignment.axis.tradition": "Progressive|Traditional",
+	"alignment.divine": "Divine",
+	"alignment.mortal": "Mortal",
+	"alignment.infernal": "Infernal"
+}

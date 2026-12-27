@@ -1,0 +1,16 @@
+{
+	"miracles.name": "Miracles",
+	"miracles.kind.heal": "Healing",
+	"miracles.kind.rain": "Rain",
+	"miracles.kind.food": "Bounty",
+	"miracles.kind.forest": "Forest",
+	"miracles.kind.fireball": "Fireball",
+	"miracles.kind.lightning": "Lightning",
+	"miracles.info.heal": "Heals villagers, your creature and scorched plants.",
+	"miracles.info.rain": "Puts out fires and helps fields and plants grow.",
+	"miracles.info.food": "Gives the village food and berry bushes.",
+	"miracles.info.forest": "Raises a grove from the ground.",
+	"miracles.info.fireball": "Rests in your hand. Throw it to set its target ablaze.",
+	"miracles.info.lightning": "Strikes where you point. Even stronger in rain.",
+	"miracles.too_weak": "Your followers' belief is not strong enough yet."
+}

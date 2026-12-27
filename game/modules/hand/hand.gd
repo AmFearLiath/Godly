@@ -242,17 +242,17 @@ func label(t: Dictionary) -> String:
 		"person": return Omg.mod("settlement").full_name(t.id)
 		"plant":
 			var f := Omg.mod("flora")
-			return Omg.loc.t("flora.kind." + f.kinds[f.kind[t.id]])
-		"building": return Omg.loc.t("structures.kind." + Omg.mod("structures").list[t.id].kind)
+			return Omg.loc.text("flora.kind." + f.kinds[f.kind[t.id]])
+		"building": return Omg.loc.text("structures.kind." + Omg.mod("structures").list[t.id].kind)
 		"thing":
 			var o: OmgThing = t.ref
 			if not is_instance_valid(o):
 				return ""
 			if o.kind == "plant":
-				return Omg.loc.t("flora.kind." + str(o.data.kind))
+				return Omg.loc.text("flora.kind." + str(o.data.kind))
 			if o.kind == "person":
 				return Omg.mod("settlement").full_name(int(o.data.id))
-			return Omg.loc.t("things.kind." + o.kind)
+			return Omg.loc.text("things.kind." + o.kind)
 		"creature": return Omg.mod("life").label(t.id)
 	return ""
 

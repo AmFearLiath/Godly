@@ -1,0 +1,16 @@
+{
+	"miracles.name": "Wunder",
+	"miracles.kind.heal": "Heilung",
+	"miracles.kind.rain": "Regen",
+	"miracles.kind.food": "Speisung",
+	"miracles.kind.forest": "Wald",
+	"miracles.kind.fireball": "Feuerball",
+	"miracles.kind.lightning": "Blitz",
+	"miracles.info.heal": "Heilt Bewohner, Kreatur und verbrannte Pflanzen.",
+	"miracles.info.rain": "Löscht Feuer und lässt Felder und Pflanzen wachsen.",
+	"miracles.info.food": "Schenkt dem Dorf Nahrung und Beerensträucher.",
+	"miracles.info.forest": "Lässt ein Wäldchen aus dem Boden wachsen.",
+	"miracles.info.fireball": "Liegt in deiner Hand. Wirf ihn, und er setzt sein Ziel in Brand.",
+	"miracles.info.lightning": "Schlägt ein, wo du hinzeigst. In Regen noch stärker.",
+	"miracles.too_weak": "Dafür reicht der Glaube noch nicht."
+}

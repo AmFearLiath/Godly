@@ -1,0 +1,7 @@
+{
+	"fx.name": "Effekte und Klang",
+	"settings.audio.master": "Gesamtlautstärke",
+	"settings.audio.music": "Musik",
+	"settings.audio.effects": "Effekte",
+	"settings.audio.ambient": "Umgebung"
+}

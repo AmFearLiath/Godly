@@ -69,6 +69,7 @@ var _rng := OmgRng.new()
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string(KINDS_FILE))
 	Omg.events.define("building_done", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("ruin", {"pos": TYPE_VECTOR3, "count": TYPE_INT})
 	Omg.events.define("building_hit", {"id": TYPE_INT, "pos": TYPE_VECTOR3, "energy": TYPE_FLOAT})
 
 
@@ -285,7 +286,9 @@ func near(at: Vector3, r: float) -> Array[int]:
 
 func _on_hit(t: OmgThing, other: RID, at: Vector3, energy: float) -> void:
 	if of_body(other) >= 0 and energy > 0.4:
-		strike(at, energy, clampf(pow(energy, 0.34) * 0.5, 0.5, 5.0), t.before * 0.35)
+		var n := strike(at, energy, clampf(pow(energy, 0.34) * 0.5, 0.5, 5.0), t.before * 0.35)
+		if n > 0:
+			Omg.events.send("ruin", {"pos": at, "count": n})
 	if t.burning > 0.0:
 		for id in near(at, 1.5):
 			ignite(id, 0.2)

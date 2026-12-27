@@ -160,7 +160,7 @@ func explain(id: int, count := 4) -> Array:
 	for o in c.mind.last.slice(0, count):
 		var why: Array = o.why.duplicate()
 		why.sort_custom(func(a: Array, b: Array) -> bool: return absf(a[1]) > absf(b[1]))
-		out.append({"act": Omg.loc.t("life.act." + o.act), "total": o.total, "why": why.slice(0, 3).map(func(w: Array) -> String: return "%s %+.2f" % [Omg.loc.t("life.why." + str(w[0])), w[1]])})
+		out.append({"act": Omg.loc.text("life.act." + o.act), "total": o.total, "why": why.slice(0, 3).map(func(w: Array) -> String: return "%s %+.2f" % [Omg.loc.text("life.why." + str(w[0])), w[1]])})
 	return out
 
 

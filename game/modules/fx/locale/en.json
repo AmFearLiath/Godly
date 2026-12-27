@@ -1,0 +1,7 @@
+{
+	"fx.name": "Effects and sound",
+	"settings.audio.master": "Master volume",
+	"settings.audio.music": "Music",
+	"settings.audio.effects": "Effects",
+	"settings.audio.ambient": "Ambience"
+}

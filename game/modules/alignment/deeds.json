@@ -1,0 +1,17 @@
+{
+	"axes": ["mercy", "order", "selfless", "peace", "earnest", "tradition"],
+	"weights": {"mercy": 0.42, "order": 0.10, "selfless": 0.26, "peace": 0.22},
+	"deeds": {
+		"gift": {"mercy": 0.02, "selfless": 0.05, "order": 0.01},
+		"miracle_heal": {"mercy": 0.07, "selfless": 0.05, "peace": 0.03},
+		"miracle_rain": {"selfless": 0.05, "mercy": 0.02},
+		"miracle_food": {"selfless": 0.06, "mercy": 0.03},
+		"growth": {"selfless": 0.03, "peace": 0.03, "tradition": 0.02},
+		"rescue": {"mercy": 0.08, "selfless": 0.05},
+		"wrath": {"mercy": -0.07, "peace": -0.05, "order": -0.02},
+		"throw": {"mercy": -0.09, "earnest": -0.04, "peace": -0.03},
+		"ruin": {"mercy": -0.04, "peace": -0.06, "order": -0.04},
+		"creature_good": {"mercy": 0.012, "selfless": 0.012},
+		"creature_bad": {"mercy": -0.014, "order": -0.01}
+	}
+}

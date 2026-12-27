@@ -45,6 +45,7 @@ func _ready() -> void:
 	look.setup(self)
 	saves.setup(self)
 	loc.add_folder("res://framework/locale")
+	events.define("notice", {"key": TYPE_STRING, "args": TYPE_DICTIONARY, "tone": TYPE_STRING})
 	modules.boot(self)
 	loc.set_language(str(args.get("lang", config.get_value("core/language", loc.system_language()))))
 

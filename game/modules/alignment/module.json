@@ -1,0 +1,1 @@
+{"id": "alignment", "version": "0.1.0", "script": "alignment.gd", "provides": ["alignment"], "requires": {"terrain": "^0.1"}, "optional": {"structures": "^0.1", "settlement": "^0.1"}, "side": "both", "ticks": true}

@@ -51,6 +51,11 @@ func _ready() -> void:
 			at = Omg.mod("terrain").place(spots[i])
 		sky.hour = float(_pick(a, "hour", i, "10"))
 		cam.jump(at, float(_pick(a, "d", i, "90")), float(_pick(a, "yaw", i, "0.4")), float(_pick(a, "tilt", i, "-1")))
+		var wonder := _pick(a, "wunder", i, "")
+		if wonder == "fireball":
+			Omg.mod("things").make("fireball", {"radius": 7.0}, Transform3D(Basis.IDENTITY, at + Vector3(0, 14, 0)), Vector3.DOWN * 22.0)
+		elif wonder != "" and wonder != "-":
+			Omg.mod("miracles").cast(wonder, at, true)
 		if a.has("wurf"):
 			_throw(at, float(_pick(a, "yaw", i, "0.4")))
 			await get_tree().create_timer(float(_pick(a, "wurf", i, "1"))).timeout

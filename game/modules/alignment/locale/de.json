@@ -1,0 +1,12 @@
+{
+	"alignment.name": "Gesinnung",
+	"alignment.axis.mercy": "Grausam|Barmherzig",
+	"alignment.axis.order": "Chaotisch|Ordnungsliebend",
+	"alignment.axis.selfless": "Egoistisch|Selbstlos",
+	"alignment.axis.peace": "Kriegerisch|Friedfertig",
+	"alignment.axis.earnest": "Verspielt|Ernst",
+	"alignment.axis.tradition": "Fortschrittlich|Traditionell",
+	"alignment.divine": "Himmlisch",
+	"alignment.mortal": "Irdisch",
+	"alignment.infernal": "Höllisch"
+}
