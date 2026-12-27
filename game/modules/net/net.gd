@@ -531,39 +531,12 @@ func _draw_hands(delta: float) -> void:
 		if id == Omg.actions.me or h.look.size() != 2:
 			continue
 		if not _views.has(id):
-			_views[id] = _make_view(players.get(id, {}))
+			_views[id] = OmgHandView.make(str(players.get(id, {}).get("name", "")), players.get(id, {}).get("color", Color.WHITE))
+			add_child(_views[id])
 		var v: Node3D = _views[id]
 		var to: Transform3D = h.look[0]
 		v.global_transform = v.global_transform.interpolate_with(to, 1.0 - exp(-delta * 16.0)) if v.global_position.distance_to(to.origin) < 400.0 else to
 		v.get_meta("pose").toward(h.look[1] if OmgHandPose.POSES.has(h.look[1]) else "rest", 1.0 - exp(-delta * 12.0))
-
-
-func _make_view(who: Dictionary) -> Node3D:
-	var n := Node3D.new()
-	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(n)
-	var b := OmgBody.make("res://assets/bodies/hand.res")
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/skin.gdshader")
-	m.set_shader_parameter("skin_n", OmgMaterials.tex("skin_n"))
-	m.set_shader_parameter("noise_tex", OmgMaterials.tex("noise"))
-	b.view.material_override = m
-	n.add_child(b)
-	n.set_meta("pose", OmgHandPose.new(b))
-	var l := Label3D.new()
-	l.text = str(who.get("name", ""))
-	l.modulate = who.get("color", Color.WHITE)
-	l.outline_size = 10
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.fixed_size = true
-	l.no_depth_test = true
-	l.render_priority = 5
-	l.outline_render_priority = 4
-	l.font_size = 40
-	l.pixel_size = 0.0009
-	l.position = Vector3(0, 1.0, 0)
-	n.add_child(l)
-	return n
 
 
 # ---------------------------------------------------------------- Eigenständiger Server

@@ -16,7 +16,7 @@ var _fall: Dictionary = {}
 
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/miracles.json"))
-	Omg.events.define("miracle", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("miracle", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "god": TYPE_INT})
 	Omg.tools.add_command("miracle", "miracles.command", func(a: Array) -> String:
 		if a.is_empty() or not info.has(a[0]):
 			return " ".join(PackedStringArray(info.keys()))
@@ -108,8 +108,8 @@ func _touch(phase: String, at: Vector3) -> void:
 			disarm()
 
 
-## Wirkt ein Wunder. Falsch, wenn die Kraft nicht reicht.
-func cast(k: String, at: Vector3, free := false) -> bool:
+## Wirkt ein Wunder. Falsch, wenn die Kraft nicht reicht. `god` ist 0 für den Spieler, 1 für den Rivalen.
+func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
 	var m: Dictionary = info[k]
 	if not free:
 		if power < m.cost:
@@ -164,7 +164,7 @@ func cast(k: String, at: Vector3, free := false) -> bool:
 			if fx != null:
 				fx.play("thunder", at, 1.0, 8.0)
 	if m.has("deed") and town != null:
-		town.deed(m.deed[0], at, 70.0, m.deed[1], m.deed[2], m.deed[3])
+		town.deed(m.deed[0], at, 70.0, m.deed[1], m.deed[2], m.deed[3], god)
 	if fx != null:
 		fx.play("cast", at, 1.0, 2.0)
 		if k != "lightning":
@@ -174,7 +174,7 @@ func cast(k: String, at: Vector3, free := false) -> bool:
 			if c.pos.distance_to(at) < 130.0:
 				c.mind.watch({"food": "help_field", "forest": "bring_wood", "heal": "greet", "rain": "help_field"}.get(k, "smash"))
 	cast_done.emit(k, at)
-	Omg.events.send("miracle", {"kind": k, "pos": at})
+	Omg.events.send("miracle", {"kind": k, "pos": at, "god": god})
 	return true
 
 
@@ -263,7 +263,7 @@ func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 	if Omg.mod("settlement") != null:
 		Omg.mod("settlement").deed("wrath", at, 80.0, -0.7, 0.9, 0.9)
 	cast_done.emit("fireball", at)
-	Omg.events.send("miracle", {"kind": "fireball", "pos": at})
+	Omg.events.send("miracle", {"kind": "fireball", "pos": at, "god": 0})
 
 
 func sim_tick(dt: float) -> void:

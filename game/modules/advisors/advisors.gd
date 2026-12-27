@@ -55,6 +55,8 @@ func start() -> void:
 			remark("throw"))
 	on.call("ruin", func(e: Dictionary) -> void: if e.count > 2: remark("ruin"))
 	on.call("miracle", func(e: Dictionary) -> void:
+		if e.god != 0:
+			return
 		_step("miracle")
 		remark(e.kind))
 	on.call("stroke", func(_e: Dictionary) -> void: _step("stroke"))

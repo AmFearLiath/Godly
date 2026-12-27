@@ -25,7 +25,7 @@ enum Trait { COURAGE, KINDNESS, DILIGENCE, SOCIABLE, PIETY, CURIOSITY, TRAITS };
 enum Ev { E_BIRTH = 1, E_DEATH, E_WEDDING, E_FRIENDS, E_QUARREL, E_LEGEND, E_ADULT, E_STARVE, E_REPAIR, E_JOB, E_ASSAULT };
 enum Cause { C_AGE = 1, C_HUNGER, C_WOUND };
 // Zustände außerhalb des eigenen Willens
-enum Mode { FREE, HELD, HIDDEN };
+enum Mode { FREE, HELD, HIDDEN, LOST };   // LOST: verirrt, sitzt weinend da, bis Hilfe kommt
 
 struct Memory { i16 kind, hops; i32 event; float valence, strength; };
 struct Bond { i32 other; float affinity; };
@@ -314,7 +314,7 @@ struct Population {
 	void run(float dt) {
 		tick++; hour += dt / day_len * 24; if (hour >= 24) hour -= 24; if (dirty) { for (auto &a : field_age) a = -1; want.clear(); dirty = false; } computed = 0; if (solid_old && gn) find_solids(); for (int i = 0; i < 1 && !want.empty(); i++) { int f = want.front(); want.erase(want.begin()); compute(f); }
 		if (gn) { cell_head.assign((size_t)gn * gn, -1); cell_next.assign(c.size() + 64, -1); for (size_t i = 0; i < c.size(); i++) if (c[i].alive && !c[i].inside && c[i].mode == FREE) { int k = cell(c[i].x, c[i].z); cell_next[i] = cell_head[k]; cell_head[k] = (i32)i; } }
-		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = q.yaw; q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
+		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD || q.mode == LOST) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = q.yaw; q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
 		if (tick % 20 == 0) for (size_t s = 0; s < t.size(); s++) administrate((int)s); if (tick % 100 == 50) families(); if (tick % 200 == 0) find_legends();
 	}
 
@@ -332,12 +332,12 @@ struct Population {
 	// Schreibt je sichtbarem Bewohner 16 Werte (Lage 3x4, dann Bewegung, Schrittphase, Aussehen, Bauart). kind 0 = nah, 1 = fern.
 	// Bewegung = laufende + 16 * vorige + Restanteil der vorigen beim Übergang (0..1).
 	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) const {
-		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || q.mode != FREE) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
+		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || (q.mode != FREE && q.mode != LOST)) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
 			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + std::remainder(q.yaw - q.pyaw, 6.2831853f) * k;
 			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / .3f, 0, .996f), ph = strides[q.shown] > 0 ? q.phase - q.dphase * (1 - k) : std::fmod(q.id * .618034f, 1.0f); ph -= std::floor(ph);
 			float v[16] = {C, 0, S, X, 0, s, 0, height(X, Z), -S, 0, C, Z, (float)(q.shown + 16 * q.before) + left, ph, q.look, (float)q.job + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
-	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
+	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }
 	void hash(u32 &x) const { x = 2166136261u; auto mix = [&](const void *d, size_t n) { const u8 *b = (const u8 *)d; for (size_t i = 0; i < n; i++) x = (x ^ b[i]) * 16777619u; }; for (const Citizen &q : c) if (q.alive) { mix(&q.id, 4); mix(&q.x, 8); mix(&q.hunger, 12); mix(&q.act, 1); } mix(t.data(), t.size() * sizeof(Town)); }
 
@@ -406,6 +406,7 @@ const Method METHODS[] = {
 	{"render", PFA, 5, {FLT, FLT, FLT, FLT, INT}, FN { std::vector<float> o; P.render(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3), ARG_I(4)); put_floats(r, o); }},
 	{"pick", INT, 3, {FLT, FLT, FLT}, FN { RET_I(P.pick(ARG_F(0), ARG_F(1), ARG_F(2))); }},
 	{"hold", INT, 1, {INT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { P.leave(P.c[k]); P.c[k].mode = HELD; P.c[k].act = IDLE; } RET_I(k >= 0); }},
+	{"strand", INT, 3, {INT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { Citizen &q = P.c[k]; P.leave(q); q.mode = LOST; q.act = IDLE; q.moving = 0; q.inside = 0; q.gesture = 10; q.x = q.px = ARG_F(1); q.z = q.pz = ARG_F(2); } RET_I(k >= 0); }},
 	{"release", NIL, 5, {INT, FLT, FLT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k < 0) return; Citizen &q = P.c[k]; q.mode = FREE; q.x = q.px = ARG_F(1); q.z = q.pz = ARG_F(2); q.act = IDLE; q.timer = 1.5f + ARG_F(4) * 3; q.health -= ARG_F(3); q.fear = cl(q.fear + ARG_F(4) * .5f * (1 - .4f * q.trait[COURAGE])); q.belief = cl(q.belief + .25f); q.love = cl(q.love - ARG_F(3) * .8f, -1, 1); if (q.health <= 0) P.die(q, C_WOUND); }},
 	{"impact", PIA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<i32> o; P.impact(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3)); put_ints(r, o); }},
 	{"heal", INT, 4, {FLT, FLT, FLT, FLT}, FN { i64 n = 0; for (Citizen &q : P.c) if (q.alive && std::hypot(q.x - ARG_F(0), q.z - ARG_F(1)) < ARG_F(2) && q.health < 1) { q.health = std::min(1.0f, q.health + ARG_F(3)); n++; } RET_I(n); }},

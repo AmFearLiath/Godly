@@ -22,7 +22,9 @@ func setup() -> void:
 
 func start() -> void:
 	if Omg.mod("settlement") != null:
-		Omg.events.on("deed", func(e: Dictionary) -> void: judge(e.kind, 1.0 if e.seen > 0 else 0.5))
+		Omg.events.on("deed", func(e: Dictionary) -> void:
+			if e.god == 0:
+				judge(e.kind, 1.0 if e.seen > 0 else 0.5))
 
 
 	if Omg.mod("structures") != null:

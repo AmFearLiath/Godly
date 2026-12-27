@@ -53,7 +53,7 @@ func setup() -> void:
 	Omg.events.define("wedding", {"a": TYPE_INT, "b": TYPE_INT})
 	Omg.events.define("legend", {"event": TYPE_INT, "kind": TYPE_INT, "knowers": TYPE_INT})
 	Omg.events.define("assault", {"who": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
-	Omg.events.define("deed", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "seen": TYPE_INT, "valence": TYPE_FLOAT})
+	Omg.events.define("deed", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "seen": TYPE_INT, "valence": TYPE_FLOAT, "god": TYPE_INT})
 
 
 func world_begin(params: Dictionary) -> void:
@@ -795,9 +795,11 @@ func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 
 
 ## Bewohner sehen eine Tat. valence -1..1, strength und awe 0..1. Liefert die Zahl der Zeugen.
-func deed(kind: String, at: Vector3, r: float, valence: float, strength: float, awe: float) -> int:
-	var n: int = people.witness(DEEDS.get(kind, 0), at.x, at.z, r, valence, strength, awe)
-	Omg.events.send("deed", {"kind": kind, "pos": at, "seen": n, "valence": valence})
+func deed(kind: String, at: Vector3, r: float, valence: float, strength: float, awe: float, god := 0) -> int:
+	# Taten eines fremden Gottes beeindrucken, stärken aber nicht den Glauben an den eigenen.
+	var t := town_at(at, 140.0)
+	var n: int = people.witness(DEEDS.get(kind, 0), at.x, at.z, r, valence, strength, awe if t.is_empty() or t.god == god else awe * 0.2)
+	Omg.events.send("deed", {"kind": kind, "pos": at, "seen": n, "valence": valence, "god": god})
 	return n
 
 

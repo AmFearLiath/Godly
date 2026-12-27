@@ -9,6 +9,7 @@ uniform sampler2D skin_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float power = 0.6;        // Stärke der Leuchtzeichen, steigt beim Wirken
 uniform float fade = 1.0;
+uniform float dark = 0.0;         // fremde finstere Hand, unabhängig von der eigenen Gesinnung
 varying vec3 rp; varying vec3 rn;
 void vertex() { rp = CUSTOM0.xyz; rn = NORMAL; }
 
@@ -27,6 +28,7 @@ float sigil_evil(vec2 p) {
 	d = min(d, min(seg(p, vec2(0.02, 0.40), vec2(-0.07, 0.62)), min(seg(p, vec2(-0.07, 0.62), vec2(0.07, 0.78)), seg(p, vec2(0.07, 0.78), vec2(-0.03, 1.10))))); return d;
 }
 void fragment() {
+	float evil = max(omg_infernal, dark); float good = omg_divine * (1.0 - dark); vec3 glow = mix(omg_glow.rgb, vec3(1.0, 0.16, 0.05), dark);
 	// Der Unterarm löst sich in Licht auf; Punktmuster statt Transparenz, damit die Hand ihre Tiefe behält.
 	float melt = smoothstep(0.75, 1.62, rp.z + (texture(noise_tex, rp.xy * 0.9 + rp.z * 0.7 - TIME * 0.05).r - 0.5) * 0.9); float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (grain > fade || grain < melt * 1.02 - 0.01) discard;
@@ -36,13 +38,13 @@ void fragment() {
 	float nail = smoothstep(0.35, 0.65, COLOR.g);
 	vec3 base = mix(vec3(0.40, 0.185, 0.105), vec3(0.53, 0.275, 0.165), n0.r); base = mix(base, vec3(0.47, 0.125, 0.075), COLOR.b * 0.45 * (0.6 + 0.6 * n0.g));
 	// Böse Hände werden aschfahl mit dunklen Spitzen, gute warm und golden.
-	base = mix(base, base * vec3(1.06, 1.02, 0.92) + vec3(0.02, 0.012, 0.0), omg_divine); vec3 ash = mix(vec3(0.20, 0.13, 0.13), vec3(0.34, 0.20, 0.18), n0.r) * mix(1.0, 0.35, smoothstep(-0.55, -1.15, rp.z)); base = mix(base, ash, omg_infernal * 0.85);
+	base = mix(base, base * vec3(1.06, 1.02, 0.92) + vec3(0.02, 0.012, 0.0), good); vec3 ash = mix(vec3(0.20, 0.13, 0.13), vec3(0.34, 0.20, 0.18), n0.r) * mix(1.0, 0.35, smoothstep(-0.55, -1.15, rp.z)); base = mix(base, ash, evil * 0.85);
 	// Adern auf dem Handrücken
 	float vein = smoothstep(0.035, 0.0, abs(texture(noise_tex, rp.xz * 0.21 + 0.13).g - 0.5)) * smoothstep(0.5, 0.9, rn.y) * smoothstep(-0.45, -0.1, rp.z); base = mix(base, base * vec3(0.80, 0.86, 1.0), vein * 0.35);
-	vec3 nc = mix(vec3(0.62, 0.36, 0.27), vec3(0.10, 0.055, 0.06), omg_infernal); base = mix(base, nc, nail);
+	vec3 nc = mix(vec3(0.62, 0.36, 0.27), vec3(0.10, 0.055, 0.06), evil); base = mix(base, nc, nail);
 	ALBEDO = base * mix(0.62, 1.0, COLOR.r); AO = mix(0.5, 1.0, COLOR.r); AO_LIGHT_AFFECT = 0.3;
-	ROUGHNESS = mix(mix(0.50, 0.62, t.b), 0.24, nail); SPECULAR = 0.42; SSS_STRENGTH = mix(0.30, 0.08, omg_infernal);
+	ROUGHNESS = mix(mix(0.50, 0.62, t.b), 0.24, nail); SPECULAR = 0.42; SSS_STRENGTH = mix(0.30, 0.08, evil);
 	vec2 dn = (t.rg * 2.0 - 1.0) * 0.30 * (1.0 - nail); NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(dn.x, 0.0, dn.y, 0.0)).xyz * 0.55);
-	float dg = mix(sigil_good(rp.xz), sigil_evil(rp.xz), smoothstep(0.35, 0.65, omg_infernal)); float pulse = 0.75 + 0.25 * sin(TIME * 1.7 + rp.z * 4.0); float line = smoothstep(0.013, 0.004, dg) + 0.22 * smoothstep(0.07, 0.0, dg);
-	EMISSION = omg_glow.rgb * line * COLOR.a * power * pulse * 3.2; EMISSION += omg_glow.rgb * melt * melt * 1.5; if (!FRONT_FACING) { ALBEDO = vec3(0.0); EMISSION = omg_glow.rgb * 0.8; NORMAL = -NORMAL; }
+	float dg = mix(sigil_good(rp.xz), sigil_evil(rp.xz), smoothstep(0.35, 0.65, evil)); float pulse = 0.75 + 0.25 * sin(TIME * 1.7 + rp.z * 4.0); float line = smoothstep(0.013, 0.004, dg) + 0.22 * smoothstep(0.07, 0.0, dg);
+	EMISSION = glow * line * COLOR.a * power * pulse * 3.2; EMISSION += glow * melt * melt * 1.5; if (!FRONT_FACING) { ALBEDO = vec3(0.0); EMISSION = glow * 0.8; NORMAL = -NORMAL; }
 }
