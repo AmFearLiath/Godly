@@ -164,9 +164,16 @@ func found(spec: Dictionary, count: int) -> void:
 	var stuff := [["stall", -8.5, 3.0, 1.9], ["cart", 8.0, 6.5, 0.7], ["bench", 5.5, -4.5, 2.4], ["streetlamp", 5.0, 2.8, 0.0], ["signpost", 1.0, 9.5, 0.4], ["barrel", -9.6, 0.6, 0.0], ["crate", -9.7, 1.4, 0.4]]
 	if id == 0:
 		stuff.append_array([["stall", -7.5, -5.0, 1.1], ["bench", -3.5, -6.5, 0.2], ["streetlamp", -4.4, 1.2, 0.0], ["crate", -9.2, 1.9, 1.0], ["haybale", 9.8, 4.2, 0.6]])
+	if Omg.mod("works") != null and (id != 0 or count >= 60):
+		stuff = [["booth", -10.2, 5.0, 1.75], ["booth", -10.4, -2.4, 1.45], ["cart", 9.8, 8.0, 0.7], ["signpost", 1.5, 11.0, 0.4], ["barrel", -10.9, 2.0, 0.0], ["crate", -10.8, 1.2, 0.4]]
+		if id == 0:
+			_raise(mid, 0.0, "plaza", "stone", id)
+			stuff.append_array([["booth", 10.4, -3.0, -1.5], ["haybale", 11.4, 6.2, 0.6], ["garland", 0.0, -9.6, 0.0], ["garland", 0.0, 9.8, 0.0]])
+		else:
+			stuff.append_array([["bench", 5.5, -4.5, 2.4], ["lantern", 5.0, 3.2, 0.0], ["bannerpole", -4.0, -6.0, 0.4]])
 	for k in stuff:
 		_place(k[0], mid + Vector3(k[1], 0, k[2]), k[3], id)
-	_well(mid + Vector3(2.5, 0, -1.5), id)
+	_well(mid + (Vector3(-3.0, 0, 13.5) if works_plaza(id) else Vector3(2.5, 0, -1.5)), id)
 	_streets(town)
 	_find_plots(town, int(spec.rings))
 	town.store = _raise_at(town, _take_plot(town, 5.6), "store")
@@ -332,6 +339,11 @@ func _well(at: Vector3, town: int) -> void:
 	site(WELL, _ground.on(at.x, at.z), 3.4, 5, 0.0, town)
 
 
+## Steht auf dem Dorfplatz schon ein Brunnenplatz?
+func works_plaza(id: int) -> bool:
+	return Omg.mod("works") != null and Omg.mod("works").has(id, "plaza")
+
+
 ## Kleine Treffpunkte zwischen den Häusern, damit sich das Leben über das ganze Dorf verteilt.
 func _greens(town: Dictionary, count: int, wells: int) -> void:
 	var mid: Vector3 = town.center
@@ -357,7 +369,7 @@ func _greens(town: Dictionary, count: int, wells: int) -> void:
 		else:
 			_place("campfire", at, 0.0, town.id)
 		_place("bench", at + turn * Vector3(-3.4, 0, 0.4), best.yaw + PI / 2, town.id)
-		_place("streetlamp" if i % 2 else "barrel", at + turn * Vector3(2.8, 0, 2.4), 0.0, town.id)
+		_place("lantern" if i % 2 else "planter", at + turn * Vector3(2.8, 0, 2.4), 0.0, town.id)
 		site(SQUARE, at, 6.0, 8, 0.0, town.id)
 		town.greens.append(at)
 
@@ -369,8 +381,11 @@ func _yard(town: Dictionary, id: int) -> void:
 	var b: Object = _build.list[id]
 	var k: Dictionary = _build.info[b.kind]
 	var side := 1.0 if _rng.chance(0.5) else -1.0
-	var what: String = _rng.pick(["gardenbed", "gardenbed", "woodpile", "barrel", "haybale", "crate", "cart"])
-	var at: Vector3 = b.at * Vector3(side * (k.w + 1.5), 0, _rng.between(-0.5, 1.5))
+	var what: String = _rng.pick(["garden", "garden", "garden", "woodpile", "planter", "haybale", "cart"])
+	var at: Vector3 = b.at * Vector3(side * (k.w + (3.2 if what == "garden" else 1.5)), 0, _rng.between(-0.5, 1.0))
+	if what == "garden" and not _build.near(at, 1.6).filter(func(o: int) -> bool: return o != id).is_empty():
+		what = "planter"
+		at = b.at * Vector3(side * (k.w + 1.1), 0, 1.4)
 	if _build.near(at, 0.6).size() <= 1 and not _ground.is_wet(at.x, at.z):
 		_place(what, at, b.yaw + _rng.between(-0.2, 0.2), town.id)
 	_path_from(b.at * Vector3(0, 0, k.d + 1.2), town.center)
@@ -539,7 +554,8 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, don
 		_flora.take(id)
 	_ground.paint("cover", 0, at, r + 1.5, 0.0, 0.3)
 	_ground.paint("splat", 1, at + Vector3(sin(yaw), 0, cos(yaw)) * (r + 1.0), 2.6, 0.7)
-	at.y = top + 0.12
+	# Höfe und Plätze liegen ebenerdig, Häuser auf einem Sockel.
+	at.y = top - 0.21 if k.get("open", false) else top + 0.12
 	var id: int = _build.raise(kind, at, yaw, {"style": style, "town": town, "done": done})
 	if not k.get("open", false):
 		people.mark_block(at.x, at.z, r * 0.72, 1)

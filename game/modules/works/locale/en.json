@@ -106,5 +106,7 @@
 	"structures.kind.breeding": "Breeding Site",
 	"works.about.breeding": "Eggs stay warm and hatch twice as fast.",
 	"structures.kind.arena": "Arena",
-	"works.about.arena": "Your animal shows what it can do and the village cheers."
+	"works.about.arena": "Your animal shows what it can do and the village cheers.",
+	"structures.kind.plaza": "Village Square",
+	"works.about.plaza": "Paved, with a fountain. Everyone meets here."
 }

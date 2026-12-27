@@ -23,5 +23,11 @@
 	"structures.kind.campfire": "Campfire",
 	"structures.kind.rowboat": "Rowing boat",
 	"structures.kind.gravestone": "Gravestone",
-	"structures.kind.signpost": "Signpost"
+	"structures.kind.signpost": "Signpost",
+	"structures.kind.booth": "Market stall",
+	"structures.kind.planter": "Flower barrel",
+	"structures.kind.bannerpole": "Banner",
+	"structures.kind.garland": "Pennants",
+	"structures.kind.lantern": "Lantern",
+	"structures.kind.garden": "Vegetable garden"
 }

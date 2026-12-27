@@ -9,5 +9,7 @@
 	"bridge": {"form": "bridge", "w": 12, "d": 2, "deep": 5.0, "role": "bridge", "work": 30},
 	"well": {"model": "well", "work": 3}, "stall": {"model": "stall", "work": 3}, "cart": {"model": "cart", "work": 2}, "barrel": {"model": "barrel", "work": 1}, "crate": {"model": "crate", "work": 1},
 	"haybale": {"model": "haybale", "work": 1}, "gardenbed": {"model": "gardenbed", "work": 1}, "blockpile": {"model": "blockpile", "work": 2}, "rubble": {"model": "rubble", "work": 1}, "crane": {"model": "crane", "work": 6}, "workbench": {"model": "workbench", "work": 1}, "woodpile": {"model": "woodpile", "work": 1}, "bench": {"model": "bench", "work": 1}, "streetlamp": {"model": "streetlamp", "work": 1}, "brazier": {"model": "brazier", "work": 1},
+	"booth": {"model": "booth", "work": 3}, "planter": {"model": "planter", "work": 1}, "bannerpole": {"model": "bannerpole", "work": 1}, "garland": {"model": "garland", "work": 1}, "lantern": {"model": "lantern", "work": 1},
+	"garden": {"form": "yard", "w": 3, "d": 2, "work": 4, "with": [["veggies", 0, 0, 0, 0], ["fence", -1.3, 0, 2.0, 0], ["fence", 1.3, 0, 2.0, 0], ["fence", 2.5, 0, 0.9, 90], ["fence", 2.5, 0, -1.1, 90], ["fence", -2.5, 0, -1.1, -90]]},
 	"fountain": {"model": "fountain", "work": 6}, "statue": {"model": "statue", "work": 6}, "campfire": {"model": "campfire", "work": 1}, "rowboat": {"model": "rowboat", "work": 3}, "gravestone": {"model": "gravestone", "work": 1}, "signpost": {"model": "signpost", "work": 1}
 }

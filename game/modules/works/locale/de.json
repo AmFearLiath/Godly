@@ -106,5 +106,7 @@
 	"structures.kind.breeding": "Zuchtstätte",
 	"works.about.breeding": "Eier bleiben warm und schlüpfen doppelt so schnell.",
 	"structures.kind.arena": "Arena",
-	"works.about.arena": "Dein Tier zeigt, was es kann, und das Dorf jubelt."
+	"works.about.arena": "Dein Tier zeigt, was es kann, und das Dorf jubelt.",
+	"structures.kind.plaza": "Dorfplatz",
+	"works.about.plaza": "Gepflastert, mit Brunnen. Hier trifft sich alles."
 }

@@ -75,6 +75,7 @@
 "theatre": {"group": "life", "form": "court", "w": 4, "d": 4, "work": 60, "style": "stone", "role": "square", "cap": 26, "yard": [1.0, 3.6], "open": true, "needs": {"people": 90, "has": ["tavern"]},
 "gifts": {"cheer": 0.07},
 "with": [["stage", 0, 0, -2.0, 0], ["bench", -1.9, 0, 1.4, 180], ["bench", 1.9, 0, 1.4, 180], ["bench", -1.9, 0, 2.9, 180], ["bench", 1.9, 0, 2.9, 180]]},
+"plaza": {"group": "life", "form": "court", "w": 8, "d": 8, "work": 50, "style": "stone", "role": "square", "cap": 24, "yard": [0, 7.4], "open": true, "needs": {"people": 45}, "gifts": {"cheer": 0.03, "social": 0.1}, "with": [["beastfount", 0, 0, 0, 0], ["bannerpole", -7.0, 0, 7.0, 0], ["bannerpole", 7.0, 0, 7.0, 180], ["bannerpole", -7.0, 0, -7.0, 0], ["bannerpole", 7.0, 0, -7.0, 180], ["planter", -4.2, 0, 7.2, 0], ["planter", 4.2, 0, 7.2, 40], ["planter", -7.2, 0, -4.0, 80], ["planter", 7.2, 0, -4.0, 120], ["lantern", -7.3, 0, 0.6, 0], ["lantern", 7.3, 0, 0.6, 180], ["bench", -4.6, 0, 0, 90], ["bench", 4.6, 0, 0, -90]]},
 "festival": {"group": "life", "form": "yard", "w": 5, "d": 5, "work": 34, "role": "square", "cap": 26, "yard": [0, 4.8], "open": true, "needs": {"people": 50},
 "gifts": {"cheer": 0.04},
 "does": "feast", "with": [["maypole", 0, 0, 0, 0], ["garland", 0, 0, 5.4, 0], ["garland", 0, 0, -5.4, 0], ["campfire", 5.6, 0, 2.4, 0], ["booth", -6.6, 0, 0, 90]]},

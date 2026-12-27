@@ -23,5 +23,11 @@
 	"structures.kind.campfire": "Lagerfeuer",
 	"structures.kind.rowboat": "Ruderboot",
 	"structures.kind.gravestone": "Grabstein",
-	"structures.kind.signpost": "Wegweiser"
+	"structures.kind.signpost": "Wegweiser",
+	"structures.kind.booth": "Marktstand",
+	"structures.kind.planter": "Blumenfass",
+	"structures.kind.bannerpole": "Banner",
+	"structures.kind.garland": "Wimpelkette",
+	"structures.kind.lantern": "Laterne",
+	"structures.kind.garden": "Gemüsegarten"
 }
