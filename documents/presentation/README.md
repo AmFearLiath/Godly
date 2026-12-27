@@ -1,5 +1,7 @@
 # Oh My Gods! · Titel, Intro und Menü
 
+[Neue Vorschau auf dem Astra-Zweig mit Porträts, Siegel, Talbühne, Gesinnungsstufen und Wundern](astra.md) · [Größenvergleich am Dorfbrunnen](groessen.jpg)
+
 **Spielbare Fassung vom 27. Dezember 2026** · Godot 4.8 · Branch `feature/presentation-framework` · Basis `26c1ee7`.
 
 [Aktuelle Figuren, Häuser und Leistung](markt.md) · [Spielwelt, HUD und Intro](dorf.md) · [Menü in Godot](menu.jpg) · [Introablauf](intro.jpg) · [Prüfbericht](tests.md) · [Werkstatt](studio.jpg) · [Bildquelle](imagegen.md) · [Nächster Auftrag](auftrag-astra.md)
