@@ -16,6 +16,63 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("alarm"):
+		hud.shown = false
+		sky.hour = 16.8
+		sky.set_weather("clear",true)
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var village: Dictionary = Omg.mod("settlement").towns[0]
+		Omg.speed = .0
+		cam.set_process(false)
+		var alarm: Node3D = Omg.mod("fx")._root.get_node("Watch")
+		var at: Vector3 = ground.on(town.x+3.6,town.z+10.9)
+		var cast := Node3D.new()
+		add_child(cast)
+		for i in 3:
+			var man := OmgCrowd.single(i%2,Color(25,.12+i*.26,.16+i*.33,8))
+			cast.add_child(man)
+			man.position = ground.on(at.x+(i-1)*2.21,at.z)
+		_close(cam,at,Vector3(0.,1.89,6.37),1.11)
+		await _photo("defend",1.3)
+		var target := at+Vector3(24.,0,16.)
+		Omg.events.send("gang_near",{"town":village.id,"id":888,"pos":target})
+		await get_tree().create_timer(.38).timeout
+		print("Alarm ",alarm._mode," Fackeln ",alarm._torches.size())
+		if alarm._mode!=1 or not alarm._post: push_error("Keine Glocke")
+		else:
+			print("Glocke ",alarm._post.global_position," Dorf ",town)
+			_close(cam,alarm._post.global_position,Vector3(2.2,2.4,6.4),1.61)
+			await _photo("bell")
+		for i in 3: cast.get_child(i).multimesh.set_instance_custom_data(0,Color(0,.1,.38+i*.19,2))
+		_close(cam,at,Vector3(0.,1.89,6.37),1.11)
+		await _photo("pointing")
+		for b in Omg.mod("structures").list.values():
+			if b.town!=village.id or not b.done or b.at.origin.distance_to(town)>45.: continue
+			for p in b.pieces:
+				if not p.type.ends_with("_door"): continue
+				_close(cam,p.xf.origin,p.xf.basis.z*5.+Vector3.UP*2.35,1.56)
+				break
+			if cam.focus.distance_to(at)>1.: break
+		await _photo("closed")
+		_close(cam,at,Vector3(0.,1.89,6.37),1.11)
+		alarm._win(village.id,at)
+		await _photo("won",.76)
+		alarm._calls.clear()
+		print(Omg.tools.run("season 3"))
+		Omg.mod("year").frost[village.id]=32.
+		await _photo("shiver",1.45)
+		print("Not ",alarm._mode)
+		if alarm._mode!=3: push_error("Keine Kälte")
+		Omg.mod("year").frost.clear()
+		Omg.mod("year").famine[village.id]=34.
+		await _photo("hungry")
+		if alarm._mode!=4: push_error("Kein Hunger")
+		Omg.speed = 1.
+		cast.queue_free()
+		await menu.quit()
+		return
 	if Omg.args.has("yard"):
 		hud.shown = false
 		sky.hour = 10.1
@@ -349,6 +406,12 @@ func _ready() -> void:
 			cam.node.look_at(focus)
 			await _photo("side"+str(i),.085)
 	await menu.quit()
+
+func _close(cam: OmgModule, center: Vector3, offset: Vector3, lift: float) -> void:
+	cam.jump(center,offset.length(),.1,.35)
+	cam.node.global_position = center+offset
+	cam.node.look_at(center+Vector3.UP*lift)
+
 
 func _photo(id: String, delay := .65) -> void:
 	await get_tree().create_timer(delay).timeout

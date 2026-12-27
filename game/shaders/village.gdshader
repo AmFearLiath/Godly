@@ -7,6 +7,7 @@ uniform sampler2D lime : source_color,filter_linear_mipmap_anisotropic,repeat_en
 uniform sampler2D stone : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic,repeat_enable;
 uniform int layer = 0;
+uniform vec3 danger = vec3(0.);
 varying vec3 world;
 varying vec3 local;
 varying vec4 state;
@@ -14,6 +15,16 @@ varying vec3 normal_world;
 varying vec2 influence;
 varying float ground;
 void vertex(){
+	// Scharnier beider Türflügel. Beschläge und Bretter drehen sich gemeinsam.
+	if(layer==1 && COLOR.a<.42 && danger.z>.001){
+		float side=sign(VERTEX.x);
+		float near=1.-step(57.,distance(MODEL_MATRIX[3].xz,danger.xy));
+		float a=side*1.96159*danger.z*near;
+		mat2 turn=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
+		vec2 pin=vec2(side*.53,.37);
+		VERTEX.xz=turn*(VERTEX.xz-pin)+pin;
+		NORMAL.xz=turn*NORMAL.xz;
+	}
 	local = VERTEX;
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	normal_world = normalize(MODEL_NORMAL_MATRIX*NORMAL);
@@ -29,7 +40,7 @@ void fragment(){
 	float charred = influence.y;
 	float pale = influence.x;
 	float variation = state.z-.5;
-	float ao = COLOR.a;
+	float ao = layer==1 ? 1. : COLOR.a;
 	float rough = .87;
 	float depth = .65;
 	vec3 base = COLOR.rgb;
@@ -57,6 +68,9 @@ void fragment(){
 				base = mix(base,stain*(.62+sample_oak.r),.82);
 				base = mix(base,vec3(.87,.549,.162),paint*(.60+.37*grain.g));
 			}
+		}
+		if(layer==1 && COLOR.a<.23){
+			base=COLOR.rgb*(.58+.29*grain.g);
 		}
 		rough = .75;
 		depth = .96;

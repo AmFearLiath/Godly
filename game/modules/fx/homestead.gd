@@ -172,6 +172,7 @@ func _houses(build: OmgModule, eye: Vector3) -> void:
 	var keep := {}
 	var active := {}
 	var flues: Array[Vector3] = []
+	var year := Omg.mod("year")
 	var settlement := Omg.mod("settlement")
 	for id in _struck.keys():
 		if not build.list.has(id): _struck.erase(id)
@@ -194,7 +195,7 @@ func _houses(build: OmgModule, eye: Vector3) -> void:
 					kit.rail = piece
 			_homes[b.id] = kit
 		var kit: Dictionary = _homes[b.id]
-		if kit.has("flue") and kit.flue.whole and not _calm:
+		if kit.has("flue") and kit.flue.whole and not _calm and (not year or not year.frost.has(b.town)):
 			var top: float = build.box(kit.flue.type).end.y
 			flues.append(kit.flue.xf*Vector3(0,top-.12,0))
 		if kit.has("rail") and kit.rail.whole and b.at.origin.distance_squared_to(eye)<46.*46.:

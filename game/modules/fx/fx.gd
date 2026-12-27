@@ -220,6 +220,7 @@ func world_begin(_p: Dictionary) -> void:
 		_seals = OmgSeals.new()
 		_root.add_child(_seals)
 		_root.add_child(preload("res://modules/fx/homestead.gd").new(_material(false,false)))
+		_root.add_child(preload("res://modules/fx/watch.gd").new())
 	for i in VOICES:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = "Effects"

@@ -12,6 +12,10 @@ uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
+uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
+uniform vec3 alarm_at = vec3(0.0);
+instance uniform bool injured = false;
+instance uniform bool ringer = false;
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
 varying flat int cloth;
@@ -59,7 +63,9 @@ void vertex() {
 	ivec4 pb = ivec4(CUSTOM0*255.+.5);
 	vec4 pw = CUSTOM1;
 	int gear=scout?19:outlaw?(load==1?5:21):implement(code,job,load);
-	bool seed=pb.z>=11 && gear==1 && !calm;
+	bool defence = !outlaw && code==25 && detail>0 && figure!=2;
+	if(defence) gear = pb.z==25?25:22+int(look*3.);
+	bool seed=pb.z>=11 && pb.z<=18 && gear==1 && !calm;
 	if(pb.z==20 && omg_night>.16) gear=20;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
@@ -75,6 +81,13 @@ void vertex() {
 	// Bei den fliehenden Wegelagerern bleibt die Beute am Oberkörper,
 	// die Beine laufen mit ihrer längeren Schrittweite weiter.
 	float phase = act!=code && code==0?.28:INSTANCE_CUSTOM.y;
+	float respond=0.;
+	int mood=int(notice.w);
+	if(notice.z>.01 && !scout && !outlaw && !ringer && detail>0 && gear==0 && (code==0 || code==1 || code==7 || code==11 || code==26)){
+		float d = distance(MODEL_MATRIX[3].xz,notice.xy);
+		respond=(1.-smoothstep(41.,55.,d))*notice.z;
+		if(mood==2) respond=notice.z*(1.-smoothstep(10.,17.,distance(MODEL_MATRIX[3].xz,alarm_at.xz)));
+	}
 	mat4 m;
 	if(calm && code==27) m=pose(pb,pw,int(clips[27].x));
 	else m=play(clips[act],pb,pw,look,phase);
@@ -83,7 +96,15 @@ void vertex() {
 		if(gear!=0 && upper) k*=smoothstep(.72,1.,left);
 		m = m*(1.-k)+play(clips[before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
 	}
+	if(respond>.0 && upper && mood==2) m=m*(1.-respond)+play(clips[9],pb,pw,look,phase)*respond;
 	lp=VERTEX;
+	if(pb.z==23 && VERTEX.y>.803){
+		float a=calm?.22:.61+.81*sin(TIME*6.28/clips[25].z+phase*6.28);
+		VERTEX.yz=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)))*(VERTEX.yz-vec2(.81,0.))+vec2(.81,0.);
+	}
+	if(pb.z==24 && VERTEX.y>.551){
+		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
+	}
 	float r1=fract(look*17.31),r3=fract(look*97.13);
 	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
@@ -120,8 +141,14 @@ void vertex() {
 		VERTEX.x-=sign(lp.x)*.044*curl;
 		VERTEX.y-=.046*curl;
 	}
+	bool flame = pb.z==24 && VERTEX.y>.551;
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
-	NORMAL = normalize(mat3(m)*NORMAL);
+	if(pb.z==25){
+		vec3 handle=vec3(.834,1.41,-.047);
+		VERTEX=(m*vec4(handle,1.)).xyz+vec3(.034,-.043,.056)+(lp-handle)*.87;
+	}
+	if(flame) cloth=18;
+	if(pb.z!=25) NORMAL = normalize(mat3(m)*NORMAL);
 	float arm = float((pb.x>=7 && pb.x<=10) || (pb.x>=15 && pb.x<=18));
 	if(pb.x==23) {
 		torso=0.;
@@ -152,6 +179,40 @@ void vertex() {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
 		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
 		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);
+	}
+	if(injured && code==2 && !calm){
+		float hitch=pow(max(0.,sin(phase*6.283)),2.);
+		VERTEX.y-=.151*hitch*smoothstep(.22,1.,lp.y);
+		VERTEX.x+=.107*hitch*smoothstep(.55,1.6,lp.y);
+		if(pb.x>=19 && pb.x<=22) VERTEX.y+=.135*hitch*(1.-smoothstep(.1,.76,lp.y));
+	}
+	if(respond>0. || ringer){
+		float s=sign(lp.x);
+		float u=clamp((abs(lp.x)-.185)/.68,0.,1.);
+		float wave=calm?0.:sin(TIME*15.+look*22.);
+		if((mood==3||mood==4) && !ringer){
+			if(upper) {
+				VERTEX.y-=respond*(.081+.092*float(mood==4))*smoothstep(.86,1.68,lp.y);
+				VERTEX.x+=respond*.018*wave*float(mood==3);
+			}
+			if(arm>.5){
+				vec3 folded=vec3(s*(.19+.165*sin(3.14*u)-.179*u),1.267-.252*sin(3.14*u)+.176*u,.334*u);
+				folded.y+=lp.y-1.42-.35*float(mood==4)*u+.036*s*wave*u;
+				folded.z+=lp.z+.061;
+				VERTEX=mix(VERTEX,folded,respond*smoothstep(.12,.29,abs(lp.x)));
+			}
+		} else if(ringer && pb.x>=16 && pb.x<=18){
+			vec3 grip=vec3(-.233+lp.z,1.313+lp.y-1.42+u*(.24+.216*(calm?0.:sin(TIME*8.))),u*.48);
+			VERTEX=mix(VERTEX,grip,smoothstep(.11,.29,abs(lp.x)));
+		} else if(mood==1 && arm>.5 && look>.27){
+			vec3 dir=normalize(transpose(mat3(MODEL_MATRIX))*(alarm_at-MODEL_MATRIX[3].xyz)+vec3(.001));
+			if(dir.x*s>0. && dir.z>-.41){
+				vec3 point=vec3(.195*s,1.31,-.033)+u*vec3(.73*dir.x,.21+.03*wave,.73*dir.z);
+				point.y+=lp.y-1.42;
+				point.xz+=vec2(dir.z,-dir.x)*(lp.z+.06);
+				VERTEX=mix(VERTEX,point,respond*smoothstep(.155,.298,abs(lp.x)));
+			}
+		}
 	}
 	vec3 col = COLOR.rgb;
 	rough = .8;
@@ -236,6 +297,7 @@ void fragment() {
 		col*=.69+.55*cut;
 		col+=vec3(.094,.083,.061)*smoothstep(.72,.86,cut);
 	}
+	if(cloth==18) EMISSION=vec3(3.7,1.04,.054)*(calm?1.:.9+.1*sin(TIME*17.));
 	if(cloth==16) EMISSION=vec3(3.9,1.49,.32)*smoothstep(.16,.67,omg_night);
 	ALBEDO = col;
 	AO = local_ao;

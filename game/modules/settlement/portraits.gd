@@ -654,11 +654,45 @@ func _far_gear() -> void:
 	_prop = 0
 
 
+## Der rechte Griff ist Gelenk 23 der Schlagbewegung. Der Topfdeckel folgt
+## der linken Hand in der Ausgangslage des Skeletts.
+func _defence() -> void:
+	var y := Vector3.UP
+	var cross := Vector3.BACK
+	_prop = 22
+	_shaft(-y*.42,y*.73,.034,.034,OAK,8,1.,5)
+	_shaft(y*.688-cross*.163,y*.688+cross*.163,.029,.03,IRON,7,1.,5)
+	for k in [-1,0,1]:
+		var root: Vector3 = y*.68+cross*.15*k
+		_shaft(root,root+y*(.337-.044*abs(k)),.029,.025,EDGE,7,.069,5)
+	_prop = 23
+	_shaft(-y*.29,y*.74,.043,.043,OAK,8,.79,6)
+	_shaft(y*.711,y*.842,.039,.037,IRON,7,1.,5)
+	_shaft(y*.818,y*1.241,.065,.065,HONEY,8,1.08,6)
+	_shaft(y*1.159,y*1.222,.077,.077,IRON,7,1.,6)
+	_prop = 24
+	_shaft(-y*.278,y*.533,.035,.035,OAK,8,1.,6)
+	_shaft(y*.444,y*.612,.063,.063,HIDE,8,1.27,6)
+	_shaft(y*.57,y*.696,.062,.062,Color(1.,.207,.016),8,1.22,6)
+	_shaft(y*.692,y*.913+cross*.053,.081,.081,Color(1.,.65,.095),8,.012,6)
+	_prop = 25
+	_bone = 10
+	var hand := Vector3(.834,1.41,-.047)
+	_shaft(hand,hand+cross*.099,.043,.041,BRASS,7)
+	_shaft(hand+cross*.098,hand+cross*.142,.276,.276,EDGE,7,.981,13)
+	_shaft(hand+cross*.138,hand+cross*.21,.201,.201,BRASS,7,.46,12)
+	_shaft(hand+cross*.21,hand+cross*.26,.069,.069,IRON,7,.82,8)
+	_bone = 23
+	_prop = 0
+
+
 func _equipment() -> void:
 	_bone = 23
 	if _lod==2:
 		_far_gear()
 		return
+	if not _child:
+		_defence()
 	for job in [1,2,3,4,9,10]:
 		_prop = job
 		var length_: float = {1:.94,2:.823,3:.402,4:1.203,9:.824,10:.71}[job]

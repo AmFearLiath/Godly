@@ -23,6 +23,13 @@ static func _calm(key: String, on: Variant) -> void:
 			m.set_shader_parameter("calm",bool(on))
 
 
+## Sichtbares Dorf und Alarmort. Die Einzelfiguren verwenden dieselben Materialien.
+static func notice(area: Vector4, signal_at: Vector3) -> void:
+	for m in _mats:
+		m.set_shader_parameter("notice",area)
+		m.set_shader_parameter("alarm_at",signal_at)
+
+
 static func material(detail: int, who := 0) -> ShaderMaterial:
 	if _mats.is_empty():
 		var info: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json"))

@@ -497,7 +497,6 @@ static func _casement(wide: bool) -> ArrayMesh:
 static func _entrance() -> ArrayMesh:
 	var stone := _tool()
 	var wood := _tool()
-	var iron := _tool()
 	var r := OmgRng.new(874)
 	_arch(stone,Vector3(0,1.786,.11),.592,.276,.266,true)
 	for s: float in [-1.,1.]:
@@ -513,18 +512,18 @@ static func _entrance() -> ArrayMesh:
 			var offset := (j+.5)*.131
 			var plank := pin+rot.x*(s*offset)
 			var h := 1.76+sqrt(.51*.51-pow(.51-offset,2.))
-			var stain := Color(.49,.25,.102)*r.between(.76,1.08)
+			var stain := Color(Color(.49,.25,.102)*r.between(.76,1.08),.33)
 			_beam(wood,plank+Vector3.UP*.022,plank+Vector3.UP*h,.065,.044,stain)
 		for h: float in [.272,1.596]:
 			var rail := pin+Vector3.UP*h+rot.z*.05
-			_beam(iron,rail,rail+rot.x*(s*.462),.048,.024,Color(.062,.04,.031))
+			_beam(wood,rail,rail+rot.x*(s*.462),.048,.024,Color(.062,.04,.031,.18))
 			for j in 3:
 				var stud := rail+rot.x*(s*(.064+.169*j))+rot.z*.025
-				_beam(iron,stud,stud+rot.z*.025,.021,.022,Color(.63,.291,.041))
+				_beam(wood,stud,stud+rot.z*.025,.021,.022,Color(.63,.291,.041,.18))
 		var handle := pin+rot.x*(s*.425)+rot.z*.054+Vector3.UP*1.004
-		_beam(iron,handle,handle+rot.z*.063,.05,.05,Color(.63,.291,.041))
+		_beam(wood,handle,handle+rot.z*.063,.05,.05,Color(.63,.291,.041,.18))
 	_arch(wood,Vector3(0,1.788,.09),.51,.092,.153,false)
-	return _done([[stone,"ashlar"],[wood,"beam"],[iron,"metal"]])
+	return _done([[stone,"ashlar"],[wood,"beam"]])
 
 
 static func _eaves() -> ArrayMesh:
