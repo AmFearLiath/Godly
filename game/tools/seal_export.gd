@@ -37,7 +37,7 @@ func _ready() -> void:
 		Omg.look.aim(edition[key].x,edition[key].y,true)
 		for part: String in logo.parts:
 			var type := part.begins_with("Text")
-			logo.parts[part].visible = (type and not emblem) or (not type and not words and (not mark or part not in ["Pearl","Silk","Blood","Quill"]))
+			logo.parts[part].visible = (type and not emblem) or (not type and not words and (not mark or part not in ["Pearl","Silk","Blood","Quill","Horn"]))
 		logo.halo.visible = not words
 		logo.swirl.visible = not emblem
 		logo.parts.Portal.material_override.set_shader_parameter("plain",emblem)

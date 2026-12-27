@@ -47,12 +47,34 @@ void fragment(){
 	} else if(part==4){
 		c=vec3(.068,.005,.009)+gold*vec3(.42,.096,.06)*(.3+cloud);
 	} else if(part==5){
-		c=mix(vec3(.006,.04,.16), vec3(.05,.81,2.7), smoothstep(-.25,.84,band)) + vec3(.55,1.,1.4)*polish;
+		// Facettenschliff mit dunklem Rand, wandernder innerer Reflexion und Lichtstern.
+		vec2 q = vec2(-p.x/.404,(p.y+1.69)/.698);
+		float a = atan(q.y,q.x);
+		float radius=length(q);
+		float spec=dot(n,normalize(vec3(.53*sin(clock*.81),.41,.84)));
+		float caustic=.5+.5*cos(a*7.+radius*6.+1.45*sin(clock*1.52)+8.*n.x);
+		c=mix(vec3(.003,.012,.084),vec3(.025,.25,.82),clamp(.24+band*.66+caustic*.38,0.,1.));
+		c+=vec3(.012,.65,1.21)*pow(caustic,3.)*smoothstep(.24,.74,radius);
+		c+=vec3(.0,.48,.69)*(1.-smoothstep(.14,.66,radius));
+		c*=1.-.6*smoothstep(.82,1.,radius);
+		c+=vec3(.75,1.18,1.6)*(pow(max(0.,spec),34.)+ray*.71+pulse);
+		vec2 delta=abs(q-vec2(-.39,.42));
+		c+=vec3(.91,2.34,3.)*exp(-min(delta.x,delta.y)*62.-length(delta)*6.)*(1.2+.8*sin(clock*2.7));
 	} else if(part==6){
 		c=mix(vec3(.15,.16,.25),vec3(1.5,1.33,1.02),clamp(.34+band*.66+fleck*.26,0.,1.));
 		c+=vec3(.85,.82,.77)*polish;
 	} else if(part==7){
-		c=vec3(.72,.018,.009)*(.15+cloud*.9+fleck*.33+max(band,0.));
+		float folds=sin(.5+41.*p.x+19.*p.y+cloud*4.);
+		c=mix(vec3(.145,.006,.02),vec3(.86,.06,.021),clamp(.42+band*.56+.38*(cloud-.5),0.,1.));
+		c*=.77+fleck*.38+folds*.042;
+		c+=vec3(.33,.041,.016)*smoothstep(.36,.79,edge);
+	} else if(part==12){
+		float h = smoothstep(2.83,4.36,p.y);
+		float ridges=sin(p.y*59.+p.x*16.+fleck*.27);
+		c=mix(vec3(.048,.011,.021),vec3(.41,.049,.015),h);
+		c=mix(c,vec3(1.,.51,.166),smoothstep(.77,1.,h));
+		c*=.75+.77*max(0.,band)+.066*ridges;
+		c+=vec3(1.02,.47,.21)*(.49*polish+pow(edge,4.)*.52);
 	}
 	if(part!=1){
 		c *= mix(vec3(1.),vec3(1.18,.49,.39),dusk*.82);
