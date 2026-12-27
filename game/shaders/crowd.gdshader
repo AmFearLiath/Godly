@@ -60,7 +60,12 @@ void vertex() {
 	int gear=scout?19:implement(code,job,load);
 	bool seed=pb.z>=11 && gear==1 && !calm;
 	if(pb.z==20 && omg_night>.16) gear=20;
-	if (pb.z!=0 && pb.z!=gear && !seed){
+	int reg=int(COLOR.a*16.);
+	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
+	float r2=fract(look*41.77);
+	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8));
+	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1));
+	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
@@ -78,12 +83,8 @@ void vertex() {
 		m = m*(1.-k)+play(clips[before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
 	}
 	lp=VERTEX;
-	int reg=int(COLOR.a*16.);
-	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
-	float r1=fract(look*17.31),r2=fract(look*41.77),r3=fract(look*97.13);
+	float r1=fract(look*17.31),r3=fract(look*97.13);
 	cloth = (pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
-	// Umhang und Fibel für Priester und Wachen, innerhalb derselben Instanz.
-	if ((reg==13 || reg==2) && (scout || (job!=5 && job!=8))) VERTEX=vec3(0.,1.34,.0);
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(pb.x==6) {
@@ -111,9 +112,6 @@ void vertex() {
 		VERTEX.xz *= girth*(.935+.15*r2);
 		VERTEX.y = 1.671+(VERTEX.y-1.671)*(.955+.10*r3);
 		if(figure==2) VERTEX.y+=.037;
-		if (reg==3 && r2>.48+old*.49) VERTEX = vec3(0.,1.67,.04);
-		if (reg==15 && old<.5 && job!=6) VERTEX = vec3(0.,1.67,.04);
-		if (reg==11 && job!=1) VERTEX = vec3(0.,1.67,.04);
 	}
 	if((pb.x==10 || pb.x==18) && gear!=0){
 		// Finger schließen sich um Stiel oder Rand.
@@ -158,7 +156,7 @@ void vertex() {
 	rough = .8;
 	back = vec3(0.);
 	vec2 pos = MODEL_MATRIX[3].xz;
-	vec2 sp = spread(pos);
+	vec2 sp = omg_infernal>.02 ? spread(pos) : vec2(0.);
 	if(reg==0) {
 		col *= mix(vec3(1.12,1.05,1.),vec3(.39,.30,.27),pow(r1,1.65));
 		rough = .6;

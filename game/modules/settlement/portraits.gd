@@ -528,12 +528,44 @@ func _shaft(a: Vector3, b: Vector3, width: float, depth: float, tint: Color, reg
 			var r := (x*dx*width+z*dz*depth)*(1. if j==0 else tip)
 			_put((a if j==0 else b)+r,normal,tint*(.94+.08*dx+.046*dz),region)
 	_join(start+n,n)
+	if _lod==2 and maxf(width,depth)<.06: return
 	for k in range(1,n-1):
 		_tris.append_array(PackedInt32Array([start,start+k,start+k+1,start+n,start+n+k+1,start+n+k]))
 
 
+## An der zweiten Sichtgrenze ist ein Stiel weniger als ein Pixel breit.
+## Vier Seiten genügen für die Silhouette. Wicklungen und Früchte entfallen.
+func _far_gear() -> void:
+	for id in [1,2,3,4,9,10]:
+		_prop = id
+		var h: float = {1:.94,2:.823,3:.402,4:1.203,9:.824,10:.71}[id]
+		var y := Vector3.UP*h
+		var head := .135 if id==3 else .29 if id==2 else .197
+		_shaft(Vector3.DOWN*(.98 if id==4 else .18 if id in [3,9] else .34),y,.045,.045,EDGE if id==9 else OAK)
+		if id==9:
+			_shaft(Vector3(0,.098,-.144),Vector3(0,.098,.144),.045,.045,BRASS,7)
+		elif id==4:
+			_shaft(y,y+Vector3.UP*.363,.098,.065,EDGE,7,.01)
+		else:
+			_shaft(y-Vector3.BACK*head*(.24 if id in [1,10] else 1.),y+Vector3.BACK*head,.108,.107,IRON,7)
+	_prop = 5
+	_shaft(Vector3.DOWN*.195,Vector3.UP*.049,.239,.181,HONEY,8,1.26)
+	_shaft(Vector3.UP*.048,Vector3.UP*.151,.212,.164,Color(.661,.134,.023),8,.579)
+	_prop = 6
+	_shaft(Vector3.FORWARD*1.14,Vector3.BACK*1.02,.148,.148,OAK)
+	_prop = 7
+	_shaft(Vector3.DOWN*.136,Vector3.UP*.145,.29,.221,Color(.237,.203,.162),8,.914)
+	_prop = 8
+	_shaft(Vector3.DOWN*.434,Vector3.DOWN*.169,.161,.161,OAK,8,1.21)
+	_shaft(Vector3.DOWN*.166,Vector3.ZERO,.097,.026,IRON,7,.141)
+	_prop = 0
+
+
 func _equipment() -> void:
 	_bone = 23
+	if _lod==2:
+		_far_gear()
+		return
 	for job in [1,2,3,4,9,10]:
 		_prop = job
 		var length_: float = {1:.94,2:.823,3:.402,4:1.203,9:.824,10:.71}[job]

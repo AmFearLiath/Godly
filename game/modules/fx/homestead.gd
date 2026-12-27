@@ -1,7 +1,7 @@
 extends Node3D
 ## Reine Darstellung. Wachstumsstand, Rauch, Gerüst und Wäsche lassen sich
 ## jederzeit wieder aus der sichtbaren Welt aufbauen, ohne eigenen Spielstand.
-const NEAR := 74.
+const NEAR := 65.
 const LIMIT := 8
 var _crop: ArrayMesh
 var _fields := {}
@@ -193,7 +193,7 @@ func _houses(build: OmgModule, eye: Vector3) -> void:
 		if kit.has("flue") and kit.flue.whole and not _calm:
 			var top: float = build.box(kit.flue.type).end.y
 			flues.append(kit.flue.xf*Vector3(0,top-.12,0))
-		if kit.has("rail") and kit.rail.whole:
+		if kit.has("rail") and kit.rail.whole and b.at.origin.distance_squared_to(eye)<46.*46.:
 			active[b.id] = true
 			if not kit.has("sheets"):
 				if _sheets==null: _sheets = _line()
