@@ -1,0 +1,66 @@
+extends Control
+## Kartenbild aus denselben globalen Texturen wie das Gelände. Die Symbole
+## werden nur bei geöffneter Karte aktualisiert. Ein Klick fliegt zum Ziel.
+const Gold = preload("res://modules/shell/regalia.gd")
+var _extent := 0.
+var _wait := 0.
+
+
+func _ready() -> void:
+	_extent = Omg.mod("terrain").half
+	var relief := ColorRect.new()
+	relief.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	relief.show_behind_parent = true
+	relief.mouse_filter = MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/atlas.gdshader")
+	relief.material = mat
+	add_child(relief)
+	OmgLoc.bind(self,"tooltip_text","hud.map.fly")
+	mouse_default_cursor_shape = CURSOR_CROSS
+	clip_contents = true
+
+
+func _process(dt: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_wait -= dt
+	if _wait<=0.:
+		queue_redraw()
+		_wait = .1
+
+
+func _at(p: Vector3) -> Vector2:
+	return (Vector2(p.x,p.z)/_extent+Vector2.ONE)*size*.5
+
+
+func _draw() -> void:
+	var cam := Omg.mod("camera")
+	if cam==null or cam.node==null:
+		return
+	var town := Omg.mod("settlement")
+	if town:
+		for t in town.towns:
+			var p := _at(t.center)
+			draw_circle(p,8.,Gold.NIGHT)
+			Gold._diamond(self,p,6.,7.,Gold.GOLD if t.god==0 else Color("f46547") if t.god==1 else Gold.IVORY)
+	var life := Omg.mod("life")
+	if life:
+		for creature in life.list.values():
+			var p := _at(creature.pos)
+			draw_circle(p,4.,Gold.NIGHT)
+			draw_circle(p,2.7,Gold.CYAN)
+	var center := _at(cam.focus)
+	var dir := Vector2(-sin(cam.yaw),-cos(cam.yaw))
+	draw_arc(center,11.,0.,TAU,32,Color.WHITE,1.8,true)
+	draw_colored_polygon(PackedVector2Array([center+dir*11.+dir.orthogonal()*4.,center+dir*17.,center+dir*11.-dir.orthogonal()*4.]),Color.WHITE)
+	draw_rect(Rect2(Vector2.ZERO,size),Gold.GOLD,false,3.)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		accept_event()
+		var cam := Omg.mod("camera")
+		if cam and cam.enabled:
+			var pos: Vector2 = (event.position/size*2.-Vector2.ONE)*_extent
+			cam.fly(Omg.mod("terrain").on(pos.x,pos.y),clampf(cam.dist,55.,210.),1.05)

@@ -29,27 +29,44 @@ func _draw() -> void:
 	match kind:
 		"heal":
 			poly.call([[-0.2, -0.8], [0.2, -0.8], [0.2, -0.2], [0.8, -0.2], [0.8, 0.2], [0.2, 0.2], [0.2, 0.8], [-0.2, 0.8], [-0.2, 0.2], [-0.8, 0.2], [-0.8, -0.2], [-0.2, -0.2]], c)
+			poly.call([[-.13,-.73],[.11,-.73],[.04,-.05],[-.73,.1],[-.73,-.12],[-.13,-.12]],Color("eaffd8"))
+			for q in [-1,1]:
+				draw_arc(o,s*.46,.31+PI*float(q+1)*.5,1.26+PI*float(q+1)*.5,12,c,w*.41,true)
 		"rain":
 			draw_circle(p.call(-0.32, -0.28), s * 0.17, c)
 			draw_circle(p.call(0.05, -0.42), s * 0.22, c)
 			draw_circle(p.call(0.42, -0.24), s * 0.16, c)
 			draw_rect(Rect2(p.call(-0.34, -0.3), Vector2(s * 0.4, s * 0.16)), c)
+			draw_circle(p.call(.06,-.53),s*.13,c.lightened(.68))
+			draw_circle(p.call(-.28,-.38),s*.098,c.lightened(.55))
 			for x in [-0.4, 0.0, 0.4]:
-				draw_line(p.call(x + 0.08, 0.25), p.call(x - 0.08, 0.75), c, w, true)
+				draw_line(p.call(x + 0.08, 0.25), p.call(x - 0.08, 0.75), c.lightened(.4), w, true)
 		"food":
 			for i in 5:
 				var a := -PI / 2 + (i - 2) * 0.42
 				draw_line(p.call(0.0, 0.8), p.call(cos(a) * 0.95, 0.35 + sin(a) * 1.1), c, w * 0.7, true)
 				draw_circle(p.call(cos(a) * 0.85, 0.35 + sin(a) * 1.02), s * 0.085, c)
-			draw_line(p.call(-0.3, 0.42), p.call(0.3, 0.42), c, w, true)
+				draw_circle(p.call(cos(a)*.69,.34+sin(a)*.76),s*.057,c.lightened(.34))
+			draw_line(p.call(-0.3, 0.42), p.call(0.3, 0.42), Color("ff915c"), w, true)
 		"forest":
 			poly.call([[0, -0.9], [0.5, -0.2], [0.24, -0.2], [0.66, 0.42], [-0.66, 0.42], [-0.24, -0.2], [-0.5, -0.2]], c)
 			draw_rect(Rect2(p.call(-0.11, 0.42), Vector2(s * 0.11, s * 0.2)), c)
+			poly.call([[0,-.9],[0,.42],[-.66,.42],[-.24,-.2],[-.5,-.2]],c.darkened(.29))
+			poly.call([[0,-.89],[.49,-.2],[0,-.41],[-.49,-.2]],c.lightened(.4))
+			draw_line(p.call(0.,.49),p.call(0.,.81),Color("ffc875"),w,true)
 		"fireball":
 			draw_circle(p.call(-0.12, 0.24), s * 0.25, c)
 			poly.call([[-0.52, -0.02], [-0.1, -0.4], [0.02, -0.12], [0.45, -0.72], [0.36, -0.2], [0.86, -0.42], [0.35, 0.42], [0.0, 0.1]], c)
+			draw_circle(p.call(-.14,.28),s*.172,Color("ffb237"))
+			poly.call([[-.45,.32],[-.08,-.14],[-.06,.08],[.48,-.29],[.1,.38]],Color("ffb237"))
+			draw_circle(p.call(-.18,.34),s*.11,Color("fff3b1"))
+			draw_circle(p.call(-.69,-.38),s*.052,c)
+			draw_circle(p.call(-.28,-.68),s*.033,Color("ffb237"))
 		"lightning":
 			poly.call([[0.2, -0.92], [-0.5, 0.12], [-0.06, 0.12], [-0.22, 0.92], [0.52, -0.2], [0.08, -0.2]], c)
+			poly.call([[.18,-.89],[-.12,.01],[.28,-.08],[-.2,.89],[-.06,.12],[-.5,.12]],Color("fff6d8"))
+			draw_arc(o,s*.405,3.38,4.36,10,c,w*.46,true)
+			draw_arc(o,s*.405,.25,1.23,10,c,w*.46,true)
 		"people":
 			draw_circle(p.call(0, -0.42), s * 0.16, c)
 			poly.call([[-0.42, 0.7], [-0.3, 0.02], [0.3, 0.02], [0.42, 0.7]], c)
@@ -58,6 +75,8 @@ func _draw() -> void:
 			draw_circle(p.call(0.5, -0.3), s * 0.13, c.lightened(0.35))
 		"stone":
 			poly.call([[-0.75, 0.5], [-0.5, -0.3], [0.05, -0.6], [0.6, -0.25], [0.78, 0.5]], c)
+			poly.call([[-.75,.5],[-.5,-.3],[.05,-.6],[-.09,.5]],c.darkened(.26))
+			poly.call([[-.5,-.3],[.05,-.6],[.6,-.25],[-.09,0]],c.lightened(.52))
 		"star":
 			var pts: Array = []
 			for i in 10:
@@ -69,10 +88,16 @@ func _draw() -> void:
 		"build":
 			draw_line(p.call(-0.55, 0.7), p.call(0.2, -0.15), c, s * 0.12, true)
 			poly.call([[-0.25, -0.5], [0.15, -0.85], [0.8, -0.1], [0.4, 0.25]], c)
+			poly.call([[-.25,-.5],[.15,-.85],[.66,-.28],[.24,-.02]],Color("fff4d3"))
+			draw_line(p.call(-.49,.62),p.call(-.11,.16),Color("ba713e"),s*.086,true)
 		"hut", "house", "manor", "workshop":
 			var w_: float = {"hut": 0.45, "house": 0.58, "manor": 0.78, "workshop": 0.7}[kind]
 			poly.call([[-w_, -0.05], [w_, -0.05], [w_, 0.65], [-w_, 0.65]], c.darkened(0.12))
 			poly.call([[-w_ - 0.14, 0.0], [0.0, -0.75], [w_ + 0.14, 0.0]], c)
+			draw_rect(Rect2(p.call(-.14,.2),Vector2(.14,.225)*s),Color("4b2933"))
+			if kind!="hut":
+				for side in [-.39,.39]:
+					draw_circle(p.call(side,.29),s*.058,Color("fff5be"))
 			if kind == "manor" or kind == "workshop":
 				poly.call([[w_ * 0.45, -0.85], [w_ * 0.72, -0.85], [w_ * 0.72, -0.2], [w_ * 0.45, -0.2]], c)
 		"field":

@@ -32,7 +32,18 @@ func _ready() -> void:
 	if Omg.args.has("more"):
 		Omg.config.set_value("access/text",1.4)
 		hud.open_plans(true)
+		hud._toggle_map()
 		await _photo("large")
+		var here: Vector3 = cam.focus
+		var click := InputEventMouseButton.new()
+		click.pressed = true
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = hud._atlas.size*.56
+		hud._atlas._gui_input(click)
+		await get_tree().create_timer(1.25).timeout
+		print("Kartenflug ",cam.focus.distance_to(here))
+		hud._toggle_map()
+		cam.jump(town,50.,.48,.47)
 		hud.open_plans(false)
 		Omg.config.set_value("access/text",1.)
 		Omg.look.aim(1.,0.,true)
@@ -49,10 +60,15 @@ func _ready() -> void:
 		sky.set_weather("clear",true)
 		Omg.look.aim(0.,0.,true)
 		hud.shown = false
+		var guides := Omg.mod("advisors")
+		if guides:
+			guides.set_process(false)
+			for guide in guides.figures.values():
+				guide.visible = false
 		cam.set_process(false)
-		var spot := town+Vector3(0,0,9)
+		var spot := town+Vector3(0,0,4)
 		spot.y = ground.height(spot.x,spot.z)
-		cam.node.global_position = spot+Vector3(0,1.31,4.35)
+		cam.node.global_position = spot+Vector3(0,1.33,4.15)
 		cam.node.look_at(spot+Vector3.UP)
 		for i in 6:
 			var who: int = [0,1,2,0,1,0][i]

@@ -4,6 +4,7 @@ extends Control
 
 const GOLD := Color(1.0, 0.80, 0.36)
 const RED := Color(0.93, 0.27, 0.18)
+var reserved: Control
 const BLUE := Color(0.55, 0.80, 1.0)
 
 
@@ -30,6 +31,8 @@ func _draw() -> void:
 		if faith == null or not faith.grip.has(t.id) or p.x < -wide or p.x > size.x + wide:
 			continue
 		var r := Rect2(p - Vector2(wide / 2, 20), Vector2(wide, 40))
+		if reserved and reserved.get_rect().grow(5.).intersects(r):
+			r.position.y = reserved.get_rect().end.y+6.
 		var box := StyleBoxFlat.new()
 		box.set_corner_radius_all(10)
 		box.bg_color = Color(0.08, 0.09, 0.10, 0.72 * fade)
@@ -61,12 +64,12 @@ func _arrow(cam: Camera3D, at: Vector3, tint: Color) -> void:
 	var dir := (p - mid) * (-1.0 if back else 1.0)
 	if dir.length() < 1.0:
 		dir = Vector2.DOWN
-	var room := mid - Vector2(64, 78)
+	var room := mid - Vector2(64, 129)
 	var k := minf(room.x / maxf(absf(dir.x), 0.01), room.y / maxf(absf(dir.y), 0.01))
 	p = mid + dir * k
 	dir = dir.normalized()
 	var side := dir.orthogonal()
-	var push := 3.0 * sin(Time.get_ticks_msec() * 0.005)
+	var push := 0. if Omg.config.get_value("access/reduced_motion") else 3.0 * sin(Time.get_ticks_msec() * 0.005)
 	p += dir * push
 	draw_circle(p, 19.0, Color(0.08, 0.09, 0.10, 0.6))
 	draw_colored_polygon(PackedVector2Array([p + dir * 13.0, p - dir * 7.0 + side * 9.0, p - dir * 3.0, p - dir * 7.0 - side * 9.0]), tint)
