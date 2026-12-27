@@ -35,7 +35,7 @@
 | G-029 | OPTION | Kreaturen-Crossbreeding zwischen Spielerkonten nach Zustimmung |
 | G-030 | OPTION | Zeit-, Gravitations- und komplexe Transformationswunder |
 | G-031 | OPTION | Eigenständige SysCore-Server-App |
-| G-032 | ENTSCHEIDUNG | Finaler Titel und Markenidentität |
+| G-032 | MUSS | Offizieller Titel **Oh My Gods!**; konsistente Verwendung in Dokumentation und Spiel; Logo und Markenidentität noch zu gestalten |
 | G-033 | ENTSCHEIDUNG | Finale Engine (UE5 empfohlen, Benchmarks ausstehend) |
 | G-034 | ENTSCHEIDUNG | Anzahl spielbarer Arten/Kreaturen, Vererbungsdetails, Sterblichkeit |
 | G-035 | ENTSCHEIDUNG | Kampagnenlänge, Weltgröße, Spielerzahlen, Hardwareziele |
@@ -55,5 +55,7 @@ Neue Ideen im passenden Kapitel aufnehmen, hier referenzieren und ihren Status k
 | G-039 | MUSS | Physikalische Einschläge beschädigen oder zerstören Gebäude; interaktive Trümmer und konsistente Weltfolgen |
 | G-040 | MUSS | Gesamte UI und Weltästhetik dynamisch an gute, böse und gemischte Spielweise anpassen |
 | G-041 | MUSS | Immer vollständige Lokalisierbarkeit aller Spiel-, Admin-, Editor-, Plugin- und Entwickleroberflächen sowie dynamischer Texte; keine neuen Funktionen ohne Lokalisierungsintegration |
+
+**Titelentscheidung vom 27.12.2026:** Oh My Gods! ersetzt den Arbeitstitel Godly; die rechtliche Marken- und Domainprüfung bleibt offen.
 
 Diese Anforderungen präzisieren G-002, G-014, G-017, G-020 und G-026. Universelle Zerstörbarkeit und Wurfinteraktion sind verbindlich, nicht bloß SOLL. Multiplayer-Rechte bleiben gültig. Konkrete Implementierung, Leistungsgrenzen und Materialmodelle sind im technischen Prototyp zu validieren.
