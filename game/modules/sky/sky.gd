@@ -23,6 +23,7 @@ var wind := 0.8
 var night := 0.0
 ## Jahreszeit als Zahl: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, dazwischen fließend. Ohne die Regel `seasons` bleibt es Sommer.
 var season := 1.0
+var snow_cover := 0.
 var _fixed := -1.0                      ## vom Werkzeug festgehalten
 ## Richtung zur Sonne.
 var sun_dir := Vector3.UP
@@ -34,6 +35,7 @@ var sun: DirectionalLight3D
 var _root: Node3D
 var _sky: ShaderMaterial
 var _drops: GPUParticles3D
+var _drift: MultiMeshInstance3D
 var _rng := OmgRng.new()
 var _left := 120.0
 var _flash := 0.0
@@ -44,6 +46,7 @@ func setup() -> void:
 	Omg.shader_global("omg_night", 0.0)
 	Omg.shader_global("omg_cloud", 0.4)
 	Omg.shader_global("omg_season", 1.0)
+	Omg.shader_global("omg_year", Vector4.ZERO)
 	Omg.events.define("weather", {"kind": TYPE_STRING})
 	Omg.config.define("graphics/quality", 2, {"min": 0, "max": 3, "group": "graphics", "label": "sky.option.quality"})
 	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and env != null and _root != null: quality(int(v)))
@@ -103,6 +106,10 @@ func sim_tick(dt: float) -> void:
 	wind = lerpf(wind, k.wind, f)
 
 
+func calendar_visible() -> bool:
+	return _fixed>=0. or Omg.rule("seasons",false)
+
+
 func _year() -> float:
 	if _fixed >= 0.0:
 		return fposmod(_fixed, 4.0)
@@ -150,6 +157,8 @@ func _build() -> void:
 	_root.add_child(sun)
 	_drops = _rain()
 	_root.add_child(_drops)
+	_drift = preload("res://modules/sky/drift.gd").new()
+	_root.add_child(_drift)
 	quality(int(Omg.config.get_value("graphics/quality", 2)))
 	apply(0.0)
 
@@ -218,8 +227,19 @@ func apply(delta: float) -> void:
 	sun.directional_shadow_split_1 = 0.07
 	sun.directional_shadow_split_2 = 0.19
 	sun.directional_shadow_split_3 = 0.46
-	_drops.amount_ratio = rain*(.35 if Omg.config.get_value("access/reduced_motion") else 1.)
-	_drops.emitting = rain > 0.03 and up < 220.0
+	season = _year()
+	var spring := 1.-smoothstep(.15,.84,minf(season,4.-season))
+	var autumn := 1.-smoothstep(.13,.74,absf(season-2.))
+	var winter := 1.-smoothstep(.18,.81,absf(season-3.))
+	snow_cover = winter
+	var frost := (1.-smoothstep(.3,2.4,absf(hour-6.7)))*maxf(winter,autumn*.51)
+	Omg.shader_global("omg_year",Vector4(spring,autumn,winter,frost))
+	var calm := bool(Omg.config.get_value("access/reduced_motion"))
+	var liquid := rain*(1.-smoothstep(.12,.79,winter))
+	_drops.amount_ratio = liquid*(.35 if calm else 1.)
+	_drops.emitting = liquid>.03 and up<220.
+	_drift.update_air(cam,Vector4(spring*(1.-night),night*(1.-maxf(spring,maxf(autumn,winter))),autumn,winter*rain),up,calm)
+	sun.light_color = sun.light_color.lerp(Color(.88,.932,1.),winter*.53*light)
 	_flash = maxf(0.0, _flash - delta * 5.0)
 	if storm > 0.85 and randf() < delta * 0.12:
 		flash()
@@ -242,7 +262,6 @@ func apply(delta: float) -> void:
 	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.00106
 	env.volumetric_fog_albedo = Color(0.95, 0.95, 1).lerp(Color(.66,.56,.63), w.z)
 	sun.light_volumetric_fog_energy = lerpf(1.0, .78, dusk)
-	season = _year()
 	Omg.shader_global("omg_season", season)
 	Omg.shader_global("omg_night", night)
 	Omg.shader_global("omg_wind", wind)

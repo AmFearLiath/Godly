@@ -12,7 +12,7 @@ void vertex(){
 	float rnd = COLOR.r;
 	float k = float(phase);
 	float stage = phase==0?.183:phase==1?.398:phase==2?.728:.955;
-	float size = stage*(.72+.47*rnd)*smoothstep(.38,.86,cover_at.b)*(1.-cover_at.a);
+	float size = (1.-.71*omg_year.z)*stage*(.72+.47*rnd)*smoothstep(.38,.86,cover_at.b)*(1.-cover_at.a);
 	float h = height_at(center);
 	height = VERTEX.y;
 	float head = COLOR.b;
@@ -23,7 +23,7 @@ void vertex(){
 	vec3 leaf = mix(vec3(.073,.159,.024),vec3(.243,.324,.041),k*.31);
 	leaf = mix(leaf,vec3(.514,.259,.034),smoothstep(2.,3.,k));
 	vec3 grain = phase==3?vec3(.632,.344,.046):vec3(.615,.646,.14);
-	straw = mix(leaf,grain,head)*(.52+.77*rnd)*(.37+.72*height)*cloud_shade(center);
+	straw = mix(mix(leaf,grain,head),vec3(.58,.65,.71),omg_year.z)*(.52+.77*rnd)*(.37+.72*height)*cloud_shade(center);
 }
 void fragment(){
 	ALBEDO = straw;

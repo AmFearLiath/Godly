@@ -102,6 +102,25 @@ void fragment() {
 	}
 	c.rgb /= c.a; n.rgb /= n.a; r /= c.a; float fade = mix(1.0, 0.45, smoothstep(40.0, 260.0, dist));
 	N = normalize(N + vec3(n.x, 0.0, n.y) * 0.75 * fade + nw * 0.8 * fade); float wet = max(max(smoothstep(1.1, -0.2, wp.y) * (1.0 - w_snow), smoothstep(0.35, 0.85, damp + (nf.g - 0.5) * 0.35) * 0.9), max(run * 0.85, omg_center.w * 0.75)) * (1.0 - w_snow * 0.5);
+	if(omg_year.y>.001 && w_for>.016){
+		vec2 patch=wp.xz*4.9+nf.rg*.3;
+		vec2 tile=floor(patch);
+		float leaf=fract(dot(tile,vec2(.76231,.43719)));
+		vec2 d=fract(patch)-.5;
+		d.x+=d.y*(leaf-.5)*1.6;
+		float speck=(1.-smoothstep(.15,.23,abs(d.x)+abs(d.y)*.43))*smoothstep(.32,.43,leaf);
+		float litter=omg_year.y*w_for*(1.-w_road)*smoothstep(.4,.72,nf.g);
+		c.rgb=mix(c.rgb,mix(vec3(.21,.045,.009),vec3(.67,.295,.03),leaf),litter*(.21+.72*speck*(1.-smoothstep(25.,57.,dist))));
+	}
+	if(omg_year.z+omg_year.w>.001){
+		float settle=smoothstep(.48,.94,N.y+nf.b*.131)*smoothstep(.0,1.13,wp.y);
+		float cover=settle*smoothstep(.29,.92,omg_year.z+.22*(nz.g-.5)+.22*(nf.g-.5));
+		float powder=cover*(1.-.961*smoothstep(.03,.94,s.g))*(1.-w_ash*.68);
+		powder=max(powder,omg_year.w*settle*(.31+.46*nf.g)*(1.-w_road));
+		c.rgb=mix(c.rgb,vec3(.47,.586,.696)*(.64+.33*nz.r+.23*nf.b),powder*.936);
+		wet*=1.-powder;
+		r=mix(r,.82,powder);
+	}
 	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.26, wet * 0.7), 0.2, 1.0); AO = n.z * (1.0 - 0.30 * smoothstep(0.3, 2.5, bowl)); AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
 	// Glutrisse in Asche und Fels, sobald das Höllische überwiegt
 	float cr = abs(texture(omg_noise, wp.xz * 0.034 + nf.rg * 0.03).r - 0.5) + abs(texture(omg_noise, wp.xz * 0.011).b - 0.5) * 0.35; float hot = (w_ash + w_rock * 0.35) * max(sp.y, s.a * 0.18); EMISSION = vec3(1.0, 0.20, 0.03) * smoothstep(0.050, 0.0, cr) * hot * (1.6 + sin(TIME * 0.8 + nz.r * 20.0)) * 1.3;

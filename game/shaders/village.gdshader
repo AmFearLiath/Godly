@@ -151,6 +151,15 @@ void fragment(){
 			depth *= 1.-bare;
 		}
 	}
+	// Auf den Dachschrägen bleibt die Maserung unter der dünnen Schneedecke.
+	if(omg_year.z+omg_year.w>.001 && layer!=7 && layer!=9 && layer!=5){
+		float shelf=smoothstep(.32,.79,normal_world.y+.13*(grain.g-.4));
+		float icy=max(omg_year.z,omg_year.w*.43);
+		float snow=smoothstep(.1,.78,icy+.28*(grain.r-.5))*shelf*(1.-harm);
+		base=mix(base,vec3(.53,.641,.768)*(.57+.57*grain.g),snow*(layer==3?.894:.66));
+		rough=mix(rough,.785,snow);
+		depth*=1.-.47*snow;
+	}
 	float ash = state.x*smoothstep(.22,.74,grain.b+state.x*.67);
 	ALBEDO = mix(base,vec3(.017,.012,.014),ash)*cloud_shade(world.xz);
 	ROUGHNESS = mix(rough,.31,omg_center.w*.6*smoothstep(.0,.63,normal_world.y));

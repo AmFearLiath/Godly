@@ -20,6 +20,8 @@ func _ready() -> void:
 	shell.play({"guide": false, "seed": 7})
 	while shell.state != "game" or shell._busy:
 		await get_tree().process_frame
+	if a.has("season"):
+		print("Jahreszeit ",Omg.tools.run("season "+str(a.season)))
 	await get_tree().create_timer(float(a.get("warm", "3"))).timeout
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)

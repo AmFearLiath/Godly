@@ -16,6 +16,53 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("seasons"):
+		hud.shown = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		sky.hour = 9.5
+		sky.set_weather("clear",true)
+		cam.jump(town,55.,.6,.68)
+		for q in [1.,0.,2.,2.5,3.,4.]:
+			print(Omg.tools.run("season "+str(q)))
+			await _photo("year%d"%int(q*10.),1.13)
+		var walk: Vector3 = ground.on(town.x+2.,town.z+7.)
+		cam.jump(walk,14.,.52,.31)
+		for q in [0.,2.,3.]:
+			print(Omg.tools.run("season "+str(q)))
+			await _photo("close%d"%int(q),1.05)
+		sky.set_weather("rain",true)
+		await _photo("flakes",1.3)
+		sky.set_weather("clear",true)
+		var flora := Omg.mod("flora")
+		var trees: PackedInt32Array = flora.around(town,225.,"wood")
+		var wood := town
+		var score := 0
+		for i in mini(130,trees.size()):
+			var at: Vector3 = flora.pos[trees[i]]
+			var count := 0
+			var ever := 0
+			for id in flora.around(at,20.,"wood"):
+				if flora.kinds[flora.kind[id]] in ["pine","snowpine"]: ever += 1
+				else: count += 1
+			count += mini(count,ever)*4
+			if count>score:
+				score = count
+				wood = at
+		Omg.mod("discovery").reveal(wood,144.)
+		cam.jump(wood,51.,.68,.78)
+		await get_tree().create_timer(2.4).timeout
+		for q in [0.,1.,2.,3.]:
+			print(Omg.tools.run("season "+str(q)))
+			await _photo("wood%d"%int(q),.91)
+		cam.jump(walk,14.,.52,.31)
+		sky.set_weather("clear",true)
+		sky.hour = 22.
+		print(Omg.tools.run("season 1"))
+		await _photo("midsummer",1.3)
+		await menu.quit()
+		return
 	if Omg.args.has("tones"):
 		cam.jump(town,40.,.4,.7)
 		await _photo("neutral")

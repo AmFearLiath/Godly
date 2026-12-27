@@ -7,6 +7,8 @@ global uniform sampler2D omg_damp : filter_linear, repeat_disable;       // Näh
 global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
 global uniform vec4 omg_map;          // halbe Kantenlänge, Zellgröße, Punkte je Kante, Schneegrenze
 global uniform vec4 omg_center;       // Ursprung der Verwandlung (xz), Reichweite der Anhöhe, Regen
+global uniform float omg_season;
+global uniform vec4 omg_year; // Blüte, Laubfall, Schnee, Morgenreif
 global uniform float omg_wind;
 global uniform float omg_night;
 global uniform float omg_cloud;
@@ -24,5 +26,7 @@ vec3 meadow(vec2 xz, vec4 cover, vec2 sp) {
 	c = mix(c, vec3(0.215, 0.240, 0.050), smoothstep(0.60, 0.90, n.g) * 0.50); c *= 0.36 + 1.14 * m.r; c = mix(c, c * vec3(1.25, 1.02, 0.80), smoothstep(0.35, 0.75, m.b) * 0.6);
 	c = mix(c, vec3(0.38, 0.28, 0.075) * (0.7 + 0.6 * m.g), cover.g * 0.70); c = mix(c, vec3(0.50, 0.36, 0.09) * (0.75 + 0.5 * m.g), cover.b * 0.85);
 	c = mix(c, c * vec3(0.82, 1.22, 0.80) + vec3(0.012, 0.030, 0.004), sp.x); c = mix(c, mix(vec3(.107,.102,.049), vec3(.034,.031,.048), m.g) * (0.6 + n.r), sp.y * 0.78);
+	c *= 1. + vec3(-.14,.11,.08)*omg_year.x;
+	c = mix(c,c*vec3(2.42,1.02,.58)+vec3(.049,.009,.0),omg_year.y*(.56+.42*n.g));
 	return mix(c, vec3(0.022, 0.019, 0.018), cover.a * 0.9);
 }

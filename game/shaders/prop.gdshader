@@ -29,6 +29,12 @@ void fragment() {
 	}
 	if (mossy > 0.0) { float m = smoothstep(0.45, 0.85, wn.y + a.a * 0.3 - 0.1) * mossy * (1.0 - sp.y); vec4 q = texture(moss_a, wp.xz * 0.6); c = mix(c, q.rgb, m * q.a * 1.3); r = mix(r, 0.95, m); }
 	c = mix(c, c * vec3(1.12, 1.09, 1.0) + 0.015, sp.x * 0.7); c = mix(c, c * vec3(0.52, 0.42, 0.42), sp.y * 0.75); c = mix(c, vec3(0.018, 0.016, 0.015), st.x * smoothstep(0.2, 0.7, a.a + st.x * 0.6)); r = mix(r, 0.35, omg_center.w * 0.6 * smoothstep(0.0, 0.6, wn.y));
+	if(omg_year.z>.001 && glow<.01 && metallic<.5){
+		float settle=smoothstep(.45,.88,wn.y+.13*(a.a-.47))*(1.-st.x);
+		float snow=smoothstep(.19,.89,omg_year.z+.23*(n.g-.5))*settle;
+		c=mix(c,vec3(.464,.581,.679)*(.58+.65*a.a),snow*.86);
+		r=mix(r,.82,snow);
+	}
 	ALBEDO = c * mix(1.0, cloud_shade(wp.xz), 0.8); METALLIC = metallic; ROUGHNESS = clamp(r, 0.05, 1.0); AO = ao; AO_LIGHT_AFFECT = 0.4; SPECULAR = 0.45;
 	EMISSION = c * glow * mix(0.5, 1.6, omg_night) + omg_glow.rgb * st.y * (0.10 + 1.2 * pow(clamp(1.0 - abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.5));
 }
