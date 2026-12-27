@@ -552,6 +552,9 @@ func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
 		var line := Vector2(v.x, v.z)
 		var cost := absf(a) * 0.30 + absf(wrapf(atan2(-v.x, -v.z) - c.yaw, -PI, PI)) * 0.10
 		for w in walls:
+			# Steht es schon zu dicht an der Wand, etwa nach dem Fressen am Lager, erst weg davon.
+			if w[2] >= 1.0 and w[0].length() < w[1]:
+				cost += (1.0 + line.dot(w[0].normalized())) * 0.9
 			var along := clampf(line.dot(w[0]), 0.0, reach)
 			var gap: float = (w[0] - line * along).length() - w[1]
 			if gap < 0.0:
