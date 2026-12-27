@@ -199,3 +199,39 @@ func test_creature_comes_when_called() -> void:
 	simulate(14.0)
 	ok(c.pos.distance_to(at) < 12.0 or c.act != "come", "es kommt an, Abstand %.1f" % c.pos.distance_to(at))
 	Omg.end_world()
+
+
+## Ein ausgewachsenes Tier ist so groß wie ein Haus und muss sich trotzdem versorgen, ohne in Häusern zu stehen.
+func test_grown_creature_fits_the_world() -> void:
+	Omg.begin_world({"seed": int(Omg.args.get("seed", "11")), "people": 120, "hour": 8.0})
+	var life := Omg.mod("life")
+	var build := Omg.mod("structures")
+	var c: OmgCreature = life.list.values()[0]
+	c.age = 40.0
+	var tall := 3.1 * c.size()
+	ok(tall > 9.0, "haushoch: %.1f m" % tall)
+	var acts := {}
+	life.did.connect(func(_c: OmgCreature, a: String) -> void: acts[a] = int(acts.get(a, 0)) + 1)
+	var deep := 0
+	var moved := 0
+	var far := 0.0
+	for i in 6000:
+		var from := c.pos
+		Omg.sim_step()
+		if c.phase in ["go", "carry"]:
+			moved += 1
+			far += from.distance_to(c.pos)
+			for id in build.near(c.pos, 0.0):
+				var b: Object = build.list[id]
+				if b.top > 1.0 and b.kind != "bridge" and not (c.goal.kind == "house" and c.goal.ref == id) and Vector2(b.at.origin.x - c.pos.x, b.at.origin.z - c.pos.z).length() < b.radius * 0.6:
+					deep += 1
+					break
+		if i % 600 == 0:
+			await get_tree().physics_frame
+	note("Größe %.1f, 10 Minuten, %.1f m/s unterwegs, %.1f %% der Wege in Häusern: %s" % [c.size(), far / maxf(moved, 1) * Omg.SIM_HZ, 100.0 * deep / maxf(moved, 1), acts])
+	ok(deep < moved * 0.02, "läuft nicht durch Häuser: %d von %d Takten" % [deep, moved])
+	ok(acts.size() >= 5, "findet Ziele: %d Arten" % acts.size())
+	ok(c.mind.need.hunger < 0.9 and c.mind.need.thirst < 0.9, "versorgt sich: Hunger %.2f, Durst %.2f" % [c.mind.need.hunger, c.mind.need.thirst])
+	eq(c.shell.get_child_count(), 2, "Rumpf und Kopf sind greifbar")
+	near(c.shape.radius, 0.76 * c.size(), 0.1 * c.size(), "Hülle wächst mit")
+	Omg.end_world()

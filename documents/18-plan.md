@@ -7,7 +7,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | Rang | Aufgabe | Fertig, wenn |
 |---|---|---|
 | 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
-| 2 | Bildqualität an die Vorlagen heranführen: sieben Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Größe und Fell der Kreatur | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
+| 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken, Terrassen und Bauten im Hintergrund; Kreatur, Felsen, Wurzelballen und Häuser sind überarbeitet | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
 | 3 | Kreatur vertiefen: Zucht im Spiel, zweite Art, Hochheben, bessere Wegsuche | zwei Kreaturen bekommen im Spielablauf ein Junges |
 | 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
 | 5 | Wunder kombinieren (Regen löscht Feuer ist da; Sturm und Feuer, Heilung und Wald fehlen) und Wundereditor | drei Kombinationen mit Test |

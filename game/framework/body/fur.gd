@@ -17,6 +17,7 @@ static func chain(shells: int) -> ShaderMaterial:
 		m.set_shader_parameter("shell", float(i) / shells)
 		m.set_shader_parameter("hair", load("res://assets/tex/fell3d.png"))
 		m.set_shader_parameter("noise_tex", load("res://assets/tex/noise.webp"))
+		m.set_shader_parameter("mark_tex", load("res://assets/tex/mark.webp"))
 		if last != null:
 			last.next_pass = m
 		else:
@@ -36,6 +37,27 @@ static func solid(shader: String, mode: int) -> ShaderMaterial:
 		m.set_shader_parameter("skin_n", load("res://assets/tex/skin_n.webp"))
 		_chains[key] = m
 	return _chains[key]
+
+
+## Material der langen Strähnen (Netze mit der Endung `_fell`).
+static func strands() -> ShaderMaterial:
+	if not _chains.has("strands"):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/strand.gdshader")
+		m.set_shader_parameter("strands", load("res://assets/tex/strands.webp"))
+		m.set_shader_parameter("noise_tex", load("res://assets/tex/noise.webp"))
+		m.set_shader_parameter("mark_tex", load("res://assets/tex/mark.webp"))
+		_chains["strands"] = m
+	return _chains["strands"]
+
+
+## Schlichter Schattenwerfer knapp unter der Haut.
+static func shade() -> ShaderMaterial:
+	if not _chains.has("shade"):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/fur_shade.gdshader")
+		_chains["shade"] = m
+	return _chains["shade"]
 
 
 ## Belegt die fünf Flächen eines Kreaturenkörpers.

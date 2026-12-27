@@ -12,6 +12,7 @@
 	"devtools.world": "Zeit und Bau",
 	"devtools.people": "Bewohner",
 	"devtools.creature": "Kreatur und Erbgut",
+	"devtools.age": "Alter in Tagen (Größe)",
 	"devtools.alignment": "Gesinnung",
 	"devtools.advisors": "Berater",
 	"devtools.console.hint": "Befehl eingeben, help listet alle",

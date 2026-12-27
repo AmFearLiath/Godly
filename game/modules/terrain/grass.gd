@@ -24,6 +24,10 @@ func build(quality: int) -> void:
 	var near := _group(_blade(3), count, 0.62, 0.25)
 	var far := _group(_blade(1), count / 2, 0.66, 0.42)
 	var flowers := _group(_flower(), [0, 26, 52, 80][quality], 0.92, 0.28)
+	var rubble := _group(_stones(), [0, 16, 36, 52][quality], 0.50, 0.70)
+	var fronds := _group(_frond(), [0, 10, 24, 34][quality], 1.25, 0.40)
+	var stony := _clutter("rubble", rad)
+	var leafy := _clutter("frond", rad)
 	for z in range(-rad, rad + 1):
 		for x in range(-rad, rad + 1):
 			var d := Vector2(x, z).length()
@@ -31,6 +35,8 @@ func build(quality: int) -> void:
 				_cells.append([_node(near if d <= 2 else far, grass), Vector2i(x, z)])
 				if d < rad * 0.75:
 					_cells.append([_node(flowers, bloom), Vector2i(x, z)])
+					_cells.append([_node(rubble, stony), Vector2i(x, z)])
+					_cells.append([_node(fronds, leafy), Vector2i(x, z)])
 
 
 func view(cam: Vector3) -> void:
@@ -63,6 +69,16 @@ func _material(flower: bool, rad: int) -> ShaderMaterial:
 	m.set_shader_parameter("flower", flower)
 	m.set_shader_parameter("radius", rad * CELL)
 	m.set_shader_parameter("leaves", OmgMaterials.tex("leaves"))
+	_mats.append(m)
+	return m
+
+
+## Geröll und hohe Stauden im Nahbereich; wo sie stehen, liest der Shader aus Höhe, Feuchte und Bewuchs.
+func _clutter(shader: String, rad: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % shader)
+	m.set_shader_parameter("radius", rad * CELL * 0.75)
+	m.set_shader_parameter("tex_a", OmgMaterials.tex("leaves" if shader == "frond" else "rock_a"))
 	_mats.append(m)
 	return m
 
@@ -117,4 +133,53 @@ func _flower() -> ArrayMesh:
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(2, 1.0 - t[1]))
 			st.add_vertex(Vector3(k[0].x * (0.35 + 0.65 * t[1]) + t[0], k[0].y * t[1], k[0].z * (0.35 + 0.65 * t[1])))
+	return st.commit()
+
+
+## Drei kantige Brocken nebeneinander, je aus einem verbeulten Zwanzigflächner.
+func _stones() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := OmgRng.new(31)
+	var g := 1.618
+	var pts := [Vector3(-1, g, 0), Vector3(1, g, 0), Vector3(-1, -g, 0), Vector3(1, -g, 0), Vector3(0, -1, g), Vector3(0, 1, g), Vector3(0, -1, -g), Vector3(0, 1, -g), Vector3(g, 0, -1), Vector3(g, 0, 1), Vector3(-g, 0, -1), Vector3(-g, 0, 1)]
+	var tri := [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1]
+	for k in [[Vector3.ZERO, 0.50], [Vector3(0.78, 0, 0.30), 0.27], [Vector3(-0.35, 0, 0.72), 0.19]]:
+		var wide := Vector3(r.between(0.8, 1.25), r.between(0.55, 0.85), r.between(0.8, 1.2))
+		var p: Array = []
+		for q in pts:
+			p.append(k[0] + q.normalized() * wide * float(k[1]) * r.between(0.78, 1.12) + Vector3(0, float(k[1]) * 0.22, 0))
+		for i in range(0, tri.size(), 3):
+			var a: Vector3 = p[tri[i]]
+			var b: Vector3 = p[tri[i + 1]]
+			var c: Vector3 = p[tri[i + 2]]
+			var n := (b - a).cross(c - a).normalized()
+			if n.y < -0.55:
+				continue
+			for q in [a, c, b]:
+				st.set_normal((n * 0.8 + (q - k[0]).normalized() * 0.35).normalized())
+				st.set_uv(Vector2(q.x + n.x * q.y, q.z + n.z * q.y) * 0.5)
+				st.add_vertex(q)
+	return st.commit()
+
+
+## Farnbüschel: sieben überhängende Wedel; UV.y läuft von der Wurzel (1) zur Spitze (0).
+func _frond() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b in 7:
+		var a := b * 2.4
+		var dir := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-dir.z, 0, dir.x)
+		var tall: float = [1.0, 0.72, 0.88, 0.62, 0.95, 0.70, 0.80][b]
+		var row := []
+		for i in 5:
+			var t := i / 4.0
+			row.append([dir * (0.05 + 0.62 * tall * t * (0.45 + 0.55 * t)) + Vector3.UP * tall * (0.95 * t - 0.50 * t * t), t])
+		for i in 4:
+			for q in [[i, -1], [i, 1], [i + 1, 1], [i, -1], [i + 1, 1], [i + 1, -1]]:
+				var t: float = row[q[0]][1]
+				st.set_normal((Vector3.UP + dir * (t - 0.3) + side * q[1] * 0.25).normalized())
+				st.set_uv(Vector2(q[1], 1.0 - t))
+				st.add_vertex(row[q[0]][0] + side * q[1] * 0.17 * tall + Vector3.DOWN * 0.04 * tall * absf(q[1]))
 	return st.commit()

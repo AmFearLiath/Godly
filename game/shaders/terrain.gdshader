@@ -18,19 +18,34 @@ void vertex() {
 }
 struct Lay { vec3 c; float h; vec2 n; float r; float ao; };
 Lay smp(vec2 uv, float i) { vec4 a = texture(tex_a, vec3(uv, i)); vec4 b = texture(tex_n, vec3(uv, i)); return Lay(a.rgb, a.a, b.rg * 2.0 - 1.0, b.b, b.a); }
+void lay_add(inout Lay a, Lay b, float w) { a.c += b.c * w; a.h += b.h * w; a.r += b.r * w; a.ao += b.ao * w; }
+// Felsfläche ohne sichtbare Wiederholung: zwei verschieden gedrehte Ausschnitte wechseln sich nach Rauschen und Höhe ab
+Lay face(vec2 p, float layer, float far) {
+	vec4 w = textureLod(omg_noise, p * 0.0047 + 0.31, 4.5); p += (w.rg - 0.5) * 11.0; Lay a = smp(p * vec2(0.054, -0.054), layer); Lay b = smp(p.yx * vec2(0.036, 0.047) + 0.37, layer); b.n = b.n.yx * vec2(1.0, -1.0);
+	float k = smoothstep(0.60, 0.74, w.b + (b.h - a.h) * 0.35); a.c = mix(a.c, b.c, k); a.h = mix(a.h, b.h, k); a.n = mix(a.n, b.n, k); a.r = mix(a.r, b.r, k); a.ao = mix(a.ao, b.ao, k);
+	if (far > 0.0) { Lay q = smp(p * vec2(0.013, -0.0125) + 0.11, layer); a.c = mix(a.c, q.c, far); a.h = mix(a.h, q.h, far); a.n = mix(a.n, q.n, far); a.ao = mix(a.ao, q.ao, far); }
+	return a;
+}
 void add(inout vec4 c, inout vec4 n, inout float r, Lay l, float w) { float k = w * (l.h * 0.8 + 0.25); k *= k; c += vec4(l.c * mix(0.55, 1.0, l.ao), 1.0) * k; n += vec4(l.n, l.ao, 1.0) * k; r += l.r * k; }
 void fragment() {
 	vec2 u = map_uv(wp.xz); float dist = length(VERTEX); float e = mix(1.5, 3.0, smoothstep(250.0, 900.0, dist)), eu = e / (omg_map.y * omg_map.z);
 	float hl = textureLod(omg_height, u - vec2(eu, 0.0), 0.0).r, hr = textureLod(omg_height, u + vec2(eu, 0.0), 0.0).r, hd = textureLod(omg_height, u - vec2(0.0, eu), 0.0).r, hu = textureLod(omg_height, u + vec2(0.0, eu), 0.0).r;
 	vec3 N = normalize(vec3(hl - hr, 2.0 * e, hd - hu)); vec2 sp = spread(wp.xz);
 	vec4 s = texture(omg_splat, u), cv = texture(omg_cover, u); vec4 nz = texture(omg_noise, wp.xz * 0.021), nf = texture(omg_noise, wp.xz * 0.13); float slope = 1.0 - N.y;
-	float w_rock = smoothstep(0.18, 0.31, slope + (nz.g - 0.5) * 0.12 + (nf.r - 0.5) * 0.05);
+	// Wölbung über 14 m: Mulden und Wandfüße sammeln Schutt, Erde und Moos, Kanten liegen blank
+	float ru = 7.0 / (omg_map.y * omg_map.z), damp = damp_at(wp.xz); vec4 ring = vec4(textureLod(omg_height, u + vec2(ru, ru), 0.0).r, textureLod(omg_height, u + vec2(-ru, ru), 0.0).r, textureLod(omg_height, u + vec2(ru, -ru), 0.0).r, textureLod(omg_height, u - vec2(ru, ru), 0.0).r);
+	float bowl = dot(ring, vec4(0.25)) - height_at(wp.xz);
+	float w_rock = smoothstep(0.17, 0.27, slope + (nz.g - 0.5) * 0.14 + (nf.r - 0.5) * 0.10 - clamp(bowl, -1.5, 1.5) * 0.035);
+	float w_scree = clamp(smoothstep(0.35, 1.7, bowl + (nf.g - 0.5) * 1.6) * smoothstep(0.03, 0.12, slope) + smoothstep(0.10, 0.17, slope + (nf.b - 0.5) * 0.10) * smoothstep(0.34, 0.22, slope) * smoothstep(0.42, 0.62, nz.r) * 0.9, 0.0, 1.0) * smoothstep(0.42, 0.30, slope);
+	float w_grav = smoothstep(0.52, 0.80, damp + (nf.r - 0.5) * 0.55 + (nz.b - 0.5) * 0.3) * smoothstep(0.30, 0.18, slope);
 	float w_snow = smoothstep(omg_map.w - 10.0, omg_map.w + 8.0, wp.y + nz.r * 18.0) * smoothstep(0.42, 0.22, slope) * (1.0 - sp.y * 0.8); w_rock = max(w_rock, smoothstep(76.0, 100.0, wp.y + nz.g * 18.0) * 0.92);
 	float w_sand = max(s.b, smoothstep(0.5, -0.6, wp.y)); float w_road = s.g * smoothstep(0.2, 0.55, s.g + nf.r * 0.5 - 0.1); float w_for = s.r * smoothstep(0.1, 0.6, s.r + nf.g * 0.5 - 0.2);
 	float w_ash = max(s.a, sp.y * 0.55 * smoothstep(0.35, 0.7, nz.b)) * smoothstep(0.15, 0.6, s.a + nf.g * 0.4 + sp.y * 0.3); w_road = max(w_road, cv.b * 0.9);
 	float w_grass = 1.0 - w_for * 0.92; w_sand *= 1.0 - w_rock; w_grass *= 1.0 - clamp(w_sand * 1.2, 0.0, 1.0); w_for *= 1.0 - w_sand; w_grass *= 1.0 - w_road; w_for *= 1.0 - w_road; w_road *= 1.0 - w_sand * 0.6;
 	float soft = (1.0 - w_rock) * (1.0 - w_ash); w_grass *= soft; w_for *= soft; w_road *= soft; float ns = 1.0 - w_snow; w_grass *= ns; w_for *= ns; w_road *= ns; w_rock *= mix(1.0, 0.30, w_snow); w_ash *= (1.0 - w_rock) * ns;
-	float w_moss = (smoothstep(0.52, 0.75, nz.b) * w_for * 0.9 + w_rock * smoothstep(0.34, 0.18, slope) * 0.8 * ns * step(wp.y, 80.0)) * (1.0 - sp.y);
+	w_scree *= ns * (1.0 - w_road) * (1.0 - w_sand * 0.7); w_rock *= 1.0 - w_scree * 0.85; w_grav = max(w_grav * ns, w_sand * smoothstep(0.55, 0.72, nz.b + nf.g * 0.2) * smoothstep(3.0, 1.0, wp.y) * 0.9) * (1.0 - w_road * 0.7);
+	float bare = (1.0 - w_scree * 0.92) * (1.0 - w_grav); w_grass *= bare; w_for *= bare; w_sand *= 1.0 - w_grav; w_scree *= 1.0 - w_grav;
+	float w_moss = (smoothstep(0.52, 0.75, nz.b) * w_for * 0.9 + smoothstep(0.50, 0.72, nz.b * 0.6 + nf.g * 0.4 + damp * 0.25) * (w_scree * 0.40 + w_rock * 0.6 * smoothstep(0.42, 0.24, slope)) * ns * step(wp.y, 80.0) + smoothstep(0.18, 0.42, damp) * smoothstep(0.75, 0.5, damp) * smoothstep(0.42, 0.62, nz.b) * 0.8) * (1.0 - sp.y);
 	vec4 c = vec4(0.0001), n = vec4(0.0001); float r = 0.0; vec3 tint = meadow(wp.xz, cv, sp); mat2 rot = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
 	if (w_grass > 0.01) { Lay a = smp(wp.xz * 0.27, 0.0); Lay b = smp(rot * wp.xz * 0.071, 0.0); a.c = mix(a.c, b.c, 0.4); a.c = tint * (dot(a.c, vec3(0.5, 1.1, 0.3)) * 3.1 + 0.12); a.n = a.n * 0.7 + b.n * 0.4; add(c, n, r, a, w_grass); }
 	if (w_for > 0.01) { Lay a = smp(wp.xz * 0.23, 1.0); a.c *= mix(vec3(0.72, 0.74, 0.6), vec3(1.15, 1.0, 0.8), cv.g); a.c = mix(a.c, tint * 1.5 * (a.h + 0.4), 0.30); a.c = mix(a.c, vec3(0.13, 0.075, 0.055) * (0.5 + a.h), sp.y * 0.8); add(c, n, r, a, w_for); }
@@ -38,17 +53,28 @@ void fragment() {
 	if (w_sand > 0.01) { Lay a = smp(wp.xz * 0.21, 3.0); float wt = smoothstep(0.8, 0.1, wp.y); a.c *= mix(1.0, 0.62, wt); a.r = mix(a.r, 0.35, wt); a.c = mix(a.c, a.c * vec3(0.42, 0.34, 0.34), sp.y); add(c, n, r, a, w_sand); }
 	if (w_ash > 0.01) { Lay a = smp(wp.xz * 0.19, 4.0); Lay b = smp(rot * wp.xz * 0.06, 2.0); a.c = mix(vec3(0.050, 0.044, 0.044), vec3(0.13, 0.105, 0.095), a.h * nz.r) * (0.6 + b.h); add(c, n, r, a, w_ash * 1.1); }
 	if (w_moss > 0.01) { Lay a = smp(wp.xz * 0.35, 7.0); a.c = mix(a.c, tint * 1.6 * (a.h + 0.5), 0.5); add(c, n, r, a, w_moss); }
+	if (w_scree > 0.01) { Lay a = smp(wp.xz * 0.17, 8.0); Lay b = smp(rot * wp.xz * 0.053 + 0.21, 8.0); float fs = smoothstep(18.0, 120.0, dist); a.c = mix(a.c, b.c, fs * 0.7); a.n = mix(a.n, b.n, fs * 0.7); a.h = mix(a.h, b.h, fs * 0.7); a.c *= mix(vec3(0.80, 0.78, 0.78), vec3(1.10, 1.03, 0.92), nz.r); a.c = mix(a.c, tint * 1.4 * (a.h + 0.4), smoothstep(0.42, 0.18, a.h) * 0.45 * (1.0 - sp.y)); a.c = mix(a.c, a.c * vec3(0.36, 0.29, 0.29), max(s.a, sp.y * 0.75)); add(c, n, r, a, w_scree * 1.1); }
+	if (w_grav > 0.01) { Lay a = smp(wp.xz * 0.24, 9.0); a.c *= 0.62 + 0.30 * nz.g; a.c = mix(a.c, a.c * vec3(0.42, 0.34, 0.34), sp.y); add(c, n, r, a, w_grav * 1.2); }
 	if (w_snow > 0.01) { Lay a = smp(wp.xz * 0.12, 6.0); add(c, n, r, a, w_snow * 1.4); }
-	vec3 nw = vec3(0.0); float rh = 0.5;
+	vec3 nw = vec3(0.0); float rh = 0.5, run = 0.0;
 	if (w_rock > 0.01) {
-		vec3 b = pow(abs(N), vec3(6.0)); b /= b.x + b.y + b.z; float sc = 0.075; Lay x = smp(wp.zy * vec2(1.0, -1.0) * sc, 5.0), y = smp(wp.xz * sc * 1.2, 4.0), z = smp(wp.xy * vec2(1.0, -1.0) * sc, 5.0);
-		float fr = mix(0.4, 0.85, smoothstep(30.0, 220.0, dist)); vec2 warp = (nz.rg - 0.5) * 0.35; Lay x2 = smp(wp.zy * vec2(0.8, -1.0) * sc * 0.23 + warp, 5.0), z2 = smp(wp.xy * vec2(0.8, -1.0) * sc * 0.23 + warp, 5.0); x.c = mix(x.c, x2.c, fr); z.c = mix(z.c, z2.c, fr); x.ao = mix(x.ao, x2.ao, fr); z.ao = mix(z.ao, z2.ao, fr); x.n = mix(x.n, x2.n, fr); z.n = mix(z.n, z2.n, fr);
-		Lay a; a.c = x.c * b.x + y.c * b.y + z.c * b.z; a.h = x.h * b.x + y.h * b.y + z.h * b.z; a.r = x.r * b.x + y.r * b.y + z.r * b.z; a.ao = x.ao * b.x + y.ao * b.y + z.ao * b.z; a.n = y.n * b.y; nw = (vec3(0.0, x.n.y, x.n.x) * b.x + vec3(z.n.x, z.n.y, 0.0) * b.z) * w_rock; rh = a.h;
-		a.c = mix(vec3(0.27, 0.25, 0.225), a.c, 0.68); a.ao = mix(a.ao, 1.0, 0.45); a.c *= mix(vec3(0.86, 0.87, 0.90), vec3(1.16, 1.04, 0.90), nz.r) * (0.88 + 0.24 * texture(omg_noise, vec2(wp.x + wp.z, wp.y * 5.0) * 0.006).g); a.c = mix(a.c, a.c * vec3(0.36, 0.29, 0.29), max(s.a, sp.y * 0.75)); add(c, n, r, a, w_rock * 1.1);
+		vec2 flat_uv = N.y > 0.62 + (nf.r - 0.5) * 0.2 ? wp.xz : abs(N.x) > abs(N.z) ? wp.zy : wp.xy; vec3 b = pow(abs(N) * vec3(1.0, 1.28, 1.0), vec3(7.0)); b /= b.x + b.y + b.z; float fr = 0.80 * smoothstep(70.0, 320.0, dist); Lay a = Lay(vec3(0.0), 0.0, vec2(0.0), 0.0, 0.0);
+		if (b.x > 0.03) { Lay q = face(wp.zy, 5.0, fr); lay_add(a, q, b.x); nw += vec3(0.0, q.n.y, q.n.x) * b.x; }
+		if (b.z > 0.03) { Lay q = face(wp.xy, 5.0, fr); lay_add(a, q, b.z); nw += vec3(q.n.x, q.n.y, 0.0) * b.z; }
+		if (b.y > 0.03) { Lay q = face(wp.xz, 4.0, fr); lay_add(a, q, b.y); a.n = q.n * b.y; }
+		float sum = a.r > 0.0 ? 1.0 / max((b.x > 0.03 ? b.x : 0.0) + (b.y > 0.03 ? b.y : 0.0) + (b.z > 0.03 ? b.z : 0.0), 0.01) : 1.0; a.c *= sum; a.h *= sum; a.r *= sum; a.ao *= sum; nw *= w_rock;
+		// Nahkorn: kleine Risse und Körnung, damit der Fels auch aus zwei Metern hält
+		float close = smoothstep(34.0, 8.0, dist); if (close > 0.0) { Lay q = smp(flat_uv * 0.47, 4.0); a.c *= mix(vec3(1.0), q.c * 2.9, close * 0.6); a.n += q.n * close * 0.5; a.ao *= mix(1.0, q.ao, close * 0.7); }
+		rh = a.h; a.c = mix(vec3(0.27, 0.25, 0.225), a.c, 0.90); a.c *= mix(vec3(0.86, 0.87, 0.90), vec3(1.16, 1.04, 0.90), nz.r) * (0.88 + 0.24 * texture(omg_noise, vec2(wp.x + wp.z, wp.y * 5.0) * 0.006).g); a.c = mix(a.c, a.c * vec3(0.36, 0.29, 0.29), max(s.a, sp.y * 0.75));
+		// Moos in Fugen und auf Simsen, dunkle Wasserläufer an steilen Wänden
+		float grow = smoothstep(0.55, 0.74, nz.b * 0.42 + nf.b * 0.20 + N.y * 0.22 + (1.0 - a.h) * 0.30 + damp * 0.30 + clamp(bowl, 0.0, 2.0) * 0.05) * (1.0 - sp.y) * smoothstep(105.0, 70.0, wp.y);
+		if (grow > 0.01) { Lay q = smp(flat_uv * 0.33, 7.0); q.c = mix(q.c, tint * 1.5 * (q.h + 0.4), 0.30) * mix(0.45, 0.88, nf.r); a.c = mix(a.c, q.c, grow * 0.92); a.r = mix(a.r, 0.96, grow); a.ao *= mix(1.0, q.ao, grow); a.n += q.n * grow * 0.4; }
+		run = smoothstep(0.52, 0.74, texture(omg_noise, vec2(wp.x + wp.z * 0.9, wp.y * 0.05) * 0.035).g * 0.75 + nf.b * 0.25 + damp * 0.45) * smoothstep(0.75, 0.55, N.y) * w_rock * (1.0 - w_snow);
+		add(c, n, r, a, w_rock * 1.1);
 	}
 	c.rgb /= c.a; n.rgb /= n.a; r /= c.a; float fade = mix(1.0, 0.45, smoothstep(40.0, 260.0, dist));
-	N = normalize(N + vec3(n.x, 0.0, n.y) * 0.75 * fade + nw * 0.8 * fade); float wet = max(smoothstep(1.1, -0.2, wp.y) * (1.0 - w_snow), omg_center.w * 0.75);
-	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.30, wet * 0.6), 0.2, 1.0); AO = n.z; AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
+	N = normalize(N + vec3(n.x, 0.0, n.y) * 0.75 * fade + nw * 0.8 * fade); float wet = max(max(smoothstep(1.1, -0.2, wp.y) * (1.0 - w_snow), smoothstep(0.35, 0.85, damp + (nf.g - 0.5) * 0.35) * 0.9), max(run * 0.85, omg_center.w * 0.75)) * (1.0 - w_snow * 0.5);
+	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.26, wet * 0.7), 0.2, 1.0); AO = n.z * (1.0 - 0.30 * smoothstep(0.3, 2.5, bowl)); AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
 	// Glutrisse in Asche und Fels, sobald das Höllische überwiegt
 	float cr = abs(texture(omg_noise, wp.xz * 0.034 + nf.rg * 0.03).r - 0.5) + abs(texture(omg_noise, wp.xz * 0.011).b - 0.5) * 0.35; float hot = (w_ash + w_rock * 0.35) * max(sp.y, s.a * 0.18); EMISSION = vec3(1.0, 0.20, 0.03) * smoothstep(0.050, 0.0, cr) * hot * (1.6 + sin(TIME * 0.8 + nz.r * 20.0)) * 1.3;
 	if (wp.y < 0.0) { float q = pow(1.0 - abs(texture(waves, wp.xz * 0.11 + TIME * 0.03).b - texture(waves, wp.zx * 0.13 - TIME * 0.035).b), 12.0); ALBEDO *= 1.0 + q * 1.2 * smoothstep(-9.0, -0.4, wp.y) * (1.0 - omg_night); }

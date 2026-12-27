@@ -58,9 +58,10 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | terrain | `height`, `normal`, `water`, `place(ort)`, `sculpt`, `flatten`, `paint` |
 | flora | `around(ort, radius, eigenschaft)`, `plant`, `uproot`, `ignite`, `bless` |
 | things | `make(art, daten, lage, schwung)`, Signale `hit`, `settled`, `splash` |
-| structures | `raise(art, ort, drehung)`, `strike`, `tear`, `ignite`, `restyle`, `whole` |
+| structures | `raise(art, ort, drehung)`, `strike`, `tear`, `ignite`, `restyle`, `whole`; Zierrat ohne Spielwirkung in `trim.gd` |
 | settlement | `person(id)`, `lift`, `put`, `give`, `deed(tat, ort, …)`, `people` (nativ) |
-| life | `create`, `breed`, `praise`, `explain(id)` |
+| life | `create`, `breed`, `praise`, `explain(id)`, `refit(kreatur)` nach einer Altersänderung |
+| camera | `jump`, `fly`, `solids`: Körper, in die die Kamera nie eintaucht, als `Callable() -> [[Ort, Radius], …]` |
 | miracles | `cast(art, ort)`, `power`; neue Wunder in `miracles.json` und `_strike` |
 | alignment | `judge(tat)`, `lean()` |
 | advisors | `remark(thema)`; Zeilen in `lines.json`, Texte `advisors.say.<thema>.<n>` |
@@ -69,7 +70,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 
 ## Entwicklerwerkzeuge
 
-Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Genomeditor, Gesinnung, Beratereditor. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
+Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
 ## Eigener Server
 

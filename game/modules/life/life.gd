@@ -51,6 +51,12 @@ func start() -> void:
 	# Taten des Gottes, die Kreaturen in der Nähe abschauen
 	if Omg.mod("settlement") != null:
 		Omg.events.on("gift", func(e: Dictionary) -> void: _show(e.pos, "bring_wood" if e.what == "wood" else "help_field"))
+	if Omg.mod("camera") != null:
+		Omg.mod("camera").solids.append(func() -> Array:
+			var out: Array = []
+			for c: OmgCreature in list.values():
+				out.append_array(c.bulk())
+			return out)
 	if Omg.mod("touch") != null:
 		Omg.events.on("hand_throw", func(e: Dictionary) -> void: _show(e.pos, "scare" if e.type == "person" else "play"))
 
@@ -117,6 +123,9 @@ func _enter(c: OmgCreature) -> void:
 	s.shape = c.shape
 	s.rotation.x = PI / 2
 	c.shell.add_child(s)
+	var top := CollisionShape3D.new()
+	top.shape = SphereShape3D.new()
+	c.shell.add_child(top)
 	_root.add_child(c.shell)
 	_fit(c)
 	if not Omg.is_headless():
@@ -129,11 +138,19 @@ func _enter(c: OmgCreature) -> void:
 		c.node.plant_feet()
 
 
+## Hülle sofort an das Alter anpassen, z. B. nach einem Eingriff im Werkzeugfenster.
+func refit(c: OmgCreature) -> void:
+	_fit(c)
+
+
 func _fit(c: OmgCreature) -> void:
 	c.made = c.size()
-	c.shape.radius = 0.62 * c.made
-	c.shape.height = 3.4 * c.made
-	(c.shell.get_child(0) as CollisionShape3D).position = Vector3(0, 1.5, -0.35) * c.made
+	c.shape.radius = 0.76 * c.made
+	c.shape.height = 3.1 * c.made
+	(c.shell.get_child(0) as CollisionShape3D).position = Vector3(0, 1.42, 0.12) * c.made
+	var top := c.shell.get_child(1) as CollisionShape3D
+	(top.shape as SphereShape3D).radius = OmgCreature.BULK[2][1] * c.made
+	top.position = OmgCreature.BULK[2][0] * c.made
 
 
 ## Nachwuchs aus zwei Eltern. Verwandtschaft senkt die Vielfalt und damit die Gesundheit.
@@ -393,6 +410,7 @@ func _step(c: OmgCreature, dt: float) -> void:
 	c.yaw_was = c.yaw
 	c.age += dt / DAY
 	var size := c.size()
+	var gait := c.gait()
 	if size > c.made * 1.04:
 		_fit(c)
 	var asleep := c.phase == "do" and c.act == "sleep"
@@ -403,17 +421,17 @@ func _step(c: OmgCreature, dt: float) -> void:
 	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
 	match c.phase:
 		"think":
-			c.speed = move_toward(c.speed, 0.0, dt * 6.0 * size)
+			c.speed = move_toward(c.speed, 0.0, dt * 6.0 * gait)
 			c.pause -= dt
 			if c.pause <= 0.0:
 				_begin(c, c.mind.decide(_options(c)))
 		"go", "carry":
 			if c.attend > 0.0:
-				c.speed = move_toward(c.speed, 0.0, dt * 9.0 * size)
+				c.speed = move_toward(c.speed, 0.0, dt * 9.0 * gait)
 			else:
 				_walk(c, dt, size)
 		"do":
-			c.speed = move_toward(c.speed, 0.0, dt * 8.0 * size)
+			c.speed = move_toward(c.speed, 0.0, dt * 8.0 * gait)
 			c.left -= dt
 			if asleep:
 				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / 45.0, 0.0)
@@ -481,32 +499,23 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		return
 	var dir := to / d
 	var ahead := c.pos + dir * 3.0 * size
-	if _build != null:
-		for id in _build.near(c.pos, 2.5 * size):
-			var b: Object = _build.list[id]
-			if id == c.goal.ref and c.goal.kind == "house" or b.kind == "bridge" or b.top < 1.0:
-				continue
-			var off: Vector3 = c.pos - b.at.origin
-			off.y = 0
-			var room: float = b.radius * 0.8 + 1.1 * size
-			var near := clampf((room + 2.0 * size - off.length()) / (2.0 * size), 0.0, 1.0)
-			var side := off.normalized().cross(Vector3.UP)
-			dir += (off.normalized() * 0.9 + side * signf(side.dot(dir) + 0.01) * 1.1) * near * 1.6
+	dir = _steer(c, dir, d, size)
 	if _ground.water(ahead.x, ahead.z) - _ground.height(ahead.x, ahead.z) > 1.3 * size:
 		dir = dir.rotated(Vector3.UP, 1.3)
 	dir = dir.normalized()
 	var want := atan2(-dir.x, -dir.z)
 	var turn := wrapf(want - c.yaw, -PI, PI)
-	c.yaw = wrapf(c.yaw + clampf(turn, -2.2 * dt, 2.2 * dt), -PI, PI)
-	var pace := 1.7 * size
+	var gait := c.gait()
+	c.yaw = wrapf(c.yaw + clampf(turn, -2.2 * dt / gait, 2.2 * dt / gait), -PI, PI)
+	var pace := 1.7 * gait
 	if c.act == "flee":
-		pace = 8.0 * size
+		pace = 8.0 * gait
 	elif c.act == "come":
-		pace = 6.5 * size
-	elif d > 26.0 * size:
-		pace = 3.6 * size
+		pace = 6.5 * gait
+	elif d > 26.0 * gait:
+		pace = 3.6 * gait
 	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4)
-	c.speed = move_toward(c.speed, pace, dt * 4.5 * size)
+	c.speed = move_toward(c.speed, pace, dt * 4.5 * gait)
 	c.pos += Vector3(-sin(c.yaw), 0, -cos(c.yaw)) * c.speed * dt
 	if d < c.best - 0.5:
 		c.best = d
@@ -516,6 +525,41 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		if c.stuck > 9.0:
 			c.mind.feel("stress", 0.05)
 			_end(c)
+
+
+## Wählt unter gefächerten Richtungen die günstigste: nah am Ziel, mit Platz für den ganzen Körper.
+## Häuser zählen voll, Bäume nur für große Tiere und als bloße Unbequemlichkeit.
+func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
+	var reach := minf(3.2 * size + 2.0, d)
+	var here := Vector2(c.pos.x, c.pos.z)
+	var walls: Array = []
+	if _build != null:
+		for id in _build.near(c.pos, reach + size):
+			var b: Object = _build.list[id]
+			if not (id == c.goal.ref and c.goal.kind == "house" or b.kind == "bridge" or b.top < 1.0):
+				walls.append([Vector2(b.at.origin.x, b.at.origin.z) - here, b.radius * 0.8 + 0.85 * size, 1.0])
+	if _flora != null and size > 1.4:
+		for id in _flora.around(c.pos, reach, "wood"):
+			if _flora.props(id).has("solid") and not (c.goal.kind == "tree" and id == c.goal.ref):
+				walls.append([Vector2(_flora.pos[id].x, _flora.pos[id].z) - here, 0.6 * size, 0.12])
+	if walls.is_empty():
+		return want
+	var best := want
+	var low := 1e9
+	for k in 15:
+		var a := ceili(k * 0.5) * 0.23 * (1.0 if k % 2 else -1.0)
+		var v := want.rotated(Vector3.UP, a)
+		var line := Vector2(v.x, v.z)
+		var cost := absf(a) * 0.30 + absf(wrapf(atan2(-v.x, -v.z) - c.yaw, -PI, PI)) * 0.10
+		for w in walls:
+			var along := clampf(line.dot(w[0]), 0.0, reach)
+			var gap: float = (w[0] - line * along).length() - w[1]
+			if gap < 0.0:
+				cost += w[2] * (0.6 - gap / w[1] * 1.6) * (1.25 - along / reach)
+		if cost < low:
+			low = cost
+			best = v
+	return best
 
 
 func _effect(c: OmgCreature, size: float) -> void:
@@ -536,13 +580,13 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"court":
 			_court(c)
 		"eat_field", "eat_store":
-			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * size)
+			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * c.heft())
 		"help_field":
-			_town.people.add_stock(_town.town_at(c.pos).id, 0, 10.0 * size)
+			_town.people.add_stock(_town.town_at(c.pos).id, 0, 10.0 * c.heft())
 		"eat_person":
 			ok = _town.people.impact(at.x, at.z, 1.2, 9.0).size() > 0
 		"smash":
-			_build.strike(at + Vector3.UP * 1.5 + (c.pos - at).normalized() * 2.0, 9.0 * size * size, 1.6 + size * 0.5)
+			_build.strike(at + Vector3.UP * 1.5 + (c.pos - at).normalized() * 2.0, 9.0 * c.heft() * c.heft(), 1.6 + size * 0.5)
 		"play":
 			var t: OmgThing = _things.by_id(c.goal.ref)
 			if t != null:

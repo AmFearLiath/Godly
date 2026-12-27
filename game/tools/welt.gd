@@ -1,5 +1,6 @@
 extends Node3D
 ## Fotografiert die laufende Welt. Aufruf: sh tools/bild.sh welt <name> an=village d=90 yaw=0.4 tilt=0.3 hour=10 look=divine
+## ding=oak:1.0 zeigt einen losen Baum in der Luft und daneben die Stelle, an der er stand.
 ## Mehrere Bilder: an=village,temple d=90,40 ... Mit `mess=1` wird zusätzlich die Bildzeit gemessen.
 
 
@@ -56,6 +57,12 @@ func _ready() -> void:
 			Omg.mod("things").make("fireball", {"radius": 7.0}, Transform3D(Basis.IDENTITY, at + Vector3(0, 14, 0)), Vector3.DOWN * 22.0)
 		elif wonder != "" and wonder != "-":
 			Omg.mod("miracles").cast(wonder, at, true)
+		if a.has("ding"):
+			# ding=oak:1.0 hält ein loses Gewächs reglos in die Luft
+			var what := _pick(a, "ding", i, "oak:1.0").split(":")
+			var held := Omg.mod("things").make("plant", {"kind": what[0], "size": float(what[1]), "burn": 0.0}, Transform3D(Basis(Vector3(1, 0, 0.4).normalized(), 0.22), at)) as OmgThing
+			held.freeze = true
+			Omg.mod("things").remove(Omg.mod("flora").uproot(Omg.mod("flora").plant(what[0], Omg.mod("terrain").on(at.x + 4.5, at.z + 1.5), float(what[1]))))
 		if a.has("wurf"):
 			_throw(at, float(_pick(a, "yaw", i, "0.4")))
 			await get_tree().create_timer(float(_pick(a, "wurf", i, "1"))).timeout

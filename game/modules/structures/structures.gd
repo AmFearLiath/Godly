@@ -30,6 +30,8 @@ class Piece:
 	var base := false                   ## steht auf dem Boden
 	var burn := 0.0
 	var glow := 0.0
+	var corner := false                 ## Wand endet an einer Hausecke
+	var trim: Array = []                ## Zierrat: [Griff, Pflanze?], nur Bild
 
 
 class Building:
@@ -54,6 +56,8 @@ var info: Dictionary = {}
 var list: Dictionary = {}
 var root: Node3D
 var draw: OmgInstances
+const TRIM_FAR := [130.0, 180.0, 230.0, 260.0]    ## Sichtweite des Zierrats je Grafikstufe
+var trim: OmgInstances                  ## Sockel, Banner, Efeu und Vorräte (trim.gd)
 var _next := 1
 var _ground: OmgModule
 var _things: OmgModule
@@ -72,6 +76,7 @@ var _rng := OmgRng.new()
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string(KINDS_FILE))
 	Omg.events.define("building_done", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and trim != null: trim.reach(TRIM_FAR[int(v)]))
 	Omg.events.define("ruin", {"pos": TYPE_VECTOR3, "count": TYPE_INT})
 	Omg.events.define("building_hit", {"id": TYPE_INT, "pos": TYPE_VECTOR3, "energy": TYPE_FLOAT})
 
@@ -86,6 +91,11 @@ func world_begin(params: Dictionary) -> void:
 	if not Omg.is_headless():
 		draw = OmgInstances.new(mesh)
 		root.add_child(draw)
+		trim = OmgInstances.new(func(type: String) -> Mesh: return OmgTrim.mesh(type) if type.begins_with("trim_") else mesh(type))
+		trim.block = 96.0
+		trim.far = TRIM_FAR[int(Omg.config.get_value("graphics/quality", 2))]
+		trim.shadow = false
+		root.add_child(trim)
 	_things.makers.piece = _loose
 	if not _things.hit.is_connected(_on_hit):
 		_things.hit.connect(_on_hit)
@@ -100,6 +110,7 @@ func world_end() -> void:
 	_falls.clear()
 	_shaky.clear()
 	draw = null
+	trim = null
 	if root != null:
 		root.queue_free()
 		root = null
@@ -183,6 +194,8 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 		b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
 		b.top = maxf(b.top, p.p.y + 2.5)
 	_link(b, kind + str(b.seed_) + str(parts.size()))
+	if draw != null:
+		_corners(b)
 	b.body = PhysicsServer3D.body_create()
 	PhysicsServer3D.body_set_mode(b.body, PhysicsServer3D.BODY_MODE_STATIC)
 	PhysicsServer3D.body_set_collision_layer(b.body, 16)
@@ -209,6 +222,7 @@ func remove(id: int) -> void:
 	for p in b.pieces:
 		if p.draw:
 			draw.remove(p.draw)
+			_strip(p)
 	_bodies.erase(b.body.get_id())
 	PhysicsServer3D.free_rid(b.body)
 	list.erase(id)
@@ -254,6 +268,8 @@ func _set_piece(b: Building, i: int, glow := 0.0) -> void:
 	PhysicsServer3D.body_set_shape_disabled(b.body, i, false)
 	if draw != null and p.draw == 0:
 		p.draw = draw.add(p.type, p.xf, Color(p.burn, p.glow, fposmod(i * 0.618, 1.0), 0))
+		for t in OmgTrim.of(p.type, (b.at.affine_inverse() * p.xf.origin).y, p.corner, b.town >= 0, b.seed_ * 977 + i):
+			p.trim.append([trim.add(t[0], p.xf * t[1], _state(p, i, OmgTrim.leafy(t[0]))), OmgTrim.leafy(t[0])])
 
 
 func _unset(b: Building, i: int) -> void:
@@ -263,12 +279,38 @@ func _unset(b: Building, i: int) -> void:
 	if p.draw:
 		draw.remove(p.draw)
 		p.draw = 0
+		_strip(p)
+
+
+func _strip(p: Piece) -> void:
+	for t in p.trim:
+		trim.remove(t[0])
+	p.trim.clear()
+
+
+## Zusatzwerte je Instanz: Ruß, Bauleuchten, Zufall. Bei Pflanzen steht an zweiter Stelle die Welke.
+func _state(p: Piece, i: int, plant := false) -> Color:
+	return Color(p.burn, 0.0 if plant else p.glow, fposmod(i * 0.618, 1.0), 0)
+
+
+## Merkt sich, welche Wandstücke rechts an einer Hausecke enden; dort sitzt später ein Eckquader.
+func _corners(b: Building) -> void:
+	var at: Dictionary = {}
+	var walls: Array[Piece] = []
+	for p in b.pieces:
+		if p.type.get_slice("_", 1) in ["wall", "window", "bigwin", "door"]:
+			walls.append(p)
+			at[Vector3i((p.xf.origin * 4.0).round())] = true
+	for p in walls:
+		p.corner = not at.has(Vector3i(((p.xf * Vector3(2, 0, 0)) * 4.0).round()))
 
 
 func _tint(b: Building, i: int) -> void:
 	var p := b.pieces[i]
 	if p.draw:
-		draw.set_data(p.draw, Color(p.burn, p.glow, fposmod(i * 0.618, 1.0), 0))
+		draw.set_data(p.draw, _state(p, i))
+		for t in p.trim:
+			trim.set_data(t[0], _state(p, i, t[1]))
 
 
 # ---------------------------------------------------------------- Abfragen
