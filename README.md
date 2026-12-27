@@ -1,8 +1,12 @@
-# GODLY — Arbeitstitel
+# OH MY GODS!
 
-> **Projektstatus:** Vorproduktion / Game Design. **Godly ist ausschließlich ein vorläufiger Repository- und Projektname.** Der endgültige Spielname wird später gemeinsam festgelegt.
+> **Offizieller Spieltitel:** Oh My Gods! · **Repository:** AmFearLiath/OhMyGods · **Projektstatus:** Vorproduktion / Game Design. **Godly** war der frühere Arbeitstitel.
 
 Ein eigenständiges, humorvolles, visuell herausragendes 3D-Götterspiel im Geist von **Black & White 2**, kombiniert mit tiefgreifender genetischer Lebenssimulation, Lernverhalten und Kreaturenzucht, inspiriert von **Creatures 2**.
+
+## Name & Identität
+
+**Oh My Gods!** ist der vom Projektgründer am 27. Dezember 2026 gewählte Spieltitel. Der Name steht für göttliche Freiheit, völlig unberechenbare Kreaturen und humorvolles Chaos in einer lebendigen Welt. Ein möglicher Claim: **„Unlimited power. Questionable decisions.“** (vorläufig und nicht beschlossen). Die Verfügbarkeit des Titels für kommerzielle Nutzung, Marken und Domains wurde noch nicht rechtlich geprüft.
 
 ## Vision
 
