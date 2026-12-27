@@ -64,6 +64,42 @@ func _ready() -> void:
 				Input.parse_input_event(k)
 				await get_tree().create_timer(0.2).timeout
 				continue
+			"quest":
+				# quest:<id> beginnt eine Aufgabe sofort
+				Omg.mod("quests").go = true
+				Omg.mod("quests")._begin(p[1])
+				await get_tree().create_timer(0.4).timeout
+				continue
+			"rival":
+				# rival:<ort> weckt Grollmar und schickt seine Hand dorthin
+				var f := Omg.mod("faith")
+				f.wake()
+				f.foe.pos = _find(p[1]) + Vector3.UP * 17.0
+				f.foe.plan = {"why": "woo", "kind": "food", "at": _find(p[1]), "wait": 60}
+				await get_tree().create_timer(0.6).timeout
+				continue
+			"raid":
+				# raid:<abstand> lässt die Angreifer kurz vor dem Haus erscheinen
+				var f := Omg.mod("faith")
+				var town := Omg.mod("settlement")
+				f.wake()
+				f._raid()
+				var h: Vector3 = Omg.mod("structures").list[f.foe.raid.house].at.origin
+				var n := 0
+				for id in town.people.ids():
+					var m: Dictionary = town.person(id)
+					if m.town == f.foe.raid.from and m.job == 8:
+						n += 1
+						town.people.release(id, h.x + float(p[1]) + n % 4 * 1.4, h.z + n / 4 * 1.4, 0.0, 0.0)
+				town.people.set_target(f.foe.raid.from, f.foe.raid.site)
+				await get_tree().create_timer(0.3).timeout
+				continue
+			"plans":
+				# plans:<bau> öffnet die Baureihe und nimmt einen Bau in die Hand
+				Omg.mod("hud").open_plans(true)
+				Omg.mod("plans").arm(p[1])
+				await get_tree().create_timer(0.3).timeout
+				continue
 			"look":
 				# look:<ziel>:<abstand>
 				Omg.mod("camera").fly(_find(p[1]), float(p[2]), 0.4, float(p[3]) if p.size() > 3 else 0.5, float(p[4]) if p.size() > 4 else -1.0)
@@ -509,6 +545,12 @@ func _boxes(frames: int) -> void:
 func _find(what: String) -> Vector3:
 	var town := Omg.mod("settlement")
 	# stollen0 = Steinbruch, lager0-1 = Holzstapel am Lager des Dorfs 0
+	if what.begins_with("dorf"):
+		return town.town(int(what.substr(4))).center
+	if what == "ueberfall":
+		return Omg.mod("structures").list[Omg.mod("faith").foe.raid.house].at.origin
+	if what.begins_with("ziel-"):
+		return Omg.mod("quests").mark(what.substr(5))
 	if what.begins_with("stollen"):
 		return town.town(int(what.substr(7))).quarry
 	if what.begins_with("lager"):

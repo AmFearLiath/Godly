@@ -28,7 +28,7 @@ func _ready() -> void:
 		Omg.config.set_value("graphics/quality", int(q))
 		Omg.config.set_value("graphics/grass", int(q))
 		await get_tree().create_timer(0.6).timeout
-		for o in str(a.get("orte", "village:85,village:28,forest:70,village:400")).split(","):
+		for o in str(a.get("orte", "village:85,village:28,nest:70,village:400")).split(","):
 			var p := o.split(":")
 			if p[0] == "storm":
 				Omg.mod("sky").set_weather("storm", true)
