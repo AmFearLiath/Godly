@@ -37,3 +37,16 @@ Nicht nur Hand und Tempel: sämtliche UI-Oberflächen (HUD, Menüs, Fenster, Ico
 
 ## Verbindlich: immer vollständig multilingual
 Alle Spieler- und Entwickleroberflächen, Adminbereiche, Editoren, Plugins, Dialoge, Untertitel, Tutorialtexte, Meldungen, Fehlertexte und dynamisch erzeugten Texte sind von der ersten Implementierung an lokalisierbar. Keine fest codierten sichtbaren Texte. Sprachdateien einfach übersetzbar; Fallbacks, Pluralformen, Parameter, Schriftunterstützung und automatisierte Vollständigkeitsprüfung. Neue Funktionen gelten ohne Lokalisierungsintegration nicht als fertig.
+
+## Verbindlicher Spielstart – Logo-Intro (27.12.2026)
+Beim Start des Spiels erscheint zunächst das vollständige Logo. Die beiden göttlichen Berater kommen angeflogen und streiten sich darüber, welche Hälfte des Logos schöner ist.
+
+Während der gute Berater seinen Heiligenschein poliert, versucht der böse Berater heimlich, die Blumen auf der linken Seite anzuzünden.
+
+Daraufhin erscheint die göttliche Hand und schnippt beide aus dem Bild.
+
+**OH MY GODS!**
+
+Anschließend geht das Logo nahtlos in eine wunderschöne, vollständig animierte Spielwelt über, in der sich das Hauptmenü befindet.
+
+Die Sequenz verbindet majestätische Präsentation mit absurdem Humor. Technische Ergänzungen: hochwertige Animation, Sound und lokalisierte Beraterdialoge; überspringbares Intro, reduzierte Bewegung als Accessibility-Option. Das Logo und die animierte Menüwelt sollen auf die Gesinnung reagieren können, ohne die festgelegte komische Handlung zu verändern.
