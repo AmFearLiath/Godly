@@ -30,20 +30,25 @@ void add(inout vec4 c, inout vec4 n, inout float r, Lay l, float w) { float k = 
 // Unregelmäßige Feldsteine mit gebrochenen Kanten, im Wegbett versenkt.
 // Die Wegmaske kommt aus der Welt, Ackerfurchen bleiben frei.
 void paving(inout Lay road, vec2 world, float strength, vec4 grain, float dist) {
-	vec2 p = world*vec2(1.82,2.65)+(grain.rg-.5)*.44;
+	vec3 chips = texture(omg_noise,world*.942).rgb;
+	vec2 p = world*vec2(2.07,2.82)+(grain.rg-.5)*.84+(chips.rg-.5)*.204;
+	// Jede Steinreihe hat eine andere Breite, die Kanten folgen dem ausgetretenen Bett.
+	p.x *= .90+.13*sin(floor(p.y)*.87);
 	p.x += floor(p.y)*.47 + sin(floor(p.y)*3.78)*.19;
 	vec2 id = floor(p);
 	vec2 local = fract(p)-.5;
 	vec3 key = fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));
 	key += dot(key,key.yxz+33.33);
 	vec2 hash = fract((key.xx+key.yz)*key.zy);
-	vec2 side = abs(local)+hash*.036;
-	float edge = max(max(side.x,side.y),dot(side,vec2(.61)));
+	vec2 side = abs(local)+hash*.045+vec2(chips.b-.5)*.062;
+	float edge = max(max(side.x,side.y),dot(side,vec2(.568+hash.x*.124)));
 	float stone = (1.-smoothstep(.415,.535,edge))*strength;
-	float tone = (.58+.58*hash.x+.46*grain.g)*mix(.48,1.,1.-smoothstep(.32,.49,edge));
-	vec3 slab = mix(vec3(.21,.17,.145),vec3(.355,.30,.23),hash.y)*tone;
+	float tone = (.41+.51*hash.x+.44*grain.g+.43*chips.b)*mix(.48,1.,1.-smoothstep(.32,.49,edge));
+	vec3 slab = mix(vec3(.128,.109,.106),vec3(.344,.286,.232),hash.y)*tone;
+	slab *= mix(vec3(.93,.975,1.18),vec3(1.2,1.024,.82),grain.r);
+	slab *= .69+.43*road.ao;
 	float fade = smoothstep(24.,85.,dist);
-	road.c = mix(road.c*.78,slab,stone);
+	road.c = mix(road.c*.76,slab,stone*(.75+.25*chips.g));
 	road.c = mix(road.c,vec3(.215,.169,.131)*(.64+grain.b*.6),fade*strength);
 	road.n += local*stone*smoothstep(.22,.44,edge)*1.8*(1.-fade);
 	road.r = mix(road.r,.68,stone);

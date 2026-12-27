@@ -120,7 +120,8 @@ func world_end() -> void:
 func mesh(type: String) -> Mesh:
 	if not _meshes.has(type):
 		var path := "res://assets/models/%s.glb" % (("decor/" + type.trim_prefix("decor_")) if type.begins_with("decor_") else "build/" + type)
-		_meshes[type] = OmgMaterials.meshes(path).values()[0] if ResourceLoader.exists(path) else null
+		var base: Mesh = OmgMaterials.meshes(path).values()[0] if ResourceLoader.exists(path) else null
+		_meshes[type] = preload("res://modules/structures/joinery.gd").dress(type,base)
 	return _meshes[type]
 
 

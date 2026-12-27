@@ -3,6 +3,7 @@ extends RefCounted
 ## Zierrat und Gebrauchsspuren an Bauteilen: Feldsteinsockel, Eckquader, Stufen, Banner, Efeu, Blumenkästen, Vorräte.
 ## Reines Bild: hängt am Bauteil und verschwindet mit ihm; Bauplan, Spielstand und Netz kennen es nicht.
 
+const Joinery = preload("res://modules/structures/joinery.gd")
 static var _meshes: Dictionary = {}
 
 
@@ -12,15 +13,27 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var part := type.get_slice("_", 1)
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
+	if type=="decor_well":
+		out.append(["trim_spring",Transform3D.IDENTITY])
+	elif type=="decor_stall":
+		out.append(["trim_fair",Transform3D.IDENTITY])
 	if part == "beam" and home and style in ["marble", "stone"] and r.f() < 0.5:
 		out.append(["trim_flag", Transform3D(Basis.IDENTITY, Vector3(0, -0.02, 0))])
 	if home and style in ["timber","wood"]:
-		if part=="slope" and r.f()<.33:
-			out.append(["trim_dormer", Transform3D.IDENTITY])
+		if part=="slope" and absf(y-snappedf(y,3.))<.01:
+			out.append(["trim_eaves",Transform3D.IDENTITY])
+			if r.f()<.38:
+				out.append(["trim_dormer",Transform3D.IDENTITY])
+		if part=="gable":
+			out.append(["trim_verge",Transform3D.IDENTITY])
+		if part in ["window","bigwin"]:
+			out.append(["trim_casement_%d" % int(part=="bigwin"),Transform3D.IDENTITY])
+		if part=="door":
+			out.append(["trim_entrance",Transform3D.IDENTITY])
 		if part in ["wall","window","door"]:
 			out.append(["trim_frame", Transform3D.IDENTITY])
 		if (part=="wall" and corner and y<.1) or part=="door":
-			out.append(["trim_lamp", Transform3D(Basis.IDENTITY, Vector3(.84,0,0))])
+			out.append(["trim_lamp", Transform3D(Basis.IDENTITY, Vector3(.877,0,.184))])
 	if not part in ["wall", "window", "bigwin", "door"]:
 		return out
 	var low := y < 0.1
@@ -29,12 +42,12 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 		if corner:
 			out.append(["trim_corner_%d" % r.below(2), Transform3D(Basis.IDENTITY, Vector3(1, 0, 0))])
 	if home and low and style in ["timber","wood"]:
-		if part == "door":
+		if part == "door" and r.f()<.39:
 			out.append(["trim_canopy_%d" % r.below(3), Transform3D.IDENTITY])
 		elif part == "window" or (part == "wall" and not corner):
 			out.append(["trim_garden_%d" % r.below(3), Transform3D.IDENTITY])
 	var luck := r.f()
-	if part == "window" and style != "marble" and luck < 0.88:
+	if part in ["window","bigwin"] and style != "marble" and luck < 0.95:
 		out.append(["trim_box_%d" % r.below(3), Transform3D.IDENTITY])
 	elif part == "wall" and home:
 		if not low and luck < 0.37 or low and luck > 0.92:
@@ -58,10 +71,16 @@ static func mesh(name: String) -> Mesh:
 		var n := int(name.get_slice("_", 2)) if name.get_slice_count("_") > 2 else 0
 		var m: ArrayMesh
 		match name.get_slice("_", 1):
+			"spring": m = _spring()
+			"fair": m = _fair()
 			"plinth": m = _plinth(n, false)
 			"step": m = _plinth(7, true)
 			"corner": m = _corner(n)
 			"ivy": m = _ivy(n)
+			"casement": m = _casement(n==1)
+			"entrance": m = _entrance()
+			"eaves": m = _eaves()
+			"verge": m = _verge()
 			"dormer": m = _dormer()
 			"frame": m = _frame()
 			"lamp": m = _lamp()
@@ -88,7 +107,14 @@ static func _done(parts: Array) -> ArrayMesh:
 		p[0].index()
 		p[0].generate_tangents()
 		p[0].commit(m)
-		m.surface_set_material(m.get_surface_count() - 1, p[1] if p[1] is Material else OmgMaterials.named(p[1]))
+		var material: Material
+		match p[1]:
+			"beam": material = Joinery.finish(Joinery.Surface.BEAM)
+			"goldglass": material = Joinery.finish(Joinery.Surface.GLASS)
+			"ashlar","stone": material = Joinery.finish(Joinery.Surface.STONE)
+			"wood": material = Joinery.finish(Joinery.Surface.OAK)
+			_: material = p[1] if p[1] is Material else OmgMaterials.named(p[1])
+		m.surface_set_material(m.get_surface_count()-1,material)
 	return m
 
 
@@ -209,7 +235,7 @@ static func _ivy(n: int) -> ArrayMesh:
 		var at := Vector3(-0.35 + r.between(-wide, wide), lerpf(-0.05, 2.75, t) + r.between(-0.1, 0.1), 0.20 + r.between(0.0, 0.10))
 		var s := r.between(0.34, 0.52) * lerpf(1.1, 0.75, t)
 		var turn := Basis(Vector3.BACK, r.between(-0.9, 0.9)) * Basis(Vector3.UP, r.between(-0.35, 0.35)) * Basis(Vector3.RIGHT, r.between(-0.25, 0.10))
-		var v := r.between(0.34, 0.62)
+		var v := r.between(0.12, 0.35)
 		_card(st, at, turn.x * s * 0.8, turn.y * s, IVY, Color(v * 0.72, v, v * 0.42, lerpf(0.6, 1.0, t)))
 	return _done([[st, "leaf"]])
 
@@ -218,19 +244,28 @@ static func _ivy(n: int) -> ArrayMesh:
 static func _box(n: int) -> ArrayMesh:
 	var r := OmgRng.new(110 + n)
 	var wood := _tool()
-	_stone(wood, r, Vector3(-0.50, 0.74, 0.17), Vector3(0.50, 0.95, 0.42), Color(0.55, 0.38, 0.26), "-z,")
+	_stone(wood, r, Vector3(-0.63, 0.72, 0.19), Vector3(0.63, 0.95, 0.57), Color(0.55, 0.38, 0.26), "-z,")
 	var st := _tool()
 	for i in 9:
 		var x := lerpf(-0.42, 0.42, i / 8.0)
 		var turn := Basis(Vector3.UP, r.between(-0.8, 0.8)) * Basis(Vector3.RIGHT, r.between(-0.2, 0.7))
 		var v := r.between(0.45, 0.75)
-		_card(st, Vector3(x, 1.02 + r.between(-0.02, 0.05), 0.30), turn.x * 0.13, turn.y * 0.17, TUFT, Color(v * 0.6, v, v * 0.35, 0.9), 0.5)
-	var hue: Array = [[Color(1.0, 0.25, 0.28), Color(1.0, 0.86, 0.90)], [Color(1.0, 0.72, 0.20), Color(1.0, 0.95, 0.80)], [Color(0.62, 0.45, 1.0), Color(1.0, 0.62, 0.86)]][n]
-	for i in 11:
+		_card(st, Vector3(x, 1.02 + r.between(-0.02, 0.05), 0.30), turn.x * 0.28, turn.y * 0.31, TUFT, Color(v * 0.6, v, v * 0.35, 0.9), 0.5)
+	var hue: Array = [[Color(.79,.014,.047), Color(.65,.044,.23)], [Color(1.,.32,.015), Color(.99,.74,.19)], [Color(.24,.044,.86),Color(.88,.07,.45)]][n]
+	for i in 15:
 		var turn := Basis(Vector3.UP, r.between(-0.7, 0.7)) * Basis(Vector3.RIGHT, r.between(-1.0, 0.1))
-		var s := r.between(0.085, 0.123)
-		_card(st, Vector3(r.between(-0.46, 0.46), 1.08 + r.between(-0.06, 0.13), 0.36 + r.between(-0.03, 0.10)), turn.x * s, turn.y * s, BLOOM, hue[i % 2])
-	return _done([[wood, "wood"], [st, "leaf"]])
+		var s := r.between(0.115, 0.195)
+		_card(st, Vector3(r.between(-0.575, 0.575), 1.09 + r.between(-0.06, 0.13), 0.52 + r.between(-0.03, 0.10)), turn.x * s, turn.y * s, BLOOM, hue[i % 2])
+	for side: float in [-1.,1.]:
+		_beam(wood,Vector3(side*.43,.46,.17),Vector3(side*.43,.76,.53),.063,.068,Color(.39,.21,.115))
+		for j in 4:
+			var size := r.between(.156,.266)
+			var pos := Vector3(side*(.49+r.between(-.1,.14)),.965-.092*j,.602+j*.022)
+			var turn := Basis(Vector3.BACK,side*(.35*j-.42))
+			_card(st,pos,turn.x*size,turn.y*size,IVY,Color(.093,.228,.027))
+			if j%2==0:
+				_card(st,pos+Vector3.BACK*.056,turn.x*.12,turn.y*.113,BLOOM,hue[0])
+	return _done([[wood,"beam"],[st,"leaf"]])
 
 
 ## Tuch mit dem Zeichen des Gottes, an einer Stange vor der Wand oder frei am Balken.
@@ -336,7 +371,7 @@ static func _frame() -> ArrayMesh:
 	for side in [-1.,1.]:
 		_beam(st,Vector3(side*.96,1.94,.165),Vector3(side*.28,2.84,.165),.087,.072,oak)
 	_beam(st,Vector3(.945,0.,.122),Vector3(.945,2.88,.122),.094,.109,oak)
-	return _done([[st,"wood"]])
+	return _done([[st,"beam"]])
 
 
 ## Eine vorstehende Gaube samt Kehlbalken und beleuchtetem Sprossenfenster.
@@ -360,7 +395,7 @@ static func _dormer() -> ArrayMesh:
 	_beam(st,Vector3(-.29,1.38,.72),Vector3(.29,1.38,.72),.1,.288,oak)
 	_beam(st,Vector3(0,1.12,.96),Vector3(0,1.74,.96),.11,.095,oak)
 	_beam(st,Vector3(-.76,.26,1.),Vector3(.76,.26,1.),.092,.18,oak)
-	return _done([[st,"wood"],[glass,"pane"]])
+	return _done([[st,"beam"],[glass,"goldglass"]])
 
 
 static func _lamp() -> ArrayMesh:
@@ -376,3 +411,249 @@ static func _lamp() -> ArrayMesh:
 	for x in [-.14,.14]:
 		_beam(st,Vector3(x,1.67,.85),Vector3(x,2.09,.85),.022,.021,bronze)
 	return _done([[st,"metal"],[light,"glowing"]])
+
+
+## Segmentbogen. Die Deckplatte jedes Keilsteins ist leicht zurückgesetzt.
+static func _arch(st: SurfaceTool, center: Vector3, radius: float, width: float, depth: float, stone: bool) -> void:
+	var pieces := 11 if stone else 12
+	for i in pieces:
+		var step := PI/pieces
+		var left := step*(i+.034)
+		var right := step*(i+.966)
+		var mid := (left+right)*.5
+		var keystone := stone and i==5
+		var w := width*(1.21 if keystone else 1.)
+		var tone := Color(.61,.51,.36) if stone else Color(.45,.24,.125)
+		tone *= .91+.18*cos(float(i)*4.6)
+		var lift := .062 if keystone else .016*sin(i*3.71)
+		var front := center+Vector3.BACK*(lift+depth)
+		var a := Vector3(cos(left),sin(left),0)
+		var b := Vector3(cos(right),sin(right),0)
+		var corners := [a*radius,a*(radius+w),b*(radius+w),b*radius]
+		var inside := Vector3(cos(mid),sin(mid),0)*(radius+w*.5)
+		for j in 4:
+			var start: Vector3 = corners[j]
+			var end: Vector3 = corners[(j+1)%4]
+			var n := (end-start).cross(Vector3.BACK).normalized()
+			var low := start.lerp(inside,.13)+Vector3.BACK*.024
+			var high := end.lerp(inside,.13)+Vector3.BACK*.024
+			for q in [start,low,end,end,low,high]:
+				st.set_color(tone)
+				st.set_normal((Vector3.BACK+n*.59).normalized())
+				st.set_uv(Vector2(q.x,q.y))
+				st.add_vertex(front+q)
+			for q in [high,low,inside+Vector3.BACK*.024]:
+				st.set_color(tone)
+				st.set_normal(Vector3.BACK)
+				st.set_uv(Vector2(q.x,q.y))
+				st.add_vertex(front+q)
+			for q in [start,end,start-Vector3.BACK*depth,end,end-Vector3.BACK*depth,start-Vector3.BACK*depth]:
+				st.set_color(tone.darkened(.21))
+				st.set_normal(n)
+				st.set_uv(Vector2(q.x+q.z,q.y))
+				st.add_vertex(front+q)
+
+
+## Brettläden, versenkte Scheibe und strahlenförmige Sprossen. Die Außenseite
+## liegt in lokaler Richtung +Z, unabhängig von der Montage am Haus.
+static func _casement(wide: bool) -> ArrayMesh:
+	var wood := _tool()
+	var glass := _tool()
+	var r := .561 if wide else .453
+	var y := 1.857
+	var c := Vector3(0,y,.259)
+	var oak := Color(.47,.258,.133)
+	var dark := Color(.19,.084,.032)
+	# Die dunkle Nische deckt die rechteckige Grundöffnung ab.
+	_card(wood,Vector3(0,1.498 if wide else 1.661,.201),Vector3.RIGHT*(r+.128),Vector3.UP*(.846 if wide else .681),Rect2(0,0,.62,.8),dark)
+	_card(glass,c-Vector3.UP*.406,Vector3.RIGHT*r,Vector3.UP*.417,Rect2(0,0,.7,.7),Color.WHITE)
+	for j in 14:
+		for i in [-1,j+1,j]:
+			var p := Vector3.ZERO if i<0 else Vector3(cos(i*PI/14.),sin(i*PI/14.),0)*r
+			glass.set_color(Color.WHITE)
+			glass.set_uv(Vector2(.5+p.x,.5-p.y))
+			glass.set_normal(Vector3.BACK)
+			glass.add_vertex(c+p)
+	_arch(wood,Vector3(0,y,.124),r-.012,.134,.217,false)
+	_beam(wood,Vector3(-r-.19,.988,.293),Vector3(r+.19,.988,.293),.084,.19,oak)
+	for s: float in [-1.,1.]:
+		var x := s*(r+.053)
+		_beam(wood,Vector3(x,1.,.254),Vector3(x,y+.012,.254),.071,.102,oak)
+		var side := s*(r+.244)
+		for j in 2:
+			var a := side+s*(j-.5)*.136
+			_beam(wood,Vector3(a,1.07,.26),Vector3(a,y+.23,.26),.068,.068,oak*(.62+.3*j))
+		for h in [1.18,1.96]:
+			_beam(wood,Vector3(side-.148,h,.331),Vector3(side+.148,h,.331),.043,.037,dark)
+	for j in 3:
+		var a := (j+1)*PI*.25
+		_beam(wood,c+Vector3.BACK*.034,c+Vector3(cos(a)*r,sin(a)*r,.034),.027,.023,dark)
+	_beam(wood,Vector3(0,1.018,.296),Vector3(0,y,.296),.038,.033,dark)
+	for h in [1.418,y]:
+		_beam(wood,Vector3(-r,h,.305),Vector3(r,h,.305),.034,.03,dark)
+	return _done([[wood,"beam"],[glass,"goldglass"]])
+
+
+static func _entrance() -> ArrayMesh:
+	var stone := _tool()
+	var wood := _tool()
+	var iron := _tool()
+	var r := OmgRng.new(874)
+	_arch(stone,Vector3(0,1.786,.11),.592,.276,.266,true)
+	for s: float in [-1.,1.]:
+		var x := s*.722
+		for i in 5:
+			var w := .152 if i%2 else .176
+			_stone(stone,r,Vector3(x-w,i*.358,.089),Vector3(x+w,(i+1)*.358-.011,.38),_tone(r),"-z")
+		_beam(wood,Vector3(s*.571,.016,.208),Vector3(s*.571,1.819,.208),.061,.071,Color(.255,.12,.052))
+		# Aufgeschlagene Türflügel mit geschmiedeten Bändern und Griffen.
+		var rot := Basis(Vector3.UP,-s*1.18)
+		var pin := Vector3(s*.53,0.,.37)
+		for j in 4:
+			var offset := (j+.5)*.131
+			var plank := pin+rot.x*(s*offset)
+			var h := 1.76+sqrt(.51*.51-pow(.51-offset,2.))
+			var stain := Color(.49,.25,.102)*r.between(.76,1.08)
+			_beam(wood,plank+Vector3.UP*.022,plank+Vector3.UP*h,.065,.044,stain)
+		for h: float in [.272,1.596]:
+			var rail := pin+Vector3.UP*h+rot.z*.05
+			_beam(iron,rail,rail+rot.x*(s*.462),.048,.024,Color(.062,.04,.031))
+			for j in 3:
+				var stud := rail+rot.x*(s*(.064+.169*j))+rot.z*.025
+				_beam(iron,stud,stud+rot.z*.025,.021,.022,Color(.63,.291,.041))
+		var handle := pin+rot.x*(s*.425)+rot.z*.054+Vector3.UP*1.004
+		_beam(iron,handle,handle+rot.z*.063,.05,.05,Color(.63,.291,.041))
+	_arch(wood,Vector3(0,1.788,.09),.51,.092,.153,false)
+	return _done([[stone,"ashlar"],[wood,"beam"],[iron,"metal"]])
+
+
+static func _eaves() -> ArrayMesh:
+	var st := _tool()
+	var oak := Color(.435,.24,.117)
+	_beam(st,Vector3(-1.,-.37,1.347),Vector3(1.,-.37,1.347),.085,.09,oak)
+	for x in [-.71,0.,.71]:
+		_beam(st,Vector3(x,-.867,1.102),Vector3(x,-.393,1.384),.081,.089,oak)
+		_beam(st,Vector3(x,-.394,.91),Vector3(x,-.394,1.5),.103,.108,oak)
+	return _done([[st,"beam"]])
+
+
+static func _verge() -> ArrayMesh:
+	var st := _tool()
+	# Beide Giebelseiten des Grundbaus benutzen dasselbe Bauteil.
+	for z in [-.168,.168]:
+		_beam(st,Vector3(-1.37,-.315,z),Vector3(-.21,.74,z),.126,.133,Color(.67,.415,.212))
+		_beam(st,Vector3(-.26,.702,z),Vector3(1.057,2.104,z),.132,.133,Color(.67,.415,.212))
+		_beam(st,Vector3(-.49,.08,z),Vector3(.874,1.127,z),.095,.071,Color(.38,.244,.16))
+	return _done([[st,"beam"]])
+
+
+## Gedrechselte und getriebene Formen für den Markt.
+static func _bulb(st: SurfaceTool, at: Vector3, size: Vector3, tone: Color, tilt := 0., sides := 10) -> void:
+	var turn := Basis(Vector3.RIGHT,tilt)
+	for j in 6:
+		for i in sides:
+			for k in [0,2,1,1,2,3]:
+				var u := float(i+k%2)/sides
+				var v := float(j+(k>>1))/6.
+				var a := u*TAU
+				var b := v*PI-PI*.5
+				var d := Vector3(sin(a)*cos(b),sin(b),cos(a)*cos(b))
+				st.set_color(Color(tone,.54+v*.45))
+				st.set_normal((turn*(d/size)).normalized())
+				st.set_uv(Vector2(u,v))
+				st.add_vertex(at+turn*(d*size))
+
+
+## Auf dem Dorfbrunnen wacht ein vergoldeter Wetterhahn mit viel zu großer Krone.
+static func _spring() -> ArrayMesh:
+	var bronze := _tool()
+	var wood := _tool()
+	var tiles := _tool()
+	var water := _tool()
+	var brass := Color(.78,.365,.059)
+	var dark := Color(.089,.043,.018)
+	var copper := Color(.479,.086,.036)
+	var green := Color(.042,.174,.15)
+	_bulb(bronze,Vector3(0,2.446,0),Vector3(.229,.08,.137),dark)
+	_bulb(bronze,Vector3(0,2.687,-.023),Vector3(.196,.213,.266),brass,-.1,14)
+	_bulb(bronze,Vector3(0,2.85,.137),Vector3(.133,.192,.13),brass,.23)
+	_bulb(bronze,Vector3(0,2.968,.165),Vector3(.14,.143,.141),brass,0.,14)
+	_bulb(bronze,Vector3(0,2.958,.307),Vector3(.074,.05,.106),copper,.14)
+	_bulb(bronze,Vector3(0,2.867,.273),Vector3(.05,.085,.044),copper)
+	for j in 3:
+		_bulb(bronze,Vector3(0,3.124,.068+j*.088),Vector3(.043,.106 if j!=1 else .141,.047),copper,-.19)
+		_bulb(bronze,Vector3(0,2.795+j*.066,-.281-.066*j),Vector3(.072,.207,.063),green,-.82+j*.17)
+	var oak := Color(.56,.36,.19)
+	_beam(wood,Vector3(-.875,2.428,0.),Vector3(.875,2.428,0.),.069,.081,oak)
+	for s: float in [-1.,1.]:
+		for j in 4:
+			for i in 9:
+				var x := (i-4.)*.18
+				var offset := .012*sin(i*1.52+j*3.1)
+				var cover := Vector3(x,2.438+offset,s*.004)
+				var slope := Vector3(0.,-.12,.155*s)
+				var clay := Color(.33+.081*cos(i*7.+j*3.5),.074,.039)
+				_beam(tiles,cover+slope*j,cover+slope*(j+1.23),.089,.042,clay)
+		for edge: float in [-.805,.805]:
+			_beam(wood,Vector3(edge,2.44,0),Vector3(edge,1.868,s*.742),.068,.068,oak)
+		_beam(wood,Vector3(s*.61,1.55,0),Vector3(s*.61,1.98,.49),.054,.058,oak)
+		_beam(wood,Vector3(s*.61,1.55,0),Vector3(s*.61,1.98,-.49),.054,.058,oak)
+		_bulb(bronze,Vector3(.173*s,2.703,-.088),Vector3(.065,.13,.186),copper,.34)
+		_bulb(bronze,Vector3(.103*s,2.995,.248),Vector3.ONE*.033,dark)
+		# Messingspeier, aus denen das Wasser in ballistischen Bögen läuft.
+		_beam(bronze,Vector3(s*.619,1.173,.064),Vector3(s*.494,1.187,.232),.046,.048,brass)
+		_bulb(bronze,Vector3(s*.494,1.187,.232),Vector3(.073,.064,.071),green)
+		for j in 13:
+			for i in 7:
+				for k in [0,2,1,1,2,3]:
+					var u := float(i+k%2)/7.
+					var t := float(j+(k>>1))/13.
+					var p := Vector3(s*(.495-.402*t),1.187+.42*t-1.071*t*t,.232)
+					var across := Vector3(2.142*t-.42,-s*.402,0.).normalized()
+					var n := across*cos(u*TAU)+Vector3.BACK*sin(u*TAU)
+					water.set_color(Color.WHITE)
+					water.set_normal(n)
+					water.set_uv(Vector2(u,t))
+					water.add_vertex(p+n*(.037-.013*t))
+	return _done([[bronze,"metal"],[wood,"beam"],[tiles,Joinery.finish(Joinery.Surface.TILE)],[water,Joinery.finish(Joinery.Surface.WATER)]])
+
+
+## Schrägstützen, Kränze aus Knoblauch, Obst und zwei Körbe.
+static func _fair() -> ArrayMesh:
+	var wood := _tool()
+	var cloth := _tool()
+	var r := OmgRng.new(519)
+	var oak := Color(.41,.21,.103)
+	_beam(wood,Vector3(-1.121,2.018,.682),Vector3(1.121,2.018,.682),.045,.049,oak)
+	for s: float in [-1.,1.]:
+		_beam(wood,Vector3(s*.936,1.58,.371),Vector3(s*.936,2.031,.714),.046,.044,oak)
+		_beam(wood,Vector3(s*.936,1.744,.36),Vector3(s*.654,2.088,.36),.042,.042,oak)
+		var center := Vector3(s*.835,.18,.658)
+		for j in 4:
+			_bulb(wood,center+Vector3.UP*(.064*j-.095),Vector3(.204+.011*j,.069,.203+.011*j),oak.lightened(.059*j))
+		for j in 19:
+			var a := j*2.39
+			var d := sqrt(float(j)/19.)*.193
+			var fruit := center+Vector3(d*cos(a),.292-.006*j,d*sin(a))
+			_bulb(cloth,fruit,Vector3(.055,.058,.056),Color(.55,.026,.008) if s<0. else Color(.882,.43,.031),r.between(-.39,.39),7)
+	# Kleine Zehen an geflochtenen Strängen unter dem Vordach.
+	for i in 3:
+		var x := -.803+i*.137
+		var bottom := 1.324+.075*sin(i*1.66)
+		_beam(wood,Vector3(x,2.066,.59),Vector3(x,bottom,.59),.013,.014,oak)
+		for j in 5:
+			var size := .069-.006*j
+			var pos := Vector3(x+.031*sin(j*2.39),bottom+j*.064,.59+.031*cos(j*2.39))
+			_bulb(cloth,pos,Vector3(size,size*1.21,size),Color(.82,.625,.36),0.,7)
+	# Die dunkle Theke fasst eine geschnitzte Messingsonne ein.
+	var gold := Color(.62,.304,.062)
+	_beam(wood,Vector3(-1.,.876,.453),Vector3(1.,.876,.453),.058,.051,oak)
+	_beam(wood,Vector3(-1.,.14,.453),Vector3(1.,.14,.453),.055,.046,oak)
+	for x: float in [-.943,-.41,.41,.943]:
+		_beam(wood,Vector3(x,.098,.472),Vector3(x,.93,.472),.057,.042,oak)
+	var center := Vector3(0,.52,.497)
+	_bulb(cloth,center,Vector3(.128,.128,.045),gold)
+	for i in 10:
+		var ray := Vector3(sin(i*TAU/10.),cos(i*TAU/10.),0.)
+		_beam(cloth,center+ray*.15,center+ray*(.267 if i%2 else .216),.024,.018,gold)
+	return _done([[wood,"beam"],[cloth,"cloth"]])

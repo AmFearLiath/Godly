@@ -29,17 +29,24 @@ void sky() {
 		// Zwei gestaffelte Bergketten am Horizont mit Schneekämmen und Dunst im Tal.
 		if (d.y < .38 && d.y > -.14) {
 			vec2 axis = normalize(d.xz);
-			vec3 ridges = texture(omg_noise,axis*.12).rgb;
-			vec3 rock = texture(omg_noise,axis*.74 + d.y*.24).rgb;
-			float crag = (rock.r-.5)*.071 + (texture(omg_noise,axis*3.8).g-.5)*.021;
-			float peak = .035+.28*ridges.r+.08*ridges.g+crag;
-			float snow = smoothstep(.16,.29,d.y+.085*(rock.b-.5)) * (1.-omg_infernal);
-			vec3 mountain = mix(vec3(.102,.216,.386),vec3(.94,.96,1.12),snow)*(.52+rock.g);
-			float front = .04+.21*ridges.b+crag*.62;
-			mountain = mix(mountain,vec3(.045,.15,.235)*(.76+rock.r*.6),1.-smoothstep(front,front+.002,d.y));
+			// Winkelperiodische Silhouetten. Die Rücken liegen hinter der echten Insel.
+			float a = atan(axis.y,axis.x);
+			vec3 rock = texture(omg_noise,axis*1.22 + d.y*.46).rgb;
+			vec3 grain = texture(omg_noise,axis*5.1 + d.y*1.87).rgb;
+			float fold = .067*abs(sin(a*8.+.5*sin(a*13.)))+.029*abs(sin(a*22.+1.2));
+			float crag = (rock.r-.5)*.088+(grain.g-.5)*.027;
+			float peak = .202+.052*sin(a*6.+1.8)+.026*cos(a*15.)-fold+crag;
+			float front = .096+.036*cos(a*5.)+.014*sin(a*19.)-.019*abs(cos(a*35.))+crag*.38;
+			float ledge = .51+.24*sin(a*34.+d.y*12.)+(.55-rock.r)*1.1+.23*cos(a*87.-d.y*17.);
+			float sunlit = smoothstep(.36,.82,ledge);
+			float snow = smoothstep(.182,.216,d.y+(.52-rock.g)*.125+sunlit*.021) * (1.-omg_infernal);
+			vec3 mountain = mix(vec3(.122,.239,.407),vec3(.33,.442,.592),sunlit);
+			mountain = mix(mountain,vec3(.79,.852,.96)*(.7+.43*sunlit),snow)*(.81+.38*grain.g);
+			vec3 foothill = mix(vec3(.044,.109,.188),vec3(.115,.21,.23),rock.g);
+			mountain = mix(mountain,foothill,1.-smoothstep(front,front+.001,d.y));
 			mountain = mix(mountain,vec3(.25,.055,.04),omg_infernal*.82);
 			mountain *= mix(vec3(.13,.16,.28),mix(vec3(1.),vec3(1.,.57,.45),dusk),day);
-			c = mix(c,mountain,(1.-smoothstep(max(peak,front),max(peak,front)+.002,d.y))*smoothstep(-.14,.19,d.y)*(.74-.48*storm));
+			c = mix(c,mountain,(1.-smoothstep(max(peak,front),max(peak,front)+.002,d.y))*smoothstep(-.14,.12,d.y)*(.82-.54*storm));
 		}
 		COLOR = c;
 	}
