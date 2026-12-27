@@ -57,13 +57,15 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			out.append_array(["cheer", "guard", "smash"])
 		"creature":
 			out.append("rest")
+		"find":
+			out.append("guard")
 		"ground":
 			if town != null and town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(t.at) < 14.0):
 				out.append("field")
 			else:
 				out.append("plant")
 			out.append_array(["patrol", "guard"])
-	if c != null and t.get("type", "") in ["person", "building", "ground"]:
+	if c != null and t.get("type", "") in ["person", "building", "ground", "find"]:
 		for e: String in OmgMagic.ELEMENTS:
 			if life.magic.able(c, e):
 				out.append("cast_" + e)

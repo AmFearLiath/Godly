@@ -33,6 +33,12 @@ var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
 var might := 0.0                        ## geübte Kraft 0..1, wächst auf dem Trainingsplatz
 var craft: Dictionary = OmgMagic.empty()   ## Zauberkunst je Kraft 0..1, siehe OmgMagic
+var held := 0                           ## Spieler, der es trägt; 0 heißt niemand, siehe OmgLift
+var air := 0.0                          ## Höhe über dem Boden
+var air_was := 0.0
+var fly := Vector3.ZERO                 ## Flug nach dem Loslassen
+var patience := 0.0                     ## so viele Sekunden lässt es sich noch tragen
+var from := Vector3.ZERO                ## hier wurde es hochgehoben
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 const YOUNG := 0.62
@@ -64,7 +70,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:

@@ -94,8 +94,19 @@ func _client() -> void:
 		Omg.actions.request("drop", {"v": Vector3(22, 6, 0), "lift": 0.0, "view": 40.0})
 		await _wait(0.8)
 		ok(touch.held(me) == null, "Wurf losgelassen")
+		# Die Kreatur hochheben, tragen und absetzen
+		var beast: Object = Omg.mod("life").list.values()[0]
+		h.live = beast.pos
+		Omg.actions.request("creature_lift", {"id": beast.id})
+		await _wait(1.4)
+		ok(beast.held == me and beast.air > 0.5, "Kreatur schwebt in der Hand (%.1f m)" % beast.air)
+		h.live = beast.pos + Vector3(8, 0, 4)
+		await _wait(0.6)
+		Omg.actions.request("creature_drop", {"v": Vector3.ZERO, "view": 40.0})
+		await _wait(1.4)
+		ok(beast.held == 0 and beast.air < 0.01, "und steht wieder")
 		# Unerlaubtes
-		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}]]:
+		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}]]:
 			Omg.actions.request(w[0], w[1])
 		for i in 30:
 			Omg.actions.request("cast", {"kind": "heal", "at": home})

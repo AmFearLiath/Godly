@@ -41,9 +41,9 @@ Vorhanden sind 16 allgemeine Bewegungen; Bauer, Steinmetz und Handwerker sehen b
 Neu im Spiel, bisher nur mit vorhandenen Teilen dargestellt:
 
 - **Händlerkarren** (`modules/journeys`, `_make`): Zugtier, drehende Räder, Ladung je Ware (`cargo[0]`: 0 Nahrung, 1 Holz, 2 Stein).
-- **Boot der Siedler:** legt am Hafen an, wenn die Meldung `journeys.boat` kommt. Modell als `decor/boat.glb`, die Fahrt baue ich.
+- **Boot der Siedler:** fährt übers Meer zum Hafen und wieder ab. Rohmodell `decor/boat.glb`; gewünscht sind ein besseres Modell, Bugwelle und Leute an Bord. Ansehen mit den Schritten `sail:0.5,look:boot:34:0.6:0.3`.
 - **Kundschafter** (`modules/discovery`): Rucksack, Stab, nachts eine Laterne.
-- **Funde auf der Insel:** daran arbeite ich gerade. Gebraucht werden Modelle für ein altes Heiligtum, ein Schiffswrack, einen Riesenknochen, eine überwucherte Statue, eine Schatztruhe (zu und offen) und ein Lager von Wegelagerern. Namen: `ruin_shrine`, `wreck`, `bones`, `ancient`, `hoard`, `hoard_open`, `bandits`, jeweils in `assets/models/decor/`. Ich setze Rohfassungen hinein, du ersetzt sie unter demselben Namen.
+- **Funde auf der Insel** (`modules/finds`) sind spielbar. Gebraucht werden bessere Modelle für ein altes Heiligtum, ein Schiffswrack, einen Riesenknochen, eine überwucherte Statue, eine Schatztruhe (zu und offen) und ein Lager von Wegelagerern. Namen: `ruin_shrine`, `wreck`, `bones`, `ancient`, `hoard`, `hoard_open`, `bandits`, jeweils in `assets/models/decor/`. Meine Rohfassungen liegen dort, du ersetzt sie unter demselben Namen. `sh tools/bild.sh ablauf probe plan="play,cmd:find,wait:2,look:fund-wreck:26:0.6:0.55,shot"` zeigt sie im Spiel; weitere Ziele: `fund-shrine`, `fund-hoard`, `fund-bandits`, `fund-bones`, `fund-idol`.
 - **Wolken über unbekanntem Land** (`shaders/veil.gdshader`): am Rand plastischer, beim Aufreißen ein schöner Moment, bei böser Gesinnung dunkel und rötlich. Sie dürfen nicht teurer werden.
 
 ## 3 · Gebäude
@@ -58,7 +58,7 @@ Neu im Spiel, bisher nur mit vorhandenen Teilen dargestellt:
 
 - **Gesicht:** Lachen, Staunen, schlechtes Gewissen, Zähnefletschen, Zunge, Blinzeln.
 - **Zauber:** Bei `practice` und `spell_water`, `spell_nature`, `spell_fire`, `spell_storm` zeigen Maul, Pranken und Fell das Element.
-- **Eigene Bewegung je Handlung** nach `modules/life/acts.json`; zuerst fressen, schlafen, tanzen, kämpfen, in der Hand zappeln (Hochheben kommt von mir).
+- **Eigene Bewegung je Handlung** nach `modules/life/acts.json`; zuerst fressen, schlafen, tanzen, kämpfen. Hochheben geht jetzt (Umschalt und Klick): In der Luft baumeln die Beine (`puppet.gd`, `air` und `kick`), Haltung, Mimik und Fell im Wind fehlen noch. Ansehen mit `bring:village+95+50,look:creature:22:0.6:0.3,lift`.
 - **Fell** nass, verrußt und glänzend, weniger bandartig aus der Nähe.
 - **Weitere Arten** nur als Entwurfsbilder; die Zahl der Arten entscheidet der Projektgründer.
 

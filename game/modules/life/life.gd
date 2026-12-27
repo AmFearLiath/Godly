@@ -29,6 +29,7 @@ var list: Dictionary = {}
 var book: Dictionary = {}
 var orders := OmgOrders.new(self)
 var magic := OmgMagic.new(self)
+var lift := OmgLift.new(self)
 var menu: OmgOrderMenu
 var card: OmgGenomeCard
 var blessing := ""                      ## wartet auf das nächste Ei, siehe BLESSINGS
@@ -61,6 +62,13 @@ func start() -> void:
 	Omg.actions.define("order_clear", func(e: Dictionary, _who: int) -> bool:
 		list[e.creature].orders.clear()
 		return true, {"right": "act", "rate": 4.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("creature") is int and list.has(e.creature)})
+	Omg.actions.define("creature_lift", func(e: Dictionary, who: int) -> bool: return lift.take(e.id, who), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id)})
+	Omg.actions.define("creature_drop", func(e: Dictionary, who: int) -> bool: return lift.drop(who, e.v, e.view), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
+		if not e.get("v") is Vector3 or not e.v.is_finite():
+			return false
+		e.v = e.v.limit_length(130.0)
+		e.view = clampf(float(e.get("view", 50.0)), 3.0, 2000.0)
+		return true})
 	if not Omg.is_headless():
 		menu = OmgOrderMenu.new()
 		add_child(menu)
@@ -525,6 +533,11 @@ func _step(c: OmgCreature, dt: float) -> void:
 	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
 	c.attend = maxf(c.attend - dt, 0.0)
 	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
+	if c.phase in ["held", "fall"]:
+		lift.step(c, dt)
+		c.pos.y = _ground.height(c.pos.x, c.pos.z)
+		c.shell.global_transform = Transform3D(Basis(Vector3.UP, c.yaw), c.pos + Vector3.UP * c.air)
+		return
 	match c.phase:
 		"think":
 			c.speed = move_toward(c.speed, 0.0, dt * 6.0 * gait)
@@ -859,11 +872,13 @@ func _end(c: OmgCreature) -> void:
 
 func _show_at(c: OmgCreature, alpha: float) -> void:
 	var at := c.was.lerp(c.pos, alpha)
-	at.y = _ground.height(at.x, at.z)
+	at.y = _ground.height(at.x, at.z) + lerpf(c.air_was, c.air, alpha)
 	var s := c.size()
 	var turn := lerp_angle(c.yaw_was, c.yaw, alpha)
 	var fwd := Vector3(-sin(turn), 0, -cos(turn))
 	var tilt := atan2(_ground.height(at.x + fwd.x * s, at.z + fwd.z * s) - _ground.height(at.x - fwd.x * s, at.z - fwd.z * s), 2.0 * s)
+	if c.air > 0.05:
+		tilt = 0.0
 	c.node.global_transform = Transform3D((Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tilt * 0.7)).scaled(Vector3.ONE * s), at)
 
 
@@ -879,6 +894,8 @@ func _process(_delta: float) -> void:
 		var n := c.node
 		n.size = c.size()
 		n.speed = c.speed
+		n.air = c.air
+		n.kick = 0.35 if lift.like(c) > 0.0 else 1.0
 		n.turning = wrapf(c.yaw - c.yaw_was, -PI, PI) * Omg.SIM_HZ
 		var h := c.mind.happiness()
 		n.joy = lerpf(n.joy, h, 0.05)
@@ -898,7 +915,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft", "held", "air", "air_was", "fly", "patience", "from"]
 
 
 func sync_extra() -> bool:

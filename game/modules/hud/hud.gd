@@ -555,7 +555,7 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
-	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock"] and hand.enabled
+	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find"] and hand.enabled
 	if good:
 		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
 		_rest = _rest + 1 if same else 0
@@ -595,6 +595,13 @@ func _show_target() -> void:
 					_meter("hud.fire", b.fire, "bad")
 		"creature":
 			_creature(Omg.mod("life").list.get(t.id))
+		"find":
+			var finds := Omg.mod("finds")
+			if finds.list.has(t.id):
+				var f: Dictionary = finds.list[t.id]
+				_line(OmgLoc.t("finds.about." + f.kind) if f.used == "" else OmgLoc.t("finds.use.%s.tip" % f.used))
+				if f.used == "":
+					_line(OmgLoc.t("finds.hint"))
 	for i in range(_row_no, _rows.size()):
 		_rows[i].visible = false
 	_card.visible = true
@@ -682,3 +689,4 @@ func _creature(c: OmgCreature) -> void:
 	if why.size() > 0:
 		_line(OmgLoc.t("hud.because", {"why": ", ".join(PackedStringArray(why[0].why.map(func(x: String) -> String: return x.rsplit(" ", true, 1)[0])))}))
 	_line(OmgLoc.t("hud.train"))
+	_line(OmgLoc.t("life.lift.hint"))

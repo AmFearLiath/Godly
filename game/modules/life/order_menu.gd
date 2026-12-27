@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
+const SIGNS := {"rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
+
 var _box: PanelContainer
 var _list: VBoxContainer
 var _open := false
@@ -25,6 +27,7 @@ func open(target: Dictionary, at: Vector2) -> void:
 	close()
 	var life := Omg.mod("life")
 	_uses(target)
+	_choices(target)
 	var kinds: Array[String] = []
 	var c: OmgCreature = null
 	if not life.list.is_empty():
@@ -68,6 +71,26 @@ func _uses(target: Dictionary) -> void:
 		_list.add_child(b)
 
 
+## Bei einem Fund: die gute und die böse Wahl mit ihrem Preis.
+func _choices(target: Dictionary) -> void:
+	var finds := Omg.mod("finds")
+	if finds == null or target.get("type", "") != "find":
+		return
+	var kind: String = finds.list[target.id].kind
+	_list.add_child(OmgStyle.label("finds.kind." + kind, "Strong"))
+	for u in finds.uses(target.id):
+		var b := _button("finds.use." + u, func() -> void:
+			Omg.actions.request("find_use", {"id": int(target.id), "use": u})
+			close())
+		OmgLoc.bind(b, "tooltip_text", "finds.use.%s.tip" % u)
+		_list.add_child(b)
+		var price: String = finds.price(kind, u)
+		if price != "":
+			var l := OmgStyle.label("", "Small")
+			l.text = "    " + price
+			_list.add_child(l)
+
+
 func _show(at: Vector2) -> void:
 	_box.visible = true
 	preload("res://modules/hud/ornament.gd").arrival(_box)
@@ -81,7 +104,7 @@ func _button(key: String, fn: Callable) -> Button:
 	var b := OmgStyle.button(key, fn)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	preload("res://modules/hud/ornament.gd").badge(b,key.get_slice(".",2))
+	preload("res://modules/hud/ornament.gd").badge(b, SIGNS.get(key.get_slice(".", 2), key.get_slice(".", 2)))
 	return b
 
 

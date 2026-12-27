@@ -2,6 +2,7 @@
 	"journeys.name": "Wege zwischen den Dörfern",
 	"journeys.moved": "{name} zieht mit Familie ({n}) von {from} nach {to}.",
 	"journeys.moved_one": "{name} zieht von {from} nach {to}.",
+	"journeys.sail": "Ein Boot mit Siedlern hält auf {town} zu.",
 	"journeys.boat": "Im Hafen von {town} legt ein Boot an: {name} und Familie wollen bleiben, zusammen {n}.",
 	"journeys.route": "Händler fahren jetzt zwischen {a} und {b}.",
 	"journeys.lost": "Ein Karren aus {town} ist zerstört, die Fuhre ist verloren."

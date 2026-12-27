@@ -111,9 +111,14 @@ func _press() -> void:
 	if held != null:
 		return
 	if not grab(target):
-		if target.get("type", "") == "creature":
+		if target.get("type", "") == "creature" and Input.is_key_pressed(KEY_SHIFT):
+			Omg.actions.request("creature_lift", {"id": target.id})
+		elif target.get("type", "") == "creature":
 			_touch = target.id
 			Omg.actions.request("stroke", {"id": _touch, "amount": 0.0})
+		elif target.get("type", "") == "find" and Omg.mod("life") != null and Omg.mod("life").menu != null and not Omg.mod("finds").uses(target.id).is_empty():
+			# Erst nach diesem Klick öffnen, sonst schließt er das Menü gleich wieder.
+			Omg.mod("life").menu.open.call_deferred(target.duplicate(), _mouse)
 		else:
 			_drag = spot
 
@@ -126,6 +131,8 @@ func _release() -> void:
 		capture.call("release", spot)
 	elif held != null:
 		let_go()
+	elif lifted() != null:
+		Omg.actions.request("creature_drop", {"v": _swing(), "view": _cam.dist})
 	_stroke = 0.0
 
 
@@ -137,6 +144,12 @@ func grab(t: Dictionary) -> bool:
 	Omg.actions.request("grab", {"type": kind, "id": int(t.ref.id if kind == "thing" else t.id), "at": t.at})
 	# Im Netz kommt die Antwort einen Augenblick später; bis dahin gilt der Griff als versucht.
 	return held != null or Omg.actions.transport.is_valid()
+
+
+## Die Kreatur, die dieser Spieler gerade trägt, oder null.
+func lifted() -> OmgCreature:
+	var life := Omg.mod("life")
+	return life.lift.of(Omg.actions.me) if life != null else null
 
 
 func let_go() -> void:
@@ -220,6 +233,7 @@ func label(t: Dictionary) -> String:
 			return Omg.loc.text("things.kind." + o.kind)
 		"stock": return Omg.loc.text("settlement.stock.%d" % (int(t.id) % 4))
 		"creature": return Omg.mod("life").label(t.id)
+		"find": return Omg.mod("finds").label(t.id)
 	return ""
 
 
@@ -242,7 +256,7 @@ func _process(delta: float) -> void:
 	else:
 		target.at = fresh.at
 	var g: Vector3 = target.at
-	if held != null or _drag != Vector3.INF or capture.is_valid():
+	if held != null or lifted() != null or _drag != Vector3.INF or capture.is_valid():
 		g = _cam.ground_at(_mouse)
 		if g == Vector3.INF:
 			g = spot
@@ -306,6 +320,9 @@ func _sky_night() -> float:
 
 ## Freiraum, den die gehaltene Last nach unten braucht.
 func _load() -> float:
+	var pet := lifted()
+	if pet != null:
+		return pet.air + pet.size() * 2.2
 	if held == null or not is_instance_valid(held):
 		return 0.0
 	return clampf(held.center_of_mass.y * 0.5 + 1.0, 0.6, 5.0)
@@ -316,6 +333,8 @@ func _choose() -> String:
 		return "cast"
 	if held != null:
 		return "pinch" if held.kind == "person" else "grab"
+	if lifted() != null:
+		return "pinch"
 	if _drag != Vector3.INF:
 		return "fist"
 	match target.get("type", ""):

@@ -38,6 +38,9 @@ game/modules/regenbogen/
 | Erscheinung | `Omg.look.color(key)`, `.value(key)`, `.weights`, Signal `changed` |
 | Werkzeuge | `Omg.tools.add_command(name, hilfe, fn, verändert_welt)`, `add_panel(id, titel, gruppe, fn)` |
 | Sicht | `Omg.mod("discovery").knows(ort)`, `.reveal(ort, radius)`; Ereignisse `discovered`, `scout_sent`, `scout_back` |
+| Funde | `Omg.mod("finds").list`, `.uses(nummer)`, `.danger(punkt)`; Handlung `find_use`; Ereignisse `found`, `find_used`; neue Funde in `finds.json` |
+| Kreatur tragen | Handlungen `creature_lift` und `creature_drop`; `Omg.mod("life").lift.of(spieler)` |
+| Bewegungen der Bewohner | `OmgCrowd.WISHES`: Platz, Name in `clips.json`, Ersatz; Last im Shader `load` (0 leer, 1 Nahrung, 2 Holz, 3 Stein) |
 | Wunder | Ereignisse `miracle`, `combo {kind, pos, radius}`; `Omg.mod("miracles").cast(art, ort, umsonst, gott, stärke)` |
 | Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)` |
 | Zufall | `OmgRng.new(startwert)`; in der Simulation nie `randf()` |

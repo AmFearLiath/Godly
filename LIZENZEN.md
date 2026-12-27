@@ -12,7 +12,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Teil der Geräusche (`game/assets/sfx`) | rubberduck auf OpenGameArt, dazu eigene Klangsynthese | CC0 / eigen |
 | Instrumentenklänge der Musik (`game/assets/music`) | Versilian Community Sample Library, eigene Kompositionen | CC0 / eigen |
 | Bauteile, Pflanzen, Dekor (`game/assets/models`), Musik, 59 von 76 Geräuschen | aus dem eigenen Projekt „Titanenruh“ übernommen | eigen |
-| 36 Modelle für Stätten und Dorfplatz (`game/assets/models/decor`), Steinbruch und Vorräte | eigens erzeugt mit `art/staetten.py` und `art/vorrat.py` | eigen |
+| 44 Modelle für Stätten, Dorfplatz, Funde und Boot (`game/assets/models/decor`), Steinbruch und Vorräte | eigens erzeugt mit `art/staetten.py` und `art/vorrat.py` | eigen |
 | Titellandschaft (`game/modules/shell/valley.png`), Eichenholz, Kalkputz und Borten (`game/assets/tex/old_oak.png`, `limewash.png`, `brocade.png`) | mit dem Bildgenerator von OpenAI aus eigenen Texten erzeugt, Wortlaut in [imagegen.md](documents/presentation/imagegen.md) und [materialien.md](documents/presentation/materialien.md) | **KI-erzeugt**; vor einem Verkauf Nutzungsrechte prüfen und beim Händler angeben |
 | Siegel und Logo (`seal.glb`, `sigil.svg`), Titelbühne, Oberfläche, Gesichter und Kleidung der Bewohner | eigens erzeugt, Quelltexte in `art/seal.py` und den Modulen | eigen |
 | Gesinnungstafeln und Piktogramme, Niederschlag und Blitzkanal, Lichtfäden, Feuerkugel, Schweif und Wunderfarben | Eigene prozedurale Geometrie, Zeichenvorschriften und Shader, mit KI-Unterstützung programmiert. Die Bildschirmfotos in `documents/presentation/astra.md` stammen direkt aus Godot. Keine neuen Fremddateien. | eigen |

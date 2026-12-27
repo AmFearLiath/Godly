@@ -179,7 +179,8 @@ func sim_tick(dt: float) -> void:
 	var life := Omg.mod("life")
 	if life != null:
 		for c in life.list.values():
-			reveal(c.pos, SIGHT.creature)
+			if c.held == 0:
+				reveal(c.pos, SIGHT.creature)
 	var roads := Omg.mod("journeys")
 	if roads != null:
 		for t in roads.trips:
@@ -308,6 +309,9 @@ func _walk(s: Dictionary, dt: float) -> void:
 	var p := spot(s, s.at)
 	if (Omg.tick + s.id) % 5 == 0:
 		reveal(Vector3(p.x, 0, p.y), SIGHT.scout)
+		if not s.back and Omg.mod("finds") != null and Omg.mod("finds").danger(p):
+			_flee(s, p)
+			return
 	if s.at < _length(s):
 		return
 	if not s.back:
@@ -325,6 +329,25 @@ func _walk(s: Dictionary, dt: float) -> void:
 	var part := known()
 	_say("discovery.back", {"name": _town.full_name(s.who), "n": roundi(part * 100.0)}, "good")
 	Omg.events.send("scout_back", {"id": s.id, "who": s.who, "known": part})
+
+
+## Von Wegelagerern überrascht: denselben Weg zurück, das Ziel bleibt unerreicht.
+func _flee(s: Dictionary, p: Vector2) -> void:
+	var done := PackedVector2Array([p])
+	var left: float = s.at
+	var past := PackedVector2Array([s.way[0]])
+	for i in range(1, s.way.size()):
+		left -= s.way[i].distance_to(s.way[i - 1])
+		if left <= 0.0:
+			break
+		past.append(s.way[i])
+	past.reverse()
+	done.append_array(past)
+	s.way = done
+	s.at = 0.0
+	s.back = true
+	_long.erase(s.id)
+	_say("finds.ambush.scout", {"name": _town.full_name(s.who)}, "bad")
 
 
 func _length(s: Dictionary) -> float:

@@ -1,0 +1,1 @@
+{"id": "finds", "version": "0.1.0", "script": "finds.gd", "provides": ["finds"], "requires": {"settlement": "^0.1", "structures": "^0.1", "terrain": "^0.1"}, "optional": {"discovery": "^0.1", "miracles": "^0.1", "faith": "^0.1", "life": "^0.1", "things": "^0.1", "works": "^0.1", "fx": "^0.1", "advisors": "^0.1", "flora": "^0.1"}, "side": "both", "ticks": true}

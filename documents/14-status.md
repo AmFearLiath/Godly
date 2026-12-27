@@ -39,7 +39,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 981 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1086 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
@@ -48,7 +48,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
 | G-024 | offen | |
 | G-025 | teilweise | Genom, Gesinnung, Berater; Welt, Wunder, Quests, Kultur fehlen |
-| G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner; Kreaturen lassen sich nicht hochheben |
+| G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner und die Kreatur (Umschalt und Klick), Test `lift` |
 | G-027 bis G-031 | offen | Optionen |
 | G-032 | umgesetzt | neues Siegel, Intro und Titelbühne, siehe [Präsentation](presentation/README.md) |
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
@@ -56,7 +56,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-040 | umgesetzt | |
 | G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
-| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery` |
+| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, Test `finds` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
@@ -90,10 +90,12 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Mit 738 sichtbaren Bewohnern sinkt „hoch“ auf 56 Bilder/s.
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
-- Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild und zeigen am Horizont leichte Streifen.
-- Kundschafter sind unterwegs unverwundbar; Gefahren auf dem Weg fehlen.
-- Siedler aus Übersee stehen plötzlich am Hafen, ein Boot ist nicht zu sehen.
-- Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
+- Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
+- Wegelagerer sieht man nur als Lager; überfallen wird ohne sichtbare Personen. Kundschafter kehren dann um, verletzt wird niemand.
+- Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
+- Das Boot der Siedler fährt leer; die Familie erscheint erst am Ufer.
+- Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
+- Erzeugte Inseln haben noch keine Brücken; Funde gibt es dort inzwischen.
 - Pip wirkt seit der neuen Fassung grau, der Abend legt einen orangen Schleier über das Dorf, Feuerschalen brennen zu hoch; beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.

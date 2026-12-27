@@ -538,7 +538,8 @@ func _free(at: Vector3, r: float) -> bool:
 		return false
 	for id in _build.near(at, r * 0.8):
 		return false
-	return true
+	var finds := Omg.mod("finds")
+	return finds == null or not finds.near(at, r)
 
 
 func _raise_at(town: Dictionary, plot: Dictionary, kind: String, done := true) -> int:

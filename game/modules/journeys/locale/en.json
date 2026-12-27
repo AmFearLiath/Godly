@@ -2,6 +2,7 @@
 	"journeys.name": "Roads between villages",
 	"journeys.moved": "{name} is moving with family ({n}) from {from} to {to}.",
 	"journeys.moved_one": "{name} is moving from {from} to {to}.",
+	"journeys.sail": "A boat with settlers is heading for {town}.",
 	"journeys.boat": "A boat lands at {town}: {name} and family want to stay, {n} in all.",
 	"journeys.route": "Traders now travel between {a} and {b}.",
 	"journeys.lost": "A cart from {town} is destroyed and its load is lost."

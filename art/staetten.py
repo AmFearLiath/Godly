@@ -433,6 +433,133 @@ def sign_book(s): sign(s, lambda s, y: [s.box((.56, y, 1.86), (.28, .06, .4), "p
 def sign_thread(s): sign(s, lambda s, y: [s.rod((.7, y, 1.64), (.7, y, 2.08), .06, "wood", "wood", 7), s.lathe((.7, y, 1.7), [(.1, 0), (.2, .1), (.2, .22), (.1, .32)], "cloth", 9, BLUE)])
 
 
+# ---------------------------------------------------------------- Funde auf der Insel, Reisende
+
+@model
+def ruin_shrine(s):
+    """Altes Heiligtum: geborstene Säulen im Kreis, eine umgestürzt, in der Mitte die Schale der Ahnen."""
+    r = rng(51)
+    for k, p in enumerate(around(11, 3.5)): s.box((p.x, p.y, .1), (1.9, 1.3, .34), "cut", T((k + .0) / 11 * math.tau + r.uniform(-.1, .1)) @ X(r.uniform(-.06, .06)), .06, .06, shade=light(r), seed=k)
+    s.lathe((0, 0, -.1), [(2.7, 0), (2.6, .3), (0, .34)], "cut", 18, (.8, .86, .74))
+    for k, p in enumerate(around(7, 3.4, .25)):
+        h = (3.6, 1.3, 2.7, .7, 3.6, 1.9, 3.2)[k]; s.lathe(p, [(.5, 0), (.5, .16), (.36, .24), (.33, h), (.0 if h < 3.5 else .33, h + .08)], "marble", 10, light(r))
+        if h > 3.5: s.box(p + Vector((0, 0, h + .2)), (1.0, 1.0, .3), "cut", T(k), .05, .04, seed=k)
+        s.ball(p + Vector((.2, -.2, .04)), .5, "moss", 8, 4, (.8, 1, .7), .34)
+    s.rod((-1.6, -4.4, .35), (1.4, -4.9, .35), .33, "marble", "marble", 10); s.box((2.1, -4.9, .3), (.9, .9, .4), "cut", T(.5) @ X(.4), .05, .05)
+    s.lathe((0, 0, .2), [(.62, 0), (.5, .14), (.3, .3), (.3, .8), (.85, 1.1), (.9, 1.24), (.72, 1.2), (0, 1.12)], "marble", 16); s.ball((0, 0, 1.75), .34, "glowing", 12, 8, (.7, .9, 1)); s.spiral((0, -.36, .75), .2, w=.04)
+    for k in range(9): a = r.uniform(0, 6.2); q = r.uniform(1.2, 4.6); s.box((math.cos(a) * q, math.sin(a) * q, .2), (r.uniform(.2, .6),) * 3, "cut", T(a) @ X(q), .05, .06, shade=light(r), seed=k)
+
+
+@model
+def ancient(s):
+    """Überwuchertes Standbild eines vergessenen Gottes, halb eingesunken, die Augen geschlossen."""
+    r = rng(52); beast(s, (0, 0, -1.1), 3.3, "cut", (.86, .92, .8), .12)
+    for k in range(34):
+        a = r.uniform(0, math.tau); z = r.uniform(.2, 5.2); q = 2.35 * (1 - z / 9.0); s.ball((math.cos(a) * q * .93, math.sin(a) * q * .93 - .1, z), r.uniform(.3, .75), "moss", 7, 4, (r.uniform(.7, 1), 1, r.uniform(.6, .8)), .5)
+    for k in range(8):
+        a = k / 8 * math.tau + .3; s.line([(math.cos(a) * (3.4 - j * .3), math.sin(a) * (3.4 - j * .3) + math.sin(j) * .2, .1 + j * .62) for j in range(6)], .1, "bark", 5, .03)
+    for k in range(12): a = r.uniform(0, 6.2); q = r.uniform(2.8, 4.2); s.box((math.cos(a) * q, math.sin(a) * q, .15), (r.uniform(.4, 1.0), r.uniform(.4, .8), .6), "cut", T(a) @ X(r.uniform(-.5, .5)), .07, .08, shade=light(r), seed=k)
+
+
+@model
+def wreck(s):
+    """Schiffswrack: geborstener Rumpf mit Spanten, schiefer Mast, zerrissenes Segel."""
+    r = rng(53); L = 6.0; W = lambda y: 1.9 * math.sqrt(max(1 - (y / L) ** 2, 0)) + .12; roll = Y(.32)
+    P = lambda x, y, z: roll @ Vector((x, y, z)) + Vector((0, 0, .5))
+    for k in range(13):
+        y = -L + .6 + k * .92; w = W(y); s.line([P(-w * math.cos(a), y, 1.7 - 1.9 * math.sin(a)) for a in [j / 8 * math.pi for j in range(9)] if not (k in (4, 5, 6) and a > 2.3)], .11, "bark", 5)
+    for side in (-1, 1):
+        for j in range(6):
+            a = .12 + j * .22
+            for k in range(8):
+                if side > 0 and k in (3, 4) and j < 4 or r.random() < .12: continue
+                y0, y1 = -L + k * 1.5, -L + (k + 1) * 1.5; p, q = [P(side * W(y) * math.cos(a), y, 1.7 - 1.9 * math.sin(a)) for y in (y0, y1)]; d = q - p; m = (p + q) / 2
+                s.box(m, (.09, d.length + .06, .4), "wood", Matrix.Rotation(math.atan2(-d.x, d.y), 3, "Z") @ Y(side * (a - .1) + .32), .02, .02, shade=(.72 * r.uniform(.85, 1.1),) * 3, seed=k * 7 + j)
+    s.line([P(0, y, -.35 + .5 * (abs(y) / L) ** 4 * 4) for y in (-6.2, -5.4, -3, 0, 3, 5.4, 6.2)], .16, "wood", 6)
+    s.rod(P(.1, .6, -.2), P(1.4, 1.6, 6.4), .17, "wood", "wood", 8, .1); s.rod(P(-.9, 1.1, 4.7), P(3.0, 1.9, 4.9), .09, "wood", sides=6)
+    s.cloth([[P(-.8, 1.1, 4.6), P(.9, 1.35, 4.7), P(.7, 1.0, 2.6), P(-.4, .7, 3.1)], [P(1.1, 1.4, 4.7), P(2.9, 1.8, 4.8), P(2.3, 1.3, 3.4), P(1.2, 1.1, 2.3)]], (.86, .82, .72))
+    for x, y in ((3.2, -2.4), (3.9, .6), (-3.4, 1.8)): s.box((x, y, .4), (.8, .8, .75), "wood", T(x), .04, .02, seed=int(y * 9)); 
+    s.lathe((-3.0, -2.7, 0), [(.36, 0), (.44, .4), (.36, .84), (0, .82)], "wood", 10)
+
+
+@model
+def bones(s):
+    """Gerippe eines Urtiers: Schädel mit Hörnern, Rippenbogen, Wirbelsäule."""
+    r = rng(54); C = (.98, .93, .82); S = lambda k: Vector((math.sin(k * .5) * .25, -2.2 + k * .82, 1.9 - .012 * (k - 3) ** 2 * 2))
+    for k in range(11): p = S(k); s.ball(p, .3 - k * .012, "paper", 8, 5, C); s.rod(p, p + Vector((0, .1, .5 - k * .03)), .09, "paper", sides=5, r2=.03)
+    for k in range(7):
+        p = S(k + .5); w = (1.2, 1.6, 1.8, 1.8, 1.65, 1.4, 1.1)[k]
+        for m in (-1, 1):
+            if (k, m) in ((2, 1), (5, -1)): continue
+            s.line([p, p + Vector((m * w * .7, .05, .12)), p + Vector((m * w, .1, -.6)), p + Vector((m * w * .85, .1, -1.5)), p + Vector((m * w * .45, .05, -2.0))], .13, "paper", 6, .05)
+    o = Vector((-.1, -3.8, .95)); s.ball(o, .95, "paper", 14, 9, C, .82); s.ball(o + Vector((0, -.9, -.22)), .62, "paper", 12, 7, C, .66); s.box(o + Vector((0, -.9, -.72)), (.8, 1.3, .16), "paper", X(.12), .06, .04, shade=C)
+    for m in (-1, 1):
+        s.ball(o + Vector((.42 * m, -.72, .18)), .25, "soil", 8, 5, (.3, .25, .2)); s.line([o + Vector((m * .6, .2, .5)), o + Vector((m * 1.4, .3, .9)), o + Vector((m * 1.9, -.2, 1.5)), o + Vector((m * 1.7, -.9, 1.9))], .24, "bark", 7, .04)
+        for j in range(5): s.rod(o + Vector((m * .3, -.55 - j * .2, -.52)), o + Vector((m * .3, -.57 - j * .2, -.78)), .06, "paper", sides=5, r2=.01)
+    for k in range(10): a = r.uniform(0, 6.2); s.ball((math.cos(a) * 2.6, math.sin(a) * 4.2, .02), r.uniform(.3, .6), "moss", 7, 4, (.8, 1, .7), .35)
+
+
+def coffer(s, open_):
+    r = rng(55); s.ball((0, 0, -.1), 1.5, "soil", 12, 5, (.8, .7, .55), .3)
+    s.box((0, 0, .72), (1.5, .95, .75), "wood", T(.1), .04, .015, seed=2)
+    for x in (-.62, 0, .62): s.box(T(.1) @ Vector((x, 0, .72)), (.13, 1.0, .8), "brass", T(.1), .02)
+    turn = T(.1) @ (X(-1.15) if open_ else X(0)); hinge = T(.1) @ Vector((0, .46, 1.12)); n = 9
+    for k in range(n):
+        a, b = k / n * math.pi, (k + 1) / n * math.pi; m = (a + b) / 2; s.box(hinge + turn @ Vector((0, -.47 + math.cos(m) * .47, math.sin(m) * .34)), (1.5, .2, .09), "wood", turn @ X(math.pi / 2 - m if False else -(m - math.pi / 2)), .015, shade=light(r), seed=k)
+        for x in (-.62, .62): s.box(hinge + turn @ Vector((x, -.47 + math.cos(m) * .5, math.sin(m) * .38)), (.13, .2, .06), "brass", turn @ X(-(m - math.pi / 2)), .01)
+    if open_:
+        for k in range(46): s.lathe((r.uniform(-.6, .6), r.uniform(-.34, .3), 1.02 + r.uniform(0, .16)), [(0, 0), (.1, .0), (.1, .03), (0, .03)], "brass", 8)
+        for k, c in enumerate(((1, .4, .35), (.4, .8, 1), (.5, 1, .5))): s.ball((-.4 + k * .4, -.1, 1.22), .11, "glowing", 6, 4, c)
+    else: s.lathe((.05, -.52, .95), [(0, 0), (.13, .02), (.13, .2), (0, .22)], "brass", 8)
+    for k in range(6): a = r.uniform(0, 6.2); s.box((math.cos(a) * 1.4, math.sin(a) * 1.2, .1), (r.uniform(.2, .4),) * 3, "cut", T(a), .04, .05, shade=light(r), seed=k)
+
+
+@model
+def hoard(s): coffer(s, False)
+
+
+@model
+def hoard_open(s): coffer(s, True)
+
+
+@model
+def bandits(s):
+    """Lager der Wegelagerer: zwei geflickte Zelte, Pfähle, Feuerstelle, Beute, schwarze Fahne."""
+    r = rng(56)
+    for ox, oy, a, c in ((-2.6, 1.4, .5, (.46, .32, .24)), (2.5, 1.7, -.45, (.38, .36, .30))):
+        P = lambda x, y, z: T(a) @ Vector((x, y, z)) + Vector((ox, oy, 0)); s.rod(P(0, -1.8, 0), P(0, -1.8, 2.3), .07, "wood"); s.rod(P(0, 1.7, 0), P(0, 1.7, 2.1), .07, "wood"); s.rod(P(0, -2.0, 2.25), P(0, 1.9, 2.05), .06, "wood")
+        for m in (-1, 1): s.cloth([[P(m * 1.5, -1.8, .02), P(m * 1.35, 1.7, .02), P(0, 1.7, 2.1), P(0, -1.8, 2.25)]], c); s.cloth([[P(m * .9, -.4, .84), P(m * .85, .4, .9), P(m * .55, .4, 1.36), P(m * .6, -.4, 1.32)]], (.62, .22, .18), thick=.05)
+        s.cloth([[P(-1.35, 1.7, .02), P(1.35, 1.7, .02), P(.02, 1.7, 2.1), P(-.02, 1.7, 2.1)]], c)
+    for k, p in enumerate(around(9, .62, .08)): s.ball(p, .17, "cut", 7, 4, light(r), .7)
+    for k in range(4): s.rod((math.cos(k * 1.6) * .5, math.sin(k * 1.6) * .5, .08), (0, 0, .42), .07, "bark", sides=5)
+    s.ball((0, 0, .16), .3, "ember", 8, 4, squash=.5)
+    for k in range(19):
+        a = .75 + k * .27
+        if 4.4 < a < 5.1: continue
+        h = r.uniform(1.5, 2.1); p = Vector((math.cos(a) * 5.0, math.sin(a) * 4.5, 0)); s.rod(p, p + Vector((r.uniform(-.1, .1), r.uniform(-.1, .1), h)), .15, "bark", sides=6); s.rod(p + Vector((0, 0, h)), p + Vector((0, 0, h + .4)), .15, "wood", sides=6, r2=.01)
+    s.rod((0, 3.6, 0), (0, 3.6, 4.6), .08, "wood", "brass"); s.cloth([[(.06, 3.6, 4.5), (1.7, 3.5, 4.35), (1.5, 3.7, 3.4), (.06, 3.6, 3.5)]], (.12, .11, .12)); s.ball((.85, 3.5, 4.0), .24, "paper", 8, 5)
+    for x, y in ((-.9, 3.0), (.8, 3.1), (-.1, 2.8)): s.box((x, y, .36), (.75, .7, .7), "wood", T(x), .04, .02, seed=int(x * 9))
+    s.lathe((1.7, 3.2, 0), [(.32, 0), (.4, .36), (.32, .76), (0, .74)], "wood", 10); s.ball((-1.6, 3.2, .3), .4, "leather", 9, 6, squash=.8)
+
+
+@model
+def boat(s):
+    """Boot der Siedler mit Segel; der Bug zeigt nach -Y, die Wasserlinie liegt bei 0."""
+    r = rng(57); L = 3.6; W = lambda y: 1.25 * math.sqrt(max(1 - abs(y / L) ** 2.4, 0)) + .05; up = lambda y: .75 + .5 * abs(y / L) ** 3
+    for side in (-1, 1):
+        for j in range(5):
+            a = .1 + j * .29; pts = [Vector((side * W(y) * math.cos(a), y, up(y) - (up(y) + .45) * math.sin(a))) for y in [-L + k * L / 5 for k in range(11)]]
+            for k in range(10): p, q = pts[k], pts[k + 1]; d = q - p; s.box((p + q) / 2, (.08, d.length + .04, .34), "wood", Matrix.Rotation(math.atan2(-d.x, d.y), 3, "Z") @ Y(side * a), .015, .01, shade=light(r), seed=j * 11 + k)
+        s.line([(side * W(y), y, up(y) + .04) for y in [-L + k * L / 5 for k in range(11)]], .07, "bark", 6)
+    s.line([(0, -L - .15, 1.7), (0, -L, 1.2), (0, -L * .8, .1), (0, 0, -.45), (0, L * .8, .1), (0, L, 1.25)], .1, "bark", 6); s.ball((0, -L - .2, 1.85), .2, "brass", 8, 5)
+    for y in (-1.7, 1.2, 2.3): s.box((0, y, .42), (2 * W(y) - .1, .34, .08), "wood", bevel=.02)
+    s.rod((0, -.4, -.2), (0, -.4, 4.9), .1, "wood", "brass", 8, .07); s.rod((-1.75, -.42, 4.3), (1.75, -.42, 4.3), .06, "wood", sides=6)
+    B = lambda x, z: (x, -.5 - .55 * math.sin((4.25 - z) / 3.0 * math.pi) * (1 - (x / 2.2) ** 2), z)
+    for i in range(6):
+        for j in range(5): x0, x1 = -1.65 + i * .55, -1.1 + i * .55; z0, z1 = 4.25 - j * .6, 3.65 - j * .6; s.cloth([[B(x0, z1), B(x1, z1), B(x1, z0), B(x0, z0)]], CREAM if i % 2 else RED)
+    s.box((.35, 1.75, .62), (.6, .55, .5), "wood", T(.3), .03, .01); s.ball((-.45, 1.8, .6), .3, "leather", 8, 5, squash=.8)
+
+
 for name, fn in MADE.items():
     if ONLY and name not in ONLY: continue
     s = Shape(); fn(s); s.save(name)

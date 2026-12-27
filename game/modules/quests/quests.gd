@@ -51,6 +51,7 @@ func start() -> void:
 		"egg_warm": func(o: Dictionary) -> float:
 			var t: OmgThing = Omg.mod("things").by_id(o.egg)
 			return 1.0 if t == null else minf(float(t.data.warm), 0.99),
+		"found": func(_o: Dictionary) -> float: return float(Omg.mod("finds") != null and Omg.mod("finds").open_one() != Vector3.INF),
 		"offspring": func(_o: Dictionary) -> float: return float(Omg.mod("life").book.values().any(func(b: Dictionary) -> bool: return b.mother > 0 and b.father > 0)),
 	}
 	var heard := {}
@@ -275,6 +276,7 @@ func mark(id: String) -> Vector3:
 			for c in Omg.mod("life").list.values():
 				return c.pos
 		"rival": return Omg.mod("faith").foe.pos
+		"find": return Omg.mod("finds").open_one()
 	return Vector3.INF
 
 

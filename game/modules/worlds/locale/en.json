@@ -92,5 +92,7 @@
 	"worlds.migration": "Migration between villages",
 	"worlds.migration.tip": "Whether families move to where life is better and settlers arrive by sea",
 	"worlds.fog": "Hidden map",
-	"worlds.fog.tip": "Whether unknown land lies under clouds until someone explores it"
+	"worlds.fog.tip": "Whether unknown land lies under clouds until someone explores it",
+	"worlds.finds": "Finds and bandits",
+	"worlds.finds.tip": "Whether treasures, ruins and robbers can be discovered on the island"
 }

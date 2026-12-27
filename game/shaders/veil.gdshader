@@ -34,8 +34,8 @@ void fragment() {
 	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	// Erst grob suchen, wo die Wolken beginnen, dann dort in kurzen Schritten hinein. So entstehen am Horizont keine Streifen.
 	float near = a, wide = 0.0, was = a; bool found = false;
-	for (int i = 0; i < 12; i++) {
-		float q = (float(i) + 0.5) / 12.0, t = a + (b - a) * mix(q, q * q, 0.8);
+	for (int i = 0; i < 18; i++) {
+		float q = (float(i) + jitter) / 18.0, t = a + (b - a) * mix(q, q * q, 0.8);
 		if (hidden(eye.xz + dir.xz * t) > 0.05) { near = was; wide = t - was; found = true; break; }
 		was = t;
 	}

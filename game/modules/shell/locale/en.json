@@ -67,7 +67,7 @@
 	"shell.level.1": "Medium",
 	"shell.level.2": "High",
 	"shell.level.3": "Highest",
-	"shell.keys": "Left mouse button: grab, drag, stroke\nRight mouse button: turn, wheel: distance\nShift + wheel: raise or lower what you hold\nWASD or arrows: move, Q and E: turn\nB: build, R: rotate plot, C: call your creature, T: give it a task\nL: shape the land, Shift/Ctrl + wheel: size and strength\nJ: fly to your quest, M: map\n1 to 6: miracles, Esc: menu\nSpace: pause, F: faster\nF5: quick save, F9: quick load\nH: hide the interface, F10: developer tools",
+	"shell.keys": "Left mouse button: grab, drag, stroke\nRight mouse button: turn, wheel: distance\nShift + wheel: raise or lower what you hold\nWASD or arrows: move, Q and E: turn\nB: build, R: rotate plot, C: call your creature, T: give it a task\nShift + click on your creature: lift it up\nL: shape the land, Shift/Ctrl + wheel: size and strength\nJ: fly to your quest, M: map\n1 to 6: miracles, Esc: menu\nSpace: pause, F: faster\nF5: quick save, F9: quick load\nH: hide the interface, F10: developer tools",
 	"shell.saved": "Saved.",
 	"shell.failed": "That didn't work.",
 	"shell.menu.multi": "Join a game",

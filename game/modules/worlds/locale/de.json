@@ -92,5 +92,7 @@
 	"worlds.migration": "Umzüge zwischen Dörfern",
 	"worlds.migration.tip": "Ob Familien dorthin ziehen, wo es sich besser lebt, und Siedler übers Meer kommen",
 	"worlds.fog": "Verdeckte Karte",
-	"worlds.fog.tip": "Ob unbekanntes Land unter Wolken liegt, bis jemand es erkundet"
+	"worlds.fog.tip": "Ob unbekanntes Land unter Wolken liegt, bis jemand es erkundet",
+	"worlds.finds": "Funde und Wegelagerer",
+	"worlds.finds.tip": "Ob auf der Insel Schätze, Ruinen und Räuber zu entdecken sind"
 }

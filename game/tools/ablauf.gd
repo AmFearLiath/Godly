@@ -152,6 +152,14 @@ func _ready() -> void:
 					break
 				await get_tree().create_timer(0.3).timeout
 				continue
+			"lift":
+				# lift hebt die erste Kreatur hoch; sie folgt danach der Maus
+				for c in Omg.mod("life").list.values():
+					c.mind.mood.bond = 0.9
+					Omg.actions.request("creature_lift", {"id": c.id})
+					break
+				await get_tree().create_timer(1.2).timeout
+				continue
 			"scout":
 				# scout:<ort>[:<anteil>] schickt einen Kundschafter und stellt ihn auf die Strecke; Ziel: kundschafter
 				var map := Omg.mod("discovery")
@@ -168,6 +176,24 @@ func _ready() -> void:
 				j.send(Omg.mod("settlement").towns[0], Omg.mod("settlement").towns[1], 0, 1)
 				j.trips[0].at = float(p[1])
 				await get_tree().create_timer(0.2).timeout
+				continue
+			"sail":
+				# sail[:anteil] baut am Ufer einen Hafen und lässt ein Siedlerboot kommen; Ziel: boot
+				var j := Omg.mod("journeys")
+				var town := Omg.mod("settlement")
+				var ground := Omg.mod("terrain")
+				var spot := Vector3.INF
+				for r in range(40, 420, 6):
+					for k in 192:
+						var at: Vector3 = ground.on(town.towns[0].center.x + cos(k * TAU / 24.0) * r, town.towns[0].center.z + sin(k * TAU / 24.0) * r)
+						if spot == Vector3.INF and at.y > 1.0 and at.y < 4.0 and Omg.mod("works").at_shore(at, (k / 24) * TAU / 8.0):
+							spot = at
+							town._raise(at, (k / 24) * TAU / 8.0, "harbour", "wood", 0)
+				Omg.mod("discovery").reveal(spot, 90.0)
+				var lane: Array = j._lane(spot)
+				j.voyage = {"town": 0, "out": lane[1], "in_": lane[0], "shore": spot, "at": 0.0, "back": false, "wait": 0}
+				j.voyage.at = float(p[1]) * lane[1].distance_to(lane[0]) if p.size() > 1 else 0.0
+				await get_tree().create_timer(0.3).timeout
 				continue
 			"genes":
 				# öffnet die Erbgutkarte der ersten Kreatur
@@ -638,6 +664,12 @@ func _find(what: String) -> Vector3:
 		var m := Omg.mod("discovery")
 		var w: Vector2 = m.spot(m.scouts[0], m.scouts[0].at)
 		return Omg.mod("terrain").on(w.x, w.y)
+	if what.begins_with("fund-"):
+		for f in Omg.mod("finds").list.values():
+			if f.kind == what.substr(5):
+				return f.at
+	if what == "boot":
+		return Omg.mod("journeys")._ship.position
 	if what == "karren":
 		var t: Dictionary = Omg.mod("journeys").trips[0]
 		return Omg.mod("journeys")._stand(t, t.at)

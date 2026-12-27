@@ -156,5 +156,8 @@
 	"life.genes.mixed": "Vielfalt im Erbgut: {n} %.",
 	"life.genes.mixed_low": "Zu nah verwandt, das macht anfällig.",
 	"life.genes.mixed_good": "Eine gesunde Mischung.",
-	"life.genes.legend": "Balken: was man sieht. Heller Strich: verdeckte Anlage, die in Jungen wieder erscheinen kann."
+	"life.genes.legend": "Balken: was man sieht. Heller Strich: verdeckte Anlage, die in Jungen wieder erscheinen kann.",
+	"life.lift.hint": "Umschalt und Klick: hochheben.",
+	"life.lift.free": "{name} hat genug und strampelt sich los.",
+	"life.lift.use": "{name} versteht: {what}"
 }

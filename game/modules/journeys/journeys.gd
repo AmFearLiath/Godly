@@ -9,6 +9,7 @@ const STAY := 14                        ## so viele Bewohner behält jedes Dorf
 const PULL := 0.22                      ## so viel besser muss es anderswo sein
 const REST := 1800                      ## Takte Ruhe zwischen zwei Umzügen eines Dorfs
 const BOAT := 3600                      ## Takte zwischen zwei Booten
+const SAIL := 5.5                       ## Boot, Meter je Sekunde
 const PACE := 2.1                       ## Karren, Meter je Sekunde
 const LOAD := [45.0, 26.0, 16.0]        ## größte Fuhre je Ware: Nahrung, Holz, Stein
 const PLENTY := [5.0, 1.2, 0.8]         ## je Kopf: ab hier hat ein Dorf genug
@@ -18,6 +19,7 @@ const GOODS := ["food", "wood", "stone"]
 var trips: Array = []                   ## {id, from, to, way, at, cargo: [Ware, Menge], back, wait}
 var quiet: Dictionary = {}              ## Dorf -> Takt, bis zu dem niemand umzieht
 var boat := 0                           ## Takt des nächsten Boots
+var voyage: Dictionary = {}             ## Boot unterwegs: {town, out, in_, at, back, wait}
 var known: Array = []                   ## Handelswege, von denen der Spieler schon weiß
 var _next := 1
 var _rng := OmgRng.new()
@@ -25,6 +27,7 @@ var _town: OmgModule
 var _build: OmgModule
 var _carts: Dictionary = {}             ## Fahrt -> [Knoten, Händler, Händler]
 var _long: Dictionary = {}              ## Fahrt -> Weglänge
+var _ship: MeshInstance3D
 
 
 func setup() -> void:
@@ -45,6 +48,7 @@ func world_begin(p: Dictionary) -> void:
 	trips = []
 	quiet = {}
 	known = []
+	voyage = {}
 	boat = 1200
 	_next = 1
 
@@ -54,11 +58,16 @@ func world_end() -> void:
 		_carts[id][0].queue_free()
 	_carts.clear()
 	_long.clear()
+	if _ship != null:
+		_ship.queue_free()
+		_ship = null
 
 
 func sim_tick(dt: float) -> void:
 	if _town.people == null:
 		return
+	if not voyage.is_empty():
+		_sail(dt)
 	for t in trips.duplicate():
 		_drive(t, dt)
 	if Omg.tick % BEAT == 170 and Omg.rule("migration", true):
@@ -122,7 +131,7 @@ func move(from: Dictionary, to: Dictionary) -> int:
 
 ## In einem Hafen legen ab und zu Siedler an, wenn das Dorf Platz und Essen hat.
 func _boats() -> void:
-	if boat > Omg.tick:
+	if boat > Omg.tick or not voyage.is_empty():
 		return
 	for id in _build.list:
 		var b: Object = _build.list[id]
@@ -131,19 +140,76 @@ func _boats() -> void:
 		var t: Dictionary = _town.town(b.town)
 		if t.is_empty() or room(t) < 4 or appeal(t) < 0.75:
 			continue
-		var at: Vector3 = b.at * Vector3(3.5, 0, -3.5)
-		var family := _rng.below(64)
-		var a: int = _town.people.add(t.id, at.x, at.z, _rng.between(20.0, 32.0), 1, _rng.below(64), family)
-		var o: int = _town.people.add(t.id, at.x + 1.0, at.z, _rng.between(20.0, 34.0), 0, _rng.below(64), family)
-		_town.people.marry(a, o)
-		var n := 2
-		for i in _rng.below(3):
-			_town.people.kin(_town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family), a, o)
-			n += 1
 		boat = Omg.tick + BOAT
+		var at: Vector3 = b.at * Vector3(3.5, 0, -3.5)
+		var lane := _lane(b.at.origin)
+		if lane.is_empty():
+			_land(t, at)
+			return
+		voyage = {"town": t.id, "out": lane[1], "in_": lane[0], "shore": at, "at": 0.0, "back": false, "wait": 0}
 		if t.god == 0:
-			Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(a), "n": n}, "tone": "good"})
+			Omg.events.send("notice", {"key": "journeys.sail", "args": {"town": t.name}, "tone": "good"})
 		return
+
+
+## Freie Fahrrinne vor einem Hafen: [Anlegestelle, Punkt weit draußen] oder [].
+func _lane(from: Vector3) -> Array:
+	var ground := Omg.mod("terrain")
+	var best: Array = []
+	var most := 60.0
+	for k in 24:
+		var d := Vector3(cos(k * TAU / 24.0), 0, sin(k * TAU / 24.0))
+		var first := -1.0
+		var last := 0.0
+		for i in range(2, 80):
+			var p := from + d * i * 4.0
+			var deep: bool = not ground.inside(p.x, p.z) or ground.height(p.x, p.z) < -1.1
+			if deep and first < 0.0:
+				first = i * 4.0
+			elif not deep and first >= 0.0:
+				break
+			if first < 0.0 and i > 14:
+				break
+			last = i * 4.0
+		if first >= 0.0 and last - first > most:
+			most = last - first
+			best = [from + d * first, from + d * last]
+	for p in best.size():
+		best[p].y = 0.0
+	return best
+
+
+func _sail(dt: float) -> void:
+	var v := voyage
+	if v.wait > 0:
+		v.wait -= 1
+		return
+	v.at += SAIL * dt
+	if v.at < v.out.distance_to(v.in_):
+		return
+	if v.back:
+		voyage = {}
+		return
+	v.back = true
+	v.at = 0.0
+	v.wait = 120
+	var t: Dictionary = _town.town(v.town)
+	if not t.is_empty():
+		_land(t, v.shore)
+
+
+## Eine Familie geht an Land und gehört fortan zum Dorf.
+func _land(t: Dictionary, at: Vector3) -> void:
+	var family := _rng.below(64)
+	var a: int = _town.people.add(t.id, at.x, at.z, _rng.between(20.0, 32.0), 1, _rng.below(64), family)
+	var o: int = _town.people.add(t.id, at.x + 1.0, at.z, _rng.between(20.0, 34.0), 0, _rng.below(64), family)
+	_town.people.marry(a, o)
+	var n := 2
+	for i in _rng.below(3):
+		_town.people.kin(_town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family), a, o)
+		n += 1
+	if t.god == 0:
+		Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(a), "n": n}, "tone": "good"})
 
 
 # ---------------------------------------------------------------- Handel
@@ -228,6 +294,14 @@ func _drive(t: Dictionary, dt: float) -> void:
 		t.wait -= 1
 		return
 	t.at += PACE * dt
+	if Omg.tick % 10 == 3 and not t.get("robbed", false):
+		var finds := Omg.mod("finds")
+		if finds != null and finds.danger(spot(t, t.at)):
+			t.robbed = true
+			t.cargo[1] *= 0.5
+			var o: Dictionary = _town.town(t.from)
+			if o.god == 0:
+				Omg.events.send("notice", {"key": "finds.ambush.cart", "args": {"town": o.name}, "tone": "bad"})
 	if t.at < length(t):
 		return
 	if t.back:
@@ -296,6 +370,7 @@ func _process(_delta: float) -> void:
 		if not trips.any(func(t: Dictionary) -> bool: return t.id == id):
 			_carts[id][0].queue_free()
 			_carts.erase(id)
+	_show_ship()
 	var cam := get_viewport().get_camera_3d()
 	for t in trips:
 		var c: Array = _carts.get(t.id, [])
@@ -318,6 +393,31 @@ func _process(_delta: float) -> void:
 			var p: Vector3 = c[0].global_transform * side
 			man.position = Vector3(side.x, c[0].to_local(Vector3(p.x, _town.people.height(p.x, p.z), p.z)).y, side.z)
 			man.multimesh.set_instance_custom_data(0, Color(1.0 if going else 7.0, fposmod(at / 1.275 + i * 0.4, 1.0) if going else 0.0, 0.31 + 0.37 * i + t.id * 0.013, 6.0))
+
+
+## Das Boot der Siedler: gleitet herein, wartet, legt wieder ab.
+func _show_ship() -> void:
+	if voyage.is_empty():
+		if _ship != null:
+			_ship.queue_free()
+			_ship = null
+		return
+	if _ship == null:
+		_ship = MeshInstance3D.new()
+		_ship.mesh = _build.mesh("decor_boat")
+		_ship.scale = Vector3.ONE * 1.4
+		add_child(_ship)
+	var v := voyage
+	var way: float = v.out.distance_to(v.in_)
+	var at: float = v.at + (clampf(Omg._acc * Omg.SIM_HZ, 0.0, 1.0) * SAIL / Omg.SIM_HZ if v.wait == 0 else 0.0)
+	# Sanft auslaufen und anfahren, statt an der Anlegestelle zu stehen wie vor einer Wand.
+	var k := clampf(at / way, 0.0, 1.0)
+	k = k * (2.0 - k) if not v.back else k * k
+	var d: Vector3 = (v.in_ - v.out).normalized()
+	var s := Time.get_ticks_msec() * 0.001
+	var turn := smoothstep(0.0, 0.08, k) * PI if v.back else 0.0
+	_ship.position = (v.out as Vector3).lerp(v.in_, k if not v.back else 1.0 - k) + Vector3.UP * (sin(s * 1.1) * 0.12 + 0.05)
+	_ship.basis = (Basis.looking_at(-d).rotated(Vector3.UP, turn) * Basis.from_euler(Vector3(sin(s * 0.9) * 0.035, 0, sin(s * 1.3) * 0.05))).scaled(Vector3.ONE * 1.4)
 
 
 func _stand(t: Dictionary, at: float) -> Vector3:
@@ -346,13 +446,14 @@ func _make(t: Dictionary) -> Array:
 
 
 func save_state() -> Dictionary:
-	return {"trips": trips, "quiet": quiet, "boat": boat, "known": known, "next": _next, "rng": _rng.state}
+	return {"trips": trips, "quiet": quiet, "boat": boat, "voyage": voyage, "known": known, "next": _next, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
 	trips = s.trips
 	quiet = s.quiet
 	boat = s.boat
+	voyage = s.get("voyage", {})
 	known = s.known
 	_next = s.next
 	_rng.state = s.rng

@@ -156,5 +156,8 @@
 	"life.genes.mixed": "Genetic diversity: {n}%.",
 	"life.genes.mixed_low": "Too closely related, which makes it frail.",
 	"life.genes.mixed_good": "A healthy mix.",
-	"life.genes.legend": "Bar: what you see. Bright line: hidden trait that may return in its young."
+	"life.genes.legend": "Bar: what you see. Bright line: hidden trait that may return in its young.",
+	"life.lift.hint": "Shift and click: lift up.",
+	"life.lift.free": "{name} has had enough and wriggles free.",
+	"life.lift.use": "{name} understands: {what}"
 }

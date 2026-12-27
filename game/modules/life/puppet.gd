@@ -30,6 +30,8 @@ var look_at_ := Vector3.INF             ## Blickziel in der Welt
 var joy := 0.0
 var anger := 0.0
 var fear := 0.0
+var air := 0.0                          ## Höhe über dem Boden, wenn es getragen wird oder fliegt
+var kick := 0.35                        ## wie heftig es dabei strampelt
 var ground := Callable()                ## (x, z) -> Höhe
 var carry := Vector3.ZERO               ## Maulspitze in der Welt
 
@@ -135,6 +137,15 @@ func _rel() -> float:
 
 ## Schrittfolge: Schritt, Trab oder Galopp.
 func _gait(delta: float) -> void:
+	if air > 0.06 * size:
+		# In der Luft baumeln die Beine und strampeln.
+		for i in 4:
+			var r: Vector3 = _rest[LEGS[i]][2]
+			var s := sin(_t * (3.0 + kick * 9.0) + [0.0, 2.6, 3.4, 5.6][i])
+			var to := global_transform * Vector3(r.x * 0.86, -0.05 + maxf(s, 0.0) * 0.45 * kick, r.z + s * 0.4 * kick)
+			_feet[i][0] = _feet[i][0].lerp(to, 1.0 - exp(-delta * 16.0)) if _feet[i][0].distance_to(to) < 3.0 * size else to
+			_feet[i][2] = false
+		return
 	var rel := _rel()
 	var run := smoothstep(5.0, 8.0, rel)
 	var trot := smoothstep(1.8, 3.2, rel)

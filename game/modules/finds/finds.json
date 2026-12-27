@@ -1,0 +1,9 @@
+{
+	"wreck": {"model": "wreck", "size": 5.6, "shore": true, "uses": {"rescue": {"food": -30, "deed": "rescue"}, "salvage": {"wood": 80, "deed": "plunder"}}},
+	"shrine": {"model": "ruin_shrine", "size": 5.4, "uses": {"restore": {"power": -40, "deed": "wonder"}, "drain": {"power": 120, "deed": "plunder"}}},
+	"hoard": {"model": "hoard", "size": 2.0, "uses": {"share": {"food": 60, "wood": 30, "stone": 20, "deed": "gift"}, "keep": {"power": 90, "deed": "plunder"}}},
+	"bandits": {"model": "bandits", "size": 5.6, "uses": {"settle": {"food": -60, "deed": "rescue", "gone": true}, "hire": {"power": -50, "deed": "plunder"}}},
+	"bones": {"model": "bones", "size": 4.4, "uses": {"bury": {"deed": "offering", "gone": true}, "grind": {"deed": "plunder", "gone": true}}},
+	"idol": {"model": "ancient", "size": 4.6, "uses": {"honour": {"power": -30, "deed": "offering"}, "topple": {"stone": 70, "deed": "plunder", "gone": true}}},
+	"hoard2": {"is": "hoard"}
+}

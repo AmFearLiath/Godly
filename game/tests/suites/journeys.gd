@@ -90,6 +90,18 @@ func test_lightning_destroys_a_cart() -> void:
 	eq(_j.trips.size(), 0, "getroffen")
 
 
+## Baut am nächsten Ufer einen Hafen, so wie ein Spieler es dürfte.
+func _harbour(t: Dictionary) -> bool:
+	for r in range(40, 420, 6):
+		for k in 24:
+			var at: Vector3 = Omg.mod("terrain").on(t.center.x + cos(k * TAU / 24.0) * r, t.center.z + sin(k * TAU / 24.0) * r)
+			for i in 8:
+				if at.y > 1.0 and at.y < 4.0 and Omg.mod("works").at_shore(at, i * TAU / 8.0):
+					_town._raise(at, i * TAU / 8.0, "harbour", "wood", t.id)
+					return true
+	return false
+
+
 func test_settlers_come_by_boat() -> void:
 	var a: Dictionary = _town.towns[0]
 	for i in 6:
@@ -99,9 +111,18 @@ func test_settlers_come_by_boat() -> void:
 	_j.boat = 0
 	_j._boats()
 	near(_town.people.summary(a.id)[0], had, 0.1, "ohne Hafen kein Boot")
-	Omg.mod("works").place("harbour", a)
+	ok(_harbour(a), "ein Hafen am Ufer")
 	_j._boats()
-	ok(_town.people.summary(a.id)[0] >= had + 2.0, "ein Boot legt an")
+	ok(not _j.voyage.is_empty(), "ein Boot kommt übers Meer")
+	near(_town.people.summary(a.id)[0], had, 0.1, "noch ist niemand an Land")
+	var old: Array = Array(_town.people.ids())
+	var way: float = _j.voyage.out.distance_to(_j.voyage.in_)
+	simulate(way / _j.SAIL + 2.0)
+	# Gezählt werden die Neuen; Alte dürfen in dieser Zeit sterben.
+	var fresh: Array = Array(_town.people.ids()).filter(func(i: int) -> bool: return not i in old)
+	ok(fresh.size() >= 2, "nach %.0f m gehen %d Siedler an Land" % [way, fresh.size()])
+	simulate(way / _j.SAIL + 16.0)
+	ok(_j.voyage.is_empty(), "und fährt wieder ab")
 	ok(_j.boat > Omg.tick, "das nächste kommt später")
 
 
