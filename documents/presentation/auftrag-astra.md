@@ -43,7 +43,7 @@ Neu im Spiel, bisher nur mit vorhandenen Teilen dargestellt:
 - **Händlerkarren** (`modules/journeys`, `_make`): Zugtier, drehende Räder, Ladung je Ware (`cargo[0]`: 0 Nahrung, 1 Holz, 2 Stein).
 - **Boot der Siedler:** legt am Hafen an, wenn die Meldung `journeys.boat` kommt. Modell als `decor/boat.glb`, die Fahrt baue ich.
 - **Kundschafter** (`modules/discovery`): Rucksack, Stab, nachts eine Laterne.
-- **Funde auf der Insel:** daran arbeite ich gerade. Gebraucht werden Modelle für ein altes Heiligtum, ein Schiffswrack, einen Riesenknochen, eine überwucherte Statue, eine Schatztruhe (zu und offen) und ein Lager von Wegelagerern. Namen: `ruin_shrine`, `wreck`, `bones`, `idol`, `chest`, `chest_open`, `bandits`, jeweils in `assets/models/decor/`. Ich setze Rohfassungen hinein, du ersetzt sie unter demselben Namen.
+- **Funde auf der Insel:** daran arbeite ich gerade. Gebraucht werden Modelle für ein altes Heiligtum, ein Schiffswrack, einen Riesenknochen, eine überwucherte Statue, eine Schatztruhe (zu und offen) und ein Lager von Wegelagerern. Namen: `ruin_shrine`, `wreck`, `bones`, `ancient`, `hoard`, `hoard_open`, `bandits`, jeweils in `assets/models/decor/`. Ich setze Rohfassungen hinein, du ersetzt sie unter demselben Namen.
 - **Wolken über unbekanntem Land** (`shaders/veil.gdshader`): am Rand plastischer, beim Aufreißen ein schöner Moment, bei böser Gesinnung dunkel und rötlich. Sie dürfen nicht teurer werden.
 
 ## 3 · Gebäude
