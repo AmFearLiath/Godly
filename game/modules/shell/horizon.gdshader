@@ -17,9 +17,83 @@ void vertex() {
 	VERTEX = VERTEX*depth + vec3(travel*near_bank, 1.-depth);
 }
 
-float fall(vec2 uv,vec2 origin,float w,float h){
-	vec2 q=(uv-origin)/vec2(w,h);
-	return smoothstep(0.,.09,q.y)*(1.-smoothstep(.72,1.,q.y))*(1.-smoothstep(.37,.63,abs(q.x-.19*q.y)));
+// Alle Strömungen liegen in den Koordinaten der Talbühne. Felsen, Brücke
+// und Bauwerke bleiben vor den dahinter ziehenden Wetterfronten stehen.
+float channel(vec2 p, vec2 a, vec2 b, float w) {
+	vec2 d=b-a;
+	float u=dot(p-a,d)/dot(d,d);
+	float side=length(p-a-d*clamp(u,0.,1.));
+	return 1.-smoothstep(w*.27,w,side);
+}
+
+vec3 weather(vec2 uv,vec3 land,float t) {
+	float h=1.-smoothstep(.275,.386,uv.y);
+	float sky=h*smoothstep(.22,.62,land.g+land.b)*(1.-smoothstep(.063,.21,land.r-land.b));
+	// Die linke Seite ist vom Tempel und vom Blütenzweig eingerahmt.
+	sky*=smoothstep(.208,.36,uv.x)*(1.-smoothstep(.688,.768,uv.x));
+	vec2 ray=vec2(uv.x*2.,uv.y);
+	vec2 a=ray*vec2(.65,1.22)-vec2(.016,.0007)*t;
+	vec2 b=ray*vec2(1.37,2.)-vec2(.032,.002)*t;
+	float farther=texture(noise_tex,a).r;
+	float nearer=texture(noise_tex,b+farther*.125).g;
+	float fine=texture(noise_tex,b*2.75-nearer*.12).b;
+	float body=farther*.52+nearer*.35+fine*.13;
+	float wisp=smoothstep(.448,.596,body);
+	float rim=smoothstep(.485,.563,body)*(1.-smoothstep(.549,.612,body));
+	vec3 shade=mix(vec3(.86,.91,1.),vec3(.32,.147,.273),smoothstep(.45,.741,uv.x));
+	land=mix(land,shade*(.31+.64*nearer),sky*wisp*.55);
+	land+=sky*rim*vec3(.39,.248,.17);
+	float billow=texture(noise_tex,uv*vec2(2.6,2.1)+vec2(-.021,.038)*t+body*.184).r;
+	float plume=1.-smoothstep(.04,.152,length((uv-vec2(.906,.101))*vec2(.88,1.48)));
+	land=mix(land,vec3(.156,.051,.089)*(.62+farther),plume*smoothstep(.42,.68,billow)*.55);
+	land+=plume*vec3(.94,.146,.014)*smoothstep(.39,.67,billow)*smoothstep(.085,.18,uv.y)*(1.-smoothstep(.11,.2,uv.y));
+	float shafts=texture(noise_tex,vec2(atan(uv.x-.118,uv.y-.1)*.52+t*.009,.321)).g;
+	land+=vec3(1.,.693,.323)*exp(-length((uv-vec2(.116,.097))*vec2(1.88,1.))*5.1)*pow(shafts,2.5)*.81;
+	return land;
+}
+
+vec3 currents(vec2 uv,vec3 base,float t) {
+	vec2 m = uv*vec2(1024.,576.);
+	if(uv.x<.39 && uv.y>.37 && uv.y<.69){
+		float pours=channel(m,vec2(155.,243.),vec2(159.,313.),17.)
+			+channel(m,vec2(292.,234.),vec2(299.,291.),13.)
+			+channel(m,vec2(256.,282.),vec2(265.,348.),12.)
+			+channel(m,vec2(343.,322.),vec2(353.,365.),10.);
+		vec2 q=vec2(m.x-m.y*.102,m.y);
+		float striae=texture(noise_tex,q*vec2(.071,.011)-vec2(0.,t*.82)).g;
+		float drops=texture(noise_tex,q*vec2(.25,.023)-vec2(0.,t*1.95)).r;
+		float jet=clamp(.65*striae+.65*drops,0.,1.);
+		base=mix(base,vec3(.14,.37,.467)+vec3(1.08,1.22,1.39)*smoothstep(.39,.89,jet),pours*.78);
+		float mist=channel(m,vec2(134.,307.),vec2(182.,317.),19.)+channel(m,vec2(245.,354.),vec2(289.,351.),18.)+channel(m,vec2(305.,289.),vec2(329.,295.),16.);
+		float spray=texture(noise_tex,uv*vec2(6.7,5.4)+vec2(-.126,.21)*t).b;
+		base+=vec3(.87,.99,1.)*mist*smoothstep(.31,.73,spray)*.76;
+	}
+	if(uv.y>.53){
+		float reach=channel(m,vec2(556.,309.),vec2(663.,396.),26.)+channel(m,vec2(646.,399.),vec2(531.,515.),69.)+channel(m,vec2(454.,483.),vec2(630.,489.),58.);
+		float body=clamp(reach,0.,1.)*smoothstep(.027,.121,base.b);
+		float wave=texture(noise_tex,uv*vec2(6.,88.)-vec2(.084,.69)*t).r;
+		float chop=texture(noise_tex,uv*vec2(10.,156.)+vec2(.21,-1.34)*t).g;
+		float foam=smoothstep(.604,.763,wave*.66+chop*.42);
+		base*=1.+body*(wave-.5)*.8;
+		base+=mix(vec3(.53,1.1,1.42),vec3(1.52,.72,.23),smoothstep(.51,.647,uv.x))*body*foam;
+	}
+	if(uv.x>.62 && uv.y>.12){
+		// Das Abendrot hat dieselbe Farbe wie die Lava. Den Himmel ausnehmen.
+		float volcano=1.-smoothstep(.056,.097,length((uv-vec2(.929,.222))*vec2(1.05,.82)));
+		float cliff=smoothstep(.325,.406,uv.y)*smoothstep(.654,.742,uv.x);
+		float hot=smoothstep(.18,.62,base.r-base.b)*max(volcano,cliff);
+		float run=channel(m,vec2(803.,260.),vec2(796.,294.),12.)+channel(m,vec2(795.,294.),vec2(737.,318.),11.)+channel(m,vec2(927.,247.),vec2(931.,277.),8.)+channel(m,vec2(878.,335.),vec2(851.,379.),9.);
+		vec2 slope=vec2(m.x*.023,m.y*.024-m.x*.006);
+		float flux=texture(noise_tex,slope-vec2(-.061,.281)*t).r;
+		float crust=texture(noise_tex,slope*2.4-vec2(-.094,.69)*t+flux*.18).g;
+		float current=smoothstep(.38,.75,.49*crust+.51*flux);
+		float flicker=.5+.5*sin(t*4.6+uv.y*23.);
+		float pool=hot*(.42+.58*clamp(run,0.,1.));
+		base=mix(base,vec3(.399,.021,.005),pool*(1.-current)*.87);
+		base+=vec3(2.22,.58,.026)*pool*(current+.14*flicker);
+		base+=vec3(.95,.196,.03)*(1.-smoothstep(.0,.076,length(uv-vec2(.908,.17))))*flicker;
+	}
+	return base;
 }
 
 void fragment(){
@@ -34,14 +108,8 @@ void fragment(){
 	c+= vec3(.23,.18,.11)*core*cloud.g;
 	if(open>.001){
 		vec3 land=texture(vista,uv).rgb;
-		float stream=fall(uv,vec2(.151,.412),.029,.13)+fall(uv,vec2(.286,.40),.023,.13)+fall(uv,vec2(.247,.483),.021,.138)+fall(uv,vec2(.334,.556),.017,.082);
-		float water=texture(noise_tex,uv*vec2(36.,5.)-vec2(0.,t*.74)).r;
-		float river=smoothstep(.04,.26,land.g-land.r)*smoothstep(.64,.77,uv.y)*(1.-smoothstep(.08,.19,abs(uv.x-.5)));
-		land+=vec3(.48,.65,.76)*stream*(water+smoke*.4);
-		land+=vec3(.65,1.,1.)*river*smoothstep(.56,.78,texture(noise_tex,uv*vec2(6.,95.)+vec2(0.,t*.9)).g);
-		float lava=smoothstep(.57,.84,land.r-land.b)*smoothstep(.32,.43,uv.y)*smoothstep(.61,.76,uv.x);
-		land+=vec3(1.,.22,.025)*lava*water;
-		land+=vec3(.22,.15,.13)*smoothstep(.52,.9,smoke)*(1.-smoothstep(.38,.57,uv.y));
+		if(uv.y<.47) land=mix(land,weather(uv,land,t),1.-smoothstep(.34,.47,uv.y));
+		land=currents(uv,land,t);
 		land*=mix(vec3(1.),vec3(1.14,1.06,.92),omg_divine);
 		land*=mix(vec3(1.),vec3(.98,.52,.56),omg_infernal);
 		land*=1.-.46*smoothstep(.37,.99,length(p));

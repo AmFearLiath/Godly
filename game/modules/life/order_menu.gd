@@ -15,6 +15,8 @@ func _ready() -> void:
 	_box.theme_type_variation = "Card"
 	_box.visible = false
 	add_child(_box)
+	_box.add_to_group("omg_skin")
+	preload("res://modules/hud/ornament.gd").inlay(_box)
 	_list = VBoxContainer.new()
 	_box.add_child(_list)
 
@@ -68,6 +70,7 @@ func _uses(target: Dictionary) -> void:
 
 func _show(at: Vector2) -> void:
 	_box.visible = true
+	preload("res://modules/hud/ornament.gd").arrival(_box)
 	_open = true
 	_box.reset_size()
 	var view := get_viewport().get_visible_rect().size
@@ -78,6 +81,7 @@ func _button(key: String, fn: Callable) -> Button:
 	var b := OmgStyle.button(key, fn)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	preload("res://modules/hud/ornament.gd").badge(b,key.get_slice(".",2))
 	return b
 
 

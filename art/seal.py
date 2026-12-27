@@ -105,22 +105,39 @@ for rx,ry,r,z,metal in [(3.54,2.76,.24,-.11,'Ink'),(3.55,2.77,.195,.02,'Copper')
     tube('Orbit',[(x,y,z,1) for x,y in ellipse(0,1,rx,ry,n=144)],r,metal,True)
 for s in [-1,1]:
     tube('Braid',[((3.55+s*.074*sin(24*a))*cos(a),1+(2.77+s*.074*sin(24*a))*sin(a),.204+.045*s*cos(24*a),1) for a in (i*tau/432 for i in range(432))],.033,'Gold',True)
-    if s>0:
-        tube('Horn',[(s*1.94,3,.11,1),(s*2.35,3.51,.18,.84),(s*2.04,3.94,.26,.38),(s*2.012,4.27,.33,.001)],.315,'Blood')
     for j in range(3):
         x=.54+j*.58
         y=-1.85+x*x*.124
         tube('Scroll',[(s*(x-.54),y-.06,.24,.1),(s*(x+.13),y-.36,.28,1),(s*(x+.53),y+.36,.28,1),(s*(x+.21),y+.37,.26,.55),(s*(x+.15),y+.145,.25,.02)],.095,'Gold')
-    for i in range(3):
-        a=(i-1)*.39
-        pts=[(s*(.30+sin(a)*t)+s*u,-1.69-cos(a)*t,.38) for t,u in [(-.68,0),(-.05,-.27),(.84,0),(-.05,.27)]]
-        if i!=1:
-            tube('Finial',[(x,y,z,1) for x,y,z in pts],.048,'Gold',True)
-for r,z,metal in [(1.24,.39,'Gold'),(.94,.64,'Crystal')]:
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,location=(0,z,-1.64))
-    gem=bpy.context.object
-    gem.scale=(r*.37,.22,r*.71)
-    dress(gem,metal,metal)
+    # Zwei Blattfassungen halten den Stein am unteren Reif.
+    for j in range(2):
+        x=.32+j*.18
+        tube('Leaf',[(s*.06,-2.36,.41,.13),(s*x,-2.16,.45,.75),(s*(x+.08),-1.82,.423,.96),(s*(x+.29),-1.61,.39,.01)],.096,'Gold')
+
+def shape(name,verts,faces,metal):
+    data=bpy.data.meshes.new(name)
+    data.from_pydata([(-x,z,y) for x,y,z in verts],[],faces)
+    obj=bpy.data.objects.new(name,data)
+    bpy.context.collection.objects.link(obj)
+    return dress(obj,name,metal)
+
+# Navetteschliff mit Krone, Rundiste und einer kleinen Tafel. Die Fassung
+# und die Facetten bleiben beim Lichtwechsel um denselben Mittelpunkt.
+def navette(t,r,z):
+    return (.414*sin(t)*(.79+.21*abs(sin(t)))*r,-1.69+.699*cos(t)*r,z)
+for r,z,w,mat in [(1.13,.37,.11,'Copper'),(1.11,.48,.064,'Gold'),(1.01,.538,.032,'Ink')]:
+    tube('Bezel',[(*navette(i*tau/48,r,z),1) for i in range(48)],w,mat,True)
+N=12
+verts=[navette((i+offset)*tau/N,r,z) for r,z,offset in [(1.05,.37,0),(1.,.55,0),(.71,.695,.5),(.43,.758,0)] for i in range(N)]
+faces=[]
+for j in range(3):
+    for i in range(N):
+        a,b=j*N+i,j*N+(i+1)%N
+        faces.extend([(a,b,a+N),(b,b+N,a+N)] if j!=2 else [(a,b,b+N),(a,b+N,a+N)])
+faces.append(tuple(range(N*3,N*4)))
+shape('Sapphire',verts,faces,'Crystal')
+for k in [0,3,6,9]:
+    tube('Grip',[(*navette(k*tau/12,r,z),w) for r,z,w in [(1.16,.34,1.),(1.093,.57,1.),(.91,.649,.5),(.79,.65,.02)]],.06,'Gold')
 
 # Übereinanderliegende, leicht gewölbte Schwungfedern, mit einzelnen Kielen.
 for j in range(16):
@@ -137,30 +154,57 @@ for j in range(16):
     obj.scale.y=.25
     obj.location.y=-.33+row*.21-.018*(j%10)
     tube('Quill',[(x,y,obj.location.y+.086+z*.25,w) for x,y,z,w in curve],.02,'Quill')
-# Eine Flughaut, von Fingern aufgespannt
-pivot=(3.21,3.56)
-tips=[(3.83,.08),(4.65,.24),(5.38,.58),(5.99,1.28),(5.69,2.48)]
-for j in range(4):
+# Gebogener Oberarm, Knöchel und fünf gespannte Finger. Der Daumen liegt
+# am Knöchel. Die beiden Hörner sitzen getrennt davon am Reif.
+wrist=(4.19,3.54)
+tube('Arm',[(2.66,2.09,-.41,.84),(3.10,2.72,-.39,.83),(3.36,3.26,-.33,1.08),(3.96,3.54,-.22,.84),(4.20,3.54,-.15,.85)],.188,'Blood')
+tips=[(3.62,.04),(4.42,.09),(5.16,.39),(5.79,1.06),(6.03,1.96),(5.99,2.99)]
+def digit(i,t):
+    x,y=tips[i]
+    dx=(.02,.16,.29,.47,.45,.2)[i]
+    dy=(.0,.07,.17,.26,.38,.26)[i]
+    return (wrist[0]+(x-wrist[0])*t+dx*sin(t*pi),wrist[1]+(y-wrist[1])*t+dy*sin(t*pi),-.185+.09*sin(t*pi)-.19*t)
+for j in range(6):
+    pts=[(*digit(j,i/24),1.-.88*(i/24)**.75) for i in range(25)]
+    tube('Digit',pts,.15 if j==5 else .093,'Blood')
+    tube('Crest',[(x,y,z+.089*w,w) for x,y,z,w in pts],.021 if j==5 else .013,'Copper')
+    if j==5: break
     verts=[]
     faces=[]
-    for i in range(19):
-        u=i/18
+    for i in range(25):
+        t=i/24
+        a,b=digit(j,t),digit(j+1,t)
         for k in range(13):
             v=k/12
-            x,y=[tips[j][a]*(1-v)+tips[j+1][a]*v for a in range(2)]
-            x=pivot[0]*(1-u)+x*u+sin(pi*u)*(.58+j*.09)
-            y=pivot[1]*(1-u)+y*u+.47*sin(pi*v)*u+.29*sin(pi*u)
-            verts.append((-x,-.29-.22*sin(pi*v)*sin(pi*u),y))
+            x,y,z=[a[u]+(b[u]-a[u])*v for u in range(3)]
+            arch=sin(v*pi)
+            verts.append((x-.27*arch*t**4*(j/4),y+.44*arch*t**4*(1-j/5),z-.168*arch*sin(t*pi)))
             n=len(verts)-1
             if i*k: faces.append((n-14,n-13,n,n-1))
-    m=bpy.data.meshes.new('Silk')
-    m.from_pydata(verts,[],faces)
-    obj=bpy.data.objects.new('Silk',m)
-    bpy.context.collection.objects.link(obj)
-    dress(obj,'Silk','Silk')
-    for edge in ([0,12] if j==3 else [0]):
-        tube('Rib',[(-x,z,y,.96-i*.052) for i,(x,y,z) in enumerate(verts[edge::13])],.126,'Blood')
-tube('Claw',[(2.4,2.68,-.34,1),(3.5,3.7,-.19,1),(3.2,3.85,-.06,.53),(3.15,4.24,-.22,.01)],.24,'Blood')
+    silk=shape('Panel',verts,faces,'Silk')
+    for poly in silk.data.polygons: poly.use_smooth=True
+# Innere Haut zwischen Arm und kleinem Finger.
+verts=[]
+for i in range(25):
+    a=digit(0,i/24)
+    verts.extend([a,(2.64,2.26-2.23*i/24,-.54)])
+shape('Shoulder',verts,[(i,i+1,i+3,i+2) for i in range(0,48,2)],'Silk')
+# Ein dreieckiges Segel schließt die Armbeuge.
+shape('Elbow',[(2.54,2.27,-.63),(3.06,2.79,-.52),(3.42,3.223,-.43),(3.89,3.443,-.36),(4.18,3.53,-.25),(3.39,2.1,-.60)],[(0,1,5),(1,2,5),(2,3,5),(3,4,5)],'Silk')
+tube('Spur',[(4.02,3.47,-.15,1),(4.17,3.63,-.12,.93),(4.34,3.70,-.06,.53),(4.61,3.72,-.04,.01)],.127,'Horn')
+# Wuchsrichtung entlang der jeweiligen Flächennormale, dann nach außen.
+for j,(x,y,r) in enumerate([(1.89,3.31,.282),(2.71,2.86,.228)]):
+    def spine(t):
+        return Vector((x+(.51+j*.31)*t+.108*sin(pi*t)-.19*t**5,
+                       y+(1.08-.23*j)*t-.1*sin(pi*t),.215+.08*t+.085*sin(pi*t)))
+    def radius(t): return (1-t)**.81*(.98+.034*sin(59*t))
+    tube('Horn',[(*spine(i/53),max(.002,radius(i/53))) for i in range(54)],r,'Horn')
+    for t,w,m in [(0,.072,'Copper'),(.053,.039,'Gold'),(.135,.021,'Gold'),(.221,.015,'Copper')]:
+        c=spine(t)
+        along=(spine(t+.01)-c).normalized()
+        u=along.cross(Vector((0,0,1))).normalized()
+        v=u.cross(along)
+        tube('Collar',[(*(c+(u*cos(a)+v*sin(a))*r*(radius(t)+.024)),1) for a in [i*tau/28 for i in range(28)]],w,m,True)
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]

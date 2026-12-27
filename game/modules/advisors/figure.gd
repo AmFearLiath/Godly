@@ -9,14 +9,14 @@ const GESTURES := {
 	"point": [Vector3(82, 10, 18), Vector3(6, 0, 0), Vector3(-10, 0, 30), Vector3(80, 0, -60), 6.0, Vector2(-4, 0), ""],
 	"shrug": [Vector3(20, 0, 22), Vector3(50, 0, 62), Vector3(20, 0, 22), Vector3(50, 0, 62), -4.0, Vector2(-4, 16), "sad"],
 	"facepalm": [Vector3(88, -54, -4), Vector3(4, 27, 0), Vector3(0, 0, -10), Vector3(40, 0, 0), 12.0, Vector2(-22, 0), "sad"],
-	"laugh": [Vector3(30, -30, -8), Vector3(80, 0, 0), Vector3(30, -30, -8), Vector3(80, 0, 0), -10.0, Vector2(16, 0), "smile"],
+	"laugh": [Vector3(30, -30, -8), Vector3(80, 0, 0), Vector3(30, -30, -8), Vector3(80, 0, 0), -10.0, Vector2(9, 0), "smile"],
 	"cheer": [Vector3(20, 0, 118), Vector3(20, 0, 20), Vector3(20, 0, 118), Vector3(20, 0, 20), -6.0, Vector2(12, 0), "smile"],
 	"polish": [Vector3(58, -34, 0), Vector3(64, 0, 0), Vector3(52, -20, 10), Vector3(74, 0, 0), 8.0, Vector2(-14, -8), "smile"],
 	"torch": [Vector3(88, 0, 4), Vector3(10, 0, 0), Vector3(10, 0, 18), Vector3(70, 0, 0), 22.0, Vector2(6, -6), "smile"],
 	"think": [Vector3(56, -56, -4), Vector3(4, 24, 0), Vector3(26, -52, 0), Vector3(16, -8, 0), 4.0, Vector2(6, 12), ""],
 	"cross": [Vector3(26, -54, 0), Vector3(14, -8, 0), Vector3(36, -58, -6), Vector3(10, 4, 0), -4.0, Vector2(4, 0), "angry"],
 	"scold": [Vector3(62, 0, 24), Vector3(72, 0, 0), Vector3(0, 0, 32), Vector3(84, 0, -60), 12.0, Vector2(-4, 0), "angry"],
-	"shock": [Vector3(60, -10, 40), Vector3(96, 0, 0), Vector3(60, -10, 40), Vector3(96, 0, 0), -12.0, Vector2(8, 0), "sad"],
+	"shock": [Vector3(60, -10, 40), Vector3(96, 0, 0), Vector3(60, -10, 40), Vector3(96, 0, 0), -12.0, Vector2(6, 0), "sad"],
 	"tumble": [Vector3(30, 0, 110), Vector3(10, 0, 0), Vector3(-40, 0, 95), Vector3(10, 0, 0), -16.0, Vector2(18, 0), "sad"],
 }
 
@@ -37,6 +37,7 @@ var _blink := 1.5
 var _head := Vector3.ZERO
 var _jaw := 0.0
 var _hold := 0.0
+var _arches: Array[MeshInstance3D] = []
 
 
 static func make(which: String, shells := 16) -> OmgAdvisor:
@@ -58,13 +59,19 @@ func _build(shells: int) -> void:
 	wing.set_shader_parameter("tint", Color(0.96, 0.94, 0.9) if good else Color(0.42, 0.07, 0.05))
 	var v := body.view
 	v.set_surface_override_material(5, wing)
-	v.set_instance_shader_parameter("coat", Color(0.80, 0.755, 0.68) if good else Color(0.15, 0.092, 0.082))
-	v.set_instance_shader_parameter("belly", Color(0.96, 0.94, 0.9) if good else Color(0.46, 0.26, 0.19))
+	v.set_instance_shader_parameter("coat", Color(.651,.621,.601) if good else Color(.212,.108,.122))
+	v.set_instance_shader_parameter("belly", Color(.786,.747,.684) if good else Color(.49,.222,.12))
 	v.set_instance_shader_parameter("stripe", Color(0.98, 0.86, 0.62) if good else Color(0.045, 0.03, 0.035))
-	v.set_instance_shader_parameter("gene", Vector4(1.0, 1.05, 0.9, 0.2))
+	v.set_instance_shader_parameter("gene", Vector4(.824,1.22,.91,.2))
 	v.set_instance_shader_parameter("iris", Color(0.16, 0.42, 0.78) if good else Color(0.95, 0.30, 0.04))
-	v.set_instance_shader_parameter("pupil", 0.55 if good else 0.30)
+	v.set_instance_shader_parameter("disc", .699 if good else .77)
+	v.set_instance_shader_parameter("pupil", .641 if good else .538)
 	v.set_instance_shader_parameter("own", 1.0)
+	for sign_: float in [-1.,1.]:
+		var brow := MeshInstance3D.new()
+		brow.mesh = _arch(good,sign_)
+		body.add_child(brow)
+		_arches.append(brow)
 	for i in 5:
 		_g.append(GESTURES.idle[i])
 	_g.append(Vector2.ZERO)
@@ -91,6 +98,32 @@ func _build(shells: int) -> void:
 		l.light_energy = 0.35
 		halo.add_child(l)
 		add_child(halo)
+
+
+## Geschwungene Brauen folgen dem Kopf und heben sich an den Mundwinkeln
+## beim Lachen. Beide Enden laufen in der Fellschicht aus.
+static func _arch(good: bool, side: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 20:
+		for j in 8:
+			for k in ([0,1,2,1,3,2] if side<0. else [0,2,1,1,2,3]):
+				var u := (i+float(k%2))/20.
+				var a := TAU*(j+float(k>>1))/8.
+				var root := Vector3((u-.5)*.229*side,(.04 if good else .021)*sin(u*PI),.099*u*u-.016*sin(u*PI))
+				var r := .001+.029*pow(maxf(0.,sin(u*PI)),.59)*(1.26-.67*u)
+				var axis := Vector3(0,cos(a),sin(a))
+				st.set_normal(axis)
+				st.set_color(Color(1.,.817,.679)*(.72+.21*axis.y))
+				st.add_vertex(root+axis*r)
+	st.index()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = .78
+	mat.albedo_color = Color("7c5444") if good else Color("36151e")
+	st.set_material(mat)
+	return st.commit()
 
 
 ## Spielt eine Geste; `seconds` 0 hält sie bis zur nächsten.
@@ -193,7 +226,7 @@ func _face(delta: float, mood: String, talk: float) -> void:
 	if _blink < -0.13:
 		_blink = randf_range(1.2, 4.5)
 	var lid := 1.0 - absf(_blink + 0.065) / 0.065 if _blink < 0.0 else 0.0
-	var base := 0.35 if kind == "engel" else 0.25
+	var base := 0.24 if kind == "engel" else 0.32
 	var goal := Vector4(maxf(lid, 0.85 if gesture == "facepalm" else (0.5 if gesture == "laugh" else 0.0)), base, 0.0, 0.0 if kind == "engel" else 0.22)
 	match mood:
 		"smile": goal.y = 1.0
@@ -201,10 +234,20 @@ func _face(delta: float, mood: String, talk: float) -> void:
 		"angry": goal = Vector4(goal.x, 0.0, 0.0, 1.0)
 	_mood = _mood.lerp(goal, 1.0 - exp(-delta * 10.0))
 	_mood.x = maxf(_mood.x, lid)
+	var head := body.skeleton.get_bone_global_pose(body.bone.head)
+	for eye in ["eye_l","eye_r"]:
+		body.skeleton.set_bone_pose_scale(body.bone[eye],Vector3(1.,1.-.84*_mood.x,1.-.33*_mood.x))
+	for i in 2:
+		var s := float(i*2-1)
+		var good := kind=="engel"
+		var pos := Vector3(.186*s,.492,-.48) if good else Vector3(.167*s,.403,-.47)
+		pos.y += .028*_mood.y+.031*_mood.z-.023*_mood.w+(.051 if gesture=="shock" else 0.)
+		var tilt := (-.13 if good else .33)+.29*_mood.w-.41*_mood.z+.07*s*_mood.y
+		_arches[i].transform = head*Transform3D(Basis(Vector3.BACK,s*tilt),pos)
 	for i in 4:
 		body.view.set_blend_shape_value(i, _mood[i])
 	var open := talk * (0.35 + 0.35 * sin(_t * 17.0) + 0.25 * sin(_t * 11.3 + 1.0))
 	if gesture in ["laugh", "shock", "tumble", "cheer"]:
-		open = maxf(open, 0.75 + 0.2 * sin(_t * 20.0))
+		open = maxf(open, 0.65 + 0.17 * sin(_t * 20.0))
 	_jaw = lerpf(_jaw, clampf(open, 0.0, 1.0), 1.0 - exp(-delta * 24.0))
-	body.turn("jaw", Quaternion(Vector3.RIGHT, -_jaw * 0.55))
+	body.turn("jaw", Quaternion(Vector3.RIGHT, -_jaw * 0.422))

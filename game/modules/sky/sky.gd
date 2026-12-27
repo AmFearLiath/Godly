@@ -204,7 +204,7 @@ func apply(delta: float) -> void:
 	sun.directional_shadow_split_1 = 0.07
 	sun.directional_shadow_split_2 = 0.19
 	sun.directional_shadow_split_3 = 0.46
-	_drops.amount_ratio = rain
+	_drops.amount_ratio = rain*(.35 if Omg.config.get_value("access/reduced_motion") else 1.)
 	_drops.emitting = rain > 0.03 and up < 220.0
 	_flash = maxf(0.0, _flash - delta * 5.0)
 	if storm > 0.85 and randf() < delta * 0.12:
@@ -231,7 +231,7 @@ func apply(delta: float) -> void:
 
 ## Wetterleuchten.
 func flash(strength := 1.0) -> void:
-	_flash = strength
+	_flash = strength*.06 if Omg.config.get_value("access/reduced_motion") else strength
 
 
 func _rain() -> GPUParticles3D:
@@ -246,11 +246,18 @@ func _rain() -> GPUParticles3D:
 	m.gravity = Vector3.ZERO
 	p.process_material = m
 	var q := QuadMesh.new()
-	q.size = Vector2(0.018, 1.1)
+	q.size = Vector2(0.027, 0.67)
 	var look := StandardMaterial3D.new()
 	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.albedo_color = Color(0.75, 0.84, 0.95, 0.22)
+	look.albedo_color = Color(0.75, 0.86, 1., 0.29)
+	var ramp := GradientTexture2D.new()
+	ramp.fill = GradientTexture2D.FILL_RADIAL
+	ramp.fill_from = Vector2(.5,.5)
+	ramp.fill_to = Vector2(.5,1.)
+	ramp.gradient = Gradient.new()
+	ramp.gradient.colors = PackedColorArray([Color.WHITE,Color(1.,1.,1.,0.)])
+	look.albedo_texture = ramp
 	look.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	q.material = look
 	p.draw_pass_1 = q

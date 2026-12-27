@@ -8,23 +8,35 @@ from sdf import *
 OUT = os.path.join(os.path.dirname(__file__), "out")
 
 K = dict(
-    engel=dict(EYE=V(.205, 1.400, -.405), ER=.128, MY=1.175, FZ=-.60, SH=V(.40, .86, -.10), EL=V(.60, .62, -.22), HA=V(.58, .50, -.50), LEG=V(.21, .30, -.02), FOOT=V(.25, .09, -.14), WING=V(.20, .92, .34), EAR=V(.30, 1.74, .02)),
-    kobold=dict(EYE=V(.175, 1.335, -.375), ER=.108, MY=1.120, FZ=-.60, SH=V(.31, .84, -.06), EL=V(.52, .60, -.10), HA=V(.52, .46, -.42), LEG=V(.17, .34, -.02), FOOT=V(.22, .09, -.16), WING=V(.16, .90, .26), EAR=V(.36, 1.42, .00)))
+    engel=dict(EYE=V(.183, 1.405, -.412), ER=.114, MY=1.175, FZ=-.60, SH=V(.40, .86, -.10), EL=V(.60, .62, -.22), HA=V(.58, .50, -.50), LEG=V(.21, .30, -.02), FOOT=V(.25, .09, -.14), WING=V(.20, .92, .34), EAR=V(.30, 1.74, .02)),
+    kobold=dict(EYE=V(.162, 1.350, -.378), ER=.103, MY=1.120, FZ=-.60, SH=V(.31, .84, -.06), EL=V(.52, .60, -.10), HA=V(.52, .46, -.42), LEG=V(.17, .34, -.02), FOOT=V(.22, .09, -.16), WING=V(.16, .90, .26), EAR=V(.36, 1.42, .00)))
 
 
 def eyes(P, Q, d, k, wide):
     q = Q - k["EYE"]; R = k["ER"]; d = ss(d, ball(Q, k["EYE"] + V(.01, 0, -.02), R + .012), .025); lid = np.maximum(ball(Q, k["EYE"], R + .022), -ball(Q, k["EYE"], R + .002)); tilt = q[..., 1] - q[..., 0] * (-.12 if wide else .34); arc = np.sqrt(clamp(1 - (q[..., 0] / (R * 1.06)) ** 2))
-    gap = np.maximum(np.maximum(tilt - R * (.86 if wide else .52) * arc - .004, -tilt - R * (.72 if wide else .62) * arc), q[..., 2] + .02); return su(d, ss(lid, gap, .012), .028)
+    gap = np.maximum(np.maximum(tilt - R * (.765 if wide else .61) * arc - .004, -tilt - R * (.684 if wide else .59) * arc), q[..., 2] + .02); return su(d, ss(lid, gap, .012), .028)
 
 
 def solid(nm, P):
     k = K[nm]; Q = mirror(P)
     if nm == "engel":
-        d = ell(P, (0, .62, .02), (.47, .52, .43)); h = ell(P, (0, 1.36, -.06), (.49, .44, .44)); h = su(h, ell(Q, (.24, 1.24, -.22), (.24, .20, .24)), .12); h = su(h, ell(P, (0, 1.235, -.46), (.17, .115, .16)), .10); d = su(d, h, .16)
+        d = ell(P, (0, .62, .02), (.47, .52, .43)); h = ell(P, (0, 1.36, -.06), (.49, .44, .44)); h = su(h, ell(Q, (.24, 1.24, -.22), (.24, .20, .24)), .12); h = su(h, ell(P, (0, 1.235, -.46), (.17, .115, .16)), .10); # Wangenpolster und weicher Nasenrücken.
+        h = su(h, ell(Q, (.081, 1.237, -.508), (.136, .080, .103)), .043)
+        h = su(h, ell(Q, (.272, 1.260, -.345), (.138, .128, .119)), .067)
+        h = su(h, ell(P, (0, 1.127, -.434), (.151, .099, .127)), .043)
+        # Stirnlocke und zwei seitliche Federbüschel
+        h = su(h, tube(P, [V(-.073, 1.697, -.16),V(.004,1.820,-.177),V(.095,1.873,-.163),V(.161,1.851,-.141)], (.099,.083,.045,.009)),.046)
+        h = su(h, cone(Q,(.308,1.241,-.212),(.526,1.288,-.152),.123,.013),.056)
+        d = su(d, h, .16)
         d = su(d, cone(Q, k["SH"], k["EL"], .150, .120), .10); d = su(d, cone(Q, k["EL"], k["HA"], .118, .112), .08); d = su(d, ell(Q, k["HA"] + V(0, -.02, -.05), (.105, .09, .12)), .05); d = su(d, cone(Q, k["LEG"], k["FOOT"] + V(0, .05, .06), .20, .14), .12)
-        d = su(d, ell(Q, (.22, 1.72, .02), (.10, .15, .07), rot("z", -28)), .08); d = su(d, ell(P, (0, .42, .46), (.13, .13, .14)), .08)
+        d = su(d, ell(Q, (.281, 1.705, .02), (.107, .184, .084), rot("z", -28)), .08); d = su(d, ell(P, (0, .42, .46), (.13, .13, .14)), .08)
     else:
-        d = ell(P, (0, .56, .02), (.31, .40, .27)); d = su(d, ell(P, (0, .84, -.02), (.32, .26, .25)), .14); h = ell(P, (0, 1.30, -.07), (.40, .36, .38)); h = su(h, ell(Q, (.20, 1.18, -.22), (.18, .15, .20)), .10); h = su(h, cone(P, (0, 1.19, -.34), (0, 1.165, -.54), .165, .105), .10); h = su(h, cone(Q, (.07, 1.455, -.42), (.27, 1.52, -.30), .040, .052), .05); d = su(d, h, .10)
+        d = ell(P, (0, .56, .02), (.31, .40, .27)); d = su(d, ell(P, (0, .84, -.02), (.32, .26, .25)), .14); h = ell(P, (0, 1.30, -.07), (.40, .36, .38)); h = su(h, ell(Q, (.20, 1.18, -.22), (.18, .15, .20)), .10); h = su(h, cone(P, (0, 1.19, -.34), (0, 1.165, -.54), .165, .105), .10); h = su(h, cone(Q, (.07, 1.455, -.42), (.27, 1.52, -.30), .040, .052), .05); h = su(h,ell(Q,(.077,1.188,-.517),(.121,.080,.102)),.05)
+        h = su(h,ell(Q,(.23,1.204,-.329),(.130,.099,.086)),.046)
+        h = su(h,ell(P,(0,1.064,-.438),(.145,.076,.124)),.06)
+        h = su(h,cone(Q,(.267,1.183,-.197),(.453,1.215,-.112),.093,.012),.049)
+        h = su(h,tube(P,[V(-.026,1.551,-.061),V(.006,1.693,-.112),V(.116,1.79,-.062)],(.10,.076,.008)),.042)
+        d = su(d, h, .10)
         d = su(d, cone(Q, k["SH"], k["EL"], .110, .078), .08); d = su(d, cone(Q, k["EL"], k["HA"], .078, .070), .06); d = su(d, ell(Q, k["HA"] + V(0, -.01, -.05), (.085, .065, .10)), .04); d = su(d, cone(Q, k["LEG"], k["FOOT"] + V(0, .05, .05), .155, .085), .10)
         for i in (-1, 0, 1): d = su(d, cone(Q, k["HA"] + V(i * .045, -.01, -.11), k["HA"] + V(i * .062, -.03, -.20), .034, .026), .025)
         # Große spitze Ohren
@@ -33,8 +45,17 @@ def solid(nm, P):
     d = su(d, ell(Q, k["FOOT"], (.145 if nm == "engel" else .105, .10, .21)), .06); return d
 
 
+def grin(nm, x):
+    # Die Oberlippe ist in der Mitte geteilt. Grimms Mundwinkel stehen schief.
+    u = np.minimum(np.abs(x) / .171, 1.)
+    return (.042 if nm=="engel" else .049)*u*u - .013*np.sin(u*np.pi) + (.0 if nm=="engel" else .066)*x
+
 def furry(nm, P):
-    k = K[nm]; Q = mirror(P); d = solid(nm, P); d = eyes(P, Q, d, k, nm == "engel"); d = ss(d, box(P, (0, k["MY"], k["FZ"]), (.155 if nm == "engel" else .17, .012, .22), .011), .014); return d + noise(P, 3.0) * .006
+    k = K[nm]; Q = mirror(P); d = solid(nm, P); d = eyes(P, Q, d, k, nm == "engel"); # Gebogener, zu den Mundwinkeln hin schmaler werdender Mund.
+    lip = P.copy()
+    lip[...,1] -= grin(nm,P[...,0])
+    opening = ell(lip,(0,k["MY"],-.495),(.192,.024 if nm=="engel" else .026,.218))
+    return ss(d,opening,.008)+noise(P,3.)*.003
 
 
 def horn(nm, P):
@@ -47,15 +68,20 @@ def horn(nm, P):
     return d
 
 
-def nose(nm, P): return su(ell(P, (0, 1.275, -.625), (.062, .046, .045)), ell(P, (0, 1.250, -.615), (.03, .04, .03)), .03) if nm == "engel" else ell(P, (0, 1.225, -.655), (.050, .038, .042))
-def tongue(nm, P): k = K[nm]; return ell(P, (0, k["MY"] - .012, k["FZ"] + .12), (.085, .014, .16))
+def nose(nm,P):
+    y = 1.278 if nm=="engel" else 1.234
+    z = -.623 if nm=="engel" else -.646
+    q = mirror(P)
+    d = su(ell(P,(0,y,z),(.068,.040,.048)),ell(P,(0,y-.027,z),(.031,.029,.035)),.023)
+    return ss(d,ell(q,(.038,y-.009,z-.041),(.014,.010,.013)),.004)
+def tongue(nm, P): k = K[nm]; return ell(P, (0, k["MY"] - .012, k["FZ"] + .12), (.079, .013, .108))
 
 
 def teeth(nm, P):
     k = K[nm]; Q = mirror(P); m = k["MY"]; z = k["FZ"]
-    if nm == "engel": return box(Q, (.022, m - .004, z + .015), (.018, .022, .010), .006)
-    d = cone(Q, (.095, m + .012, z + .05), (.098, m - .055, z + .045), .017, .003)
-    for x in (.02, .055): d = np.minimum(d, cone(Q, (x, m + .012, z + .02), (x, m - .02, z + .02), .012, .004))
+    if nm == "engel": return box(Q, (.017, m - .001, z + .032), (.014, .015, .009), .006)
+    d = cone(Q, (.107, m + .027, z + .026), (.119, m - .053, z + .035), .022, .003)
+
     return d
 
 
@@ -71,7 +97,7 @@ def bones(nm):
 
 
 def weights(nm, v, J):
-    k = K[nm]; x, y, z = v.T; names = [j[0] for j in J]; up = step(.98, 1.14, y); jw = step(k["MY"] + .008, k["MY"] - .008, y) * step(-.30, -.42, z) * step(.24, .16, np.abs(x)) * step(1.0, 1.06, y)
+    k = K[nm]; x, y, z = v.T; names = [j[0] for j in J]; up = step(.98, 1.14, y); jw = step(k["MY"] + .008, k["MY"] - .008, y-grin(nm,x)) * step(-.30, -.42, z) * step(.24, .16, np.abs(x)) * step(1.0, 1.06, y)
     B = {"hip": ((0, .30, 0), (0, .52, 0), .42, 1 - up), "chest": ((0, .72, 0), (0, .95, 0), .40, 1 - up), "head": ((0, 1.20, -.05), (0, 1.45, -.05), .45, up * (1 - jw)), "jaw": ((0, k["MY"], -.3), (0, k["MY"], -.6), .2, jw)}
     if nm == "kobold":
         for i, (a, b) in enumerate((((0, .36, .26), (0, .26, .50)), ((0, .26, .50), (0, .36, .80)), ((0, .36, .80), (0, .64, .98)))): B[f"tail{i + 1}"] = (a, b, .08, step(.22, .32, z) * (1 - up))
@@ -121,10 +147,12 @@ def finish(nm, M):
     if nm == "engel":
         cheek = np.exp(-((ax - .40) / .15) ** 2 - ((y - 1.22) / .20) ** 2 - ((z + .12) / .20) ** 2); L = .150 + .09 * step(.6, 1.0, y) * step(1.18, 1.0, y) + .11 * cheek + .10 * step(1.62, 1.78, y) * step(.2, .05, ax) + .05 * step(.3, .42, z); L *= (1 - .88 * muz) * (1 - .55 * face) * (1 - .45 * hands) * (1 - .5 * feet); light = clamp(.35 + .5 * step(.3, -.4, n[:, 1]) + face * .4); stripe = .5 * cheek + .4 * step(1.66, 1.84, y); inear = 0 * x
     else:
-        cheek = np.exp(-((ax - .34) / .10) ** 2 - ((y - 1.16) / .14) ** 2 - ((z + .10) / .15) ** 2); top = step(1.50, 1.62, y) * step(.26, .10, ax); ruff = np.exp(-((y - .98) / .13) ** 2) * step(.1, -.1, np.abs(z) - .3); L = .050 + .17 * top + .10 * ruff + .08 * cheek + .10 * step(.80, .94, z); earz = step(.42, .50, ax) * step(1.25, 1.32, y); inear = earz * step(-.1, -.5, n[:, 2]); L *= (1 - .92 * muz) * (1 - .65 * face) * (1 - .8 * hands) * (1 - .6 * feet) * (1 - .8 * earz); light = clamp(face * .30 + step(-.05, -.3, z) * step(.92, .8, y) * step(.2, .1, ax) * .4 + hands * .2); stripe = clamp(top + ruff * .6)
-    L *= 1 - .985 * np.exp(-(ed / (R * 1.42)) ** 12); inm = step(.026, .014, np.abs(y - k["MY"])) * step(k["FZ"] + .34, k["FZ"] + .24, z) * step(-.012, -.035, solid(nm, v)) * step(.20, .16, ax); L *= 1 - inm; L *= step(.012, .045, np.where((z < -.38) & (ax < .2), np.abs(y - k["MY"]), 1))
+        cheek = np.exp(-((ax - .34) / .10) ** 2 - ((y - 1.16) / .14) ** 2 - ((z + .10) / .15) ** 2); top = step(1.50, 1.62, y) * step(.26, .10, ax); ruff = np.exp(-((y - .98) / .13) ** 2) * step(.1, -.1, np.abs(z) - .3); L = .052 + .096 * top + .10 * ruff + .08 * cheek + .10 * step(.80, .94, z); earz = step(.42, .50, ax) * step(1.25, 1.32, y); inear = earz * step(-.1, -.5, n[:, 2]) * np.exp(-((y-1.42-.51*(ax-.36))/.071)**2-((ax-.572)/.172)**2); L *= (1 - .92 * muz) * (1 - .65 * face) * (1 - .8 * hands) * (1 - .6 * feet) * (1 - .8 * earz); light = clamp(face * .30 + step(-.05, -.3, z) * step(.92, .8, y) * step(.2, .1, ax) * .4 + hands * .2); stripe = clamp(top + ruff * .6)
+    L *= 1 - .985 * np.exp(-(ed / (R * 1.42)) ** 12); inm = step(.048, .022, np.abs(y - k["MY"] - grin(nm,x))) * step(k["FZ"] + .34, k["FZ"] + .24, z) * step(-.002, -.022, solid(nm, v)) * step(.20, .16, ax); L *= 1 - inm; L *= step(.012, .045, np.where((z < -.38) & (ax < .2), np.abs(y - k["MY"] - grin(nm,x)), 1))
+    # Härchen über den weichen Wangen bleiben kurz, damit die Mimik lesbar ist.
+    L *= (1-.45*face)*(1-.24*step(1.0,1.13,y))
     comb = np.stack([np.sign(x) * (.25 + cheek * .9), -1 + .8 * step(1.55, 1.75, y) * 2, .30 + 0 * x], 1); comb -= n * (comb * n).sum(1)[:, None]; comb /= np.linalg.norm(comb, axis=1)[:, None] + 1e-6; bi, bw = weights(nm, v, J)
-    D.update(vertex=v, normal=n, color=np.stack([ao, light, stripe, 0 * x], 1), index=tris(q).reshape(-1, 1), custom0=np.concatenate([v, L[:, None]], 1), tangent=np.concatenate([comb, np.ones((len(v), 1))], 1), custom1=np.stack([inm, 0 * x, inear, cheek * .6], 1), custom2=np.concatenate([comb, np.exp(-(ed / (R * 1.36)) ** 10)[:, None]], 1), bones=bi, weights=bw)
+    D.update(vertex=v, normal=n, color=np.stack([ao, light, stripe, 0 * x], 1), index=tris(q).reshape(-1, 1), custom0=np.concatenate([v, L[:, None]], 1), tangent=np.concatenate([comb, np.ones((len(v), 1))], 1), custom1=np.stack([inm, np.full_like(x,-1 if nm=="engel" else -2), inear, cheek * .6], 1), custom2=np.concatenate([comb, np.exp(-(ed / (R * 1.36)) ** 10)[:, None]], 1), bones=bi, weights=bw)
     for i, a in enumerate(shapes(nm, v).values()): D[f"blend{i + 1}"] = a.astype(np.float32)
     one = lambda b: dict(bones=np.stack([b, 0 * b, 0 * b, 0 * b], 1).astype(np.int32), weights=np.tile(V(1, 0, 0, 0), (len(b), 1))); idx = names.index
     def put(s, v, n, q, b, **o): D.update({f"s{s}_{a}": c for a, c in dict(vertex=v, normal=n, index=tris(q).reshape(-1, 1), custom0=np.concatenate([v, 0 * v[:, :1]], 1), **one(b), **o).items()})
@@ -140,9 +168,9 @@ def finish(nm, M):
 
 def main():
     from concurrent.futures import ProcessPoolExecutor
-    t0 = time.time(); jobs = []; h = .0190 if "grob" not in sys.argv else .03
+    t0 = time.time(); jobs = []; h = .0185 if "grob" not in sys.argv else .03
     for nm in K:
-        k = K[nm]; m = k["MY"]; jobs += [(nm, "furry", (-.95, -.06, -.80), (.95, 1.98, 1.12 if nm == "kobold" else .72), h), (nm, "horn", (-.70, -.06, -.75), (.70, 2.14, 1.10), .013), (nm, "nose", (-.09, 1.15, -.72), (.09, 1.35, -.54), .008), (nm, "tongue", (-.13, m - .04, -.70), (.13, m + .02, -.28), .008), (nm, "teeth", (-.13, m - .08, -.64), (.13, m + .04, -.48), .006)]
+        k = K[nm]; m = k["MY"]; jobs += [(nm, "furry", (-.95, -.06, -.80), (.95, 1.98, 1.12 if nm == "kobold" else .72), h), (nm, "horn", (-.70, -.06, -.75), (.70, 2.14, 1.10), .013), (nm, "nose", (-.09, 1.15, -.72), (.09, 1.35, -.54), .008), (nm, "tongue", (-.13, m - .04, -.70), (.13, m + .02, -.28), .008), (nm, "teeth", (-.13, m - .08, -.68), (.13, m + .04, -.48), .006)]
     M = {}
     with ProcessPoolExecutor(8) as ex:
         for (nm, part), v, n, q in ex.map(build, jobs): M.setdefault(nm, {})[part] = (v, n, q)

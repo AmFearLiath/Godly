@@ -364,36 +364,12 @@ func _strike(at: Vector3, energy: float, r: float) -> void:
 func _bolt(at: Vector3) -> void:
 	if Omg.is_headless():
 		return
-	var m := ImmediateMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(5, 6, 9)
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var pts := PackedVector3Array()
-	var p := at
-	for i in 16:
-		pts.append(p)
-		p += Vector3(randf_range(-6, 6), 13.0, randf_range(-6, 6))
-	for side in [Vector3.RIGHT, Vector3.BACK]:
-		m.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, mat)
-		for i in pts.size():
-			var w := 0.55 + i * 0.05
-			m.surface_add_vertex(pts[i] - side * w)
-			m.surface_add_vertex(pts[i] + side * w)
-		m.surface_end()
-	var n := MeshInstance3D.new()
-	n.mesh = m
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(n)
-	var l := OmniLight3D.new()
-	l.position = at + Vector3.UP * 8.0
-	l.omni_range = 90.0
-	l.light_energy = 12.0
-	l.light_color = Color(0.75, 0.85, 1.0)
-	n.add_child(l)
-	var t := create_tween()
-	t.tween_property(l, "light_energy", 0.0, 0.32)
-	t.tween_callback(n.queue_free)
+	var bolt := preload("res://modules/fx/bolt.gd").new()
+	add_child(bolt)
+	bolt.strike(at)
+	var fx := Omg.mod("fx")
+	if fx!=null and not Omg.config.get_value("access/reduced_motion"):
+		fx.burst("spark",at+Vector3.UP*.43,1.3,Color(.65,.91,1.6))
 
 
 func _ball(d: Dictionary) -> Dictionary:
@@ -404,9 +380,9 @@ func _ball(d: Dictionary) -> Dictionary:
 		var m := SphereMesh.new()
 		m.radius = 0.75
 		m.height = 1.5
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(5.0, 2.0, 0.5)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/cinder.gdshader")
+		mat.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
 		m.material = mat
 		out.mesh = m
 	return out
@@ -483,45 +459,8 @@ func _process(_d: float) -> void:
 func _cloud(at: Vector3, r: float) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
-	n.global_position = at + Vector3.UP * 38.0
-	for k in 2:
-		var p := GPUParticles3D.new()
-		p.amount = 900 if k == 0 else 60
-		p.lifetime = 1.15 if k == 0 else 6.0
-		p.preprocess = 0.0 if k == 0 else 1.5
-		p.visibility_aabb = AABB(Vector3(-r - 12, -46, -r - 12), Vector3(r * 2 + 24, 66, r * 2 + 24))
-		var m := ParticleProcessMaterial.new()
-		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
-		m.emission_ring_axis = Vector3.UP
-		m.emission_ring_radius = r * (1.0 if k == 0 else 0.8)
-		m.emission_ring_inner_radius = 0.0
-		m.emission_ring_height = 1.0 if k == 0 else 5.0
-		m.direction = Vector3.DOWN
-		m.spread = 1.0 if k == 0 else 180.0
-		m.initial_velocity_min = 32.0 if k == 0 else 0.2
-		m.initial_velocity_max = 36.0 if k == 0 else 1.0
-		m.gravity = Vector3.ZERO
-		p.process_material = m
-		var q := QuadMesh.new()
-		q.size = Vector2(0.07, 2.2) if k == 0 else Vector2(17, 13)
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if k == 0 else BaseMaterial3D.BILLBOARD_PARTICLES
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if k == 0 else BaseMaterial3D.SHADING_MODE_PER_VERTEX
-		mat.albedo_color = Color(0.75, 0.88, 1.0, 0.35) if k == 0 else Color(0.62, 0.66, 0.74, 0.5)
-		if k == 1:
-			mat.albedo_texture = Omg.mod("fx")._puff if Omg.mod("fx") != null else null
-			var g := Gradient.new()
-			g.offsets = PackedFloat32Array([0.0, 0.25, 0.75, 1.0])
-			g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-			var ramp := GradientTexture1D.new()
-			ramp.gradient = g
-			m.color_ramp = ramp
-			mat.vertex_color_use_as_albedo = true
-		q.material = mat
-		p.draw_pass_1 = q
-		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(p)
+	n.global_position = at
+	n.add_child(preload("res://modules/fx/downpour.gd").new(r))
 	return n
 
 

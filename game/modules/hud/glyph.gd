@@ -3,6 +3,7 @@ extends Control
 ## Gezeichnete Zeichen der Oberfläche, scharf in jeder Größe und in der Farbe der Gesinnung.
 
 var kind := ""
+var follow_ink := false
 var tint := Color.WHITE:
 	set(v):
 		tint = v
@@ -22,7 +23,7 @@ func _draw() -> void:
 	var s := minf(size.x, size.y)
 	var o := size * 0.5
 	var p := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * s * 0.5
-	var c := tint
+	var c := get_theme_color("font_color","Button") if follow_ink else tint
 	var w := maxf(s * 0.075, 1.5)
 	var poly := func(pts: Array, col: Color) -> void:
 		draw_colored_polygon(PackedVector2Array(pts.map(func(v: Array) -> Vector2: return p.call(v[0], v[1]))), col)
@@ -128,3 +129,38 @@ func _draw() -> void:
 			draw_circle(p.call(-0.24, -0.16), s * 0.05, c)
 			draw_circle(p.call(0.24, -0.16), s * 0.05, c)
 			draw_arc(p.call(0, 0.05), s * 0.17, 0.3, PI - 0.3, 14, c, w, true)
+		"guard":
+			poly.call([[0,-.85],[.77,-.54],[.6,.37],[0,.91],[-.6,.37],[-.77,-.54]],c)
+			draw_line(p.call(0,-.52),p.call(0,.54),c.lightened(.55),w,true)
+		"sun":
+			draw_circle(o,s*.194,c,true,-1,true)
+			for i in 8:
+				var ray := Vector2.from_angle(i*TAU/8.)
+				draw_line(o+ray*s*.279,o+ray*s*.443,c,w,true)
+		"paw":
+			draw_circle(p.call(0,.31),s*.247,c,true,-1,true)
+			for i in 4:
+				draw_circle(p.call((i-1.5)*.436,-.49+.18*absf(i-1.5)),s*.094,c,true,-1,true)
+		"sword":
+			poly.call([[-.43,.17],[.48,-.77],[.81,-.81],[.77,-.48],[-.17,.43]],c)
+			draw_line(p.call(-.71,.71),p.call(-.17,.17),c,w,true)
+			draw_line(p.call(-.73,-.13),p.call(.13,.73),c,w,true)
+		"watch":
+			draw_arc(o,s*.33,0,TAU,24,c,w,true)
+			draw_circle(o,s*.135,c,true,-1,true)
+		"moon":
+			draw_arc(o,s*.306,.06,4.14,24,c,w*2.,true)
+		"grab":
+			draw_arc(o,s*.31,-.42,3.54,16,c,w*1.52,true)
+			draw_line(p.call(-.52,-.65),p.call(-.52,.04),c,w,true)
+			draw_line(p.call(0,-.8),p.call(0,.1),c,w,true)
+			draw_line(p.call(.46,-.56),p.call(.46,.13),c,w,true)
+		"throw":
+			draw_arc(p.call(-.01,.44),s*.39,PI,TAU-.64,18,c,w,true)
+			poly.call([[.15,-.04],[.87,.46],[.82,-.4]],c)
+		"cross":
+			draw_line(p.call(-.62,-.62),p.call(.62,.62),c,w,true)
+			draw_line(p.call(-.62,.62),p.call(.62,-.62),c,w,true)
+		_:
+			draw_arc(o,s*.36,0,TAU,20,c,w,true)
+			draw_circle(o,s*.127,c,true,-1,true)

@@ -1,7 +1,7 @@
 class_name OmgLogo
 extends Node3D
 ## Das Siegel bleibt auch im Logo-Studio eine eigenständige 3D-Szene.
-const PARTS := ["TextType", "Ink", "Copper", "Portal", "Blood", "Crystal", "Pearl", "Silk", "Gold", "TextInk", "TextCopper", "Quill"]
+const PARTS := ["TextType", "Ink", "Copper", "Portal", "Blood", "Crystal", "Pearl", "Silk", "Gold", "TextInk", "TextCopper", "Quill", "Horn"]
 var hand: OmgBody
 var pose: OmgHandPose
 var halo := MeshInstance3D.new()
@@ -66,8 +66,8 @@ func _process(delta: float) -> void:
 		item.material_override.set_shader_parameter("clock", _time)
 	parts.TextType.material_override.set_shader_parameter("pulse", pulse)
 	halo.position.y = 3.88 + sin(_time*1.9)*0.065
-	parts.Crystal.rotation.y = sin(_time*1.7)*0.44
+	parts.Crystal.material_override.set_shader_parameter("pulse",pulse)
 	parts.Pearl.rotation.z = sin(_time*1.2)*0.019
 	parts.Quill.rotation.z = parts.Pearl.rotation.z
-	parts.Silk.rotation.z = -parts.Pearl.rotation.z
+	parts.Silk.rotation.z = -parts.Pearl.rotation.z*.42
 	parts.Blood.rotation.z = parts.Silk.rotation.z

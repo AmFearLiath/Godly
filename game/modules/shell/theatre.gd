@@ -5,6 +5,7 @@ var _horizon := MeshInstance3D.new()
 var _sky := ShaderMaterial.new()
 var _time := 0.0
 var _birds: Array[Node3D] = []
+var _petals := MultiMeshInstance3D.new()
 var _dust := MultiMeshInstance3D.new()
 var _wind := Vector2.ZERO
 var _old_cap: int
@@ -48,6 +49,19 @@ func _ready() -> void:
 	add_child(stage)
 	_flock()
 	_motes()
+	var blooms := MultiMesh.new()
+	blooms.transform_format = MultiMesh.TRANSFORM_3D
+	blooms.mesh = QuadMesh.new()
+	var silk := ShaderMaterial.new()
+	silk.shader = preload("res://modules/shell/blossom.gdshader")
+	blooms.mesh.material = silk
+	blooms.instance_count = 32
+	for i in blooms.instance_count:
+		blooms.set_instance_transform(i,Transform3D.IDENTITY)
+	_petals.multimesh = blooms
+	_petals.custom_aabb = AABB(Vector3(-12,-7,-16),Vector3(16,14,9))
+	_petals.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_petals)
 	if Omg.mod("fx") != null:
 		_ambience = AudioStreamPlayer.new()
 		_ambience.stream = load("res://assets/sfx/amb_water.ogg")
@@ -133,6 +147,9 @@ func _process(delta: float) -> void:
 	_sky.set_shader_parameter("open",s)
 	_sky.set_shader_parameter("flash",stage.punch*2.7)
 	_sky.set_shader_parameter("travel",Vector2(-_wind.x,_wind.y)*.009*s)
+	_petals.visible = s>.72 and not calm
+	if _petals.visible:
+		_petals.multimesh.mesh.material.set_shader_parameter("clock",t)
 	_dust.visible = not calm
 	_dust.multimesh.mesh.material.set_shader_parameter("clock",t)
 	for i in _birds.size():

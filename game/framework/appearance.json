@@ -1,13 +1,19 @@
 {
 	"divine": {
+		"vellum": "#fff5d9", "mount": "#ad7024", "seal": "#543620", "jewel": "#ffed99", "metal_edge": "#d09841", "curve": 22, "carving": 1.0, "flourish": 1.0,
+		"dark_text": "#120c0a", "light_text": "#fffbed", "rim_shadow": "#100915",
 		"glow": "#ffc861", "metal": "#f0c25e", "panel": "#fbf4e2", "panel_deep": "#e9d9b4", "ink": "#3b2c14", "ink_soft": "#76613a", "accent": "#2f8fc4", "good": "#3f8f3a", "bad": "#b8402e",
 		"sun": "#fff0d2", "fog": "#cfe4f5", "corner": 26, "border": 2.0, "sat": 1.12, "contrast": 1.0, "wobble": 0.35
 	},
 	"mortal": {
+		"vellum": "#ecc698", "mount": "#713820", "seal": "#3e231d", "jewel": "#f0ac51", "metal_edge": "#965327", "curve": 9, "carving": 0.0, "flourish": 0.0,
+		"dark_text": "#120c0a", "light_text": "#fffbed", "rim_shadow": "#100915",
 		"glow": "#6cb8ff", "metal": "#c9a869", "panel": "#efe6d3", "panel_deep": "#d3c4a3", "ink": "#2e2619", "ink_soft": "#665a41", "accent": "#4d7f8c", "good": "#4b7f38", "bad": "#a8452f",
 		"sun": "#fff4e2", "fog": "#c6d6e2", "corner": 14, "border": 2.0, "sat": 1.02, "contrast": 1.02, "wobble": 0.2
 	},
 	"infernal": {
+		"vellum": "#1a1424", "mount": "#7a382d", "seal": "#241121", "jewel": "#ff541b", "metal_edge": "#dd522a", "curve": 2, "carving": -1.0, "flourish": 1.0,
+		"dark_text": "#120c0a", "light_text": "#fffbed", "rim_shadow": "#100915",
 		"glow": "#ff4a2a", "metal": "#a4573a", "panel": "#2a1a1c", "panel_deep": "#170d10", "ink": "#f6dfcf", "ink_soft": "#c39a88", "accent": "#e2552d", "good": "#9dbb58", "bad": "#ff6a48",
 		"sun": "#ffc9a4", "fog": "#7a5560", "corner": 3, "border": 2.0, "sat": 1.0, "contrast": 1.1, "wobble": 0.05
 	}

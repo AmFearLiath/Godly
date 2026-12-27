@@ -110,7 +110,7 @@ func start() -> void:
 	var v := VBoxContainer.new()
 	_sub_name = OmgStyle.label("", "Small")
 	_sub_text = OmgStyle.label("")
-	_sub_name.add_theme_color_override("font_color",Regalia.GOLD)
+	_sub_name.theme_type_variation = "Strong"
 	_sub_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub_text.add_theme_font_size_override("font_size", 24)
@@ -520,7 +520,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if state == "game":
 				if Omg.mod("land") != null and Omg.mod("land").bar != null:
 					Omg.mod("land").bar.open(false)
-				Omg.mod("hud").open_plans(not Omg.mod("hud")._plan_row.visible)
+				Omg.mod("hud").open_plans(not Omg.mod("hud").plans_open())
 		KEY_C:
 			if state == "game" and Omg.mod("hand") != null:
 				Omg.actions.request("call", {"at": Omg.mod("hand").spot})
@@ -546,7 +546,7 @@ func _entry(key: String, fn: Callable) -> void:
 		if Omg.mod("fx") != null:
 			Omg.mod("fx").ui("tick", -14.0)
 		fn.call())
-	Regalia.decorate(b,key)
+	Regalia.decorate(b,key,state=="pause")
 	b.focus_entered.connect(func() -> void: _last_entry = b)
 	b.mouse_entered.connect(func() -> void:
 		if Omg.mod("fx") != null:
@@ -631,6 +631,7 @@ func _close_page() -> void:
 	_page_name = ""
 	_shade.hide()
 	_menu.show()
+	preload("res://modules/hud/ornament.gd").arrival(_menu)
 	_language.visible = state=="menu"
 	if is_instance_valid(_last_entry):
 		_last_entry.grab_focus()
@@ -646,6 +647,7 @@ func _open_page(name_: String) -> void:
 	for c in _page.get_children():
 		c.free()
 	_page.visible = true
+	preload("res://modules/hud/ornament.gd").arrival(_page)
 	_shade.show()
 	_menu.hide()
 	_language.hide()
