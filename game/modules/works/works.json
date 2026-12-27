@@ -52,7 +52,7 @@
 "does": "fish", "with": [["pier", 0, 0, 3.6, 0], ["barrel", -2.8, 0, 1.4, 0], ["crate", 2.8, 0, 1.2, 10], ["rowboat", 2.9, -0.9, 9.0, 80]]},
 "hall": {"group": "craft", "form": "house", "w": 4, "d": 3, "work": 44, "win": 0.6, "role": "square", "cap": 16, "yard": [4.6, 3.4], "gifts": {"social": 0.2},
 "does": "govern", "govern": 1, "with": [["bannerpole", -4.9, 0, 3.4, 180], ["bannerpole", 4.9, 0, 3.4, 0]]},
-"townhall": {"group": "craft", "form": "church", "w": 4, "d": 4, "work": 120, "style": "stone", "storeys": 2, "tower": 3, "win": 0.7, "role": "square", "cap": 18, "yard": [6.2, 3.6], "needs": {"people": 90, "has": ["hall"]},
+"townhall": {"group": "craft", "form": "church", "w": 4, "d": 4, "work": 120, "style": "stone", "storeys": 2, "tower": 4, "win": 0.7, "role": "square", "cap": 18, "yard": [6.2, 3.6], "needs": {"people": 90, "has": ["hall"]},
 "gifts": {"build": 0.2, "cheer": 0.02},
 "does": "govern", "govern": 2, "with": [["bannerpole", -2.0, 0, 5.2, 180], ["bannerpole", 2.0, 0, 5.2, 0], ["planter", -3.2, 0, 4.8, 0], ["planter", 3.2, 0, 4.8, 0]]},
 "healer": {"group": "life", "form": "house", "w": 3, "d": 2, "work": 30, "win": 0.6, "role": "workshop", "cap": 3, "staff": 1, "needs": {"people": 35},

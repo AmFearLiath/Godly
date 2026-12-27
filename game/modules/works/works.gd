@@ -279,7 +279,7 @@ func _do_trade(b: Object, t: Dictionary) -> void:
 	_town.people.add_stock(t.id, 3, -2.0)
 	_town.people.add_stock(t.id, want, [9.0, 6.0, 4.0][want])
 	if Omg.mod("fx") != null and _rng.chance(0.3):
-		Omg.mod("fx").play("coins", b.at.origin, 0.4, 4.0)
+		Omg.mod("fx").play("place", b.at.origin, 0.4, 4.0)
 
 
 ## Ein Aquädukt hält Brände klein.

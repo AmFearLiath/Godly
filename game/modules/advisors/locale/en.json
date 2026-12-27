@@ -3,7 +3,7 @@
 	"advisors.good": "Pip",
 	"advisors.bad": "Grimm",
 	"advisors.option.chatter": "Advisor chatter",
-	"advisors.say.welcome.1": "Oh! You're here! Welcome to Morgenthal. I left the light on for you.",
+	"advisors.say.welcome.1": "Oh! You're here! Welcome to {own}. I left the light on for you.",
 	"advisors.say.welcome.2": "That's the sun, you cotton ball.",
 	"advisors.say.move.1": "Drag empty ground with the left mouse button to look around. The wheel brings you closer.",
 	"advisors.say.move.2": "Right mouse button turns. If you feel dizzy, that's power.",

@@ -468,6 +468,8 @@ func _next_tick() -> bool:
 		var h: Object = touch.hand(id)
 		h.active = true
 		h.spot = p[3][id]
+	if p[4].size() == 2:
+		stats.get_or_add("checked", {})[p[4][0]] = p[1]
 	if p[4].size() == 2 and Omg.mod(p[4][0]) != null and Omg.mod(p[4][0]).sync_hash() != p[4][1]:
 		_send(1, ["need", p[4][0]])
 	for m in p[5]:

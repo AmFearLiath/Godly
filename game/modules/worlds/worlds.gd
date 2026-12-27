@@ -24,6 +24,7 @@ var _next: Dictionary = {}              ## wartender Vorschauwunsch
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/worlds/settings.json"))
 	presets = JSON.parse_string(FileAccess.get_file_as_string("res://modules/worlds/presets.json"))
+	Omg.rights.define("rules", ["admin"])
 	Omg.events.define("rule_changed", {"key": TYPE_STRING})
 	Omg.actions.define("rule", func(e: Dictionary, _who: int) -> bool: return set_rule(e.key, e.value), {"right": "rules", "rate": 5.0, "check": func(e: Dictionary, _who: int) -> bool:
 		return e.get("key") is String and info.has(e.key) and info[e.key].has("rule") and (e.get("value") is float or e.get("value") is bool or e.get("value") is int)})

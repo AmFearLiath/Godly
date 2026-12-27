@@ -3,7 +3,7 @@
 	"advisors.good": "Pip",
 	"advisors.bad": "Grimm",
 	"advisors.option.chatter": "Berater reden",
-	"advisors.say.welcome.1": "Oh! Du bist da! Willkommen in Morgenthal. Ich hab extra das Licht angemacht.",
+	"advisors.say.welcome.1": "Oh! Du bist da! Willkommen in {own}. Ich hab extra das Licht angemacht.",
 	"advisors.say.welcome.2": "Das ist die Sonne, du Wattebausch.",
 	"advisors.say.move.1": "Zieh mit der linken Maustaste am leeren Boden, um dich umzusehen. Das Mausrad holt dich näher heran.",
 	"advisors.say.move.2": "Rechte Maustaste dreht. Falls dir schwindlig wird: Das ist Macht.",

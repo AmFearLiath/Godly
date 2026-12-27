@@ -95,6 +95,10 @@ func world_ready() -> void:
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
 	if Omg.world.get("people", 200) > 0:
+		var called := {}
+		for spec in _ground.info.get("towns", _specs):
+			called[{0: "own", 2: "foe"}.get(int(spec.id), "free")] = str(spec.name)
+		Omg.loc.names = called.merged({"own": "Morgenthal", "free": "Erlenbruch", "foe": "Rabenfels"})
 		for spec in _ground.info.get("towns", _specs):
 			if int(spec.id) == 0 or Omg.world.get("others", true):
 				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))

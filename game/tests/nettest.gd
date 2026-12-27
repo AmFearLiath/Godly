@@ -135,14 +135,13 @@ func _client() -> void:
 	# Endvergleich: alle Module im selben Takt gegen den Server prüfen.
 	var wrong: Dictionary = {}
 	var seen: Dictionary = {}
-	var until := Time.get_ticks_msec() + 5500
+	var until := Time.get_ticks_msec() + 6500
 	var before: int = net.stats.fixes
+	net.stats["checked"] = {}
 	while Time.get_ticks_msec() < until:
-		for p in net._queue:
-			if p[4].size() == 2:
-				seen[p[4][0]] = true
 		await get_tree().process_frame
-	ok(seen.size() >= 6, "Prüfsummen verglichen für %s" % [seen.keys()])
+	seen = net.stats.checked
+	ok(seen.size() >= 12, "Prüfsummen verglichen für %s" % [seen.keys()])
 	ok(net.stats.fixes == before and before == cheated, "keine ungewollte Abweichung (%d, davon eingebaut %d)" % [net.stats.fixes, cheated])
 
 

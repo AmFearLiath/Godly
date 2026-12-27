@@ -17,6 +17,8 @@ static var _self: OmgLoc
 ## sprache -> {schlüssel: text}
 var tables: Dictionary = {}
 var language := FALLBACK
+## Angaben, die überall gelten, etwa die Namen der Dörfer dieser Welt: {own}, {free}, {foe}
+var names: Dictionary = {}
 ## Schlüssel, die zur Laufzeit gefehlt haben.
 var missing: Dictionary = {}
 var folders: Array[String] = []
@@ -77,7 +79,7 @@ func text(key: String, args: Dictionary = {}) -> String:
 		missing[key] = language
 	if raw == null:
 		return "[%s]" % key
-	return fill(str(raw), args, language)
+	return fill(str(raw), args.merged(names) if not names.is_empty() else args, language)
 
 
 func has(key: String) -> bool:
