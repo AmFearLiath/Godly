@@ -1,4 +1,6 @@
-# 00 · Vision, Identität und Spielgefühl
+# 00 · Oh My Gods! – Vision, Identität und Spielgefühl
+
+**Offizieller Spieltitel:** Oh My Gods! (früherer Arbeitstitel: Godly).
 
 ## High Concept
 Ein vollwertiges, frei spielbares Götterspiel im Geist von Black & White 2 mit derselben unmittelbaren göttlichen Eingriffsmöglichkeit, erweitert um den künstlichen Organismus und die züchterische Tiefe von Creatures 2. Die eigene Kreatur ist kein Haustier-Skin und keine austauschbare Kampfeinheit, sondern ein autonomes Lebewesen. Städte sind keine stummen Zahlenkolonnen, sondern von Bürgern mit Biografien und Kultur bewohnt.
@@ -37,4 +39,4 @@ Total War: Größere Konflikte; Teardown: physikalisches Spielgefühl.
 Kein bestehendes geschütztes Material übernehmen; eine neue Welt, Mythologie, Figuren und ein eigenes Interface erschaffen.
 
 ## Nicht festgelegt
-Weltname, Handlung, endgültiger Titel, Engine, Umfang der steuerbaren Kreaturenperspektive, Pantheon-Implementierung, Produktionsbudget und finaler Grafikstil sind noch Entscheidungen. Vision ist verbindlich, Ausprägungen bleiben designbar.
+Weltname, Handlung, Engine, Umfang der steuerbaren Kreaturenperspektive, Pantheon-Implementierung, Produktionsbudget und finaler Grafikstil sind noch Entscheidungen. Vision ist verbindlich, Ausprägungen bleiben designbar.
