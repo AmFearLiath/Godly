@@ -4,7 +4,7 @@ extends Node3D
 
 const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
-const RINGS := [0.0, 27.0, 84.0, 900.0]
+const RINGS := [0.0, 19.0, 54.0, 900.0]
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
@@ -63,18 +63,26 @@ static func single(who: int, data: Color, size := 1.0) -> MultiMeshInstance3D:
 	return n
 
 
+## Die native Auswahl misst horizontal. Benachbarte Stufen teilen sich immer
+## dieselbe Grenze, auch wenn die Kamera direkt über einem Bewohner steht.
+static func reach(ring: int, high: float) -> float:
+	var radius: float = RINGS[ring]
+	if ring==3:
+		return radius
+	return sqrt(maxf(0.,radius*radius-high*high))
+
+
 func show_(people: Object, cam: Vector3, high: float) -> void:
-	var k := clampf(high / 60.0, 0.0, 1.0)
 	for lod in 3:
+		var near := reach(lod,high)
+		var far := reach(lod+1,high)
 		for who in 3:
-			var near: float = RINGS[lod] * (1.0 - k * 0.7)
-			var far: float = RINGS[lod + 1] * (1.0 - k * 0.7 if lod < 2 else 1.0)
-			if high > far:
-				near = 0.0
-				far = 0.0
+			var mm: MultiMesh = _groups[lod * 3 + who].multimesh
+			if far<=near:
+				mm.visible_instance_count = 0
+				continue
 			var data: PackedFloat32Array = people.render(cam.x, cam.z, near, far, who)
 			var n := data.size() / 16
-			var mm: MultiMesh = _groups[lod * 3 + who].multimesh
 			if mm.instance_count < n or mm.instance_count == 0:
 				mm.instance_count = maxi(32, n * 2)
 			data.resize(mm.instance_count * 16)

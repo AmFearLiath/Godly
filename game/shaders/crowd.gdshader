@@ -6,7 +6,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D bones : filter_nearest, repeat_disable;
 uniform sampler2D cloth_n : filter_linear_mipmap, repeat_enable;
 uniform vec4 clips[16];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
-uniform int detail = 2;               // 2 vier Knochen mit Zwischenbild, 1 zwei Knochen, 0 ein Knochen
+uniform int detail = 2;               // 2 mit Zwischenbild, 1 ohne Zwischenbild, 0 nur Hauptknochen
 uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
@@ -15,7 +15,12 @@ varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
 mat4 bone(int b, int row) { vec4 x = texelFetch(bones, ivec2(b * 3, row), 0), y = texelFetch(bones, ivec2(b * 3 + 1, row), 0), z = texelFetch(bones, ivec2(b * 3 + 2, row), 0); return mat4(vec4(x.x, y.x, z.x, 0.0), vec4(x.y, y.y, z.y, 0.0), vec4(x.z, y.z, z.z, 0.0), vec4(x.w, y.w, z.w, 1.0)); }
-mat4 pose(ivec4 b, vec4 w, int row) { if (detail == 0) return bone(b.x, row); mat4 m = bone(b.x, row) * w.x + bone(b.y, row) * w.y; if (detail == 1) return m / max(w.x + w.y, 0.01); return m + bone(b.z, row) * w.z + bone(b.w, row) * w.w; }
+// Die Schnitte binden jeden Punkt an höchstens zwei Knochen.
+mat4 pose(ivec4 b, vec4 w, int row) {
+	mat4 first = bone(b.x,row);
+	if (detail==0 || w.y<=0.) return first;
+	return first*(1.-w.y)+bone(b.y,row)*w.y;
+}
 vec3 ramp(vec3 a, vec3 b, vec3 c, vec3 d, float t) { t = fract(t) * 4.0; return t < 1.0 ? a : t < 2.0 ? b : t < 3.0 ? c : d; }
 // clips.w > 0: Schrittbewegung, INSTANCE_CUSTOM.y ist die Phase aus der zurückgelegten Strecke. Sonst läuft sie nach der Uhr.
 mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {

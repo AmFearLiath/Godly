@@ -87,8 +87,14 @@ func _oval(at: Vector3, r: Vector3, c: Color, reg: int, turn := 0., steps := 10)
 			var u := Vector3(sin(a)*cos(lat),sin(lat),cos(a)*cos(lat))
 			_put(at+rot*(u*r),rot*(u/r),c*(.82+.18*u.y),reg)
 		if j>0:
-			# Umfang läuft von vorne nach rechts.
-			_join(start,sides)
+			# An den Polen reicht je Sektor ein Dreieck.
+			for i in sides:
+				var a := start+i
+				var b := start+(i+1)%sides
+				if j>1:
+					_tris.append_array(PackedInt32Array([a-sides,a,b-sides]))
+				if j<rows:
+					_tris.append_array(PackedInt32Array([b-sides,a,b]))
 
 
 func _join(start: int, count: int, open := false) -> void:
@@ -102,7 +108,7 @@ func _join(start: int, count: int, open := false) -> void:
 ## Wuchsrichtung, der Ansatz liegt im Schatten, die Spitzen laufen einzeln aus.
 func _curve(p: Vector3, q: Vector3, r: Vector3, end: Vector3, w: float, c: Color, reg: int, taper := true, flat := 1., steps := 6) -> void:
 	var strand := reg in [1,2,3]
-	var sides := 8 if strand and _lod==0 else 5
+	var sides := 8 if strand and _lod==0 else 5 if _lod==0 else 4
 	var cuts := maxi(2,steps >> _lod)
 	var axis := Vector3.BACK if absf((end-p).normalized().z)<.85 else Vector3.UP
 	var next := axis
@@ -259,7 +265,11 @@ func _locks() -> void:
 	_oval(Vector3(0,.144,-.016),Vector3(.164,.089,.169),HAIR*.74,1,0.,18)
 	if _lod==2:
 		if _man:
+			_oval(Vector3(0,.162,0),Vector3(.289,.042,.257),Color(.52,.275,.073),11,0.,26)
+			_oval(Vector3(0,.213,0),Vector3(.196,.101,.194),Color(.52,.275,.073),11,0.,24)
 			_oval(Vector3(0,-.139,.093),Vector3(.139,.102,.094),HAIR,3)
+		if _child:
+			_oval(Vector3(0,.184,-.014),Vector3(.219,.114,.217),WOOL,4,0.,24)
 		return
 	for s in [-1.,1.]:
 		# Schläfe und Nacken
@@ -380,6 +390,8 @@ func _suit() -> void:
 		[1.362,chest,.157,-.012,4],[1.422,chest*.91,.124,-.031,4],
 		[1.463,.133,.105,-.027,4],[1.467,.075,.069,-.01,4]],tone,mat,.035,PI,32)
 	if _lod==2:
+		if not _child:
+			_loft([[1.288,.426,.25,-.03,4],[1.44,.365,.238,-.04,4],[1.532,.184,.146,-.04,4]],WOOL,13)
 		return
 	if _female:
 		_loft([[.423,.347,.309,.007,1],[.51,.333,.282,.008,1],[.82,.261,.219,.02,1],[1.038,w+.012,depth+.017,.01,2]],LINEN,10,.041,.83,19)

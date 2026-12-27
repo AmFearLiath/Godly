@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("cast") and not _check_ranges(town):
+		push_error("Lücke oder Doppelung bei der Detailumschaltung")
+		get_tree().quit(1)
+		return
 	cam.jump(town,85.,.35)
 	await _photo("town")
 	cam.jump(town,36.,.78,.26)
@@ -88,6 +92,29 @@ func _ready() -> void:
 		cam.node.global_position = ground.on(town.x,town.z+15.,1.97)
 		cam.node.look_at(town+Vector3.UP*2.)
 		await _photo("street")
+		if Omg.args.has("houses"):
+			var houses := Omg.mod("structures")
+			for kind in ["well","stall"]:
+				for b in houses.list.values():
+					if b.town==0 and b.kind==kind:
+						cam.node.global_position = b.at*Vector3(1.896,1.84,4.758)
+						cam.node.look_at(b.at*Vector3(0,1.56 if kind=="well" else 1.15,0))
+						await _photo(kind,.26)
+						break
+			var seen := 0
+			for b in houses.list.values():
+				if b.town!=0 or b.style!="timber" or not b.kind in ["manor","house","hut","workshop"]:
+					continue
+				for p in b.pieces:
+					if p.type=="timber_door":
+						var h: float = minf(4.5,b.top*.41)
+						cam.node.global_position = p.xf*Vector3(3.2,2.4,8.35)
+						cam.node.look_at(p.xf*Vector3(0,h,-2.))
+						await _photo("facade"+str(seen),.19)
+						seen += 1
+						break
+				if seen>=4:
+					break
 		var spot := town+Vector3(0,0,4)
 		spot.y = ground.height(spot.x,spot.z)
 		cam.node.global_position = spot+Vector3(0,1.33,4.15)
@@ -105,6 +132,9 @@ func _ready() -> void:
 			cam.node.global_position = focus+Vector3(.21,.024,1.15)
 			cam.node.look_at(focus)
 			await _photo("face"+str(i),.085)
+			cam.node.global_position = focus+Vector3(-.74,.116,.724)
+			cam.node.look_at(focus)
+			await _photo("side"+str(i),.085)
 	await menu.quit()
 
 func _photo(id: String, delay := .65) -> void:
@@ -113,3 +143,39 @@ func _photo(id: String, delay := .65) -> void:
 	var img := get_viewport().get_texture().get_image()
 	print(id," ",img.get_size())
 	img.save_png(Omg.data_dir().path_join(id+".png"))
+
+
+## Eine einzige Abfrage ohne LOD gegen die sichtbaren Puffer aller Stufen
+## prüfen. Auch identische Posen werden mit ihrer jeweiligen Anzahl verglichen.
+func _check_ranges(town: Vector3) -> bool:
+	var settlement := Omg.mod("settlement")
+	var people: Object = settlement.people
+	var crowd: OmgCrowd = settlement.crowd
+	var heights := [0.,1.5,12.,18.99,19.,19.01,28.,53.99,54.,54.01,85.,200.]
+	var count := 0
+	for who in 3:
+		var whole: PackedFloat32Array = people.render(town.x,town.z,0.,OmgCrowd.RINGS[-1],who)
+		var expected := {}
+		for i in range(0,whole.size(),16):
+			var pose := whole.slice(i,i+16)
+			expected[pose] = expected.get(pose,0)+1
+			count += 1
+		for h in heights:
+			crowd.show_(people,town+Vector3.UP*h,h)
+			var remaining := expected.duplicate()
+			for lod in 3:
+				var mm: MultiMesh = crowd._groups[lod*3+who].multimesh
+				if mm.visible_instance_count==0:
+					continue
+				var data := mm.buffer
+				for i in range(0,mm.visible_instance_count*16,16):
+					var pose := data.slice(i,i+16)
+					if not remaining.has(pose):
+						return false
+					remaining[pose] -= 1
+					if remaining[pose]==0:
+						remaining.erase(pose)
+			if not remaining.is_empty():
+				return false
+	print("Detailstufen geprüft, ",count," sichtbare Bewohner an ",heights.size()," Kamerahöhen")
+	return count>0
