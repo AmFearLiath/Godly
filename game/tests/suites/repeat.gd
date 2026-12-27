@@ -28,6 +28,13 @@ func test_restore_and_continue() -> void:
 	var hut: int = Omg.mod("structures").near(home, 60.0)[0]
 	Omg.mod("structures").strike(Omg.mod("structures").list[hut].at.origin + Vector3.UP * 2.0, 40.0, 3.0)
 	Omg.mod("structures").ignite(hut, 0.6)
+	# Wegelagerer kurz vor dem Dorf und eine offene Begebenheit.
+	var finds := Omg.mod("finds")
+	for f in finds.list.values():
+		if f.kind == "bandits":
+			finds.gang.set_out(f, town.towns[0])
+			f.gang.at = finds.gang.length(f) - 52.0
+	Omg.mod("tales").begin("fence")
 	for i in 5:
 		Omg.sim_step()
 	for t in Omg.mod("things").list.duplicate():
@@ -56,6 +63,8 @@ func test_restore_and_continue() -> void:
 
 func _run() -> void:
 	for i in 200:
+		if i == 60:
+			Omg.mod("tales").pick("fence", "start", "wrestle")
 		Omg.sim_step()
 		for t in Omg.mod("things").list.duplicate():
 			Omg.mod("things").remove(t)

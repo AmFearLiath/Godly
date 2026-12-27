@@ -42,6 +42,7 @@ var _site_no := 0
 var _specs: Array = []
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
+var _worn: Dictionary = {}               ## Bauten, deren Stufen neu zu vermessen sind
 
 
 func setup() -> void:
@@ -83,6 +84,8 @@ func world_begin(params: Dictionary) -> void:
 		_ground.changed.connect(_on_ground)
 		_build.changed.connect(_on_building)
 		_build.finished.connect(_on_finished)
+		for s in [_build.raised, _build.finished, _build.changed, _build.lost]:
+			s.connect(func(id: int) -> void: _worn[id] = true)
 		_build.lost.connect(func(id: int) -> void:
 			people.remove_site(id)
 			people.remove_site(OmgWorks.BODY + id))
@@ -117,6 +120,7 @@ func world_end() -> void:
 	fields.clear()
 	_trodden.clear()
 	_projects.clear()
+	_worn.clear()
 	_site_no = 0
 
 
@@ -556,9 +560,10 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, don
 		top = maxf(top, _ground.height(q.x, q.z))
 	# Baugrund abflachen und Bewuchs räumen
 	_ground.flatten(at, r, top - 0.25, 5.0)
-	for id in _flora.around(at, r + 1.8):
+	var wide := r + maxf(float(k.get("steps", 1)) - 1.0, 0.0) * 2.0      # Stufen ragen über den Grundriss hinaus
+	for id in _flora.around(at, wide + 1.8):
 		_flora.take(id)
-	_ground.paint("cover", 0, at, r + 1.5, 0.0, 0.3)
+	_ground.paint("cover", 0, at, wide + 1.5, 0.0, 0.3)
 	_ground.paint("splat", 1, at + Vector3(sin(yaw), 0, cos(yaw)) * (r + 1.0), 2.6, 0.7)
 	# Höfe und Plätze liegen ebenerdig, Häuser auf einem Sockel.
 	at.y = top - 0.21 if k.get("open", false) else top + 0.12
@@ -581,6 +586,7 @@ func _open(id: int) -> void:
 	var role: int = ROLE.get(k.get("role", ""), 0)
 	if role == 0:
 		return
+	_solid(b)
 	if k.has("yard"):
 		# Gelebt wird davor oder auf dem Hof; das Haus selbst ist nur im Weg.
 		var out: Vector3 = b.at * Vector3(0, 0, k.yard[0])
@@ -594,6 +600,13 @@ func _open(id: int) -> void:
 	var t := town(b.town)
 	if role == HOME and not t.is_empty() and not id in t.homes:
 		t.homes.append(id)
+
+
+## Ein Brunnen mitten auf dem Platz: Leute gehen außen herum.
+func _solid(b: Object) -> void:
+	var k: Dictionary = _build.info[b.kind]
+	if k.has("solid") and b.done and people.has_site(OmgWorks.BODY + b.id) == 0:
+		people.set_site(OmgWorks.BODY + b.id, 13, b.at.origin.x, b.at.origin.z, float(k.solid) / 0.82, 0, 0.0, b.town)
 
 
 func _make_fields(town: Dictionary, spec: Dictionary) -> void:
@@ -690,6 +703,8 @@ func sim_tick(dt: float) -> void:
 		people.set_focus(0.0, 0.0, 1e6)
 	elif cam != null:
 		people.set_focus(cam.global_position.x, cam.global_position.z, clampf(cam.global_position.y * 1.5, 220.0, 700.0))
+	if not _worn.is_empty():
+		_treads()
 	people.run(dt)
 	var ev: PackedInt32Array = people.take_events()
 	for i in range(0, ev.size(), 4):
@@ -717,6 +732,23 @@ func _event(kind: int, a: int, b: int, c: int) -> void:
 		6:
 			legend.emit(a, b, c)
 			Omg.events.send("legend", {"event": a, "kind": b, "knowers": c})
+
+
+## Stufen und Höfe, auf denen man steht: die Oberkanten aller Fundamente, die über dem Boden liegen.
+func _treads() -> void:
+	for id in _worn:
+		var out := PackedFloat32Array()
+		var b: Object = _build.list.get(id)
+		if b != null:
+			for p in b.pieces:
+				if not p.whole or not p.type.ends_with("_found"):
+					continue
+				var box: AABB = _build.box(p.type)
+				var at: Vector3 = p.xf * Vector3(box.get_center().x, box.end.y, box.get_center().z)
+				if at.y > _ground.height(at.x, at.z) + 0.06:
+					out.append_array([at.x, at.z, p.xf.basis.get_euler().y, box.size.x * 0.5, box.size.z * 0.5, at.y])
+		people.set_slabs(id, out)
+	_worn.clear()
 
 
 ## Baustellen fortschreiben, Holzeinschlag sichtbar machen.
@@ -903,6 +935,22 @@ func full_name(id: int) -> String:
 	return "%s %s" % [names.f[i[0] % 64] if i[2] else names.m[i[0] % 64], names.family[i[1] % names.family.size()]]
 
 
+## Neue Bürger ziehen ins eigene Dorf; die letzten `kids` von ihnen sind Kinder. Liefert ihre Nummern.
+func join(n: int, kids: int) -> Array[int]:
+	var t: Dictionary = towns[0]
+	var rng := OmgRng.new(Omg.tick * 31 + int(Omg.world.seed))
+	var family := rng.below(64)
+	var ids: Array[int] = []
+	for i in n:
+		var age := rng.between(4.0, 12.0) if i >= n - kids else rng.between(20.0, 36.0)
+		ids.append(people.add(t.id, t.center.x + 6.0 + i, t.center.z + 6.0, age, i % 2, rng.below(64), family))
+	if n - kids > 1:
+		people.marry(ids[0], ids[1])
+	for i in range(n - kids, n):
+		people.kin(ids[i], ids[0], ids[mini(1, n - kids - 1)])
+	return ids
+
+
 ## Lesbare Angaben zu einem Bewohner.
 func person(id: int) -> Dictionary:
 	var i: PackedInt32Array = people.info_i(id)
@@ -951,3 +999,5 @@ func load_state(s: Dictionary) -> void:
 	_projects = s.projects
 	_site_no = s.sites
 	_rng.state = s.rng
+	for b in _build.list.values():
+		_solid(b)

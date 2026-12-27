@@ -30,6 +30,8 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-24 | Wunder und Verbindungen sind Listen aus Bausteinen (`blocks.json`), der Preis eigener Wunder folgt aus Wirkung und Reichweite | neue Wunder ohne Code, niemand baut sich ein kostenloses | eine wirklich neue Wirkung braucht weiter eine Funktion |
 | E-25 | Eigene Wunder gehören zur Welt, höchstens drei; die Sammlung des Spielers liegt getrennt im Datenordner | Spielstand und Mitspieler haben immer dieselben | im Netz legt nur der Gastgeber welche an |
 | E-26 | Der Zug der Wegelagerer ist ein Punkt auf einem berechneten Weg, die Figuren sind nur Bild | billig, wiederholbar, trotzdem angreifbar | einzelne Wegelagerer lassen sich nicht greifen |
+| E-27 | Kämpfe mit Wegelagerern rechnet die native Simulation als Kräftevergleich an einem Ort, die Schläge sind Bild | wiederholbar, billig, das Dorf kann sich wehren | kein Zweikampf, den man einzeln lenken könnte |
+| E-28 | Begebenheiten sind Daten (`tales.json`): Schritte, Antworten, Wirkungen; ohne Entscheidung gilt nach drei Minuten die letzte bezahlbare Antwort | neue Geschichten ohne Code, die Partie bleibt nie stehen | besondere Wirkungen brauchen eine Funktion |
 
 ## Widersprüche in den Vorgaben
 

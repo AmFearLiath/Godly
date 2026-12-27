@@ -77,6 +77,8 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | land | `shape(werkzeug, von, nach, radius, stärke, neu, spieler)`, `quote(ort)`, `undo(spieler)` |
 | worlds | `params(wahl)`, `to_code`, `from_code`, `set_rule(regel, wert)`; Katalog in `settings.json`, Voreinstellungen in `presets.json` |
 | works | `define(art, angaben)`, `missing(art, dorf)`, `has(dorf, art)`, `uses(id)`, `use(id, wie)`, `boost(ort)` |
+| finds | Funde in `finds.json`, `gang` für Zug und Kampf der Wegelagerer, Ereignisse `find_used` und `gang_fight` |
+| tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
 | touch | `held(spieler)`, `take`, `nearest` |
 | net | `host(port, passwort)`, `join(adresse, port, passwort, name)`, Signale `joined`, `refused`, `lost` |
 
@@ -99,6 +101,21 @@ Der Eintrag gehört in `works.json` oder an `Omg.mod("works").define(...)`, dazu
 Der Eintrag gehört in `miracles.json`, dazu die Texte `miracles.kind.blessing` und `miracles.info.blessing`. Im Spiel geht es ohne Datei: Die Wunderwerkstatt öffnet sich über das Plus neben den Wundern, sobald eine Akademie steht, und jederzeit im Werkzeugfenster (F10). Ein fertiges Wunder lässt sich als Code `OMGW1-…` weitergeben; fremde Codes werden vor dem Einbau auf erlaubte Werte begrenzt.
 
 Bausteine: `heal`, `bless`, `rain`, `douse`, `plant`, `stock`, `mend`, `cheer`, `belief`, `calm`, `warm`, `grove`, `strike`, `ignite`, `blast`, `storm`. Ein Modul meldet weitere an mit `Omg.mod("miracles").blocks.define(name, angaben, funktion)`; Aufbau der Angaben wie in `blocks.json`, dazu der Text `miracles.block.<name>`. Die Werkstatt zeigt ihn dann von selbst.
+
+## Eigene Begebenheit ohne Code
+
+```
+"lost_ring": {"sign": "leaf", "needs": {"people": 20}, "cast": {"who": "adult", "place": "who"},
+              "steps": {"start": {"help": {"power": -10, "love": 0.05, "next": "thanks", "in": 90}, "laugh": {"love": -0.03}},
+                        "thanks": {"accept": {"food": 20}, "wave": {"belief": 0.02}}}}
+```
+
+Der Eintrag gehört in `modules/tales/tales.json`, dazu die Texte `tales.<name>.title`, `.good` und `.bad` (Meinung der Berater), `.<schritt>`, `.<schritt>.<antwort>` und `.<schritt>.<antwort>.end`. Platzhalter: `{name}`, `{g}`, `{beast}`, `{town}`. Die letzte Antwort gilt, wenn niemand entscheidet, sie sollte also nichts kosten.
+
+- Bedingungen `needs`: `people`, `food`, `stone`, `food_below`, `day`, `temple`, `miracles`, `creature`, `night`.
+- Auslöser `on` statt Zufall: `{"find": "wreck", "use": "rescue", "after": 150}`; `cast.who` ist dann `given`.
+- Wirkungen: `food`, `wood`, `stone`, `power`, `love`, `belief`, `push`, `deed`, `harm`, `heal`, `brave`, `join`, `leave`, `away`, `weather`, `fire`, `trees`, `calm_raids`, `bond`, `might`; dazu `beast` (nur mit Kreatur wählbar), `tone`, `next` und `in` (Sekunden).
+- Bild, falls vorhanden: `assets/ui/tales/<name>.png`, 1024 × 384. Probe im Werkzeugfenster: `tale lost_ring`. Der Test `tales` spielt jede Antwort durch.
 
 ## Regeln einer Welt
 

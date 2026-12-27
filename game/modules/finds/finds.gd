@@ -35,7 +35,8 @@ func setup() -> void:
 		if info[k].has("is"):
 			info[k] = info[info[k]["is"]]
 	Omg.events.define("found", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
-	Omg.events.define("find_used", {"id": TYPE_INT, "kind": TYPE_STRING, "use": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("find_used", {"id": TYPE_INT, "kind": TYPE_STRING, "use": TYPE_STRING, "pos": TYPE_VECTOR3, "folk": TYPE_INT})
+	Omg.events.define("gang_fight", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("gang_near", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	gang = OmgGang.new(self)
 	add_child(gang)
@@ -226,13 +227,13 @@ func _plot(f: Dictionary) -> void:
 
 
 ## Der Zug steht am Vorratsplatz: Wie viel nimmt er mit?
-func grab(f: Dictionary, town: int) -> float:
+func grab(f: Dictionary, town: int, greed := 1.0) -> float:
 	var t: Dictionary = _town.town(town)
 	if _guarded(town):
 		if t.god == 0:
 			_say("finds.watched", {"town": t.name}, "good")
 		return 0.0
-	var n: float = minf(_town.people.stock(town)[0] * 0.15, 40.0)
+	var n: float = minf(_town.people.stock(town)[0] * 0.15, 40.0) * greed
 	if n < 3.0:
 		return 0.0
 	_town.people.add_stock(town, 0, -n)
@@ -246,6 +247,9 @@ func grab(f: Dictionary, town: int) -> float:
 
 ## Der Zug ist zurück am Lager.
 func home(f: Dictionary, g: Dictionary) -> void:
+	if f.get("lost", 0) >= gang.ENOUGH and f.used == "":
+		_rout(f, "finds.gave_up", {})
+		return
 	if g.loot <= 0.0:
 		return
 	if f.used == "hire":
@@ -296,10 +300,11 @@ func _rout(f: Dictionary, key: String, args: Dictionary) -> void:
 	_town.people.add_stock(0, 1, 30.0)
 	_say(key, args, "good")
 	_drop(f)
-	Omg.events.send("find_used", {"id": f.id, "kind": f.kind, "use": "rout", "pos": f.at})
+	Omg.events.send("find_used", {"id": f.id, "kind": f.kind, "use": "rout", "pos": f.at, "folk": 0})
 
 
 func _drop(f: Dictionary) -> void:
+	gang.over(f, true)
 	list.erase(f.id)
 	_town.people.mark_block(f.at.x, f.at.z, info[f.kind].size * 0.7, 0)
 
@@ -343,8 +348,8 @@ func use(id: int, how: String) -> bool:
 	var args := {}
 	var life := Omg.mod("life")
 	match how:
-		"rescue": args.n = _join(3, 1)
-		"settle": args.n = _join(4, 0)
+		"rescue": args.n = _welcome(f, 3, 1)
+		"settle": args.n = _welcome(f, 4, 0)
 		"restore", "honour", "share":
 			_town.people.sway(0, 0.06, 0.05)
 			_burst("heal", f.at + Vector3.UP * 2.0, 4.0)
@@ -369,22 +374,14 @@ func use(id: int, how: String) -> bool:
 	_chat("finds.after." + how, [["bad", "laugh"] if u.deed == "plunder" else ["good", "cheer"]])
 	if u.get("gone", false):
 		_drop(f)
-	Omg.events.send("find_used", {"id": id, "kind": f.kind, "use": how, "pos": f.at})
+	Omg.events.send("find_used", {"id": id, "kind": f.kind, "use": how, "pos": f.at, "folk": int(f.get("folk", 0))})
 	return true
 
 
-## Neue Bürger ziehen ins eigene Dorf; `kids` von ihnen sind Kinder.
-func _join(n: int, kids: int) -> int:
-	var t: Dictionary = _town.towns[0]
-	var rng := OmgRng.new(Omg.tick * 31 + int(Omg.world.seed))
-	var family := rng.below(64)
-	var ids: Array[int] = []
-	for i in n:
-		var age := rng.between(4.0, 12.0) if i >= n - kids else rng.between(20.0, 36.0)
-		ids.append(_town.people.add(t.id, t.center.x + 6.0 + i, t.center.z + 6.0, age, i % 2, rng.below(64), family))
-	_town.people.marry(ids[0], ids[1])
-	for i in range(n - kids, n):
-		_town.people.kin(ids[i], ids[0], ids[1])
+## Neue Bürger; der erste von ihnen bleibt am Fund vermerkt, seine Geschichte geht vielleicht weiter.
+func _welcome(f: Dictionary, n: int, kids: int) -> int:
+	var ids: Array[int] = _town.join(n, kids)
+	f.folk = ids[0]
 	return n
 
 

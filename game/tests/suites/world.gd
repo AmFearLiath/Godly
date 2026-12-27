@@ -197,3 +197,38 @@ func test_goods_travel_between_towns() -> void:
 	eq(_town.stock.grab(1), null, "leerer Stapel gibt nichts her")
 	people.add_stock(0, 1, 180.0)
 
+
+
+## Betende stehen auf den Tempelstufen, nicht darin; niemand läuft durch den Brunnen.
+func test_people_stand_on_steps() -> void:
+	var town := Omg.mod("settlement")
+	var build := Omg.mod("structures")
+	var ground := Omg.mod("terrain")
+	Omg.sim_step()
+	var t: Object = null
+	for b in build.list.values():
+		if b.kind == "temple" and b.done:
+			t = b
+	ok(t != null, "ein Tempel steht")
+	var high := 0.0
+	for p in t.pieces:
+		if p.type.ends_with("_found"):
+			var y: float = town.people.height(p.xf.origin.x, p.xf.origin.z) - ground.height(p.xf.origin.x, p.xf.origin.z)
+			high = maxf(high, y)
+	ok(high > 1.0, "die oberste Stufe liegt über dem Boden (%.2f m)" % high)
+	var far: Vector3 = t.at.origin + Vector3(40, 0, 40)
+	near(town.people.height(far.x, far.z), ground.height(far.x, far.z), 0.01, "daneben gilt der Boden")
+	var mid: Vector3 = town.town(0).center
+	var inside := 0
+	var seen := 0
+	for i in 300:
+		Omg.sim_step()
+		if i % 5:
+			continue
+		for id in town.people.ids():
+			var p: Dictionary = town.person(id)
+			if p.town == 0 and Vector2(p.pos.x - mid.x, p.pos.z - mid.z).length() < 11.0:
+				seen += 1
+				inside += int(Vector2(p.pos.x - mid.x, p.pos.z - mid.z).length() < 2.9)
+	ok(seen > 50, "auf dem Platz ist etwas los (%d)" % seen)
+	ok(inside <= seen * 0.01, "niemand steht im Brunnen (%d von %d)" % [inside, seen])

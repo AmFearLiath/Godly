@@ -68,6 +68,27 @@ struct Population {
 		if (!hn) return 0; float u = cl((x - ho) / hs, 0, hn - 1.001f), v = cl((z - ho) / hs, 0, hn - 1.001f); int i = (int)u, j = (int)v; u -= i; v -= j; const float *q = &h[(size_t)j * hn + i];
 		return (q[0] * (1 - u) + q[1] * u) * (1 - v) + (q[hn] * (1 - u) + q[hn + 1] * u) * v;
 	}
+	// Begehbare Flächen über dem Boden, etwa Tempelstufen: gedrehtes Rechteck mit Oberkante. Nur für die Standhöhe, nie für Wege.
+	struct Slab { i32 owner; float x, z, c, s, hx, hz, top; };
+	std::vector<Slab> slab; std::vector<i32> slab_head; bool slab_old = false;
+	void set_slabs(i32 owner, const float *v, i64 n) {
+		slab.erase(std::remove_if(slab.begin(), slab.end(), [&](const Slab &q) { return q.owner == owner; }), slab.end());
+		for (i64 i = 0; i + 5 < n; i += 6) slab.push_back({owner, v[i], v[i + 1], std::cos(v[i + 2]), std::sin(v[i + 2]), v[i + 3], v[i + 4], v[i + 5]}); slab_old = true;
+	}
+	static constexpr float RAMP = .55f;   // so weit vor der Kante beginnt der Schritt nach oben
+	void sort_slabs() {
+		// Jede Fläche steht in allen Zellen, die sie berührt; die Liste ist nach Zellen geordnet.
+		slab_old = false; slab_head.assign((size_t)gn * gn + 1, 0); if (slab.empty()) return; std::vector<std::pair<i32, i32>> at;
+		for (size_t i = 0; i < slab.size(); i++) { const Slab &q = slab[i]; float r = std::hypot(q.hx, q.hz) + RAMP; int a = std::max((int)((q.x - r - go) / gs), 0), b = std::min((int)((q.x + r - go) / gs), gn - 1), c0 = std::max((int)((q.z - r - go) / gs), 0), d = std::min((int)((q.z + r - go) / gs), gn - 1);
+			for (int z = c0; z <= d; z++) for (int x = a; x <= b; x++) at.push_back({z * gn + x, (i32)i}); }
+		std::sort(at.begin(), at.end()); slab_list.clear(); for (auto &e : at) { slab_head[(size_t)e.first + 1]++; slab_list.push_back(e.second); } for (size_t i = 1; i < slab_head.size(); i++) slab_head[i] += slab_head[i - 1];
+	}
+	std::vector<i32> slab_list;
+	float ground(float x, float z) {
+		float y = height(x, z); if (slab.empty() || !gn) return y; if (slab_old) sort_slabs(); int k = cell(x, z); float up = y;
+		for (i32 i = slab_head[k]; i < slab_head[(size_t)k + 1]; i++) { const Slab &q = slab[slab_list[i]]; if (q.top <= up) continue; float dx = x - q.x, dz = z - q.z, u = std::fabs(dx * q.c - dz * q.s) - q.hx, v = std::fabs(dx * q.s + dz * q.c) - q.hz, d = std::max(std::max(u, v), 0.0f); if (d < RAMP) up = std::max(up, y + (q.top - y) * (1 - d / RAMP)); }
+		return up;
+	}
 	void grid_cost(int x0, int z0, int x1, int z1) {
 		x0 = std::max(x0, 0); z0 = std::max(z0, 0); x1 = std::min(x1, gn - 1); z1 = std::min(z1, gn - 1);
 		for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
@@ -250,7 +271,7 @@ struct Population {
 		float a = (q.spot & 1023) / 1023.0f, u = ((q.spot >> 10) & 255) / 255.0f, ang = a * 6.283f, r;
 		if (s.type == S_HOME || s.type == S_STORE || s.type == S_WORKSHOP) { bool in = q.act == SLEEP || q.act == EAT || q.act == HAUL; ang = s.face + (in ? 0 : (a - .5f) * 3.4f); r = in ? s.r * .86f : s.r * (1.02f + .55f * u); }
 		else if (s.type == S_TEMPLE && q.act != WANDER) { ang = s.face + (a - .5f) * 1.5f; r = s.r * (.85f + .55f * u); }
-		else r = (s.type == S_WELL ? .55f + .3f * u : .25f + .72f * std::sqrt(u)) * s.r;
+		else r = (s.type == S_WELL ? .55f + .3f * u : s.type == S_NONE ? .72f + .25f * u : s.type == S_SQUARE ? .37f + .6f * std::sqrt(u) : .25f + .72f * std::sqrt(u)) * s.r;
 		x = s.x + std::sin(ang) * r; z = s.z + std::cos(ang) * r;
 	}
 	// Ein Schritt in Richtung (dx, dz); weicht fremden Hauswänden seitlich aus.
@@ -268,10 +289,32 @@ struct Population {
 	void turn(Citizen &q, float yaw, float dt) { float d = std::remainder(yaw - q.yaw, 6.2831853f); q.yaw += d * std::min(1.0f, dt * 7); }
 	void drift(Citizen &q, float v, float dt) { float X = q.x + std::sin(q.yaw) * v * dt, Z = q.z + std::cos(q.yaw) * v * dt; if (gn && !cost[cell(X, Z)]) { q.yaw += 2.4f; return; } stride(q, std::sin(q.yaw), std::cos(q.yaw), v * dt); }
 	// Nächster Gegner einer anderen Siedlung im Umkreis.
-	int foe(const Citizen &q, float r) const { int b = -1; float bd = r * r; int g = cell(q.x, q.z), m = (int)(r / gs) + 1; for (int dz = -m; dz <= m; dz++) for (int dx = -m; dx <= m; dx++) { int k = g + dz * gn + dx; if (k < 0 || k >= gn * gn) continue; for (int i = cell_head[k]; i >= 0; i = cell_next[i]) { const Citizen &o = c[i]; if (!o.alive || o.settlement == q.settlement || o.inside || o.mode != FREE || o.age < 14 || o.act == FLEE) continue; float d = (o.x - q.x) * (o.x - q.x) + (o.z - q.z) * (o.z - q.z); if (d < bd) { bd = d; b = i; } } } return b; }
+	int foe(const Citizen &q, float r) const { int b = -1; float bd = r * r; int g = cell(q.x, q.z), m = (int)(r / gs) + 1; for (int dz = -m; dz <= m; dz++) for (int dx = -m; dx <= m; dx++) { int k = g + dz * gn + dx; if (k < 0 || k >= gn * gn) continue; for (int i = cell_head[k]; i >= 0; i = cell_next[i]) { const Citizen &o = c[i]; if (!o.alive || o.settlement == q.settlement || o.inside || o.mode != FREE || o.age < 14 || o.act == FLEE || (q.job != SOLDIER && o.act != FIGHT)) continue; float d = (o.x - q.x) * (o.x - q.x) + (o.z - q.z) * (o.z - q.z); if (d < bd) { bd = d; b = i; } } } return b; }
+	// Beherzte eilen an einen Ort, an dem es zu kämpfen gilt (Stätte vom Typ S_NONE); wer daneben steht und keinen Mut hat, rennt weg.
+	int rally(int s, float reach, int n) {
+		const Place &w = p[s]; std::vector<std::pair<float, i32>> able; int came = 0;
+		for (Citizen &q : c) {
+			if (!q.alive || q.settlement != w.settlement || q.mode != FREE || q.inside || q.act == SLEEP || q.act == FIGHT) continue; float d = std::hypot(q.x - w.x, q.z - w.z);
+			float will = q.trait[COURAGE] + (q.job == SOLDIER ? 1 : 0) - q.fear * .5f - (q.health < .6f ? 1 : 0); if (d < reach && q.age >= 16 && q.age < 60 && will > -.15f) able.push_back({d - will * 15, q.id});
+			else if (d < 16) { leave(q); q.act = FLEE; q.timer = 5; q.yaw = std::atan2(q.x - w.x, q.z - w.z); }
+		}
+		std::sort(able.begin(), able.end()); for (auto &e : able) { if (came >= n) break; Citizen &q = c[find(e.second)]; go_to(q, s, FIGHT); q.gesture = 0; came++; }
+		return came;
+	}
+	// Ein Augenblick im Kampf: Zahl und Kraft derer, die angekommen sind, und wie viele noch dabei sind. Einer von ihnen steckt `harm` ein.
+	void brawl(int s, float harm, float *o) {
+		std::vector<int> here; o[0] = o[1] = o[2] = 0;
+		for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.act != FIGHT || q.site != s) continue; o[2]++; if (q.timer > 0) { o[0]++; o[1] += .7f + .3f * q.trait[COURAGE] + (q.job == SOLDIER ? 1.1f : 0); here.push_back((int)i); } }
+		if (harm <= 0 || here.empty()) return; Citizen &q = c[here[rng.n((int)here.size())]]; q.health -= harm; q.fear = cl(q.fear + harm);
+		if (q.health < .35f) { q.health = std::max(q.health, .2f); leave(q); q.act = FLEE; q.timer = 7; q.yaw = std::atan2(q.x - p[s].x, q.z - p[s].z); }
+	}
+	// Der Kampf ist vorbei: jubeln oder erschrocken auseinanderlaufen.
+	void disband(int s, bool won) {
+		for (Citizen &q : c) if (q.alive && q.act == FIGHT && q.site == s) { leave(q); q.act = won ? IDLE : FLEE; q.gesture = 9; q.timer = won ? 3 + 2 * rng.f() : 6; if (won) { q.trait[COURAGE] = cl(q.trait[COURAGE] + .06f, -1, 1); q.mood = cl(q.mood + .15f); } else q.yaw = std::atan2(q.x - p[s].x, q.z - p[s].z); }
+	}
 	// Kampf: aufeinander zu, zuschlagen; wer angegriffen wird, wehrt sich oder flieht.
 	void battle(Citizen &q, float dt) {
-		int k = foe(q, 9); if (k < 0) { if (q.site < 0 || !p[q.site].used || (q.job == SOLDIER && !town(q.settlement).target)) { q.site = -1; q.gesture = 0; decide(q); return; } if (!q.timer && !walk(q, dt)) return; q.gesture = 3; q.timer += dt; if (q.timer > 4) { q.timer = .01f; emit(E_ASSAULT, q.id, p[q.site].id, q.settlement); } return; }
+		int k = foe(q, 9); if (k < 0) { if (q.site < 0 || !p[q.site].used || (q.job == SOLDIER && !town(q.settlement).target)) { q.site = -1; q.gesture = 0; decide(q); return; } if (!q.timer && !walk(q, dt)) return; q.gesture = 3; q.timer += dt; if (p[q.site].type == S_NONE) { turn(q, std::atan2(p[q.site].x - q.x, p[q.site].z - q.z), dt); return; } if (q.timer > 4) { q.timer = .01f; emit(E_ASSAULT, q.id, p[q.site].id, q.settlement); } return; }
 		Citizen &o = c[k]; float dx = o.x - q.x, dz = o.z - q.z, d = std::hypot(dx, dz); turn(q, std::atan2(dx, dz), dt); if (d > 1.1f) { stride(q, dx, dz, std::min(d - .9f, q.speed * 1.6f * dt)); return; }
 		q.gesture = 3; o.health -= dt * (q.job == SOLDIER ? .11f : .05f) * (1 + .3f * q.trait[COURAGE]); o.fear = cl(o.fear + dt * .05f); if (o.act != FIGHT) { if (o.job == SOLDIER || o.trait[COURAGE] > .1f) { leave(o); o.act = FIGHT; o.timer = 0; } else { leave(o); o.act = FLEE; o.timer = 6; o.yaw = std::atan2(dx, dz); } }
 	}
@@ -367,11 +410,11 @@ struct Population {
 	// Schreibt je sichtbarem Bewohner 16 Werte (Lage 3x4, dann Bewegung, Schrittphase, Aussehen, Bauart). kind 0 = nah, 1 = fern.
 	// Bewegung = laufende + Restanteil der vorigen beim Übergang (0..1). Aussehen in 256 Stufen + Last (0 leer, 1 Nahrung, 2 Holz, 3 Stein).
 	// Beruf + 16 * vorige Bewegung, +0,5 im Alter. Die Grafikkarte rechnet mit halber Genauigkeit, größere Zahlen verlören die Nachkommastellen.
-	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) const {
+	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) {
 		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || (q.mode != FREE && q.mode != LOST)) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
 			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + std::remainder(q.yaw - q.pyaw, 6.2831853f) * k;
 			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / .3f, 0, .996f), ph = strides[q.shown] > 0 ? q.phase - q.dphase * (1 - k) : std::fmod(q.id * .618034f, 1.0f); ph -= std::floor(ph);
-			float v[16] = {C, 0, S, X, 0, s, 0, height(X, Z), -S, 0, C, Z, (float)(q.shown & 31) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 31)) + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
+			float v[16] = {C, 0, S, X, 0, s, 0, ground(X, Z), -S, 0, C, Z, (float)(q.shown & 31) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 31)) + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }
@@ -414,7 +457,9 @@ const Method METHODS[] = {
 	{"mark_block", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.block, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
 	{"mark_road", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.road, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
 	{"passable", INT, 2, {FLT, FLT}, FN { RET_I(P.gn ? P.cost[P.cell(ARG_F(0), ARG_F(1))] : 0); }},
-	{"height", FLT, 2, {FLT, FLT}, FN { RET_F(P.height(ARG_F(0), ARG_F(1))); }},
+	{"height", FLT, 2, {FLT, FLT}, FN { RET_F(P.ground(ARG_F(0), ARG_F(1))); }},
+	// Begehbare Flächen eines Bauwerks: je sechs Werte x, z, Drehung, halbe Breite, halbe Tiefe, Oberkante. Leer entfernt sie.
+	{"set_slabs", NIL, 2, {INT, PFA}, FN { P.set_slabs(ARG_I(0), floats((void *)a[1]), size(a[1], PFA)); }},
 	// id, Art, x, z, Radius, Plätze, Arbeit bzw. Ertrag, Siedlung
 	{"set_site", NIL, 8, {INT, INT, FLT, FLT, FLT, INT, FLT, INT}, FN { int k = P.site(ARG_I(0)); if (k < 0) { for (size_t i = 0; i < P.p.size(); i++) if (!P.p[i].used) { k = (int)i; break; } if (k < 0) { k = (int)P.p.size(); P.p.push_back({}); } P.p[k] = {}; P.p[k].field = -1; } Place &q = P.p[k]; if (q.used && q.field >= 0 && (q.x != ARG_F(2) || q.z != ARG_F(3))) P.field_age[q.field] = -1; q.id = ARG_I(0); q.used = 1; q.type = (u8)std::clamp(ARG_I(1), 0, (int)SITES - 1); q.x = ARG_F(2); q.z = ARG_F(3); q.r = ARG_F(4); q.cap = (i16)ARG_I(5); q.work = ARG_F(6); q.settlement = (u8)std::clamp(ARG_I(7), 0, 63); P.town(q.settlement); P.solid_old = true; }},
 	{"set_moves", NIL, 2, {PFA, PIA}, FN { i64 n = size(a[0], PFA), m = size(a[1], PIA); for (i64 i = 0; i < 32; i++) { if (i < n) P.strides[i] = floats((void *)a[0])[i]; if (i < m) P.alias[i] = (u8)(ints((void *)a[1])[i] & 31); } }},
@@ -427,6 +472,10 @@ const Method METHODS[] = {
 	{"draft", INT, 2, {INT, INT}, FN { int n = ARG_I(1), done = 0; for (int pass = 0; pass < 2; pass++) for (Citizen &q : P.c) { if (done >= std::abs(n)) break; if (!q.alive || q.settlement != ARG_I(0) || q.age < 16 || q.age > 58) continue; if (n > 0 && q.job != SOLDIER && (pass || q.trait[COURAGE] > .15f)) { q.job = SOLDIER; q.carry = 0; done++; } else if (n < 0 && q.job == SOLDIER) { q.job = NONE; if (q.act == FIGHT) { P.leave(q); q.act = IDLE; q.timer = 1; } done++; } } RET_I(done); }},
 	// Alle Bewohner einer Siedlung wechseln zu einer anderen Gesinnung: Glaube und Liebe setzen
 	{"sway", NIL, 3, {INT, FLT, FLT}, FN { for (Citizen &q : P.c) if (q.alive && q.settlement == ARG_I(0)) { q.belief = cl(q.belief + ARG_F(1), .02f); q.love = cl(q.love + ARG_F(2), -1, 1); } }},
+	{"has_site", INT, 1, {INT}, FN { RET_I(P.site(ARG_I(0)) >= 0); }},
+	{"rally", INT, 3, {INT, FLT, INT}, FN { int k = P.site(ARG_I(0)); RET_I(k < 0 ? 0 : P.rally(k, ARG_F(1), ARG_I(2))); }},
+	{"brawl", PFA, 2, {INT, FLT}, FN { float o[3] = {0, 0, 0}; int k = P.site(ARG_I(0)); if (k >= 0) P.brawl(k, ARG_F(1), o); put_floats(r, std::vector<float>(o, o + 3)); }},
+	{"disband", NIL, 2, {INT, INT}, FN { int k = P.site(ARG_I(0)); if (k >= 0) P.disband(k, ARG_I(1) != 0); }},
 	{"remove_site", NIL, 1, {INT}, FN { int k = P.site(ARG_I(0)); if (k < 0) return; for (Citizen &q : P.c) if (q.alive) { if (q.home == ARG_I(0)) q.home = -1; if (q.site == k) { P.leave(q); q.act = IDLE; q.timer = .5f; } } P.p[k].used = 0; P.p[k].count = 0; P.solid_old = true; }},
 	{"site_work", FLT, 1, {INT}, FN { int k = P.site(ARG_I(0)); RET_F(k < 0 ? -1 : P.p[k].work); }},
 	{"add", INT, 7, {INT, FLT, FLT, FLT, INT, INT, INT}, FN { RET_I(P.add(std::clamp(ARG_I(0), 0, 63), ARG_F(1), ARG_F(2), ARG_F(3), ARG_I(4), ARG_I(5), ARG_I(6))); }},
@@ -454,12 +503,17 @@ const Method METHODS[] = {
 	{"move", INT, 2, {INT, INT}, FN { RET_I(P.relocate(ARG_I(0), std::clamp(ARG_I(1), 0, 63))); }},
 	{"restless", INT, 1, {INT}, FN { RET_I(P.restless(ARG_I(0))); }},
 	{"route", PFA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<float> o; P.route(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3)); put_floats(r, o); }},
+	// Eine Krankheit oder Rauferei trifft bis zu n Erwachsene; sterben kann daran niemand.
+	{"ail", INT, 3, {INT, INT, FLT}, FN { std::vector<int> k; for (size_t i = 0; i < P.c.size(); i++) if (P.c[i].alive && P.c[i].mode == FREE && P.c[i].settlement == ARG_I(0) && P.c[i].age >= 16) k.push_back((int)i); int n = 0; while (n < ARG_I(1) && !k.empty()) { int e = P.rng.n((int)k.size()); Citizen &q = P.c[k[e]]; q.health = std::max(std::min(q.health, .2f), q.health - ARG_F(2)); k.erase(k.begin() + e); n++; } RET_I(n); }},
+	{"hearten", NIL, 2, {INT, FLT}, FN { for (Citizen &q : P.c) if (q.alive && q.settlement == ARG_I(0)) q.trait[COURAGE] = cl(q.trait[COURAGE] + ARG_F(1), -1, 1); }},
+	// Jemand zieht für immer fort, ohne zu sterben.
+	{"banish", INT, 1, {INT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { Citizen &q = P.c[k]; P.leave(q); q.alive = 0; P.slot[q.id] = -1; for (Citizen &o : P.c) if (o.alive && o.partner == q.id) o.partner = 0; } RET_I(k >= 0); }},
 	{"heal", INT, 4, {FLT, FLT, FLT, FLT}, FN { i64 n = 0; for (Citizen &q : P.c) if (q.alive && std::hypot(q.x - ARG_F(0), q.z - ARG_F(1)) < ARG_F(2) && q.health < 1) { q.health = std::min(1.0f, q.health + ARG_F(3)); n++; } RET_I(n); }},
 	{"ids", PIA, 0, {}, FN { std::vector<i32> o; for (auto &q : P.c) if (q.alive) o.push_back(q.id); put_ints(r, o); }},
 	// Ganzzahlen: Vorname, Familie, weiblich, Beruf, Tun, Partner, Mutter, Vater, Heim, Gespräch, Siedlung, drinnen, Zustand
 	{"info_i", PIA, 1, {INT}, FN { std::vector<i32> o; int k = P.find(ARG_I(0)); if (k >= 0) { const Citizen &q = P.c[k]; o = {q.first, q.family, q.female, q.job, q.act, q.partner, q.mother, q.father, q.home, q.talk, q.settlement, q.inside, q.mode}; } put_ints(r, o); }},
 	// Kommazahlen: x, y, z, Alter, Hunger, Kraft, Geselligkeit, Gesundheit, Laune, Liebe, Furcht, Glaube, 6 Wesenszüge, 11 Bewertungen
-	{"info_f", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) { const Citizen &q = P.c[k]; o = {q.x, P.height(q.x, q.z), q.z, q.age, q.hunger, q.energy, q.social, q.health, q.mood, q.love, q.fear, q.belief}; o.insert(o.end(), q.trait, q.trait + TRAITS); o.insert(o.end(), q.score, q.score + ACTS); } put_floats(r, o); }},
+	{"info_f", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) { const Citizen &q = P.c[k]; o = {q.x, P.ground(q.x, q.z), q.z, q.age, q.hunger, q.energy, q.social, q.health, q.mood, q.love, q.fear, q.belief}; o.insert(o.end(), q.trait, q.trait + TRAITS); o.insert(o.end(), q.score, q.score + ACTS); } put_floats(r, o); }},
 	{"look", FLT, 1, {INT}, FN { int k = P.find(ARG_I(0)); RET_F(k < 0 ? 0 : P.c[k].look); }},
 	{"memories", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) for (auto &m : P.c[k].mem) if (m.strength > .02f) { o.push_back(m.kind); o.push_back((float)m.event); o.push_back(m.hops); o.push_back(m.valence); o.push_back(m.strength); } put_floats(r, o); }},
 	{"bonds", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) for (auto &m : P.c[k].bond) if (m.other) { o.push_back((float)m.other); o.push_back(m.affinity); } put_floats(r, o); }},
