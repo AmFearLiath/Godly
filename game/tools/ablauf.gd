@@ -172,6 +172,15 @@ func _ready() -> void:
 				# walker:<abstand>:<bilder> verfolgt einen gehenden Bewohner und fotografiert ihn mehrmals
 				await _walker(float(p[1]), int(p[2]))
 				continue
+			"cast":
+				# cast:<wunder>:<ort>[:<sekunden>] wirkt ein Wunder und wartet kurz
+				Omg.mod("miracles").power = 300.0
+				if p[1] == "fireball":
+					Omg.mod("miracles")._strike(_find(p[2]), 40.0, 6.0)
+				else:
+					Omg.mod("miracles").cast(p[1], _find(p[2]))
+				await get_tree().create_timer(float(p[3]) if p.size() > 3 else 0.5).timeout
+				continue
 			"boxes":
 				# boxes:<bilder> fährt über Bewohner und meldet jede Änderung sichtbarer Kästen
 				await _boxes(int(p[1]))

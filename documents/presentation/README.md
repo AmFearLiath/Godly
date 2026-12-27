@@ -2,7 +2,7 @@
 
 **Spielbare Fassung vom 27. Dezember 2026** · Godot 4.8 · Branch `feature/presentation-framework` · Basis `26c1ee7`.
 
-[Aktuelle Figuren, Häuser und Leistung](markt.md) · [Spielwelt, HUD und Intro](dorf.md) · [Menü in Godot](menu.jpg) · [Introablauf](intro.jpg) · [Prüfbericht](tests.md) · [Werkstatt](studio.jpg) · [Bildquelle](imagegen.md)
+[Aktuelle Figuren, Häuser und Leistung](markt.md) · [Spielwelt, HUD und Intro](dorf.md) · [Menü in Godot](menu.jpg) · [Introablauf](intro.jpg) · [Prüfbericht](tests.md) · [Werkstatt](studio.jpg) · [Bildquelle](imagegen.md) · [Nächster Auftrag](auftrag-astra.md)
 
 > **Übernommen am 27.12.2026:** Diese Arbeit ist Teil des Hauptspiels (Zweig `entwicklung`) und startet mit `spielen.cmd`. Die Hinweise zur Integration weiter unten beschreiben den Stand davor. „Neue Partie“ enthält inzwischen den echten Inselgenerator mit Vorschau.
 

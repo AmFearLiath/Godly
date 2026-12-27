@@ -1,0 +1,74 @@
+# Auftrag an Astra: Grafik, Effekte, Animationen
+
+Stand 27. Dezember 2026, gesichtet am laufenden Spiel (`495ba94`). Reihenfolge nach Wirkung: Was oben steht, fällt beim Spielen zuerst auf.
+
+## 1 · Effekte (am dringendsten)
+
+| Was | Heute | Ziel | Ort |
+|---|---|---|---|
+| Blitz | ein gerader weißer Balken | verzweigte, flackernde Entladung, Lichtblitz auf Häusern und Boden, Funken, Brandfleck, Nachleuchten | `miracles.gd` `_bolt`, `sky.gd` `flash` |
+| Regen | graue Stäbe vor der Kamera | feine, weiche Fäden, Spritzer auf Dächern und Boden, nasse Wege, dunkle Wolke über dem Wirkungskreis | `miracles.gd`, `sky.gd` |
+| Feuer | helle Flecken, die über dem Dach schweben | Flammen, die am Balken lecken, Glut, Funkenflug, aufsteigender Rauch, verkohltes Holz, schwelende Reste | `fx.gd` `_flame`, `burst("smoke")` |
+| Feuerball | Kugel und Staubwolke | Schweif im Flug, Druckwelle, Erdbrocken, Krater mit Glut | `miracles.gd`, `fx.gd` |
+| Heilung | nur das grüne Siegel | aufsteigende Lichtfäden, sanftes Leuchten um geheilte Menschen und Tiere | `fx/seals.gd` |
+| Nahrung, Wald | nur das Siegel | Körbe und Garben fallen herab; Bäume wachsen sichtbar aus dem Boden, Blüten und Blätter wirbeln | `fx/seals.gd`, `flora` |
+| Einsturz | Staubwölkchen | Staubwand am Boden, rieselnde Steine, splitterndes Holz je Material | `fx.gd` `_on_broke` |
+| Landformung | keiner | aufreißende Grasnarbe, rollende Erdklumpen, Staub | Ereignis `land_shaped` |
+| Stätten | kleine Funken | Gabe steigt als Licht vom Altar auf, Opfer mit dunkler Glut, Nebel und Augen am Orakel, Lichtsäule der Wunderstätte, Funken in der Schmiede, Mehlstaub an der Mühle | Ereignisse `work_used`, `feast`, `pilgrims` |
+| Glaubenswechsel | keiner | Welle in der Farbe des Gottes läuft durchs Dorf, Banner wechseln | Ereignis `converted` |
+| Hand | leuchtende Zeichen | eigene Geste je Wunder, Schweif beim Werfen, Grollmars Hand mit dunklem Rauch | `modules/hand`, `modules/touch` |
+
+**Neu im Spiel, noch ohne Bild.** Zwei Wunder am selben Ort verbinden sich. Das Ereignis `combo {kind, pos, radius}` meldet `storm` (Unwetter mit mehreren Blitzen), `firestorm` (Funkenregen), `steam` (Dampfwolke), `jungle` (Urwald), `harvest` (goldener Segensregen), `banquet` (gedeckte Tafel) und `grove` (leuchtender Heilhain).
+
+## 2 · Animationen der Bewohner
+
+Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten und Hämmern.
+
+- **Eigene Arbeit je Beruf:** säen, mähen, sägen, Steine klopfen, schmieden, Teig kneten, weben, predigen, Wache stehen.
+- **Werkzeug und Last in der Hand:** Axt, Hacke, Hammer, Korb, Balken, Sack, Eimer. Die Last steht in `carry_kind` (0 Nahrung, 1 Holz, 2 Stein).
+- **Gefühle:** staunend nach oben zeigen, niederknien, kopflos fliehen mit erhobenen Armen, sich ducken, trauern, sich umarmen, lachen.
+- **Alltag:** auf Bänken sitzen, am Stand feilschen, Wasser schöpfen, Kinder spielen Fangen, Feiernde tanzen im Kreis.
+- **Kampf:** ausholen, abwehren, taumeln, fallen.
+- **Übergänge:** heute 0,3 Sekunden Überblendung. Weicher beim Losgehen, Anhalten und Drehen.
+
+## 3 · Kreatur
+
+- **Gesicht:** Zunge, Lachen, Staunen, schlechtes Gewissen, Zähnefletschen, Blinzeln passend zur Stimmung.
+- **Handlungen mit eigener Bewegung:** fressen, trinken, schlafen, tanzen, trösten, pflanzen, löschen, kämpfen, trainieren am Übungsplatz, vorführen in der Arena, schmollen, Pfote geben. Die Liste steht in `modules/life/acts.json`.
+- **Fell:** Strähnen wirken unter zehn Metern wie Bänder; nasses, verrußtes und glänzendes Fell je nach Erlebnis.
+- **Weitere Arten:** Entwürfe mit klar anderer Gestalt, etwa ein gepanzertes und ein gefiedertes Tier. Bitte dasselbe Skelettschema verwenden, damit Vererbung und Verhalten passen.
+
+## 4 · Gebäude
+
+- **Meine 36 Modelle** (`art/staetten.py`, `game/assets/models/decor/`) sind Rohfassungen: Altar, Orakel, Monument, Schmiede, Backofen, Webstuhl, Teleskop, Windmühlenflügel, Kreaturenhort, Futtertrog, Brunnen, Marktstand. Bitte in deinem Stil ersetzen, Dateinamen und Abmessungen behalten.
+- **Bauphasen** mit Gerüst, Balkenstapel und arbeitenden Leuten, statt schwebender Teile.
+- **Schadensstufen:** Risse, fehlende Schindeln, Ruß, Notstützen.
+- **Göttliche und höllische Fassung** der Stätten: heller Marmor mit Gold, schwarzer Stein mit Glut.
+- **Leben:** Rauch aus Schornsteinen, Schattenrisse hinter Fenstern, drehende Mühlenflügel, wehende Wäsche.
+- **Felder** mit sichtbarer Frucht in vier Stufen, vom Keimling bis zur Garbe.
+
+## 5 · Landschaft und Stimmung
+
+- Dunst, Gegenlicht, tiefere Schatten, Lichtstrahlen am Morgen, Glühwürmchen in der Nacht. Die Nacht muss lesbar bleiben.
+- Baumkronen mit feinerem Laub, Wind in Gras und Ästen, fallende Blätter.
+- Wasser: Ufersaum, Schaum, Spiegelung, Fische, Gischt am Wasserfall.
+- Mittel- und Hintergrund: Terrassen, Ruinen, Brücken, Türme am Horizont.
+- Nutz- und Wildtiere: Schafe, Rinder, Hunde, Rehe, Vögel als reine Kulisse wie die Hühner.
+- Vier Jahreszeiten als Farb- und Laubfassungen.
+
+## 6 · Oberfläche
+
+- Auftragsmenü der Kreatur (T), Infokarten, Aufgabentafel, Kapitelabschluss und „Neues Spiel“ mit Inselvorschau.
+- Symbole für die Rubriken der Bauleiste und für die Kreaturenaufträge.
+- Mauszeiger und Hinweise, was die Hand gerade tun kann.
+
+## Spielregeln für die Zusammenarbeit
+
+1. **Ausgangspunkt** ist `origin/entwicklung`, Arbeit in einem eigenen Zweig, zum Beispiel `feature/effekte-animationen`. Kleine, in sich geschlossene Commits.
+2. **Dein Bereich:** `modules/fx`, `modules/hud`, `modules/shell`, `modules/sky`, `settlement/crowd.gd`, `settlement/portraits.gd`, `life/puppet.gd`, `structures/trim.gd`, `structures/joinery.gd`, `assets`, `shaders`, `art`. Claude ändert dort nur das Nötigste.
+3. **Claudes Bereich:** alles, was rechnet oder gespeichert wird, also `native/`, Dörfer, Glaube, Wunderwirkung, Kreaturenverhalten, Netz, Texte neuer Mechaniken. Fehlt ein Ereignis oder ein Wert, bitte im Zweig vermerken.
+4. **Effekte sind nur Bild:** kein Einfluss auf die Simulation, kein Eintrag im Spielstand, kein Zufall aus der Simulation.
+5. **Leistung:** Auf „hoch“ läuft das Dorf aus 85 m mit 64 Bildern je Sekunde. Mehr als eine Millisekunde zusätzlich ist dort nicht frei. Messen mit `sh tools/leistung.sh`, beim Wirken mit `sh tools/leistung.sh wunder=1`; kein Wunder soll ein Bild über 33 ms verlängern.
+6. **Sehen:** `sh tools/bild.sh ablauf probe plan="play,look:village+22+14:32:0.5:0.6,cast:lightning:village+22+14:0.12,shot"` fotografiert jedes Wunder. Modelle zeigt `sh tools/bild.sh studio probe body=teile kinds=altar,smithy`.
+7. **Prüfen:** `sh tools/pruefen.sh` und `sh tools/test.sh`. Einstellung „Bewegung reduzieren“ beachten.
+8. **Herkunft** jedes neuen Bilds, Klangs und Modells in `LIZENZEN.md` eintragen, KI-erzeugte ausdrücklich.
