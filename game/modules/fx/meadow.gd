@@ -43,6 +43,7 @@ func populate(center: Vector3) -> void:
 
 func _shadows() -> void:
 	var shadow := MultiMeshInstance3D.new()
+	shadow.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(shadow)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

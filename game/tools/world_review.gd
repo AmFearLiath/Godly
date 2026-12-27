@@ -100,6 +100,38 @@ func _ready() -> void:
 			await get_tree().create_timer(1.6).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("roof"):
+		var build := Omg.mod("structures")
+		hud.shown = false
+		cam.set_process(false)
+		sky.hour = 14.
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		for b in build.list.values():
+			if not b.done or b.at.origin.distance_to(town)>44.: continue
+			var count := 0
+			for p in b.pieces:
+				if p.type=="timber_slope" and p.draw:
+					count+=1
+					_close(cam,p.xf.origin,p.xf.basis.z*6.3+Vector3.UP*7.,1.)
+			if count<2: continue
+			await _photo("sound")
+			for i in b.pieces.size():
+				var p: Object = b.pieces[i]
+				if p.type!="timber_slope" or not p.draw: continue
+				var ink: Color = build._state(p,i)
+				ink.a = .83
+				build.draw.set_data(p.draw,ink)
+			await _photo("broken")
+			sky.set_weather("rain",true)
+			await _photo("drops",1.3)
+			print("Dachflächen ",count)
+			await menu.quit()
+			return
+		push_error("Kein Ziegeldach")
+		await menu.quit()
+		return
 	if Omg.args.has("band"):
 		hud.shown = false
 		var finds := Omg.mod("finds")

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Lokale Oberflächen des Hausbaus. Werkzeuge und Vorräte behalten ihr eigenes Material.
 enum Surface { OAK, BEAM, LIME, TILE, STONE, GLASS, SIGN, WATER, MARBLE, SPRAY }
+static var _tiles: ShaderMaterial
 static var _palette := {}
 static var _hearths := {}
 static var _sacred := {}
@@ -32,11 +33,57 @@ static func finish(kind: int) -> ShaderMaterial:
 	return m
 
 
+## Nähte von UV und Normalen duplizieren Punkte. Verbundene Dreiecke
+## eines Ziegels bekommen dieselbe Ausfallschwelle in UV2. Nur einmal
+## beim Einlesen des Dachteils. Geometrie und Kollision bleiben erhalten.
+static func _island(parent: PackedInt32Array, i: int) -> int:
+	while parent[i]!=i:
+		parent[i] = parent[parent[i]]
+		i = parent[i]
+	return i
+
+static func _roof(mesh: Mesh) -> Mesh:
+	var roof := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(i)
+		var mat := mesh.surface_get_material(i)
+		if mat.resource_name=="slate":
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var same := {}
+			var parent := PackedInt32Array()
+			for j in v.size():
+				var p := Vector3i((v[j]*10000.).round())
+				if not same.has(p): same[p] = j
+				parent.append(same[p])
+			for j in range(0,idx.size(),3):
+				var root := _island(parent,idx[j])
+				parent[_island(parent,idx[j+1])] = root
+				parent[_island(parent,idx[j+2])] = root
+			var tags := PackedVector2Array()
+			for j in v.size():
+				tags.append(Vector2(float(hash(_island(parent,j)) & 65535)/65536.,0.))
+			a[Mesh.ARRAY_TEX_UV2] = tags
+			if _tiles==null:
+				_tiles = ShaderMaterial.new()
+				_tiles.shader = preload("res://shaders/shingles.gdshader")
+				_tiles.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
+				_tiles.set_shader_parameter("relief",OmgMaterials.tex("stone_n"))
+				_tiles.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+				if not Omg.config.changed.is_connected(_calm): Omg.config.changed.connect(_calm)
+			mat = _tiles
+		roof.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		roof.surface_set_material(i,mat)
+	return roof
+
+
 ## Die aus den GLB-Dateien importierten Teile werden nur optisch eingekleidet.
 ## Kollision und Abmessungen liest die Simulation weiterhin vom Original.
 static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
+	if type.get_slice("_",1) in ["slope","rout","rin","rend"] and type.get_slice("_",0) in ["timber","stone","marble"]:
+		mesh = _roof(mesh)
 	if type=="decor_planter":
 		# Die Pflanzung liefert trim.gd in einer einzigen Laubfläche.
 		var tub := ArrayMesh.new()
@@ -98,5 +145,6 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 
 static func _calm(key: String, on: Variant) -> void:
 	if key=="access/reduced_motion":
+		if _tiles: _tiles.set_shader_parameter("calm",bool(on))
 		for material in _hearths.values():
 			material.set_shader_parameter("calm",bool(on))
