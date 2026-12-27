@@ -52,10 +52,32 @@ func _slot() -> void:
 	_speed.append(0.)
 
 
+## Einmal beim ersten eigenen Wunder die Zeichen der Werkstatt zeichnen.
+## Alle sechs Siegel teilen sich diese Alpha-Masken. Das Hilfsfenster ruht danach.
+var _signs: SubViewport
+
+
+func _prepare_signs() -> void:
+	if _signs!=null: return
+	_signs = SubViewport.new()
+	_signs.size = Vector2i(512,512)
+	_signs.disable_3d = true
+	_signs.transparent_bg = true
+	_signs.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(_signs)
+	for i in OmgBlocks.SIGNS.size():
+		var glyph := OmgGlyph.make(OmgBlocks.SIGNS[i],116.)
+		glyph.size = Vector2.ONE*116.
+		glyph.position = Vector2(6+(i%4)*128,6+(i/4)*128)
+		_signs.add_child(glyph)
+	_mesh.material.set_shader_parameter("signs",_signs.get_texture())
+
+
 func illuminate(e: Dictionary) -> void:
 	var spell: Dictionary = Omg.mod("miracles").info.get(e.kind,{})
 	if not spell.is_empty():
-		mark(e.pos,spell.radius,Color(str(spell.tint)),ACCENTS.get(Omg.mod("miracles").element(e.kind),0))
+		var icon := OmgBlocks.SIGNS.find(spell.get("sign","")) if spell.get("own",false) else -1
+		mark(e.pos,spell.radius,Color(str(spell.tint)),ACCENTS.get(Omg.mod("miracles").element(e.kind),0),.62,icon)
 
 
 func combo(e: Dictionary) -> void:
@@ -64,13 +86,20 @@ func combo(e: Dictionary) -> void:
 		mark(e.pos,e.radius,Color(entry[1]),entry[0],.36)
 
 
-func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62) -> void:
+func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1) -> void:
 	if _next==_pool.size():
 		_slot()
 	var calm: bool = Omg.config.get_value("access/reduced_motion")
 	var tint := color.srgb_to_linear()
 	var seal := _pool[_next]
 	seal.position = at
+	seal.rotation.y = 0.
+	if icon>=0:
+		_prepare_signs()
+		var camera := get_viewport().get_camera_3d()
+		if camera!=null:
+			seal.rotation.y = camera.global_rotation.y
+	seal.set_instance_shader_parameter("symbol",icon)
 	seal.scale = Vector3(radius,1.,radius)
 	seal.extra_cull_margin = radius*2.
 	seal.set_instance_shader_parameter("tint",tint)

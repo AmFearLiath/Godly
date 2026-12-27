@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 #include "ground.gdshaderinc"
+uniform sampler2D signs : filter_linear, repeat_disable;
+instance uniform int symbol = -1;
 instance uniform vec4 tint = vec4(1.);
 instance uniform float age = 0.;
 instance uniform float still = 0.;
@@ -27,5 +29,14 @@ void fragment(){
 	float power = (band+crest+spokes*.44)*smoothstep(.0,.15,age)+wave*.76;
 	float fade = (1.-smoothstep(.50,1.,age))*(1.-smoothstep(.995,1.,d));
 	ALBEDO = tint.rgb*(power*2.7+.17*wave+.045) + vec3(.57)*power*power;
+	if(symbol>=0){
+		// 16 Zeichen der Werkstatt, mit Abstand zum nächsten Feld.
+		vec2 cell=vec2(float(symbol%4),float(symbol/4));
+		vec2 uv=clamp(p*.97+.5,vec2(.02),vec2(.98));
+		float icon=texture(signs,(cell+uv)*.25).a;
+		float ring=line(d-.514,.006,aa)+.37*line(d-.546,.003,aa);
+		float rune=(icon+.58*ring)*smoothstep(.0,.13,age);
+		ALBEDO+=tint.rgb*(.86*rune+.22*wave)+vec3(.07)*rune;
+	}
 	ALPHA = fade*(1.-still*.53);
 }
