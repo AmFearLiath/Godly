@@ -76,3 +76,6 @@ Die gesamte Anwendung einschließlich aller Tools ist immer multilingual. Die g�
 
 ## Engine-Entscheidung
 Godot 4.x ist die gewählte initiale Engine. Typisiertes GDScript und C++/GDExtension bilden die hybride Grundlage; Forward+ und Jolt sind bevorzugte Kandidaten. Unreal bleibt ausschließlich eine Rückfalloption bei nachgewiesenen, nicht sinnvoll lösbaren technischen Grenzen. Der AAA-Anspruch bleibt unverändert.
+
+## Erweiterte Gameplay-Spezifikation
+[14 – Göttliche Stätten, Zerstörung, Fortschritt, Kreaturenaufgaben und Seed-Welten](documents/14-gameplay-expansion.md)
