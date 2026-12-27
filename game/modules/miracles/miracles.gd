@@ -238,9 +238,9 @@ func _ball(d: Dictionary) -> Dictionary:
 		var m := SphereMesh.new()
 		m.radius = 0.75
 		m.height = 1.5
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(5.0, 2.0, 0.5)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/cinder.gdshader")
+		mat.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
 		m.material = mat
 		out.mesh = m
 	return out

@@ -52,6 +52,7 @@ func _init() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_lamp)
+	_lamp.light_energy = 0.
 	_lamp.position.y = 5.
 	_lamp.light_color = Color(.63,.78,1.)
 	_lamp.omni_range = 56.

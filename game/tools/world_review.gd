@@ -16,6 +16,35 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("omens"):
+		var at: Vector3 = ground.on(town.x+22.,town.z+14.)
+		cam.jump(at,37.,.48,.46)
+		await get_tree().create_timer(.72).timeout
+		var fx := Omg.mod("fx")
+		for kind in OmgSeals.PAIRS:
+			var payload := {"kind":kind,"pos":at,"radius":14.}
+			if not Omg.events.schemas.has("combo"):
+				Omg.events.define("combo",{"kind":TYPE_STRING,"pos":TYPE_VECTOR3,"radius":TYPE_FLOAT},"test")
+			Omg.events.send("combo",payload)
+			await _photo(kind,.64)
+			await get_tree().create_timer(2.13).timeout
+		fx._shaped({"pos":at,"tool":"raise"})
+		await _photo("soil",.17)
+		fx._used({"pos":at,"use":"offer"})
+		await _photo("offer",.49)
+		fx._town_wave({"town":Omg.mod("settlement").towns[0].id,"god":1},"converted")
+		await _photo("wave",.31)
+		await get_tree().create_timer(3.35).timeout
+		cam.jump(at+Vector3.UP*5.,20.,.22,.31)
+		await get_tree().create_timer(.35).timeout
+		var fire: OmgThing = Omg.mod("things").make("fireball",{"radius":7.},Transform3D(Basis.IDENTITY,at+Vector3(-6,6,0)),Vector3(10,4,0))
+		fx._thrown(0,fire,11.)
+		await _photo("trail",.62)
+		Omg.config.set_value("access/reduced_motion",true)
+		magic.cast("lightning",at,true)
+		await _photo("still",.12)
+		await menu.quit()
+		return
 	if Omg.args.has("weather"):
 		var center: Vector3 = ground.on(town.x+22.,town.z+14.)
 		cam.jump(center,32.,.5,.57)

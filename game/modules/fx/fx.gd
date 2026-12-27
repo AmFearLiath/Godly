@@ -74,6 +74,19 @@ func start() -> void:
 			for flock in _hens:
 				flock.update_motion())
 	var ev := Omg.events
+	ev.on("land_shaped",_shaped)
+	ev.on("work_used",_used)
+	for name in ["converted","pilgrims"]:
+		ev.on(name,_town_wave.bind(name))
+	ev.on("feast",func(e: Dictionary) -> void:
+		if _seals:
+			_seals.mark(e.pos,12.,Color("ffd873"),7,.39))
+	# Bis zur Integration der verbundenen Wunder bleibt der Hörer inaktiv.
+	ev.on("combo",func(e: Dictionary) -> void:
+		if _seals:
+			_seals.combo(e))
+	if Omg.mod("touch"):
+		Omg.mod("touch").dropped.connect(_thrown)
 	if Omg.mod("miracles") != null:
 		ev.on("miracle",func(e: Dictionary) -> void:
 			if is_instance_valid(_seals):
@@ -101,6 +114,82 @@ func start() -> void:
 			elif c != null and _ready_for("purr", 0.9):
 				play("growl", c.pos, 1.7)
 				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
+
+
+func _shaped(e: Dictionary) -> void:
+	if not _seals or Omg.config.get_value("access/reduced_motion") or not _ready_for("soil",.15):
+		return
+	if e.tool=="pond":
+		burst("splash",e.pos,.75)
+	else:
+		burst("dust",e.pos,.69)
+		if e.tool not in ["smooth","sand","road"]:
+			burst("leaves" if e.tool=="meadow" else "earth",e.pos+Vector3.UP*.15,.64)
+
+
+func _used(e: Dictionary) -> void:
+	if not _seals:
+		return
+	match e.use:
+		"offer": _seals.mark(e.pos,4.,Color("ffd563"),6,.42)
+		"force": _seals.mark(e.pos,5.,Color("ff471c"),5,.48)
+		"ask": _seals.mark(e.pos,5.,Color("a58ada"),3,.38)
+		"awe": _seals.mark(e.pos,9.,Color("74baff"),6,.34)
+		"show": _seals.mark(e.pos,8.,Color("f9a136"),7,.45)
+
+
+func _town_wave(e: Dictionary, what: String) -> void:
+	var towns := Omg.mod("settlement")
+	if not _seals or not towns:
+		return
+	var town: Dictionary = towns.town(e.town)
+	if not town.is_empty():
+		if what=="converted":
+			_seals.mark(town.center,61.,Color("ff612a") if e.god==1 else Color("ffcd51"),1,.29)
+		else:
+			_seals.mark(town.center,16.,Color("c4e7ff"),7,.43)
+
+
+func _thrown(_who: int, thing: OmgThing, speed: float) -> void:
+	if not _seals or speed<=6. or not is_instance_valid(thing) or Omg.config.get_value("access/reduced_motion"):
+		return
+	var fire := thing.kind=="fireball"
+	var trail := _particles("spark" if fire else "magic")
+	trail.one_shot = false
+	trail.local_coords = false
+	trail.explosiveness = 0.
+	trail.lifetime = .56 if fire else .27
+	trail.amount = 58 if fire else 21
+	trail.visibility_aabb = AABB(-Vector3.ONE*52.,Vector3.ONE*104.)
+	var m := trail.process_material as ParticleProcessMaterial
+	m.initial_velocity_min = .32
+	m.initial_velocity_max = 2.
+	m.emission_sphere_radius = .38 if fire else .1
+	m.color = Color.WHITE if fire else Omg.look.color("glow")
+	if fire:
+		# Die Glut sitzt dicht hinter dem Kern und kühlt bis zum Schweifende ab.
+		var q := trail.draw_pass_1 as QuadMesh
+		q.size = Vector2.ONE*1.35
+		m.gravity = Vector3(.28,1.8,0.)
+		m.scale_min = .6
+		m.scale_max = 1.24
+		var curve := Curve.new()
+		curve.add_point(Vector2(0.,1.))
+		curve.add_point(Vector2(.62,.44))
+		curve.add_point(Vector2(1.,.04))
+		var scale_tex := CurveTexture.new()
+		scale_tex.curve = curve
+		m.scale_curve = scale_tex
+		var ramp := m.color_ramp as GradientTexture1D
+		ramp.gradient.offsets = PackedFloat32Array([0.,.26,.71,1.])
+		ramp.gradient.colors = PackedColorArray([Color(1.64,.63,.04,.84),Color(1.3,.19,.02,.69),Color(.82,.044,.014,.61),Color(.25,.02,.02,0.)])
+	thing.add_child(trail)
+	trail.emitting = true
+	var t := trail.create_tween()
+	t.tween_interval(2.4 if fire else .49)
+	t.tween_callback(trail.set_emitting.bind(false))
+	t.tween_interval(trail.lifetime)
+	t.tween_callback(trail.queue_free)
 
 
 func world_begin(_p: Dictionary) -> void:
@@ -148,6 +237,40 @@ func world_begin(_p: Dictionary) -> void:
 func world_ready() -> void:
 	if _seals:
 		_market.call_deferred(_root)
+		_warm.call_deferred(_root)
+
+
+## Erstes Binden der neuen Renderpipelines in die Ladephase legen. Die
+## unsichtbaren Probestücke erzeugen weder Ereignisse noch Spielobjekte.
+func _warm(world: Node3D) -> void:
+	if not is_instance_valid(world) or world!=_root or not Omg.mod("miracles"):
+		return
+	var rain := preload("res://modules/fx/downpour.gd").new(3.)
+	var flash := preload("res://modules/fx/bolt.gd").new()
+	rain.set_instance_shader_parameter("opacity",0.)
+	flash.set_instance_shader_parameter("pulse",0.)
+	# Ein Einsturz löst in einem Takt viele Treffer aus. Emitter und Materialien
+	# schon beim Laden anlegen, statt sie im ersten Treffer zu erzeugen.
+	for kind in ["dust","rubble","chips","splinters","spark","magic","heal","smoke","blast"]:
+		var pool: Array = []
+		for i in (5 if kind in ["dust","rubble","chips","splinters"] else 2):
+			var emitter := _particles(kind)
+			world.add_child(emitter)
+			pool.append(emitter)
+		_cache[kind] = pool
+	var fibers := MultiMeshInstance3D.new()
+	fibers.multimesh = _seals._swarm
+	fibers.set_instance_shader_parameter("age",0.)
+	fibers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var at: Vector3 = Omg.mod("terrain").place("village")
+	for probe in [rain,flash,fibers]:
+		probe.position = at
+		world.add_child(probe)
+	await RenderingServer.frame_post_draw
+	if is_instance_valid(world) and world==_root:
+		rain.queue_free()
+		flash.queue_free()
+		fibers.queue_free()
 
 
 func _market(world: Node3D) -> void:
@@ -165,6 +288,7 @@ func _market(world: Node3D) -> void:
 
 func world_end() -> void:
 	_hens.clear()
+	_cache.clear()
 	_voices.clear()
 	_fires.clear()
 	_loops.clear()
@@ -315,13 +439,12 @@ func burst(kind: String, at: Vector3, scale := 1.0, tint := Color.WHITE) -> void
 	if _root == null or not is_instance_valid(_root):
 		return
 	var pool: Array = _cache.get_or_add(kind, [])
-	pool = pool.filter(func(x: Variant) -> bool: return is_instance_valid(x))
 	var p: GPUParticles3D
-	if pool.size() < 5:
+	if not pool.is_empty() and (pool.size()>=5 or not pool[0].emitting):
+		p = pool.pop_front()
+	else:
 		p = _particles(kind)
 		_root.add_child(p)
-	else:
-		p = pool.pop_front()
 	pool.append(p)
 	_cache[kind] = pool
 	p.global_position = at
@@ -341,14 +464,14 @@ func _flame() -> Node3D:
 		p.visibility_aabb = AABB(Vector3(-8, -2, -8), Vector3(16, 26, 16))
 		var m := ParticleProcessMaterial.new()
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-		m.emission_sphere_radius = 1.0
+		m.emission_sphere_radius = .54 if k==0 else .87
 		m.direction = Vector3.UP
 		m.spread = 14.0
 		m.initial_velocity_min = 1.6
 		m.initial_velocity_max = 3.6
 		m.gravity = Vector3(0.4, 2.2, 0.2)
-		m.angle_min = -180.0
-		m.angle_max = 180.0
+		m.angle_min = -24. if k==0 else -180.
+		m.angle_max = 24. if k==0 else 180.
 		m.scale_min = 0.7
 		m.scale_max = 1.5
 		var g := Gradient.new()
@@ -360,7 +483,7 @@ func _flame() -> Node3D:
 		m.color_ramp = ramp
 		p.process_material = m
 		var q := QuadMesh.new()
-		q.size = Vector2.ONE * (1.7 if k == 0 else 3.4)
+		q.size = Vector2(.88,2.4) if k==0 else Vector2.ONE*3.4
 		q.material = _material(k == 0, false)
 		p.draw_pass_1 = q
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -394,6 +517,11 @@ func _on_broke(_id: int, at: Vector3, material: String, count: int) -> void:
 	burst("chips" if material == "stone" else "splinters", at, clampf(s, 0.8, 1.6))
 	play("rockbreak" if material == "stone" else "woodbreak", at, 1.0, 2.0)
 	if count > 5:
+		if _seals and not Omg.config.get_value("access/reduced_motion") and _ready_for("wall",.33):
+			for i in 3:
+				var p := at+Vector3(cos(i*2.094),0.,sin(i*2.094))*s
+				p.y = Omg.mod("terrain").height(p.x,p.z)+.28
+				burst("dust",p,s*.72)
 		play("rubble" if material == "stone" else "planks", at, 0.9, 3.0)
 
 
@@ -445,7 +573,7 @@ func _update_fires(eye: Vector3) -> void:
 				for k in 1 + int(b.fire * 2.5):
 					var q: Object = b.pieces[(k * 17 + 5) % b.pieces.size()]
 					if q.whole:
-						spots.append([q.xf.origin + Vector3.UP * 0.8, 0.8 + b.fire])
+						spots.append([q.xf.origin + Vector3.UP * 0.14, 0.8 + b.fire])
 			elif b.kind in ["brazier", "campfire"] and b.done:
 				spots.append([b.at.origin + Vector3.UP * (1.25 if b.kind == "brazier" else 0.3), 0.32])
 	var things := Omg.mod("things")
