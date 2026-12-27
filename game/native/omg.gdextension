@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "omg_init"
+compatibility_minimum = "4.6"
+reloadable = false
+
+[libraries]
+windows.x86_64 = "omg.dll"
+linux.x86_64 = "libomg.so"
