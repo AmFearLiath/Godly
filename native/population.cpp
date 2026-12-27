@@ -11,6 +11,8 @@
 #include "gd.h"
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstring>
 
 namespace {
 const int STATE_VERSION = 2;
@@ -33,7 +35,7 @@ struct Citizen {
 	float px, pz, pyaw; i32 stamp, every;   // Lage vor dem letzten Schritt, für weiche Zwischenbilder
 	float trait[TRAITS]; Memory mem[6]; Bond bond[6]; float score[ACTS];
 };
-struct Place { i32 id; u8 type, used, settlement; i16 cap, count; float x, z, r, work; i32 field; };
+struct Place { i32 id; u8 type, used, settlement, pad = 0; i16 cap, count; float x, z, r, work; i32 field; };
 struct Town { float stock[RESOURCES]; float want[JOBS]; float belief; i32 food_alarm; };
 
 struct Rng { u64 s = 1; u32 u() { u64 o = s; s = o * 6364136223846793005ull + 1442695040888963407ull; u32 x = (u32)(((o >> 18) ^ o) >> 27), r = (u32)(o >> 59); return (x >> r) | (x << ((32 - r) & 31)); }
@@ -249,9 +251,13 @@ struct Population {
 	// ------------------------------------------------------------------ Sichern
 	struct Head { u32 magic; i32 version, citizen, place, town, nc, np, nt, nl, next_id, next_event; i64 tick; u64 rng; float hour; float pad; };
 	void save(std::vector<u8> &o) const {
-		Head hd = {0x504D4F50, STATE_VERSION, (i32)sizeof(Citizen), (i32)sizeof(Place), (i32)sizeof(Town), (i32)c.size(), (i32)p.size(), (i32)t.size(), (i32)legends.size(), next_id, next_event, tick, rng.s, hour, 0}; auto put = [&](const void *d, size_t n) { o.insert(o.end(), (const u8 *)d, (const u8 *)d + n); };
-		put(&hd, sizeof hd); if (hd.nc) put(c.data(), c.size() * sizeof(Citizen)); if (hd.np) put(p.data(), p.size() * sizeof(Place)); if (hd.nt) put(t.data(), t.size() * sizeof(Town)); if (hd.nl) put(legends.data(), legends.size() * 4);
+		// Füllbytes und Wegnummern gehören nicht zum Zustand und wären sonst zufällig.
+		std::vector<Place> places(p); for (Place &q : places) q.field = -1, q.pad = 0;
+		Head hd; memset(&hd, 0, sizeof hd); hd = Head{0x504D4F50, STATE_VERSION, (i32)sizeof(Citizen), (i32)sizeof(Place), (i32)sizeof(Town), (i32)c.size(), (i32)p.size(), (i32)t.size(), (i32)legends.size(), next_id, next_event, tick, rng.s, hour, 0}; { u8 *raw = (u8 *)&hd; const size_t end = offsetof(Head, next_event) + sizeof(hd.next_event); memset(raw + end, 0, offsetof(Head, tick) - end); } auto put = [&](const void *d, size_t n) { o.insert(o.end(), (const u8 *)d, (const u8 *)d + n); };
+		put(&hd, sizeof hd); if (hd.nc) put(c.data(), c.size() * sizeof(Citizen)); if (hd.np) put(places.data(), places.size() * sizeof(Place)); if (hd.nt) put(t.data(), t.size() * sizeof(Town)); if (hd.nl) put(legends.data(), legends.size() * 4);
 	}
+	// Verwirft alle Richtungsfelder; sie entstehen bei Bedarf neu.
+	void forget() { fields.clear(); field_age.clear(); want.clear(); dirty = false; for (auto &s : p) s.field = -1; }
 	int load(const u8 *d, i64 n) {
 		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || hd.citizen != sizeof(Citizen) || hd.place != sizeof(Place) || hd.town != sizeof(Town) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
 		i64 need = sizeof hd + (i64)hd.nc * sizeof(Citizen) + (i64)hd.np * sizeof(Place) + (i64)hd.nt * sizeof(Town) + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
@@ -283,6 +289,10 @@ const Method METHODS[] = {
 	{"kin", NIL, 3, {INT, INT, INT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { P.c[k].mother = ARG_I(1); P.c[k].father = ARG_I(2); } }},
 	{"marry", NIL, 2, {INT, INT}, FN { int x = P.find(ARG_I(0)), y = P.find(ARG_I(1)); if (x >= 0 && y >= 0) { P.c[x].partner = ARG_I(1); P.c[y].partner = ARG_I(0); P.bond(P.c[x], ARG_I(1), .7f); P.bond(P.c[y], ARG_I(0), .7f); } }},
 	{"set_home", NIL, 2, {INT, INT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) P.c[k].home = ARG_I(1); }},
+	{"forget_ways", NIL, 0, {}, FN { P.forget(); }},
+	// Bebauung und Straßen des Wegrasters
+	{"ways", PBA, 0, {}, FN { std::vector<u8> o(P.block); o.insert(o.end(), P.road.begin(), P.road.end()); resize(r, o.size(), PBA); memcpy(bytes(r), o.data(), o.size()); }},
+	{"set_ways", NIL, 1, {PBA}, FN { size_t n = (size_t)P.gn * P.gn; if (!n || size(a[0], PBA) != (i64)n * 2) return; const u8 *q = bytes((void *)a[0]); if (!memcmp(q, P.block.data(), n) && !memcmp(q + n, P.road.data(), n)) return; P.block.assign(q, q + n); P.road.assign(q + n, q + 2 * n); P.grid_cost(0, 0, P.gn - 1, P.gn - 1); }},
 	{"run", NIL, 1, {FLT}, FN { P.run(ARG_F(0)); }},
 	{"count", INT, 0, {}, FN { i64 n = 0; for (auto &q : P.c) n += q.alive; RET_I(n); }},
 	{"take_events", PIA, 0, {}, FN { put_ints(r, P.events); P.events.clear(); }},

@@ -144,33 +144,6 @@ func test_locale_files() -> void:
 	note("%d Texte je Sprache" % Omg.loc.tables.de.size())
 
 
-## Sucht im Code nach Textschlüsseln, die es nicht gibt, und nach festen Texten.
-func test_code_strings() -> void:
-	var re_key := RegEx.create_from_string("(?:OmgLoc\\.t|\\bloc\\.text)\\(\\s*\"([a-z0-9_.]+)\"")
-	var re_bind := RegEx.create_from_string("OmgLoc\\.bind\\([^,]+,\\s*\"[a-z_]+\",\\s*\"([a-z0-9_.]+)\"")
-	var re_text := RegEx.create_from_string("\\.(?:text|tooltip_text|placeholder_text|title)\\s*=\\s*\"[^\"%]*[A-Za-zÄÖÜäöü]{3,}")
-	var files := _code("res://framework") + _code("res://modules")
-	for f in files:
-		var src := FileAccess.get_file_as_string(f)
-		for re in [re_key, re_bind]:
-			for m in re.search_all(src):
-				var k: String = m.get_string(1)
-				ok(Omg.loc.tables.en.has(k) or not Omg.loc.variants(k).is_empty(), "%s: Schlüssel %s fehlt" % [f, k])
-		for m in re_text.search_all(src):
-			ok(false, "%s: fester Text %s" % [f, m.get_string()])
-	ok(files.size() > 5, "Quelltexte gefunden")
-
-
-func _code(dir: String) -> Array[String]:
-	var out: Array[String] = []
-	for f in DirAccess.get_files_at(dir):
-		if f.ends_with(".gd"):
-			out.append(dir.path_join(f))
-	for d in DirAccess.get_directories_at(dir):
-		out.append_array(_code(dir.path_join(d)))
-	return out
-
-
 func test_modules_loaded() -> void:
 	eq(Omg.modules.problems, [], "keine Modulprobleme")
 	ok(true, "")

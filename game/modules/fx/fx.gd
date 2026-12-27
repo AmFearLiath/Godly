@@ -70,11 +70,10 @@ func start() -> void:
 	var ev := Omg.events
 	if Omg.mod("hand") != null:
 		ev.on("hand_grab", func(e: Dictionary) -> void:
-			var h := Omg.mod("hand")
-			play("pick", h.spot, 0.9)
+			play("pick", e.pos, 0.9)
 			if e.type == "plant":
-				burst("earth", h.spot, 1.6)
-				burst("leaves", h.spot + Vector3.UP * 3.0, 1.3))
+				burst("earth", e.pos, 1.6)
+				burst("leaves", e.pos + Vector3.UP * 3.0, 1.3))
 		ev.on("hand_throw", func(e: Dictionary) -> void: play("whoosh", e.pos, clampf(1.3 - e.speed * 0.008, 0.6, 1.3)))
 	if Omg.mod("life") != null:
 		ev.on("creature_act", func(e: Dictionary) -> void:
@@ -177,6 +176,14 @@ func ui(kind: String, gain := -6.0) -> void:
 
 
 ## Weicher Wechsel des Musikstücks.
+## Hält alle Klänge an; vor dem Beenden nötig, sonst bleibt der Ton im Speicher hängen.
+func silence() -> void:
+	for p in find_children("*", "AudioStreamPlayer", true, false) + find_children("*", "AudioStreamPlayer3D", true, false):
+		p.stop()
+		p.stream = null
+	_track = ""
+
+
 func music(track: String) -> void:
 	if track == _track:
 		return

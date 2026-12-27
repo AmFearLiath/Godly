@@ -2,6 +2,10 @@ class_name OmgThing
 extends RigidBody3D
 ## Ein loser Gegenstand: ausgerissener Baum, Fels, Trümmerstück oder fliegender Bewohner.
 
+## Stößt an Gelände, feste Objekte, lose Objekte und Gebäude.
+const MASK := 1 | 2 | 4 | 16
+
+var id := 0
 var kind := ""                          ## tree, rock, piece, person, goods, fireball ...
 var data: Dictionary = {}
 var volume := 1.0                       ## für Auftrieb

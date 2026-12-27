@@ -16,7 +16,8 @@ var skin: ShaderMaterial
 var enabled := false
 ## Ziel unter dem Zeiger: type (ground, plant, building, person, thing, creature ...), id, at, ref
 var target: Dictionary = {}
-var held: OmgThing
+var held: OmgThing:
+	get: return _holding.held(Omg.actions.me)
 ## Punkt, auf den die Hand zeigt.
 var spot := Vector3.ZERO
 var velocity := Vector3.ZERO
@@ -28,6 +29,8 @@ var lift := 0.0
 var power := 0.0                        ## Leuchten der Zeichen, 0..1
 
 var _cam: OmgModule
+var _holding: OmgModule:
+	get: return Omg.mod("touch")
 var _ground: OmgModule
 var _mouse := Vector2.ZERO
 var _drag := Vector3.INF
@@ -36,6 +39,8 @@ var _pos := Vector3.ZERO
 var _tilt := Vector2.ZERO
 var _size := 1.0
 var _stroke := 0.0
+var _petted := 0.0
+var _pet_due := 0.0
 var _down := false
 var _touch := 0                         ## Kreatur, die gerade gestreichelt wird
 var _slapped := 0.0
@@ -43,10 +48,9 @@ var _fade := 1.0
 var _light: OmniLight3D
 
 
-func setup() -> void:
-	Omg.events.define("hand_grab", {"type": TYPE_STRING, "id": TYPE_INT})
-	Omg.events.define("hand_throw", {"type": TYPE_STRING, "speed": TYPE_FLOAT, "pos": TYPE_VECTOR3})
-	Omg.events.define("stroke", {"id": TYPE_INT, "amount": TYPE_FLOAT})
+func start() -> void:
+	_holding.taken.connect(func(who: int, t: OmgThing) -> void: if who == Omg.actions.me: grabbed.emit(t))
+	_holding.dropped.connect(func(who: int, t: OmgThing, speed: float) -> void: if who == Omg.actions.me: released.emit(t, speed))
 
 
 func world_begin(_p: Dictionary) -> void:
@@ -73,7 +77,6 @@ func world_begin(_p: Dictionary) -> void:
 
 
 func world_end() -> void:
-	held = null
 	target = {}
 	enabled = false
 	root.queue_free()
@@ -110,7 +113,7 @@ func _press() -> void:
 	if not grab(target):
 		if target.get("type", "") == "creature":
 			_touch = target.id
-			Omg.events.send("stroke", {"id": _touch, "amount": 0.0})
+			Omg.actions.request("stroke", {"id": _touch, "amount": 0.0})
 		else:
 			_drag = spot
 
@@ -128,68 +131,16 @@ func _release() -> void:
 
 ## Greift ein Ziel. Liefert falsch, wenn dort nichts zu greifen ist.
 func grab(t: Dictionary) -> bool:
-	var got: OmgThing
-	match t.get("type", ""):
-		"plant": got = Omg.mod("flora").uproot(t.id)
-		"person": got = Omg.mod("settlement").lift(t.id)
-		"building": got = Omg.mod("structures").tear(t.id, t.at)
-		"thing": got = t.ref if is_instance_valid(t.ref) else null
-	if got == null:
+	var kind: String = t.get("type", "")
+	if not kind in ["plant", "person", "building", "thing"] or kind == "thing" and not is_instance_valid(t.ref):
 		return false
-	held = got
-	held.held = true
-	held.gravity_scale = 0.0
-	held.sleeping = false
-	held.can_sleep = false
-	grabbed.emit(got)
-	Omg.events.send("hand_grab", {"type": t.type, "id": int(t.get("id", 0))})
-	return true
+	Omg.actions.request("grab", {"type": kind, "id": int(t.ref.id if kind == "thing" else t.id), "at": t.at})
+	# Im Netz kommt die Antwort einen Augenblick später; bis dahin gilt der Griff als versucht.
+	return held != null or Omg.actions.transport.is_valid()
 
 
-## Lässt los: langsam über dem Boden wird abgesetzt oder eingepflanzt, sonst geworfen.
 func let_go() -> void:
-	var t := held
-	held = null
-	if not is_instance_valid(t):
-		return
-	t.held = false
-	t.gravity_scale = 1.0
-	t.can_sleep = true
-	var v := _swing()
-	var speed := v.length()
-	var p := t.global_position
-	var low: float = p.y - _ground.height(p.x, p.z)
-	if speed < 3.5 + _cam.dist * 0.03 and low < maxf(4.0, _cam.dist * 0.10) and lift < 1.0:
-		if t.kind == "person":
-			t.data.harm = 0.0
-			Omg.mod("settlement").put(t)
-			released.emit(t, 0.0)
-			return
-		if t.kind == "plant" and not _ground.is_wet(p.x, p.z) and not Omg.mod("flora").info[t.data.kind].get("round", false) and not _at_store(p):
-			Omg.mod("flora").plant(t.data.kind, p, t.data.size, 1.0, t.rotation.y)
-			Omg.mod("things").remove(t)
-			released.emit(t, 0.0)
-			return
-		v *= 0.2
-	elif speed > 6.0:
-		v += Vector3.UP * speed * 0.38
-	t.linear_velocity = v.limit_length(95.0)
-	t.before = t.linear_velocity
-	t.angular_velocity = Vector3(v.z, 0, -v.x) * 0.06
-	released.emit(t, speed)
-	if speed > 6.0:
-		Omg.events.send("hand_throw", {"type": t.kind, "speed": speed, "pos": p})
-		if t.kind == "person":
-			var town := Omg.mod("settlement")
-			town.deed("throw", p, 60.0, -0.8, 0.8, 0.6)
-
-
-func _at_store(p: Vector3) -> bool:
-	var town := Omg.mod("settlement")
-	if town == null or town.towns.is_empty():
-		return false
-	var b: Object = Omg.mod("structures").list.get(town.towns[0].store)
-	return b != null and b.at.origin.distance_to(p) < 11.0
+	Omg.actions.request("drop", {"v": _swing(), "lift": lift, "view": _cam.dist})
 
 
 ## Schwung der letzten Augenblicke, in Metern je Sekunde.
@@ -294,10 +245,16 @@ func _process(delta: float) -> void:
 		var fast := _stroke / maxf(delta, 0.004)
 		if fast > 2600.0 and _slapped <= 0.0:
 			_slapped = 0.7
-			Omg.events.send("slap", {"id": target.id, "power": clampf(fast / 7000.0, 0.3, 1.0)})
+			Omg.actions.request("slap", {"id": target.id, "power": clampf(fast / 7000.0, 0.3, 1.0)})
 		elif fast < 1600.0 and _slapped <= 0.0:
-			Omg.events.send("stroke", {"id": target.id, "amount": _stroke})
+			_petted += _stroke
 		_stroke = 0.0
+	# Gebündelt melden; das schont im Netz die Leitung.
+	_pet_due -= delta
+	if _petted > 0.0 and _pet_due <= 0.0 and target.type == "creature":
+		_pet_due = 0.1
+		Omg.actions.request("stroke", {"id": target.id, "amount": _petted})
+		_petted = 0.0
 	_size = lerpf(_size, clampf(_cam.dist * 0.078, 0.75, 95.0), 1.0 - exp(-delta * 10.0))
 	var hang := _load()
 	var back := Basis(Vector3.UP, _cam._yaw)
@@ -314,6 +271,11 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var idle := Vector3(sin(t * 0.9) * 0.03, sin(t * 1.3) * 0.035, 0)
 	root.global_transform = Transform3D((back * Basis(Vector3.UP, 0.50) * Basis(Vector3.RIGHT, -0.34 + _tilt.y * 0.55 + idle.y) * Basis(Vector3.BACK, -_tilt.x * 0.7 + idle.x)).scaled(Vector3.ONE * _size), _pos + Vector3.UP * sin(t * 1.1) * _size * 0.03)
+	var h: Object = _holding.hand(Omg.actions.me)
+	h.active = true
+	h.live = spot
+	h.hold = root.global_position + root.global_basis.orthonormalized() * Vector3(0.0, -0.42, -0.75) * _size
+	h.look = [root.global_transform, gesture]
 	gesture = _choose()
 	pose.toward(gesture, 1.0 - exp(-delta * 13.0))
 	power = lerpf(power, 1.0 if capture.is_valid() else (0.45 if held != null else 0.18), 1.0 - exp(-delta * 4.0))
@@ -349,18 +311,3 @@ func _choose() -> String:
 		"plant", "thing": return "open"
 		"creature": return "flat"
 	return "rest"
-
-
-func _physics_process(delta: float) -> void:
-	if held == null or root == null:
-		return
-	if not is_instance_valid(held):
-		held = null
-		return
-	# Federnde Führung: Lasten schwingen nach und stoßen an, statt durch Wände zu gleiten.
-	var hold := root.global_position + root.global_basis.orthonormalized() * Vector3(0.0, -0.42, -0.75) * _size - Vector3.UP * held.center_of_mass.y * 0.55
-	var to := hold - held.global_position
-	held.linear_velocity = held.linear_velocity.lerp((to * 14.0).limit_length(140.0), 1.0 - exp(-delta * clampf(30.0 - held.mass * 0.002, 12.0, 30.0)))
-	var up := held.global_basis.y
-	var turn := up.cross(Vector3.UP) * 7.0 - held.angular_velocity * 3.0
-	held.angular_velocity += turn * delta * 6.0

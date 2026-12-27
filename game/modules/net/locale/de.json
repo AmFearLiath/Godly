@@ -1,0 +1,14 @@
+{
+	"net.command": "net: zeigt Verbindung und Verkehr",
+	"net.command.kick": "kick <Kennung>: entfernt einen Mitspieler",
+	"net.lost": "Verbindung verloren.",
+	"net.name": "Mehrspieler",
+	"net.no.faults": "Der Server hat die Verbindung wegen ungültiger Daten getrennt.",
+	"net.no.kicked": "Du wurdest vom Server entfernt.",
+	"net.no.mods": "Dieser Server nutzt andere Module oder Mods.",
+	"net.no.password": "Das Passwort stimmt nicht.",
+	"net.no.protocol": "Dieser Server nutzt eine andere Spielfassung.",
+	"net.no.unreachable": "Der Server antwortet nicht.",
+	"net.note.joined": "{name} ist da.",
+	"net.note.left": "{name} ist gegangen."
+}

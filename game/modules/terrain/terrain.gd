@@ -447,6 +447,14 @@ func _physics_process(_delta: float) -> void:
 		left -= 1
 
 
+func save_state_empty() -> bool:
+	return false
+
+
+func sync_hash() -> int:
+	return hash([hash(heights.to_byte_array()), hash(splat.get_data()), hash(cover.get_data())])
+
+
 func save_state() -> Dictionary:
 	var at := PackedInt32Array()
 	var to := PackedFloat32Array()

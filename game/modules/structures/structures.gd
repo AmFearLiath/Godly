@@ -37,6 +37,7 @@ class Building:
 	var kind := ""
 	var style := ""
 	var at: Transform3D
+	var yaw := 0.0
 	var seed_ := 0
 	var pieces: Array[Piece] = []
 	var body: RID
@@ -86,6 +87,7 @@ func world_begin(params: Dictionary) -> void:
 	_things.makers.piece = _loose
 	if not _things.hit.is_connected(_on_hit):
 		_things.hit.connect(_on_hit)
+		_things.solids.building = [of_body, func(id: int) -> RID: return list[id].body if list.has(id) else RID()]
 
 
 func world_end() -> void:
@@ -158,6 +160,7 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 	b.style = o.get("style", "timber")
 	b.seed_ = int(o.get("seed", b.id))
 	b.town = int(o.get("town", -1))
+	b.yaw = yaw
 	b.at = Transform3D(Basis(Vector3.UP, yaw), at)
 	var parts := plan(kind, b.style, b.seed_)
 	for p in parts:
@@ -404,10 +407,9 @@ func douse(at: Vector3, r: float, amount := 1.0) -> void:
 		list[id].fire = maxf(list[id].fire - amount, 0.0)
 
 
-func _physics_process(delta: float) -> void:
-	if root == null:
-		return
-	_time += delta
+## Teile ohne Halt stürzen nach; im Simulationstakt, damit alle Rechner dasselbe sehen.
+func _collapse(dt: float) -> void:
+	_time += dt
 	var hit: Dictionary = {}
 	for f in _falls.duplicate():
 		if _time >= f[0]:
@@ -423,6 +425,7 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------- Bauen, Brennen, Verwandeln
 
 func sim_tick(dt: float) -> void:
+	_collapse(dt)
 	var sky := Omg.mod("sky")
 	var wet: float = sky.rain if sky != null else 0.0
 	for id in list:
@@ -519,31 +522,61 @@ func save_state() -> Dictionary:
 		var b: Building = list[id]
 		var gone := PackedInt32Array()
 		var kits := PackedStringArray()
-		var burn := PackedFloat32Array()
+		var burn := PackedFloat64Array()
+		var hp := PackedFloat64Array()
 		for i in b.pieces.size():
 			if not b.pieces[i].whole:
 				gone.append(i)
 			kits.append(b.pieces[i].type)
 			burn.append(b.pieces[i].burn)
-		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.at.basis.get_euler().y, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "fire": b.fire, "aim": b.aim, "done": b.done})
-	return {"list": out, "next": _next, "rng": _rng.state}
+			hp.append(b.pieces[i].hp)
+		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done})
+	return {"list": out, "next": _next, "rng": _rng.state, "time": _time, "falls": _falls}
 
 
+## Gleicht nur Unterschiede an; stehende Gebäude bleiben stehen.
 func load_state(s: Dictionary) -> void:
-	for id in list.keys():
-		remove(id)
+	var known: Dictionary = {}
 	for e in s.list:
-		raise(e.kind, e.at, e.yaw, {"id": e.id, "style": e.style, "seed": e.seed, "town": e.town, "done": false})
+		known[e.id] = e
+	for id in list.keys():
+		var b: Building = list[id]
+		var e: Dictionary = known.get(id, {})
+		if e.is_empty() or b.kind != e.kind or b.seed_ != e.seed or b.yaw != e.yaw or b.at.origin != e.at or b.pieces.size() != e.types.size():
+			remove(id)
+	var order: Dictionary = {}
+	for e in s.list:
+		if not list.has(e.id):
+			raise(e.kind, e.at, e.yaw, {"id": e.id, "style": e.style, "seed": e.seed, "town": e.town, "done": false})
 		var b: Building = list[e.id]
+		order[e.id] = b
+		var gone: Dictionary = {}
+		for i in e.gone:
+			gone[i] = true
 		for i in b.pieces.size():
-			b.pieces[i].type = e.types[i]
-			b.pieces[i].style = e.types[i].get_slice("_", 0)
-			if not i in e.gone:
+			var p := b.pieces[i]
+			if p.type != e.types[i]:
+				if p.whole:
+					_unset(b, i)
+				p.type = e.types[i]
+				p.style = p.type.get_slice("_", 0)
+				PhysicsServer3D.body_set_shape(b.body, i, shape(p.type)[0].get_rid())
+			if p.whole and gone.has(i):
+				_unset(b, i)
+			elif not p.whole and not gone.has(i):
 				_set_piece(b, i)
-				b.pieces[i].burn = e.burn[i]
+			p.hp = e.hp[i]
+			if p.burn != e.burn[i]:
+				p.burn = e.burn[i]
 				_tint(b, i)
+		b.style = e.style
+		b.town = e.town
 		b.fire = e.fire
 		b.aim = e.aim
 		b.done = e.done
+	# Die Reihenfolge bestimmt, wer zuerst würfelt.
+	list = order
 	_next = s.next
 	_rng.state = s.rng
+	_time = s.time
+	_falls = s.falls.duplicate(true)

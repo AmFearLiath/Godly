@@ -385,22 +385,76 @@ func save_state() -> Dictionary:
 			gone.append(i)
 		elif burn[i] > 0.0:
 			burnt[i] = burn[i]
+	# Auch leere Plätze zählen mit, damit jede Pflanze ihre Nummer behält.
 	var extra: Array = []
 	for i in range(_base, kind.size()):
-		if alive[i]:
-			extra.append([kinds[kind[i]], pos[i], full[i], size[i] / full[i], yaw[i], burn[i]])
-	return {"gone": gone, "burnt": burnt, "extra": extra, "fires": fires, "rng": _rng.state}
+		extra.append([kinds[kind[i]], pos[i], full[i], size[i], yaw[i], burn[i]] if alive[i] else [])
+	return {"gone": gone, "burnt": burnt, "extra": extra, "fires": fires, "growing": PackedInt32Array(_growing.keys()), "rng": _rng.state}
 
 
+## Gleicht nur Unterschiede an und lässt sich beliebig oft wiederholen.
 func load_state(s: Dictionary) -> void:
+	var gone: Dictionary = {}
 	for i in s.gone:
-		take(i)
-	for i in s.burnt:
-		burn[i] = s.burnt[i]
-		_refresh(i)
-	for e in s.extra:
-		var id := plant(e[0], e[1], e[2], e[3], e[4])
-		burn[id] = e[5]
-		_refresh(id)
-	fires = s.fires
+		gone[i] = true
+	for i in _base:
+		if alive[i] and gone.has(i):
+			take(i)
+		elif not alive[i] and not gone.has(i):
+			alive[i] = 1
+			_solid(i)
+			_refresh(i)
+		var b: float = s.burnt.get(i, 0.0)
+		if alive[i] and burn[i] != b:
+			burn[i] = b
+			_refresh(i)
+	if not _same_extra(s.extra):
+		_cut()
+		for e in s.extra:
+			if e.is_empty():
+				alive[_append(0, Vector3.ZERO, 1.0, 0.0)] = 0
+			else:
+				pos[plant(e[0], e[1], e[2], 1.0, e[4])] = e[1]
+	for i in range(_base, kind.size()):
+		var e: Array = s.extra[i - _base]
+		if alive[i] and (size[i] != e[3] or burn[i] != e[5]):
+			size[i] = e[3]
+			burn[i] = e[5]
+			_refresh(i)
+	_growing.clear()
+	for i in s.growing:
+		_growing[i] = true
+	fires = s.fires.duplicate()
 	_rng.state = s.rng
+
+
+func _same_extra(extra: Array) -> bool:
+	if extra.size() != kind.size() - _base:
+		return false
+	for i in range(_base, kind.size()):
+		var e: Array = extra[i - _base]
+		if e.is_empty() != (alive[i] == 0) or not e.is_empty() and (kinds[kind[i]] != e[0] or pos[i] != e[1] or full[i] != e[2] or yaw[i] != e[4]):
+			return false
+	return true
+
+
+## Entfernt alles nachträglich Gepflanzte samt Nummern.
+func _cut() -> void:
+	for i in range(_base, kind.size()):
+		take(i)
+		for m in _single.get(i, []):
+			m.queue_free()
+		_single.erase(i)
+	for c in _hash:
+		var keep := PackedInt32Array()
+		for i in _hash[c]:
+			if i < _base:
+				keep.append(i)
+		_hash[c] = keep
+	kind.resize(_base)
+	pos.resize(_base)
+	size.resize(_base)
+	full.resize(_base)
+	yaw.resize(_base)
+	burn.resize(_base)
+	alive.resize(_base)

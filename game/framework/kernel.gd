@@ -10,6 +10,8 @@ const SIM_HZ := 10
 
 signal world_started
 signal world_ended
+## Unmittelbar vor jedem Simulationsschritt, mit der Nummer des kommenden Takts.
+signal stepping(tick: int)
 
 var log := OmgLog.new()
 var events := OmgEvents.new()
@@ -20,6 +22,14 @@ var saves := OmgSaves.new()
 var look := OmgAppearance.new()
 var tools := OmgTools.new()
 var rights := OmgRights.new()
+var actions := OmgActions.new()
+
+## Entscheidet dieser Rechner über die Welt? Falsch nur auf einem Netzwerk-Client.
+var authority := true
+## Rechnen mehrere Rechner dieselbe Welt? Dann darf kein Ergebnis von Kamera oder Anzeige abhängen.
+var shared := false
+## Auf dem Client gesetzt: Callable() -> bool, ob der nächste Takt vorliegt.
+var gate := Callable()
 
 ## Parameter der laufenden Welt; leer, solange keine Welt läuft.
 var world: Dictionary = {}
@@ -124,6 +134,9 @@ func _process(delta: float) -> void:
 	# Höchstens vier Schritte je Bild: lieber langsamer laufen als einfrieren.
 	var left := 4
 	while _acc >= step and left > 0:
+		if gate.is_valid() and not gate.call():
+			_acc = step
+			return
 		_acc -= step
 		left -= 1
 		sim_step(step)
@@ -133,6 +146,7 @@ func _process(delta: float) -> void:
 
 ## Ein Simulationsschritt über alle Module; auch von Tests direkt aufrufbar.
 func sim_step(dt: float = 1.0 / SIM_HZ) -> void:
+	stepping.emit(tick + 1)
 	tick += 1
 	for m in modules.ticking():
 		var t := Time.get_ticks_usec()

@@ -60,3 +60,54 @@ func state_version() -> int:
 
 func migrate(state: Dictionary, _from: int) -> Dictionary:
 	return state
+
+
+## Zustand für den Netzabgleich. Wer hier weniger liefert als im Spielstand,
+## überschreibt auch `sync_apply`.
+func sync_state() -> Dictionary:
+	return save_state()
+
+
+func sync_apply(state: Dictionary) -> void:
+	load_state(state)
+
+
+## Prüfsumme des abgeglichenen Zustands; bei großen Daten durch eine schnelle ersetzen.
+func sync_hash() -> int:
+	return hash(var_to_bytes(sync_state()))
+
+
+## Wahr, wenn der Netzabgleich mehr umfasst als der Spielstand; neue Mitspieler
+## bekommen dann beides.
+func sync_extra() -> bool:
+	return false
+
+
+## Wahr, wenn das Modul nichts zu speichern hat und beim Abgleich fehlt.
+func save_state_empty() -> bool:
+	return save_state().is_empty()
+
+
+## Erster Unterschied zweier Zustände als lesbarer Pfad.
+static func differ(a: Variant, b: Variant, path := "") -> String:
+	if typeof(a) != typeof(b):
+		return "%s: Typ %s gegen %s" % [path, type_string(typeof(a)), type_string(typeof(b))]
+	if a is Dictionary:
+		if a.keys() != b.keys():
+			return "%s: Schlüssel %s gegen %s" % [path, str(a.keys()).left(120), str(b.keys()).left(120)]
+		for k in a:
+			var d := differ(a[k], b[k], "%s.%s" % [path, k])
+			if d != "":
+				return d
+		return ""
+	if a is Array or typeof(a) >= TYPE_PACKED_BYTE_ARRAY:
+		if a == b:
+			return ""
+		if a.size() != b.size():
+			return "%s: %d gegen %d Einträge" % [path, a.size(), b.size()]
+		for i in a.size():
+			var d := differ(a[i], b[i], "%s[%d]" % [path, i])
+			if d != "":
+				return d
+		return ""
+	return "" if a == b else "%s: %s gegen %s" % [path, str(a).left(60), str(b).left(60)]

@@ -1,8 +1,9 @@
 {
+	"core.command.host": "Das darf nur, wer die Welt geöffnet hat.",
 	"core.command.unknown": "Den Befehl „{name}“ gibt es nicht.",
 	"core.language.de": "Deutsch",
 	"core.language.en": "English",
+	"core.load.failed": "Dieser Spielstand ist beschädigt, und auch seine Sicherung ließ sich nicht lesen.",
 	"core.save.done": "Welt gespeichert.",
-	"core.save.failed": "Die Welt ließ sich nicht speichern. Ist noch Platz auf dem Laufwerk?",
-	"core.load.failed": "Dieser Spielstand ist beschädigt, und auch seine Sicherung ließ sich nicht lesen."
+	"core.save.failed": "Die Welt ließ sich nicht speichern. Ist noch Platz auf dem Laufwerk?"
 }

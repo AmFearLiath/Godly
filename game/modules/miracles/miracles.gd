@@ -25,6 +25,26 @@ func setup() -> void:
 		return "ok")
 
 
+func start() -> void:
+	var ok := func(e: Dictionary, _who: int) -> bool:
+		var g := Omg.mod("terrain")
+		return e.get("kind") is String and info.has(e.kind) and e.get("at") is Vector3 and e.at.is_finite() and g.inside(e.at.x, e.at.z)
+	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
+	Omg.actions.define("conjure", _conjure, {"right": "miracle", "rate": 2.0, "check": ok})
+
+
+## Wunder, das als Körper in die Hand kommt.
+func _conjure(e: Dictionary, who: int) -> bool:
+	var hands := Omg.mod("touch")
+	if hands == null or not info[e.kind].get("held", false) or power < info[e.kind].cost or hands.held(who) != null:
+		return false
+	power -= info[e.kind].cost
+	var t: OmgThing = Omg.mod("things").make("fireball", {"radius": info[e.kind].radius}, Transform3D(Basis.IDENTITY, e.at))
+	t.burning = 99.0
+	hands.take(who, t)
+	return true
+
+
 func world_begin(_p: Dictionary) -> void:
 	power = 120.0
 	kind = ""
@@ -65,10 +85,7 @@ func arm(which: String) -> void:
 	if info[which].get("held", false):
 		# Feuerball liegt als echter Körper in der Hand und wird geworfen.
 		kind = ""
-		power -= info[which].cost
-		var t: OmgThing = Omg.mod("things").make("fireball", {"radius": info[which].radius}, Transform3D(Basis.IDENTITY, hand.root.global_position))
-		t.burning = 99.0
-		hand.grab({"type": "thing", "ref": t, "id": 0, "at": t.global_position})
+		Omg.actions.request("conjure", {"kind": which, "at": hand.root.global_position})
 		armed.emit(which)
 		return
 	hand.capture = _touch
@@ -86,7 +103,8 @@ func disarm() -> void:
 func _touch(phase: String, at: Vector3) -> void:
 	if phase == "release" and kind != "":
 		var k := kind
-		if cast(k, at) and power < info[k].cost:
+		Omg.actions.request("cast", {"kind": k, "at": at})
+		if power < info[k].cost:
 			disarm()
 
 
@@ -121,7 +139,7 @@ func cast(k: String, at: Vector3, free := false) -> bool:
 		"food":
 			if flora != null:
 				for i in 5:
-					var a := i * TAU / 5.0 + randf()
+					var a := i * TAU / 5.0 + fmod(absf(at.x * 7.31 + at.z * 3.17), TAU)
 					var p := Omg.mod("terrain").on(at.x + cos(a) * r * 0.5, at.z + sin(a) * r * 0.5) as Vector3
 					flora.plant("berry", p, 1.1, 0.7, a)
 			if town != null:

@@ -49,5 +49,22 @@
 	"shell.level.3": "Höchste",
 	"shell.keys": "Linke Maustaste: greifen, ziehen, streicheln\nRechte Maustaste: drehen, Mausrad: Entfernung\nUmschalt + Mausrad: Last heben oder senken\nWASD oder Pfeile: bewegen, Q und E: drehen\n1 bis 6: Wunder, Esc: Menü\nLeertaste: anhalten, F: schneller\nF5: schnell speichern, F9: schnell laden\nH: Anzeigen ausblenden, F10: Entwicklerwerkzeuge",
 	"shell.saved": "Gespeichert.",
-	"shell.failed": "Das hat nicht geklappt."
+	"shell.failed": "Das hat nicht geklappt.",
+	"shell.menu.multi": "Mitspielen",
+	"shell.menu.host": "Für Freunde öffnen",
+	"shell.menu.players": "Wer ist da?",
+	"shell.net.name": "Dein Name",
+	"shell.net.address": "Adresse des Servers",
+	"shell.net.port": "Port",
+	"shell.net.password": "Passwort (falls nötig)",
+	"shell.net.join": "Beitreten",
+	"shell.net.host": "Welt öffnen",
+	"shell.net.close": "Welt wieder schließen",
+	"shell.net.nobody": "Namenloser Gott",
+	"shell.net.about": "Gib die Adresse ein, die dir der Gastgeber nennt.",
+	"shell.net.missing": "Bitte trage zuerst eine Adresse ein.",
+	"shell.net.trying": "Verbinde …",
+	"shell.net.busy": "Dieser Port ist schon belegt. Wähle einen anderen.",
+	"shell.net.hosting": "Freunde im selben Netz erreichen dich über die Adresse deines Rechners. Aus dem Internet muss der Port (UDP) im Router freigegeben sein.",
+	"shell.net.open": "Deine Welt ist offen. Sie läuft weiter, auch wenn du im Menü bist."
 }

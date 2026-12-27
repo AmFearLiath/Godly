@@ -258,7 +258,7 @@ func _process(delta: float) -> void:
 		_stats.mood.text = "%d %%" % int(sum[1] * 100)
 	var sky := Omg.mod("sky")
 	if sky != null:
-		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed > 1.0 else "")
+		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed >= 2.0 else "")
 		_clock.text = "%s   %s" % [OmgLoc.t("hud.time", {"day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
 	_show_target()
 

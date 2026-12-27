@@ -39,7 +39,7 @@ func start() -> void:
 	# Taten des Gottes, die Kreaturen in der Nähe abschauen
 	if Omg.mod("settlement") != null:
 		Omg.events.on("gift", func(e: Dictionary) -> void: _show(e.pos, "bring_wood" if e.what == "wood" else "help_field"))
-	if Omg.mod("hand") != null:
+	if Omg.mod("touch") != null:
 		Omg.events.on("hand_throw", func(e: Dictionary) -> void: _show(e.pos, "scare" if e.type == "person" else "play"))
 
 
@@ -197,7 +197,7 @@ func _options(c: OmgCreature) -> Array:
 			if is_instance_valid(t) and not t.held and t.kind in ["plant", "piece"] and t.global_position.distance_to(c.pos) < SIGHT * 0.6:
 				var food: bool = t.kind == "plant" and _flora.info[t.data.kind].has("food")
 				if food or t.mass < 900.0 * c.made:
-					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t)
+					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
 					break
 	if _town != null and _town.towns.size() > 0:
 		var mid: Vector3 = _town.towns[0].center
@@ -220,8 +220,8 @@ func _options(c: OmgCreature) -> Array:
 		if homes.size() > 0:
 			var h: int = homes[c.mind.rng.below(homes.size())]
 			add.call("smash", "house", _build.list[h].at.origin, h)
-	var hand := Omg.mod("hand")
-	if hand != null and hand.enabled and hand.spot.distance_to(c.pos) < SIGHT:
+	var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT) if Omg.mod("touch") != null else null
+	if hand != null:
 		add.call("follow", "hand", hand.spot)
 	if c.mind.mood.fear > 0.35:
 		var away := (c.pos - _scare_from(c)).normalized()
@@ -230,8 +230,8 @@ func _options(c: OmgCreature) -> Array:
 
 
 func _scare_from(c: OmgCreature) -> Vector3:
-	var hand := Omg.mod("hand")
-	return hand.spot if hand != null and hand.enabled else c.pos + Vector3(1, 0, 0)
+	var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT) if Omg.mod("touch") != null else null
+	return hand.spot if hand != null else c.pos + Vector3(1, 0, 0)
 
 
 ## Nächste Stelle, an der eine Kreatur trinken kann.
@@ -327,7 +327,10 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 			return _end(c)
 		c.goal.pos = p.pos
 	elif c.goal.kind == "hand":
-		c.goal.pos = Omg.mod("hand").spot
+		var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT * 2.0) if Omg.mod("touch") != null else null
+		if hand == null:
+			return _end(c)
+		c.goal.pos = hand.spot
 	var to: Vector3 = c.goal.pos - c.pos
 	to.y = 0
 	var d := to.length()
@@ -385,9 +388,10 @@ func _effect(c: OmgCreature, size: float) -> void:
 			if ok:
 				_flora.plant(d.kind, d.xform.origin, d.size, 0.1, 0.0)
 		"eat_gift":
-			ok = is_instance_valid(c.goal.ref) and not c.goal.ref.held
+			var t: OmgThing = _things.by_id(c.goal.ref)
+			ok = t != null and not t.held
 			if ok:
-				_things.remove(c.goal.ref)
+				_things.remove(t)
 		"eat_field", "eat_store":
 			_town.people.add_stock(0, 0, -12.0 * size)
 		"help_field":
@@ -397,8 +401,8 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"smash":
 			_build.strike(at + Vector3.UP * 1.5 + (c.pos - at).normalized() * 2.0, 9.0 * size * size, 1.6 + size * 0.5)
 		"play":
-			if is_instance_valid(c.goal.ref):
-				var t: OmgThing = c.goal.ref
+			var t: OmgThing = _things.by_id(c.goal.ref)
+			if t != null:
 				t.sleeping = false
 				t.linear_velocity = (Vector3(-sin(c.yaw), 0.9, -cos(c.yaw)) * 9.0).rotated(Vector3.UP, c.mind.rng.between(-0.6, 0.6))
 		"bring_wood":
@@ -482,6 +486,42 @@ func _process(_delta: float) -> void:
 			n.look_at_ = Vector3.INF
 		if cam != null:
 			n.detail(cam.global_position.distance_to(c.pos))
+
+
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend"]
+
+
+func sync_extra() -> bool:
+	return true
+
+
+## Für den Netzabgleich zählt auch, was ein Tier gerade tut.
+func sync_state() -> Dictionary:
+	var out: Dictionary = {}
+	for id in list:
+		var c: OmgCreature = list[id]
+		var d := {"mind": c.mind.pack(), "load": c.load_.id if is_instance_valid(c.load_) else 0}
+		for k in LIVE:
+			d[k] = c.get(k)
+		out[id] = d
+	return {"live": out, "all": save_state()}
+
+
+func sync_apply(s: Dictionary) -> void:
+	if s.live.keys() != list.keys():
+		load_state(s.all)
+	for id in s.live:
+		var c: OmgCreature = list.get(id)
+		if c == null:
+			continue
+		var d: Dictionary = s.live[id]
+		for k in LIVE:
+			c.set(k, d[k])
+		c.mind.unpack(d.mind)
+		c.load_ = Omg.mod("things").by_id(d.load)
+	book = s.all.book
+	_next = s.all.next
+	_rng.state = s.all.rng
 
 
 func save_state() -> Dictionary:

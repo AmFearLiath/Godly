@@ -49,5 +49,22 @@
 	"shell.level.3": "Highest",
 	"shell.keys": "Left mouse button: grab, drag, stroke\nRight mouse button: turn, wheel: distance\nShift + wheel: raise or lower what you hold\nWASD or arrows: move, Q and E: turn\n1 to 6: miracles, Esc: menu\nSpace: pause, F: faster\nF5: quick save, F9: quick load\nH: hide the interface, F10: developer tools",
 	"shell.saved": "Saved.",
-	"shell.failed": "That didn't work."
+	"shell.failed": "That didn't work.",
+	"shell.menu.multi": "Join a game",
+	"shell.menu.host": "Open to friends",
+	"shell.menu.players": "Who is here?",
+	"shell.net.name": "Your name",
+	"shell.net.address": "Server address",
+	"shell.net.port": "Port",
+	"shell.net.password": "Password (if needed)",
+	"shell.net.join": "Join",
+	"shell.net.host": "Open world",
+	"shell.net.close": "Close world again",
+	"shell.net.nobody": "Nameless god",
+	"shell.net.about": "Enter the address your host gives you.",
+	"shell.net.missing": "Please enter an address first.",
+	"shell.net.trying": "Connecting …",
+	"shell.net.busy": "This port is already in use. Choose another one.",
+	"shell.net.hosting": "Friends on your network can reach you at this computer's address. For the internet, forward the port (UDP) in your router.",
+	"shell.net.open": "Your world is open. It keeps running while you are in the menu."
 }

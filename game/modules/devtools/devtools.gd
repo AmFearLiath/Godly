@@ -20,25 +20,25 @@ func setup() -> void:
 	t.add_command("time", "devtools.cmd.time", func(a: Array) -> String:
 		if a.size() > 0:
 			Omg.mod("sky").hour = clampf(float(a[0]), 0.0, 23.99)
-		return "%.1f" % Omg.mod("sky").hour)
+		return "%.1f" % Omg.mod("sky").hour, true)
 	t.add_command("speed", "devtools.cmd.speed", func(a: Array) -> String:
 		if a.size() > 0:
 			Omg.speed = clampf(float(a[0]), 0.0, 20.0)
-		return str(Omg.speed))
+		return str(Omg.speed), true)
 	t.add_command("weather", "devtools.cmd.weather", func(a: Array) -> String:
 		if a.size() > 0:
 			Omg.mod("sky").set_weather(str(a[0]))
-		return Omg.mod("sky").weather)
+		return Omg.mod("sky").weather, true)
 	t.add_command("build", "devtools.cmd.build", func(a: Array) -> String:
 		var b := Omg.mod("structures")
 		if a.is_empty() or not b.info.has(a[0]):
 			return " ".join(PackedStringArray(b.info.keys()))
-		return "#%d" % b.raise(str(a[0]), _centre(), 0.0, {"style": str(a[1]) if a.size() > 1 else "timber", "done": true}))
+		return "#%d" % b.raise(str(a[0]), _centre(), 0.0, {"style": str(a[1]) if a.size() > 1 else "timber", "done": true}), true)
 	t.add_command("plant", "devtools.cmd.plant", func(a: Array) -> String:
 		var f := Omg.mod("flora")
 		if a.is_empty() or not f.info.has(a[0]):
 			return " ".join(PackedStringArray(f.info.keys()))
-		return "#%d" % f.plant(str(a[0]), _centre(), 1.0, 1.0))
+		return "#%d" % f.plant(str(a[0]), _centre(), 1.0, 1.0), true)
 	t.add_command("go", "devtools.cmd.go", func(a: Array) -> String:
 		var at: Vector3 = Omg.mod("terrain").place(str(a[0]) if a.size() > 0 else "village")
 		Omg.mod("camera").fly(at, 90.0)
@@ -47,13 +47,13 @@ func setup() -> void:
 		var m := Omg.mod("miracles")
 		if a.size() > 0:
 			m.power = clampf(float(a[0]), 0.0, m.LIMIT)
-		return "%.0f" % m.power)
+		return "%.0f" % m.power, true)
 	t.add_command("days", "devtools.cmd.days", func(a: Array) -> String:
 		var n := clampi(int(a[0]) if a.size() > 0 else 1, 1, 30)
 		var t0 := Time.get_ticks_msec()
 		for i in int(n * 720.0 * Omg.SIM_HZ):
 			Omg.sim_step()
-		return "%d ms" % (Time.get_ticks_msec() - t0))
+		return "%d ms" % (Time.get_ticks_msec() - t0), true)
 
 
 func _centre() -> Vector3:
@@ -73,6 +73,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 func toggle() -> void:
+	if not Omg.authority:
+		Omg.events.send("notice", {"key": "core.command.host", "args": {}, "tone": "bad"})
+		return
 	if root != null and root.visible:
 		root.visible = false
 		_live.clear()

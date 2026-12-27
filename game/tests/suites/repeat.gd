@@ -1,0 +1,61 @@
+extends OmgTest
+## Wiederholbarkeit: derselbe Zustand muss zweimal zum selben Ergebnis führen.
+## Darauf beruhen Netzabgleich, Spielstände und Fehlersuche.
+
+
+func _states() -> Dictionary:
+	var out: Dictionary = {}
+	for m: OmgModule in Omg.mod("net")._synced():
+		if m.id() != "things":
+			out[m.id()] = m.sync_state()
+	return out
+
+
+func _compare(what: String, a: Dictionary, b: Dictionary) -> void:
+	for m in a:
+		var d := OmgModule.differ(a[m], b.get(m))
+		ok(d == "", "%s, %s%s" % [what, m, d])
+
+
+func test_restore_and_continue() -> void:
+	Omg.begin_world({"id": "genesis", "seed": 21, "people": 200})
+	for i in 900:
+		Omg.sim_step()
+	# Etwas Unruhe, damit auch Feuer, Wunder und Baustellen im Zustand stecken.
+	var town := Omg.mod("settlement")
+	var home: Vector3 = town.towns[0].center
+	Omg.mod("miracles").cast("food", home, true)
+	var hut: int = Omg.mod("structures").near(home, 60.0)[0]
+	Omg.mod("structures").strike(Omg.mod("structures").list[hut].at.origin + Vector3.UP * 2.0, 40.0, 3.0)
+	Omg.mod("structures").ignite(hut, 0.6)
+	for i in 5:
+		Omg.sim_step()
+	for t in Omg.mod("things").list.duplicate():
+		Omg.mod("things").remove(t)
+	town.people.forget_ways()
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	var before: Dictionary = bytes_to_var(var_to_bytes(_states()))
+	_run()
+	var on: Dictionary = bytes_to_var(var_to_bytes(_states()))
+	# Derselbe Zustand, einmal in die laufende Welt und einmal in eine neue Welt geladen.
+	for m: OmgModule in Omg.mod("net")._synced():
+		if before.has(m.id()):
+			m.sync_apply(bytes_to_var(var_to_bytes(before[m.id()])))
+	town.people.forget_ways()
+	Omg.tick = snap.tick
+	_compare("nach Berichtigung", before, _states())
+	_run()
+	_compare("Berichtigung und 200 Takte", on, _states())
+	Omg.saves.restore(bytes_to_var(var_to_bytes(snap)))
+	Omg.mod("life").sync_apply(bytes_to_var(var_to_bytes(before.life)))
+	_compare("nach dem Laden", before, _states())
+	_run()
+	_compare("Laden und 200 Takte", on, _states())
+	Omg.end_world()
+
+
+func _run() -> void:
+	for i in 200:
+		Omg.sim_step()
+		for t in Omg.mod("things").list.duplicate():
+			Omg.mod("things").remove(t)

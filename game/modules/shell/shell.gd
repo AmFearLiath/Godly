@@ -21,6 +21,8 @@ var _intro: OmgIntro
 var _auto := AUTOSAVE
 var _new := {"creature_name": "Brumm", "people": 200, "guide": true}
 var _busy := false
+var _net: OmgModule
+var _net_status: Label
 
 
 func setup() -> void:
@@ -30,6 +32,9 @@ func setup() -> void:
 	c.define("graphics/scale", 1.0, {"min": 0.5, "max": 1.0, "group": "graphics", "label": "shell.option.scale"})
 	c.define("graphics/fps", false, {"group": "graphics", "label": "shell.option.fps"})
 	c.define("access/text", 1.0, {"min": 0.85, "max": 1.4, "group": "access", "label": "shell.option.text"})
+	c.define("net/name", "")
+	c.define("net/address", "")
+	c.define("net/port", 27420)
 	c.define("game/intro", true, {"group": "game", "label": "shell.option.intro"})
 
 
@@ -37,6 +42,14 @@ func start() -> void:
 	if Omg.is_headless():
 		return
 	Omg.config.changed.connect(func(k: String, _v: Variant) -> void: if k.begins_with("graphics/") or k.begins_with("access/"): _apply())
+	_net = Omg.mod("net")
+	if _net != null:
+		_net.joined.connect(_on_joined)
+		_net.refused.connect(func(why: String) -> void: _net_says("net.no." + why))
+		_net.lost.connect(_on_lost)
+		_net.players_changed.connect(func() -> void: if _page.visible and _page_name in ["host", "multi"]: _refresh_page())
+		Omg.events.on("player_joined", func(e: Dictionary) -> void: _notice("net.note.joined", "good", {"name": e.name}))
+		Omg.events.on("player_left", func(e: Dictionary) -> void: _notice("net.note.left", "", {"name": e.name}))
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
@@ -275,8 +288,10 @@ func pause() -> void:
 	if state != "game":
 		return
 	state = "pause"
-	Omg.speed = 0.0
-	PhysicsServer3D.set_active(false)
+	# Gemeinsame Welten laufen weiter, während einer im Menü ist.
+	if not _online():
+		Omg.speed = 0.0
+		PhysicsServer3D.set_active(false)
 	_steer(false)
 	_build_menu()
 	_menu.modulate.a = 1.0
@@ -284,7 +299,8 @@ func pause() -> void:
 
 func resume() -> void:
 	state = "game"
-	Omg.speed = 1.0
+	if not _online():
+		Omg.speed = 1.0
 	PhysicsServer3D.set_active(true)
 	_menu.visible = false
 	_page.visible = false
@@ -295,7 +311,7 @@ func to_main() -> void:
 	if _busy:
 		return
 	_busy = true
-	Omg.saves.save("auto")
+	_autosave()
 	await _fade_to(1.0, 0.4)
 	_steer(false)
 	await _backdrop()
@@ -306,8 +322,11 @@ func to_main() -> void:
 
 func quit() -> void:
 	if state in ["game", "pause"]:
-		Omg.saves.save("auto")
+		_autosave()
 	Omg.end_world()
+	if Omg.mod("fx") != null:
+		Omg.mod("fx").silence()
+	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
 
 
@@ -339,7 +358,7 @@ func _process(delta: float) -> void:
 		_auto -= delta
 		if _auto <= 0.0:
 			_auto = AUTOSAVE
-			Omg.saves.save("auto")
+			_autosave()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -365,18 +384,18 @@ func _unhandled_input(e: InputEvent) -> void:
 				else:
 					pause()
 		KEY_SPACE:
-			if state == "game":
+			if state == "game" and Omg.authority:
 				Omg.speed = 1.0 if Omg.speed <= 0.0 else 0.0
 				PhysicsServer3D.set_active(Omg.speed > 0.0)
 		KEY_F:
-			if state == "game":
+			if state == "game" and Omg.authority:
 				Omg.speed = 1.0 if Omg.speed > 1.0 else 3.0
 				PhysicsServer3D.set_active(true)
 		KEY_F5:
-			if state == "game":
+			if state == "game" and Omg.authority:
 				save("quick")
 		KEY_F9:
-			if state == "game" and FileAccess.file_exists(Omg.saves.path("quick")):
+			if state == "game" and Omg.authority and FileAccess.file_exists(Omg.saves.path("quick")):
 				load_game("quick")
 		KEY_H:
 			if state == "game":
@@ -408,10 +427,13 @@ func _build_menu() -> void:
 	_menu.visible = true
 	if state == "pause":
 		_entry("shell.menu.resume", resume)
-		_entry("shell.menu.save", func() -> void:
-			save("welt_%d" % int(Time.get_unix_time_from_system()))
-			_open_page("load"))
-		_entry("shell.menu.load", _open_page.bind("load"))
+		if Omg.authority:
+			_entry("shell.menu.save", func() -> void:
+				save("welt_%d" % int(Time.get_unix_time_from_system()))
+				_open_page("load"))
+			_entry("shell.menu.load", _open_page.bind("load"))
+		if _net != null:
+			_entry("shell.menu.host" if Omg.authority else "shell.menu.players", _open_page.bind("host"))
 		_entry("shell.menu.settings", _open_page.bind("settings"))
 		_entry("shell.menu.main", to_main)
 		_entry("shell.menu.quit", quit)
@@ -422,6 +444,8 @@ func _build_menu() -> void:
 		_entry("shell.menu.new", _open_page.bind("new"))
 		if slots.size() > 0:
 			_entry("shell.menu.load", _open_page.bind("load"))
+		if _net != null:
+			_entry("shell.menu.multi", _open_page.bind("multi"))
 		_entry("shell.menu.settings", _open_page.bind("settings"))
 		_entry("shell.menu.intro", _start_intro)
 		_entry("shell.menu.credits", _open_page.bind("credits"))
@@ -444,11 +468,12 @@ func _open_page(name_: String) -> void:
 	for c in _page.get_children():
 		c.free()
 	_page.visible = true
+	_page.anchor_bottom = {"multi": 0.56, "host": 0.6}.get(name_, 0.92)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	_page.add_child(v)
 	var head := HBoxContainer.new()
-	var t := OmgStyle.label("shell.menu." + name_, "Title")
+	var t := OmgStyle.label("shell.menu.players" if name_ == "host" and _online() else "shell.menu." + name_, "Title")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	head.add_child(OmgStyle.button("shell.back", _close_page))
@@ -499,6 +524,137 @@ func _page_load(v: VBoxContainer) -> void:
 		b.pressed.connect(load_game.bind(s.slot))
 		list.add_child(b)
 		n -= 1
+
+
+func _online() -> bool:
+	return _net != null and _net.online()
+
+
+## Als Gast gehört die Welt jemand anderem; der eigene Spielstand bleibt unberührt.
+func _autosave() -> void:
+	if Omg.authority:
+		Omg.saves.save("auto")
+
+
+func _notice(key: String, tone: String, args := {}) -> void:
+	Omg.events.send("notice", {"key": key, "args": args, "tone": tone})
+
+
+## Baut die offene Seite neu auf, aber erst nach dem Knopfdruck, der sie auslöste.
+func _refresh_page() -> void:
+	var n := _page_name
+	_page_name = ""
+	_open_page.call_deferred(n)
+
+
+func _net_says(key: String) -> void:
+	if is_instance_valid(_net_status):
+		OmgLoc.bind(_net_status, "text", key)
+	else:
+		_notice(key, "bad")
+
+
+func _on_joined() -> void:
+	if root == null:
+		return
+	_enter_game()
+	var at: Vector3 = Omg.mod("terrain").place("village")
+	Omg.mod("camera").jump(at, 240.0, 0.35)
+	Omg.mod("camera").fly(at, 85.0, 2.4, 0.35)
+
+
+func _on_lost() -> void:
+	if state in ["game", "pause"]:
+		await to_main()
+		_notice("net.lost", "bad")
+
+
+func _field(key: String, value: String, secret := false) -> LineEdit:
+	var f := LineEdit.new()
+	f.text = value
+	f.secret = secret
+	f.max_length = 80
+	f.custom_minimum_size.x = 260
+	if key != "":
+		f.text_changed.connect(func(t: String) -> void: Omg.config.set_value(key, t.strip_edges()))
+	return f
+
+
+func _port_field() -> SpinBox:
+	var f := SpinBox.new()
+	f.min_value = 1024
+	f.max_value = 65535
+	f.value = int(Omg.config.get_value("net/port"))
+	f.custom_minimum_size.x = 260
+	f.value_changed.connect(func(x: float) -> void: Omg.config.set_value("net/port", int(x)))
+	return f
+
+
+func _status(v: VBoxContainer, key: String) -> void:
+	_net_status = OmgStyle.label(key)
+	_net_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_net_status)
+
+
+func _go_button(v: VBoxContainer, key: String, fn: Callable) -> void:
+	var go := OmgStyle.button(key, fn)
+	go.add_theme_font_size_override("font_size", 22)
+	go.size_flags_horizontal = Control.SIZE_SHRINK_END
+	v.add_child(go)
+
+
+func _my_name() -> String:
+	var n := str(Omg.config.get_value("net/name"))
+	return n if n != "" else OmgLoc.t("shell.net.nobody")
+
+
+## Einer fremden Welt beitreten.
+func _page_multi(v: VBoxContainer) -> void:
+	v.add_child(_row("shell.net.name", _field("net/name", str(Omg.config.get_value("net/name")))))
+	v.add_child(_row("shell.net.address", _field("net/address", str(Omg.config.get_value("net/address")))))
+	v.add_child(_row("shell.net.port", _port_field()))
+	var word := _field("", "", true)
+	v.add_child(_row("shell.net.password", word))
+	_go_button(v, "shell.net.join", func() -> void:
+		var to := str(Omg.config.get_value("net/address"))
+		if to == "":
+			_net_says("shell.net.missing")
+		elif _net.join(to, int(Omg.config.get_value("net/port")), word.text, _my_name()):
+			_net_says("shell.net.trying")
+		else:
+			_net_says("net.no.unreachable"))
+	_status(v, "shell.net.about")
+
+
+## Die laufende Welt für andere öffnen oder sehen, wer da ist.
+func _page_host(v: VBoxContainer) -> void:
+	if _online():
+		for id in _net.players:
+			var l := Label.new()
+			l.text = "%s%s" % [_net.players[id].name, "   ★" if _net.players[id].role == "owner" else ""]
+			l.add_theme_color_override("font_color", (_net.players[id].color as Color).darkened(0.25))
+			l.add_theme_constant_override("outline_size", 5)
+			l.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.06, 0.85))
+			l.add_theme_font_size_override("font_size", 20)
+			v.add_child(l)
+		if Omg.authority:
+			_go_button(v, "shell.net.close", func() -> void:
+				_net.leave()
+				_refresh_page())
+			_status(v, "shell.net.open")
+		return
+	v.add_child(_row("shell.net.name", _field("net/name", str(Omg.config.get_value("net/name")))))
+	v.add_child(_row("shell.net.port", _port_field()))
+	var word := _field("", "", true)
+	v.add_child(_row("shell.net.password", word))
+	_go_button(v, "shell.net.host", func() -> void:
+		if _net.host(int(Omg.config.get_value("net/port")), word.text, _my_name()):
+			Omg.speed = 1.0
+			PhysicsServer3D.set_active(true)
+			_refresh_page()
+		else:
+			_net_says("shell.net.busy"))
+	_status(v, "shell.net.hosting")
 
 
 func _page_credits(v: VBoxContainer) -> void:

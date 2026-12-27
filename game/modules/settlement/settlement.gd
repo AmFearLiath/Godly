@@ -89,6 +89,7 @@ func world_end() -> void:
 	fields.clear()
 	_plots.clear()
 	_projects.clear()
+	_wood_seen = 0.0
 	_site_no = 0
 
 
@@ -334,7 +335,10 @@ func _bridge() -> void:
 
 func sim_tick(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d() if not Omg.is_headless() else null
-	if cam != null:
+	if Omg.shared:
+		# Im Netz rechnet jeder alle Bewohner gleich genau, egal wohin er schaut.
+		people.set_focus(0.0, 0.0, 1e6)
+	elif cam != null:
 		people.set_focus(cam.global_position.x, cam.global_position.z, clampf(cam.global_position.y * 1.5, 220.0, 700.0))
 	people.run(dt)
 	var ev: PackedInt32Array = people.take_events()
@@ -523,11 +527,13 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "plots": _plots, "projects": _projects, "sites": _site_no, "rng": _rng.state}
+	return {"people": people.save(), "towns": towns, "fields": fields, "plots": _plots, "projects": _projects, "sites": _site_no, "rng": _rng.state, "wood": _wood_seen, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD)}
 
 
 func load_state(s: Dictionary) -> void:
+	people.set_ways((s.ways as PackedByteArray).decompress(256 * 256 * 2, FileAccess.COMPRESSION_ZSTD))
 	people.load(s.people)
+	_wood_seen = s.wood
 	towns.assign(s.towns)
 	fields.assign(s.fields)
 	_plots.assign(s.plots)

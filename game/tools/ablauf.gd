@@ -31,7 +31,20 @@ func _ready() -> void:
 				continue
 			"menu":
 				await get_tree().create_timer(1.6).timeout
-			"new", "settings", "credits", "load":
+			"set":
+				# set:<einstellung>:<wert>
+				var old: Variant = Omg.config.get_value(p[1])
+				Omg.config.set_value(p[1], int(p[2]) if old is int else p[2])
+				continue
+			"press":
+				# press:<textschlüssel> drückt den Knopf mit diesem Text
+				for b in shell.root.find_children("*", "Button", true, false):
+					if b.is_visible_in_tree() and b.text == OmgLoc.t(p[1]):
+						b.pressed.emit()
+						break
+				await get_tree().create_timer(0.3).timeout
+				continue
+			"new", "settings", "credits", "load", "multi", "host":
 				shell._open_page(p[0])
 				await get_tree().create_timer(0.3).timeout
 			"play":
@@ -61,6 +74,15 @@ func _ready() -> void:
 				var q: Vector2 = Omg.mod("camera").node.unproject_position(_find(p[1])) / get_viewport().get_visible_rect().size
 				await _mouse(PackedStringArray(["mouse", str(q.x), str(q.y), p[2] if p.size() > 2 else ""]))
 				await get_tree().create_timer(0.25).timeout
+				continue
+			"bring":
+				# bring:<ort> setzt die erste Kreatur dorthin
+				for c in Omg.mod("life").list.values():
+					c.pos = _find(p[1])
+					c.was = c.pos
+					c.phase = "think"
+					break
+				await get_tree().create_timer(0.3).timeout
 				continue
 			"rub":
 				# langsam über die Stelle streichen
@@ -95,18 +117,18 @@ func _ready() -> void:
 		pics[i].resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
 		sheet.blit_rect(pics[i], Rect2i(Vector2i.ZERO, cell), Vector2i((i % cols) * cell.x, i / cols * cell.y))
 	sheet.save_png(str(Omg.args.out))
-	Omg.end_world()
-	await get_tree().process_frame
-	get_tree().quit()
+	Omg.mod("shell").quit()
 
 
 ## mouse:<x>:<y>[:press|release|hold[:bild]] mit Bildanteilen 0..1
 func _mouse(p: PackedStringArray) -> void:
+	var from := _last * Vector2(get_window().size)
 	_last = Vector2(float(p[1]), float(p[2]))
 	var at := Vector2(float(p[1]), float(p[2])) * Vector2(get_window().size)
 	var m := InputEventMouseMotion.new()
 	m.position = at
 	m.global_position = at
+	m.relative = at - from
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 0
 	Input.parse_input_event(m)
 	await get_tree().process_frame
@@ -155,4 +177,4 @@ func _state() -> String:
 	var hand := Omg.mod("hand")
 	var town := Omg.mod("settlement")
 	var s: PackedFloat32Array = town.people.stock(0)
-	return "SAY Ziel %s | gehalten %s | Bewohner %d | Lager %s | Kraft %.0f | Achsen %s" % [hand.label(hand.target) + " " + str(hand.target.get("type")), hand.held, town.people.count(), s, Omg.mod("miracles").power, Omg.mod("alignment").axes]
+	return "SAY Ziel %s | gehalten %s | Bewohner %d | Lager %s | Kraft %.0f | Achsen %s | Kreatur froh %.2f hält still %.1f" % [hand.label(hand.target) + " " + str(hand.target.get("type")), hand.held, town.people.count(), s, Omg.mod("miracles").power, Omg.mod("alignment").axes, Omg.mod("life").list.values()[0].mind.happiness(), Omg.mod("life").list.values()[0].attend]

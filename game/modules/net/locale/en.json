@@ -1,0 +1,14 @@
+{
+	"net.command": "net: shows connection and traffic",
+	"net.command.kick": "kick <id>: removes a player",
+	"net.lost": "Connection lost.",
+	"net.name": "Multiplayer",
+	"net.no.faults": "The server disconnected you because of invalid data.",
+	"net.no.kicked": "You were removed from the server.",
+	"net.no.mods": "This server uses different modules or mods.",
+	"net.no.password": "Wrong password.",
+	"net.no.protocol": "This server runs a different game version.",
+	"net.no.unreachable": "The server does not respond.",
+	"net.note.joined": "{name} is here.",
+	"net.note.left": "{name} has left."
+}
