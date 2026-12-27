@@ -37,6 +37,7 @@ var _tilt := Vector2.ZERO
 var _size := 1.0
 var _stroke := 0.0
 var _down := false
+var _slapped := 0.0
 var _fade := 1.0
 var _light: OmniLight3D
 
@@ -278,8 +279,15 @@ func _process(delta: float) -> void:
 	spot = g
 	if capture.is_valid() and _down:
 		capture.call("move", spot)
+	# Langsam streicheln lobt, ein schneller Hieb straft.
+	_slapped = maxf(_slapped - delta, 0.0)
 	if _down and target.type == "creature" and _stroke > 0.0:
-		Omg.events.send("stroke", {"id": target.id, "amount": _stroke})
+		var fast := _stroke / maxf(delta, 0.004)
+		if fast > 2600.0 and _slapped <= 0.0:
+			_slapped = 0.7
+			Omg.events.send("slap", {"id": target.id, "power": clampf(fast / 7000.0, 0.3, 1.0)})
+		elif fast < 1600.0 and _slapped <= 0.0:
+			Omg.events.send("stroke", {"id": target.id, "amount": _stroke})
 		_stroke = 0.0
 	_size = lerpf(_size, clampf(_cam.dist * 0.058, 0.55, 70.0), 1.0 - exp(-delta * 10.0))
 	var hang := _load()

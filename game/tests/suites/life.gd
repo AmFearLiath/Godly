@@ -1,0 +1,154 @@
+extends OmgTest
+## Künstliches Leben: Vererbung, Bedürfnisse, Lernen, Nachahmung, Verhalten in der Welt.
+
+
+func test_wild_genome_is_valid() -> void:
+	var r := OmgRng.new(1)
+	for i in 40:
+		if not OmgGenome.wild(r).valid():
+			ok(false, "wildes Erbgut ungültig")
+			return
+	ok(true, "")
+	var g := OmgGenome.wild(r)
+	g.value[0][0] = 99.0
+	ok(OmgGenome.unpack(g.pack()) == null, "fremdes Erbgut außerhalb der Grenzen wird abgelehnt")
+
+
+func test_recessive_trait_returns_in_grandchildren() -> void:
+	var r := OmgRng.new(5)
+	var i := OmgGenome.order.find("coat_l")
+	var dark := OmgGenome.wild(r)
+	var pale := OmgGenome.wild(r)
+	for s in 2:
+		dark.value[s][i] = 0.08
+		dark.force[s][i] = 0.95
+		pale.value[s][i] = 0.7
+		pale.force[s][i] = 0.05
+	var kids: Array = []
+	for k in 40:
+		kids.append(OmgGenome.child(dark, pale, r, 0.0))
+	ok(kids.all(func(k: OmgGenome) -> bool: return k.get_("coat_l") < 0.12), "alle Kinder sind dunkel")
+	near(kids[0].hidden("coat_l"), 0.7, 0.01, "helle Anlage bleibt verdeckt")
+	var light := 0
+	for k in 400:
+		if OmgGenome.child(kids[k % 40], kids[(k * 7 + 1) % 40], r, 0.0).get_("coat_l") > 0.5:
+			light += 1
+	near(light / 400.0, 0.25, 0.07, "ein Viertel der Enkel ist hell")
+
+
+func test_children_resemble_parents_and_inbreeding_narrows() -> void:
+	var r := OmgRng.new(9)
+	var a := OmgGenome.wild(r)
+	var b := OmgGenome.wild(r)
+	var start := (a.diversity() + b.diversity()) / 2
+	for gen in 12:
+		var x := OmgGenome.child(a, b, r, 0.0)
+		var y := OmgGenome.child(a, b, r, 0.0)
+		a = x
+		b = y
+	ok(a.diversity() < start * 0.75, "Inzucht senkt die Vielfalt: %.2f -> %.2f" % [start, a.diversity()])
+
+
+func _mind(seed_value := 3) -> OmgMind:
+	return OmgMind.new(OmgGenome.wild(OmgRng.new(seed_value)), seed_value)
+
+
+func _choices(kinds: Array) -> Array:
+	return kinds.map(func(k: Array) -> Dictionary: return {"act": k[0], "kind": k[1], "pos": Vector3.ZERO, "dist": 5.0, "ref": 0})
+
+
+func _rate(m: OmgMind, act: String, options: Array) -> float:
+	var n := 0
+	for i in 200:
+		m.recent.clear()
+		if m.decide(options.map(func(o: Dictionary) -> Dictionary: return o.duplicate())).act == act:
+			n += 1
+	return n / 200.0
+
+
+func test_hunger_drives_eating() -> void:
+	var m := _mind()
+	var o := _choices([["eat_bush", "bush"], ["rest", "self"], ["explore", "place"]])
+	m.need.hunger = 0.05
+	var full := _rate(m, "eat_bush", o)
+	m.need.hunger = 0.95
+	var empty := _rate(m, "eat_bush", o)
+	ok(empty > 0.9 and full < 0.5, "satt %.2f, hungrig %.2f" % [full, empty])
+
+
+func test_punishment_and_praise_change_behaviour() -> void:
+	var o := _choices([["eat_person", "person"], ["eat_bush", "bush"], ["greet", "person"]])
+	var bad := _mind(4)
+	var good := _mind(4)
+	bad.need.hunger = 0.8
+	good.need.hunger = 0.8
+	for i in 6:
+		for m in [bad, good]:
+			m.began("eat_person", "person")
+			m.clock += 1.0
+		good.reward(-0.9, Vector3.ZERO)
+		bad.reward(0.9, Vector3.ZERO)
+		good.clock += 60.0
+		bad.clock += 60.0
+	good.mood.fear = 0.0
+	good.mood.anger = 0.0
+	var a := _rate(bad, "eat_person", o)
+	var b := _rate(good, "eat_person", o)
+	ok(b < 0.02 and a > 0.5, "gelobt %.2f, bestraft %.2f" % [a, b])
+
+
+func test_reward_credits_the_latest_act() -> void:
+	var m := _mind(6)
+	m.began("dance", "square")
+	m.clock += 60.0
+	m.began("greet", "person")
+	m.clock += 1.0
+	m.reward(0.8, Vector3.ZERO)
+	ok(m.value("greet", "person") > 0.1, "jüngste Tat gelobt")
+	ok(m.value("dance", "square") < 0.02, "alte Tat unberührt")
+
+
+func test_imitation_needs_bond() -> void:
+	var a := _mind(8)
+	var b := _mind(8)
+	a.mood.bond = 0.0
+	b.mood.bond = 1.0
+	a.watch("bring_wood")
+	b.watch("bring_wood")
+	ok(b.seen.bring_wood > a.seen.bring_wood * 2.0, "vertraute Kreaturen ahmen stärker nach")
+
+
+func test_reasons_explain_the_choice() -> void:
+	var m := _mind(2)
+	m.need.hunger = 0.9
+	var o := m.decide(_choices([["eat_bush", "bush"]]))
+	var sum: float = OmgMind.acts[o.act].base
+	for w in o.why:
+		sum += w[1]
+	near(sum, o.total, 0.05, "genannte Gründe ergeben die Entscheidung")
+
+
+func test_creature_lives_in_the_world() -> void:
+	Omg.begin_world({"seed": 7, "people": 120, "hour": 8.0})
+	var life := Omg.mod("life")
+	var c: OmgCreature = life.list.values()[0]
+	var acts := {}
+	life.did.connect(func(_c: OmgCreature, a: String) -> void: acts[a] = int(acts.get(a, 0)) + 1)
+	var t := Time.get_ticks_usec()
+	for i in 7200:
+		Omg.sim_step()
+		if i % 600 == 0:
+			await get_tree().physics_frame
+	var ms := (Time.get_ticks_usec() - t) / 7200000.0
+	note("12 Minuten, %.2f ms je Schritt: %s" % [ms, acts])
+	note("Zustand: %s, Gesinnung %.2f, Größe %.2f" % [c.mind.need.keys().map(func(k: String) -> String: return "%s %.2f" % [k, c.mind.need[k]]), c.mind.moral, c.size()])
+	ok(acts.size() >= 6, "abwechslungsreiches Verhalten: %d Arten" % acts.size())
+	ok(c.mind.need.hunger < 0.9 and c.mind.need.thirst < 0.9, "versorgt sich selbst")
+	ok(c.health > 0.6, "bleibt gesund: %.2f" % c.health)
+	var snap: Dictionary = Omg.saves.snapshot()
+	var before := [c.name, c.mind.learned.size(), c.genome.get_("size"), c.pos]
+	Omg.sim_step()
+	Omg.saves.restore(snap)
+	var d: OmgCreature = life.list.values()[0]
+	eq([d.name, d.mind.learned.size(), d.genome.get_("size"), d.pos], before, "Kreatur nach dem Laden gleich")
+	Omg.end_world()

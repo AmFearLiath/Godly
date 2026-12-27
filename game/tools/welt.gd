@@ -23,7 +23,28 @@ func _ready() -> void:
 	var spots: PackedStringArray = a.get("an", "village").split(",")
 	for i in spots.size():
 		var at: Vector3
-		if spots[i].contains(":"):
+		var follow: OmgCreature
+		if spots[i] == "creature":
+			var c: OmgCreature = Omg.mod("life").list.values()[0]
+			c.age = float(a.get("alter", "3"))
+			if follow == null and i == 0:
+				c.pos = Omg.mod("terrain").place("clearing")
+				c.was = c.pos
+				c.node.plant_feet()
+			var act := _pick(a, "tat", i, "")
+			var fwd := Vector3(-sin(c.yaw), 0, -cos(c.yaw))
+			if act == "walk" or act == "run":
+				c.act = "flee" if act == "run" else "explore"
+				c.goal = {"act": c.act, "kind": "place", "pos": c.pos + fwd * 60.0, "ref": 0}
+				c.phase = "go"
+			elif act != "":
+				c.act = act
+				c.goal = {"act": act, "kind": "place", "pos": c.pos + fwd * 6.0, "ref": 0}
+				c.phase = "do"
+				c.left = 999.0
+			follow = c
+			at = c.pos + Vector3.UP * 1.3 * c.size()
+		elif spots[i].contains(":"):
 			var c := spots[i].split_floats(":")
 			at = Omg.mod("terrain").on(c[0], c[1], c[2] if c.size() > 2 else 0.0)
 		else:
@@ -34,6 +55,9 @@ func _ready() -> void:
 			_throw(at, float(_pick(a, "yaw", i, "0.4")))
 			await get_tree().create_timer(float(_pick(a, "wurf", i, "1"))).timeout
 		for f in int(_pick(a, "frames", i, "40")):
+			if follow != null:
+				at = follow.pos + Vector3.UP * 1.3 * follow.size()
+				cam.jump(at, float(_pick(a, "d", i, "90")), float(_pick(a, "yaw", i, "0.4")), float(_pick(a, "tilt", i, "-1")))
 			await get_tree().process_frame
 		pics.append(get_viewport().get_texture().get_image())
 		if a.has("mess"):

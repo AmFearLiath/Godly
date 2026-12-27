@@ -1,0 +1,498 @@
+extends OmgModule
+## Künstliches Leben: hält alle Kreaturen, gibt ihnen Sinne und führt ihre Entschlüsse aus.
+
+signal chose(creature: OmgCreature)
+signal did(creature: OmgCreature, act: String)
+signal hatched(creature: OmgCreature)
+
+const DAY := 480.0
+const SIGHT := 110.0
+
+var list: Dictionary = {}
+## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female}
+var book: Dictionary = {}
+var _next := 1
+var _rng := OmgRng.new()
+var _ground: OmgModule
+var _flora: OmgModule
+var _build: OmgModule
+var _town: OmgModule
+var _things: OmgModule
+var _sky: OmgModule
+var _root: Node3D
+
+
+func setup() -> void:
+	OmgGenome.load_table()
+	OmgMind.acts = JSON.parse_string(FileAccess.get_file_as_string("res://modules/life/acts.json"))
+	Omg.events.define("creature_act", {"id": TYPE_INT, "act": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_reward", {"id": TYPE_INT, "amount": TYPE_FLOAT, "act": TYPE_STRING})
+	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
+
+
+func start() -> void:
+	Omg.events.on("stroke", func(e: Dictionary) -> void: praise(e.id, clampf(e.amount / 900.0, 0.0, 0.5)))
+	Omg.events.on("slap", func(e: Dictionary) -> void: praise(e.id, -clampf(e.power, 0.2, 1.0)))
+	# Taten des Gottes, die Kreaturen in der Nähe abschauen
+	if Omg.mod("settlement") != null:
+		Omg.events.on("gift", func(e: Dictionary) -> void: _show(e.pos, "bring_wood" if e.what == "wood" else "help_field"))
+	if Omg.mod("hand") != null:
+		Omg.events.on("hand_throw", func(e: Dictionary) -> void: _show(e.pos, "scare" if e.type == "person" else "play"))
+
+
+func world_begin(params: Dictionary) -> void:
+	_ground = Omg.mod("terrain")
+	_flora = Omg.mod("flora")
+	_build = Omg.mod("structures")
+	_town = Omg.mod("settlement")
+	_things = Omg.mod("things")
+	_sky = Omg.mod("sky")
+	_rng = OmgRng.new(int(params.seed) + 77)
+	_root = Node3D.new()
+	_root.name = "Life"
+	add_child(_root)
+
+
+func world_ready() -> void:
+	if Omg.world.get("creature", true):
+		var mid: Vector3 = _ground.place("village")
+		var c := create(OmgGenome.wild(_rng), mid + Vector3(-16, 0, 15), {"name": Omg.world.get("creature_name", "Brumm")})
+		c.yaw = -0.8
+
+
+func world_end() -> void:
+	list.clear()
+	book.clear()
+	_next = 1
+	_root.queue_free()
+	_root = null
+
+
+func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
+	var c := OmgCreature.new()
+	c.id = _next
+	_next += 1
+	c.genome = genome
+	c.mind = OmgMind.new(genome, _rng.u32())
+	c.name = str(o.get("name", "Nr. %d" % c.id))
+	c.female = o.get("female", _rng.chance(0.5))
+	c.mother = int(o.get("mother", 0))
+	c.father = int(o.get("father", 0))
+	c.age = float(o.get("age", 1.2))
+	c.pos = _ground.on(at.x, at.z)
+	c.was = c.pos
+	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female}
+	_enter(c)
+	hatched.emit(c)
+	return c
+
+
+func _enter(c: OmgCreature) -> void:
+	list[c.id] = c
+	c.shell = AnimatableBody3D.new()
+	c.shell.collision_layer = 8
+	c.shell.collision_mask = 0
+	c.shell.sync_to_physics = false
+	c.shell.set_meta("omg_target", "creature")
+	c.shell.set_meta("omg_id", c.id)
+	c.shape = CapsuleShape3D.new()
+	var s := CollisionShape3D.new()
+	s.shape = c.shape
+	s.rotation.x = PI / 2
+	c.shell.add_child(s)
+	_root.add_child(c.shell)
+	_fit(c)
+	if not Omg.is_headless():
+		c.node = OmgPuppet.new()
+		c.node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		c.node.ground = func(x: float, z: float) -> float: return _ground.height(x, z)
+		_root.add_child(c.node)
+		c.node.setup(c.genome)
+		_show_at(c, 1.0)
+		c.node.plant_feet()
+
+
+func _fit(c: OmgCreature) -> void:
+	c.made = c.size()
+	c.shape.radius = 0.62 * c.made
+	c.shape.height = 3.4 * c.made
+	(c.shell.get_child(0) as CollisionShape3D).position = Vector3(0, 1.5, -0.35) * c.made
+
+
+## Nachwuchs aus zwei Eltern. Verwandtschaft senkt die Vielfalt und damit die Gesundheit.
+func breed(a: int, b: int) -> OmgCreature:
+	var x: OmgCreature = list.get(a)
+	var y: OmgCreature = list.get(b)
+	if x == null or y == null or x.female == y.female:
+		return null
+	var ma := x if x.female else y
+	var pa := y if x.female else x
+	return create(OmgGenome.child(ma.genome, pa.genome, _rng), ma.pos + Vector3(3, 0, 3), {"mother": ma.id, "father": pa.id, "age": 0.05})
+
+
+## Lob oder Strafe durch die göttliche Hand.
+func praise(id: int, amount: float) -> void:
+	var c: OmgCreature = list.get(id)
+	if c == null or absf(amount) < 0.005:
+		return
+	c.mind.reward(amount, c.pos)
+	if c.phase == "do" and amount < -0.2 and c.act != "sleep":
+		_end(c)
+	Omg.events.send("creature_reward", {"id": id, "amount": amount, "act": c.mind.recent[-1][1] if c.mind.recent.size() > 0 else ""})
+
+
+func _show(at: Vector3, act: String) -> void:
+	for id in list:
+		if list[id].pos.distance_to(at) < 160.0:
+			list[id].mind.watch(act)
+
+
+func label(id: int) -> String:
+	return list[id].name if list.has(id) else ""
+
+
+## Gründe der letzten Entscheidung, übersetzt und nach Gewicht sortiert.
+func explain(id: int, count := 4) -> Array:
+	var c: OmgCreature = list.get(id)
+	if c == null:
+		return []
+	var out: Array = []
+	for o in c.mind.last.slice(0, count):
+		var why: Array = o.why.duplicate()
+		why.sort_custom(func(a: Array, b: Array) -> bool: return absf(a[1]) > absf(b[1]))
+		out.append({"act": Omg.loc.t("life.act." + o.act), "total": o.total, "why": why.slice(0, 3).map(func(w: Array) -> String: return "%s %+.2f" % [Omg.loc.t("life.why." + str(w[0])), w[1]])})
+	return out
+
+
+# ---------------------------------------------------------------- Wahrnehmen
+
+func _options(c: OmgCreature) -> Array:
+	var out: Array = []
+	var add := func(act: String, kind: String, pos: Vector3, ref: Variant = 0) -> void:
+		out.append({"act": act, "kind": kind, "pos": pos, "ref": ref, "dist": Vector2(pos.x - c.pos.x, pos.z - c.pos.z).length()})
+	add.call("rest", "self", c.pos)
+	add.call("sleep", "self", c.pos)
+	for i in 2:
+		var a := c.mind.rng.f() * TAU
+		var d := c.mind.rng.between(18.0, 70.0)
+		var p := _ground.on(c.pos.x + cos(a) * d, c.pos.z + sin(a) * d) as Vector3
+		if not _ground.is_wet(p.x, p.z) and _ground.inside(p.x, p.z) and _ground.normal(p.x, p.z).y > 0.8 and c.mind.place_feeling(p) > -0.4:
+			add.call("explore", "place", p)
+	var shore := _shore(c.pos)
+	if shore != Vector3.INF:
+		add.call("drink", "water", shore)
+	if _flora != null:
+		for need in [["food", "eat_bush", "bush"], ["wood", "bring_wood", "tree"]]:
+			if need[0] == "wood" and _town == null:
+				continue
+			var near: PackedInt32Array = _flora.around(c.pos, SIGHT * 0.6, need[0])
+			if near.size() > 0:
+				var id := near[c.mind.rng.below(near.size())]
+				add.call(need[1], need[2], (_flora.xform(id) as Transform3D).origin, id)
+	if _things != null:
+		for t in _things.list:
+			if is_instance_valid(t) and not t.held and t.kind in ["plant", "piece"] and t.global_position.distance_to(c.pos) < SIGHT * 0.6:
+				var food: bool = t.kind == "plant" and _flora.info[t.data.kind].has("food")
+				if food or t.mass < 900.0 * c.made:
+					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t)
+					break
+	if _town != null and _town.towns.size() > 0:
+		var mid: Vector3 = _town.towns[0].center
+		if mid.distance_to(c.pos) < SIGHT * 2.0:
+			add.call("dance", "square", mid + Vector3(4, 0, 12))
+			var store: Object = _build.list.get(_town.towns[0].store)
+			if store != null:
+				add.call("eat_store", "store", store.at.origin + store.at.basis.z * 6.0)
+		for f in _town.fields:
+			if f.at.distance_to(c.pos) < SIGHT * 2.0:
+				add.call("eat_field", "field", f.at)
+				add.call("help_field", "field", f.at)
+				break
+		var who: int = _town.people.pick(c.pos.x, c.pos.z, SIGHT * 0.5)
+		if who > 0:
+			var at: Vector3 = _town.person(who).pos
+			for act in ["greet", "scare", "eat_person"]:
+				add.call(act, "person", at, who)
+		var homes: Array[int] = _build.near(c.pos, 45.0)
+		if homes.size() > 0:
+			var h: int = homes[c.mind.rng.below(homes.size())]
+			add.call("smash", "house", _build.list[h].at.origin, h)
+	var hand := Omg.mod("hand")
+	if hand != null and hand.enabled and hand.spot.distance_to(c.pos) < SIGHT:
+		add.call("follow", "hand", hand.spot)
+	if c.mind.mood.fear > 0.35:
+		var away := (c.pos - _scare_from(c)).normalized()
+		add.call("flee", "danger", _ground.on(c.pos.x + away.x * 45.0, c.pos.z + away.z * 45.0))
+	return out
+
+
+func _scare_from(c: OmgCreature) -> Vector3:
+	var hand := Omg.mod("hand")
+	return hand.spot if hand != null and hand.enabled else c.pos + Vector3(1, 0, 0)
+
+
+## Nächste Stelle, an der eine Kreatur trinken kann.
+func _shore(p: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var low := 260.0
+	for r in _ground.info.river:
+		var d := Vector2(r[0] - p.x, r[1] - p.z)
+		if d.length() < low:
+			low = d.length()
+			var n := d.normalized()
+			best = _ground.on(r[0] - n.x * (r[3] + 1.0), r[1] - n.y * (r[3] + 1.0))
+	return best
+
+
+# ---------------------------------------------------------------- Handeln
+
+func sim_tick(dt: float) -> void:
+	for id in list:
+		_step(list[id], dt)
+
+
+func _step(c: OmgCreature, dt: float) -> void:
+	c.was = c.pos
+	c.yaw_was = c.yaw
+	c.age += dt / DAY
+	var size := c.size()
+	if size > c.made * 1.04:
+		_fit(c)
+	var asleep := c.phase == "do" and c.act == "sleep"
+	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6) if _sky != null else 0.0
+	c.mind.tick(dt, asleep, cold)
+	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
+	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
+	match c.phase:
+		"think":
+			c.speed = move_toward(c.speed, 0.0, dt * 6.0 * size)
+			c.pause -= dt
+			if c.pause <= 0.0:
+				_begin(c, c.mind.decide(_options(c)))
+		"go", "carry":
+			_walk(c, dt, size)
+		"do":
+			c.speed = move_toward(c.speed, 0.0, dt * 8.0 * size)
+			c.left -= dt
+			if asleep:
+				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / 45.0, 0.0)
+				if c.mind.need.fatigue > 0.03 and c.mind.mood.fear < 0.4:
+					c.left = 1.0
+			elif c.goal.kind == "person" and _town != null:
+				var p: Dictionary = _town.person(int(c.goal.ref))
+				if not p.is_empty():
+					c.goal.pos = p.pos
+			if c.left <= 0.0:
+				_effect(c, size)
+	c.pos.y = _ground.height(c.pos.x, c.pos.z)
+	c.shell.global_transform = Transform3D(Basis(Vector3.UP, c.yaw), c.pos)
+	if c.load_ != null and is_instance_valid(c.load_):
+		var mouth: Vector3 = c.node.carry if c.node != null else c.pos + Vector3.UP * 2.0 * size
+		c.load_.linear_velocity = (mouth - c.load_.global_position) * 12.0
+
+
+func _begin(c: OmgCreature, o: Dictionary) -> void:
+	if o.is_empty():
+		c.pause = 2.0
+		return
+	c.act = o.act
+	c.goal = o
+	c.phase = "go"
+	c.stuck = 0.0
+	c.best = 1e9
+	c.mind.began(o.act, o.kind)
+	chose.emit(c)
+
+
+func _reach(c: OmgCreature, size: float) -> float:
+	match c.goal.kind:
+		"self": return 1e9
+		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
+		"hand": return 5.0 * size
+		"person", "bush", "tree", "gift", "toy": return 2.3 * size
+	return 1.8 * size + 1.0
+
+
+func _walk(c: OmgCreature, dt: float, size: float) -> void:
+	if c.goal.kind == "person" and Omg.tick % 5 == 0:
+		var p: Dictionary = _town.person(int(c.goal.ref))
+		if p.is_empty():
+			return _end(c)
+		c.goal.pos = p.pos
+	elif c.goal.kind == "hand":
+		c.goal.pos = Omg.mod("hand").spot
+	var to: Vector3 = c.goal.pos - c.pos
+	to.y = 0
+	var d := to.length()
+	if d < _reach(c, size):
+		c.phase = "do"
+		c.left = float(OmgMind.acts[c.act].time)
+		if c.act == "bring_wood" and c.load_ != null:
+			_deliver(c)
+		return
+	var dir := to / d
+	var ahead := c.pos + dir * 3.0 * size
+	if _build != null:
+		for id in _build.near(c.pos, 2.5 * size):
+			var b: Object = _build.list[id]
+			if id == c.goal.ref and c.goal.kind == "house" or b.kind == "bridge" or b.top < 1.0:
+				continue
+			var off: Vector3 = c.pos - b.at.origin
+			off.y = 0
+			var room: float = b.radius * 0.8 + 1.1 * size
+			var near := clampf((room + 2.0 * size - off.length()) / (2.0 * size), 0.0, 1.0)
+			var side := off.normalized().cross(Vector3.UP)
+			dir += (off.normalized() * 0.9 + side * signf(side.dot(dir) + 0.01) * 1.1) * near * 1.6
+	if _ground.water(ahead.x, ahead.z) - _ground.height(ahead.x, ahead.z) > 1.3 * size:
+		dir = dir.rotated(Vector3.UP, 1.3)
+	dir = dir.normalized()
+	var want := atan2(-dir.x, -dir.z)
+	var turn := wrapf(want - c.yaw, -PI, PI)
+	c.yaw = wrapf(c.yaw + clampf(turn, -2.2 * dt, 2.2 * dt), -PI, PI)
+	var pace := 1.7 * size
+	if c.act == "flee":
+		pace = 8.0 * size
+	elif d > 26.0 * size:
+		pace = 3.6 * size
+	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4)
+	c.speed = move_toward(c.speed, pace, dt * 4.5 * size)
+	c.pos += Vector3(-sin(c.yaw), 0, -cos(c.yaw)) * c.speed * dt
+	if d < c.best - 0.5:
+		c.best = d
+		c.stuck = 0.0
+	else:
+		c.stuck += dt
+		if c.stuck > 9.0:
+			c.mind.feel("stress", 0.05)
+			_end(c)
+
+
+func _effect(c: OmgCreature, size: float) -> void:
+	var a: Dictionary = OmgMind.acts[c.act]
+	var ok := true
+	var at: Vector3 = c.goal.pos
+	match c.act:
+		"eat_bush":
+			var d: Dictionary = _flora.take(c.goal.ref)
+			ok = not d.is_empty()
+			if ok:
+				_flora.plant(d.kind, d.xform.origin, d.size, 0.1, 0.0)
+		"eat_gift":
+			ok = is_instance_valid(c.goal.ref) and not c.goal.ref.held
+			if ok:
+				_things.remove(c.goal.ref)
+		"eat_field", "eat_store":
+			_town.people.add_stock(0, 0, -12.0 * size)
+		"help_field":
+			_town.people.add_stock(0, 0, 10.0 * size)
+		"eat_person":
+			ok = _town.people.impact(at.x, at.z, 1.2, 9.0).size() > 0
+		"smash":
+			_build.strike(at + Vector3.UP * 1.5 + (c.pos - at).normalized() * 2.0, 9.0 * size * size, 1.6 + size * 0.5)
+		"play":
+			if is_instance_valid(c.goal.ref):
+				var t: OmgThing = c.goal.ref
+				t.sleeping = false
+				t.linear_velocity = (Vector3(-sin(c.yaw), 0.9, -cos(c.yaw)) * 9.0).rotated(Vector3.UP, c.mind.rng.between(-0.6, 0.6))
+		"bring_wood":
+			if c.load_ == null:
+				c.load_ = _flora.uproot(c.goal.ref)
+				var store: Object = _build.list.get(_town.towns[0].store) if _town.towns.size() > 0 else null
+				if c.load_ == null or store == null:
+					return _end(c)
+				c.load_.gravity_scale = 0.0
+				c.load_.held = true
+				c.goal = {"act": "bring_wood", "kind": "tree", "pos": store.at.origin + store.at.basis.z * 5.0, "ref": 0}
+				c.phase = "carry"
+				c.best = 1e9
+				c.stuck = 0.0
+				return
+	if ok:
+		c.mind.finished(c.act, c.goal.kind, c.pos)
+		if a.has("deed") and _town != null:
+			_town.deed(a.deed[0], at, 45.0, a.deed[1], a.deed[2], a.deed[3])
+		did.emit(c, c.act)
+		Omg.events.send("creature_act", {"id": c.id, "act": c.act, "pos": c.pos})
+	_end(c)
+
+
+func _deliver(c: OmgCreature) -> void:
+	var t := c.load_
+	c.load_ = null
+	if is_instance_valid(t):
+		_town.give(t)
+	c.left = 0.4
+
+
+func _end(c: OmgCreature) -> void:
+	if c.load_ != null and is_instance_valid(c.load_):
+		c.load_.held = false
+		c.load_.gravity_scale = 1.0
+	c.load_ = null
+	c.phase = "think"
+	c.act = ""
+	c.pause = c.mind.rng.between(0.6, 2.5)
+
+
+# ---------------------------------------------------------------- Zeigen
+
+func _show_at(c: OmgCreature, alpha: float) -> void:
+	var at := c.was.lerp(c.pos, alpha)
+	at.y = _ground.height(at.x, at.z)
+	var s := c.size()
+	var turn := lerp_angle(c.yaw_was, c.yaw, alpha)
+	var fwd := Vector3(-sin(turn), 0, -cos(turn))
+	var tilt := atan2(_ground.height(at.x + fwd.x * s, at.z + fwd.z * s) - _ground.height(at.x - fwd.x * s, at.z - fwd.z * s), 2.0 * s)
+	c.node.global_transform = Transform3D((Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tilt * 0.7)).scaled(Vector3.ONE * s), at)
+
+
+func _process(_delta: float) -> void:
+	if _root == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	for id in list:
+		var c: OmgCreature = list[id]
+		if c.node == null:
+			continue
+		_show_at(c, clampf(Omg._acc * Omg.SIM_HZ, 0.0, 1.0))
+		var n := c.node
+		n.size = c.size()
+		n.speed = c.speed
+		n.turning = wrapf(c.yaw - c.yaw_was, -PI, PI) * Omg.SIM_HZ
+		var h := c.mind.happiness()
+		n.joy = lerpf(n.joy, h, 0.05)
+		n.anger = c.mind.mood.anger
+		n.fear = c.mind.mood.fear
+		n.pose = str(OmgMind.acts[c.act].pose) if c.phase == "do" else ("cower" if c.mind.mood.fear > 0.75 else "stand")
+		var hand := Omg.mod("hand")
+		if c.phase == "do" and c.goal.kind != "self":
+			n.look_at_ = c.goal.pos
+		elif hand != null and hand.enabled and hand.root != null and hand.spot.distance_to(c.pos) < 30.0 * c.made:
+			n.look_at_ = hand.root.global_position
+		elif c.phase == "go" and c.goal.kind != "self":
+			n.look_at_ = c.goal.pos + Vector3.UP * 1.5 * c.made
+		else:
+			n.look_at_ = Vector3.INF
+		if cam != null:
+			n.detail(cam.global_position.distance_to(c.pos))
+
+
+func save_state() -> Dictionary:
+	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "rng": _rng.state}
+
+
+func load_state(s: Dictionary) -> void:
+	for id in list:
+		if list[id].node != null:
+			list[id].node.queue_free()
+		list[id].shell.queue_free()
+	list.clear()
+	for d in s.list:
+		var c := OmgCreature.unpack(d)
+		if c == null:
+			Omg.log.error("life", "Kreatur mit ungültigem Erbgut übersprungen")
+			continue
+		_enter(c)
+	book = s.book
+	_next = s.next
+	_rng.state = s.rng

@@ -1,0 +1,307 @@
+{
+	"rest": {
+		"needs": {
+			"fatigue": -0.12
+		},
+		"base": 0.12,
+		"time": 7,
+		"pose": "sit",
+		"kinds": [
+			"self"
+		]
+	},
+	"sleep": {
+		"needs": {
+			"fatigue": -1.0,
+			"comfort": -0.2
+		},
+		"base": -0.28,
+		"time": 45,
+		"pose": "lie",
+		"kinds": [
+			"self"
+		]
+	},
+	"explore": {
+		"needs": {
+			"bored": -0.35
+		},
+		"base": 0.1,
+		"time": 2.5,
+		"pose": "sniff",
+		"kinds": [
+			"place"
+		],
+		"trait": {
+			"curiosity": 0.35
+		}
+	},
+	"drink": {
+		"needs": {
+			"thirst": -0.9
+		},
+		"base": -0.05,
+		"time": 4,
+		"pose": "eat",
+		"kinds": [
+			"water"
+		]
+	},
+	"eat_bush": {
+		"needs": {
+			"hunger": -0.4
+		},
+		"base": 0,
+		"time": 4,
+		"pose": "eat",
+		"kinds": [
+			"bush"
+		]
+	},
+	"eat_field": {
+		"needs": {
+			"hunger": -0.6
+		},
+		"base": -0.04,
+		"time": 5,
+		"pose": "eat",
+		"kinds": [
+			"field"
+		],
+		"moral": -0.15,
+		"deed": [
+			"creature_bad",
+			-0.25,
+			0.4,
+			0.3
+		]
+	},
+	"eat_store": {
+		"needs": {
+			"hunger": -0.8
+		},
+		"base": -0.1,
+		"time": 5,
+		"pose": "eat",
+		"kinds": [
+			"store"
+		],
+		"moral": -0.25,
+		"deed": [
+			"creature_bad",
+			-0.4,
+			0.5,
+			0.3
+		]
+	},
+	"eat_person": {
+		"needs": {
+			"hunger": -0.7
+		},
+		"base": -0.45,
+		"time": 2.5,
+		"pose": "eat",
+		"kinds": [
+			"person"
+		],
+		"moral": -1.0,
+		"deed": [
+			"creature_bad",
+			-1.0,
+			1.0,
+			0.9
+		],
+		"trait": {
+			"aggression": 0.3
+		}
+	},
+	"greet": {
+		"needs": {
+			"lonely": -0.5,
+			"bored": -0.1
+		},
+		"base": 0.05,
+		"time": 4,
+		"pose": "nuzzle",
+		"kinds": [
+			"person"
+		],
+		"moral": 0.2,
+		"deed": [
+			"creature_good",
+			0.5,
+			0.4,
+			0.4
+		],
+		"trait": {
+			"affection": 0.2,
+			"social": 0.15
+		}
+	},
+	"dance": {
+		"needs": {
+			"bored": -0.6,
+			"lonely": -0.2
+		},
+		"base": -0.05,
+		"time": 7,
+		"pose": "dance",
+		"kinds": [
+			"square"
+		],
+		"moral": 0.15,
+		"deed": [
+			"creature_good",
+			0.6,
+			0.6,
+			0.6
+		],
+		"trait": {
+			"playful": 0.25
+		}
+	},
+	"scare": {
+		"needs": {
+			"bored": -0.3
+		},
+		"base": -0.2,
+		"time": 3,
+		"pose": "roar",
+		"kinds": [
+			"person"
+		],
+		"moral": -0.4,
+		"deed": [
+			"creature_bad",
+			-0.6,
+			0.6,
+			0.8
+		],
+		"trait": {
+			"aggression": 0.35
+		},
+		"mood": {
+			"anger": 0.5
+		}
+	},
+	"smash": {
+		"needs": {
+			"bored": -0.3
+		},
+		"base": -0.35,
+		"time": 2,
+		"pose": "swipe",
+		"kinds": [
+			"house"
+		],
+		"moral": -0.7,
+		"deed": [
+			"creature_bad",
+			-0.8,
+			0.9,
+			0.7
+		],
+		"trait": {
+			"aggression": 0.3
+		},
+		"mood": {
+			"anger": 0.9
+		}
+	},
+	"play": {
+		"needs": {
+			"bored": -0.7
+		},
+		"base": 0.02,
+		"time": 2,
+		"pose": "toss",
+		"kinds": [
+			"toy"
+		],
+		"trait": {
+			"playful": 0.3
+		}
+	},
+	"bring_wood": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.12,
+		"time": 2,
+		"pose": "toss",
+		"kinds": [
+			"tree"
+		],
+		"moral": 0.45,
+		"deed": [
+			"creature_good",
+			0.6,
+			0.7,
+			0.6
+		],
+		"trait": {
+			"affection": 0.12
+		}
+	},
+	"help_field": {
+		"needs": {
+			"bored": -0.15
+		},
+		"base": -0.12,
+		"time": 6,
+		"pose": "dig",
+		"kinds": [
+			"field"
+		],
+		"moral": 0.45,
+		"deed": [
+			"creature_good",
+			0.6,
+			0.6,
+			0.5
+		],
+		"trait": {
+			"affection": 0.12
+		}
+	},
+	"follow": {
+		"needs": {
+			"lonely": -0.35
+		},
+		"base": -0.02,
+		"time": 5,
+		"pose": "look",
+		"kinds": [
+			"hand"
+		],
+		"trait": {
+			"affection": 0.25
+		}
+	},
+	"flee": {
+		"needs": {
+			"comfort": -0.2
+		},
+		"base": -0.5,
+		"time": 2,
+		"pose": "cower",
+		"kinds": [
+			"danger"
+		],
+		"mood": {
+			"fear": 1.4
+		}
+	},
+	"eat_gift": {
+		"needs": {
+			"hunger": -0.6,
+			"lonely": -0.2
+		},
+		"base": 0.3,
+		"time": 3,
+		"pose": "eat",
+		"kinds": [
+			"gift"
+		]
+	}
+}
