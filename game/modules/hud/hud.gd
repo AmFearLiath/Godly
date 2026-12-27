@@ -206,6 +206,7 @@ func _build_stats() -> Control:
 	_clock = OmgStyle.label("", "Small")
 	_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock.mouse_filter = Control.MOUSE_FILTER_PASS
 	top.add_child(_clock)
 	var row := _row(18)
 	v.add_child(row)
@@ -563,7 +564,9 @@ func _process(delta: float) -> void:
 	var sky := Omg.mod("sky")
 	if sky != null:
 		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed >= 2.0 else "")
-		_clock.text = "%s   %s" % [OmgLoc.t("hud.time", {"day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
+		_clock.text = "%s   %s" % [OmgLoc.t("hud.time.year" if sky.calendar_visible() else "hud.time", {"season": OmgLoc.t("year." + sky.SEASONS[sky.quarter()]), "day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
+		var year := Omg.mod("year")
+		_clock.tooltip_text = year.outlook() if year != null else ""
 	_goals.refresh()
 	_show_target()
 

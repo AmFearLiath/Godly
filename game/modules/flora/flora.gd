@@ -397,8 +397,9 @@ func sim_tick(dt: float) -> void:
 			burn[id] = maxf(burn[id], 0.8)
 			_refresh(id)
 	if Omg.tick % 20 == 0:
+		var pace: float = sky.along(sky.GROWTH) if sky != null else 1.0
 		for id in _growing.keys():
-			size[id] = minf(size[id] + full[id] * (0.0045 + wet * 0.004), full[id])
+			size[id] = minf(size[id] + full[id] * (0.0045 + wet * 0.004) * pace, full[id])
 			_refresh(id)
 			if size[id] >= full[id]:
 				_growing.erase(id)

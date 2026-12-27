@@ -5,7 +5,21 @@ signal weather_changed(kind: String)
 
 ## Sekunden Spielzeit je Tag; muss zur Uhr der Bevölkerung passen.
 const DAY := 480.0
-const YEAR := 8.0                       ## Tage je Jahr
+const YEAR := 8.0                       ## Tage je Jahr, sofern die Welt nichts anderes sagt
+const SEASONS := ["spring", "summer", "autumn", "winter"]
+## Folgen im Jahreslauf, je acht Stützstellen ab Frühlingsmitte. Bei 1 (Sommer) sind alle neutral:
+## So verhält sich auch eine Welt ohne Jahreszeiten.
+const HARVEST := [0.3, 0.8, 1.0, 1.5, 2.3, 1.1, 0.1, 0.05]      ## Ertrag der Felder
+const COLD := [0.35, 0.0, 0.0, 0.0, 0.1, 0.55, 1.0, 0.8]         ## Kälte: Heizen und Frieren
+const FUEL := [0.3, 0.0, 0.0, 1.6, 2.2, 2.1, 1.4, 0.6]           ## Holz je Kopf, das noch bis zum Frühling reichen muss
+const GROWTH := [1.4, 1.3, 1.0, 0.9, 0.6, 0.3, 0.1, 0.4]         ## Wachstum der Pflanzen
+## Wohin das Wetter umschlagen kann, je Jahreszeit.
+const TURNS := [
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "cloudy", "clear"], "storm": ["rain", "cloudy"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "clear", "rain"], "rain": ["cloudy", "cloudy", "storm"], "storm": ["rain", "cloudy"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "cloudy"], "rain": ["cloudy", "rain", "storm"], "storm": ["rain", "cloudy"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "clear", "cloudy"], "storm": ["cloudy"]},
+]
 const KINDS := {
 	"clear": {"cloud": 0.30, "rain": 0.0, "storm": 0.0, "wind": 0.8},
 	"cloudy": {"cloud": 0.62, "rain": 0.0, "storm": 0.15, "wind": 1.1},
@@ -51,6 +65,8 @@ func setup() -> void:
 	Omg.config.define("graphics/quality", 2, {"min": 0, "max": 3, "group": "graphics", "label": "sky.option.quality"})
 	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and env != null and _root != null: quality(int(v)))
 	Omg.tools.add_command("season", "sky.command.season", func(a: Array) -> String:
+		if Omg.shared:
+			return "-"                       # sonst rechnete jeder ein anderes Jahr
 		_fixed = clampf(float(a[0]), 0.0, 4.0) if a.size() > 0 and a[0].is_valid_float() else -1.0
 		return "%.2f" % _year())
 	Omg.config.define("graphics/brightness", 1.0, {"min": 0.6, "max": 1.6, "group": "graphics", "label": "sky.option.brightness"})
@@ -60,6 +76,7 @@ func world_begin(params: Dictionary) -> void:
 	_rng = OmgRng.new(int(params.seed) + 77)
 	hour = float(params.get("hour", 8.5))
 	day = 1
+	season = _year()
 	set_weather(str(params.get("weather", "clear")), true)
 	if not Omg.is_headless():
 		_build()
@@ -94,10 +111,10 @@ func sim_tick(dt: float) -> void:
 		if hour >= 24.0:
 			hour -= 24.0
 			day += 1
+		season = _year()
 	_left -= dt
 	if _left <= 0.0:
-		var next: Array = {"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "clear", "rain"], "rain": ["cloudy", "cloudy", "storm"], "storm": ["rain", "cloudy"]}[weather]
-		set_weather(_rng.pick(next))
+		set_weather(_rng.pick(TURNS[quarter()][weather]))
 	var k: Dictionary = KINDS[weather]
 	var f := 1.0 - exp(-dt / 7.0)
 	cloud = lerpf(cloud, k.cloud, f)
@@ -107,13 +124,35 @@ func sim_tick(dt: float) -> void:
 
 
 func calendar_visible() -> bool:
-	return _fixed>=0. or Omg.rule("seasons",false)
+	return _fixed>=0. or Omg.rule("seasons",true)
 
 
 func _year() -> float:
 	if _fixed >= 0.0:
 		return fposmod(_fixed, 4.0)
-	return fposmod((day - 1 + hour / 24.0) / YEAR * 4.0 + 0.5, 4.0) if Omg.rule("seasons", false) else 1.0
+	return fposmod((day - 1 + hour / 24.0) / length() * 4.0, 4.0) if Omg.rule("seasons", true) else 1.0
+
+
+## Tage je Jahr.
+func length() -> float:
+	return maxf(float(Omg.world.get("year", YEAR)), 1.0)
+
+
+## Jahreszeit als Nummer in SEASONS.
+func quarter() -> int:
+	return int(season + 0.5) % 4
+
+
+## Tage bis zur nächsten Jahreszeit.
+func until_next() -> float:
+	return (1.0 - fposmod(season + 0.5, 1.0)) * length() / 4.0
+
+
+## Wert einer Folge (HARVEST, COLD ...) zum jetzigen Zeitpunkt.
+func along(points: Array) -> float:
+	var at := season * 2.0
+	var i := int(at)
+	return lerpf(points[i % 8], points[(i + 1) % 8], at - i)
 
 
 func _build() -> void:
@@ -241,7 +280,7 @@ func apply(delta: float) -> void:
 	_drift.update_air(cam,Vector4(spring*(1.-night),night*(1.-maxf(spring,maxf(autumn,winter))),autumn,winter*rain),up,calm)
 	sun.light_color = sun.light_color.lerp(Color(.88,.932,1.),winter*.53*light)
 	_flash = maxf(0.0, _flash - delta * 5.0)
-	if storm > 0.85 and randf() < delta * 0.12:
+	if storm > 0.85 and winter < 0.5 and randf() < delta * 0.12:
 		flash()
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
 	# Kaltes Streulicht im Schatten lässt Kupfer, Holz und Glut unterscheidbar.
@@ -322,3 +361,4 @@ func load_state(s: Dictionary) -> void:
 	rain = s.now[1]
 	storm = s.now[2]
 	wind = s.now[3]
+	season = _year()

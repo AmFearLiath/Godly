@@ -21,6 +21,7 @@ enum Job { NONE, FARMER, WOODCUTTER, MASON, BUILDER, PRIEST, CRAFTER, CHILD, SOL
 enum Site { S_NONE, S_HOME, S_FIELD, S_FOREST, S_QUARRY, S_STORE, S_TEMPLE, S_SQUARE, S_WORKSHOP, S_REPAIR, S_WELL, S_CAMP, S_TARGET, S_BODY, SITES };   // S_BODY: nur Hindernis
 enum Gift { G_FOOD, G_WOOD, G_STONE, G_CRAFT, G_BUILD, G_PRAY, G_CHEER, G_HEAL, G_CALM, G_LEARN, G_SOCIAL, GIFTS };   // Zuschläge durch Bauwerke
 enum Res { FOOD, WOOD, STONE, GOODS, RESOURCES };
+const float BURN = .8f;                    // Holz je Kopf und Tag bei strengem Frost
 enum Trait { COURAGE, KINDNESS, DILIGENCE, SOCIABLE, PIETY, CURIOSITY, TRAITS };
 // Ereignisse nach außen: {Art, a, b, Zusatz}
 enum Ev { E_BIRTH = 1, E_DEATH, E_WEDDING, E_FRIENDS, E_QUARREL, E_LEGEND, E_ADULT, E_STARVE, E_REPAIR, E_JOB, E_ASSAULT };
@@ -53,6 +54,7 @@ struct Population {
 	std::vector<Citizen> c; std::vector<Place> p; std::vector<Town> t; std::vector<i32> events; Rng rng; i32 next_id = 1, next_event = 1; i64 tick = 0;
 	float gift[64][GIFTS] = {};             // setzt und sichert das Skript (Modul works)
 	float births = 1, appetite = 1;         // Weltregeln: Kindersegen und Hunger
+	float harvest = 1, cold = 0, fuel = 0;  // Jahreszeit, vor jedem Schritt vom Skript gesetzt: Ertrag der Felder, Kälte 0..1, Holzvorrat je Kopf fürs Heizen
 	float hour = 8, day_len = 480; float fx = 0, fz = 0, fr = 220;
 	// Gelände
 	int hn = 0; float hs = 1, ho = 0; std::vector<float> h;
@@ -259,6 +261,7 @@ struct Population {
 	bool administrate(int s) {
 		Town &w = town(s); int n = 0, have[JOBS] = {0}, places[SITES] = {0}; float repair = 0; for (auto &q : c) if (q.alive && q.settlement == s && q.age >= 14) { n++; have[q.job]++; } if (!n) return false; for (auto &q : p) if (q.used && q.settlement == s) { places[q.type] += q.cap; if (q.type == S_REPAIR) repair += q.work; }
 		float need[JOBS] = {0}; need[FARMER] = .34f + (w.stock[FOOD] < n * 2 ? .25f : 0) - (w.stock[FOOD] > n * 12 ? .15f : 0); need[WOODCUTTER] = w.stock[WOOD] > 400 ? .05f : .16f; need[MASON] = w.stock[STONE] > 400 ? .04f : .12f; need[BUILDER] = repair > 0 ? .25f : .08f; need[PRIEST] = .05f; need[CRAFTER] = std::min(.24f, .07f + .0025f * places[S_WORKSHOP]); float sum = .16f;   // so viele bleiben für Haus und Hof
+		if (harvest < 1) need[FARMER] *= .4f + .6f * harvest; if (w.stock[WOOD] < n * fuel) need[WOODCUTTER] += .16f;   // auf ruhenden Feldern gibt es wenig zu tun, vor dem Winter wird Holz gemacht
 		for (int j = 1; j < CHILD; j++) { need[j] *= w.want[j]; if (job_site(j) != S_NONE && !places[job_site(j)]) need[j] = 0; sum += need[j]; }
 		int worst = 0, best = 0; float lo = 0, hi = 0; for (int j = 1; j < CHILD; j++) { float target = need[j] / sum * n; if (job_site(j) != S_NONE) target = std::min(target, (float)places[job_site(j)]); float d = target - have[j]; if (d > hi) { hi = d; best = j; } if (d < lo) { lo = d; worst = j; } }
 		if (!best || hi < .6f) return false; for (auto &q : c) if (q.alive && q.settlement == s && q.age >= 14 && (q.job == NONE || q.job == CHILD || (have[NONE] + have[CHILD] == 0 && lo < -1 && q.job == worst))) { q.job = (u8)best; q.carry = 0; emit(E_JOB, q.id, best); return true; }
@@ -328,7 +331,9 @@ struct Population {
 	void act(Citizen &q, float dt) {
 		float days = dt / day_len; q.age += days; q.hunger = cl(q.hunger + days * 1.5f * appetite); if (q.act != SLEEP) q.energy = cl(q.energy - days * 1.35f); q.social = cl(q.social - days * (1.1f + .4f * q.trait[SOCIABLE])); q.fear = cl(q.fear - days * .25f); q.belief = cl(q.belief - days * .03f, .02f); q.love *= 1 - days * .02f; for (Memory &m : q.mem) m.strength *= 1 - days * .06f;
 		const float *gw = gift[q.settlement & 63]; if (gw[G_HEAL] > 0 && q.hunger < 1 && q.health < 1) q.health = std::min(1.0f, q.health + days * gw[G_HEAL]); q.fear = cl(q.fear - days * gw[G_CALM]); if (q.age >= 5 && q.age < 16 && gw[G_LEARN] > 0) { q.trait[DILIGENCE] = std::min(1.0f, q.trait[DILIGENCE] + days * .05f * gw[G_LEARN]); q.trait[CURIOSITY] = std::min(1.0f, q.trait[CURIOSITY] + days * .04f * gw[G_LEARN]); }
-		float want = gw[G_CHEER] + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
+		// In der Kälte brennt der Ofen. Ist das Lager leer, frieren alle: Laune und Kraft sinken, sterben kann daran niemand.
+		bool frost = false; if (cold > 0) { float &wood = town(q.settlement).stock[WOOD]; frost = wood <= 0; wood = std::max(0.0f, wood - days * BURN * cold); }
+		float want = gw[G_CHEER] - (frost ? .35f * cold : 0) + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (frost) q.health = std::max(std::min(q.health, .35f), q.health - days * .5f * cold); else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
 		if (q.health <= 0) { die(q, q.hunger >= 1 ? C_HUNGER : C_WOUND); return; } if (q.age > q.span) { die(q, C_AGE); return; } if (q.job == CHILD && q.age >= 14) { q.job = NONE; emit(E_ADULT, q.id); }
 		if (q.react < 0) q.react = std::min(0.0f, q.react + dt); else if (q.react > 0) { if ((q.react -= dt) <= 0) q.react = -10; else if (gazing(q)) { turn(q, q.face, dt); return; } }
 		if (q.act == FLEE) { drift(q, 3.4f, dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
@@ -340,7 +345,7 @@ struct Population {
 			case EAT: q.inside = s.type == S_HOME; if (q.timer > 5) { if (w.stock[FOOD] >= .5f) { w.stock[FOOD] -= .5f; q.hunger = cl(q.hunger - .75f); } decide(q); } break;
 			case HAUL: if (q.timer > 1.5f) { w.stock[q.carry_kind] += q.carry; q.carry = 0; decide(q); } break;
 			case WORK: { float k = (1 + .35f * q.trait[DILIGENCE]) * (.6f + .6f * q.mood); if (q.job == PRIEST) { w.belief += dt * .01f * k; if (q.timer > 40) decide(q); break; } if (q.job == SOLDIER) { q.trait[COURAGE] = cl(q.trait[COURAGE] + days * .05f, -1, 1); if (q.timer > 30) decide(q); break; } if (q.job == CRAFTER) { if (q.timer > 25) { if (w.stock[WOOD] > 12 && w.stock[GOODS] < 400) { w.stock[WOOD] -= .35f; w.stock[GOODS] += .5f * k * (1 + g[G_CRAFT]); } decide(q); } break; }
-				if (q.timer > 22 / k) { q.carry_kind = q.job == FARMER ? FOOD : q.job == WOODCUTTER ? WOOD : STONE; q.carry = q.job == FARMER ? 3.2f * s.work * (1 + g[G_FOOD]) : 1.6f * (1 + g[q.job == WOODCUTTER ? G_WOOD : G_STONE]); decide(q); } break; }
+				if (q.timer > 22 / k) { q.carry_kind = q.job == FARMER ? FOOD : q.job == WOODCUTTER ? WOOD : STONE; q.carry = q.job == FARMER ? 3.2f * s.work * harvest * (1 + g[G_FOOD]) : 1.6f * (1 + g[q.job == WOODCUTTER ? G_WOOD : G_STONE]); decide(q); } break; }
 			case BUILD: if (s.work <= 0) { decide(q); break; } if (w.stock[WOOD] > .05f && w.stock[STONE] > .02f) { float k = dt * .10f * (1 + .35f * q.trait[DILIGENCE]) * (1 + g[G_BUILD]); w.stock[WOOD] -= k * .5f; w.stock[STONE] -= k * .25f; s.work -= k; if (s.work <= 0) emit(E_REPAIR, s.id, q.id); } if (q.timer > 35) decide(q); break;
 			case PRAY: w.belief += dt * .02f * (w.foreign ? .5f : q.belief) * (1 + .3f * q.trait[PIETY]) * (1 + g[G_PRAY]); q.mood = cl(q.mood + days * .8f); if (q.timer > 20) { if (!w.foreign) q.belief = cl(q.belief + .01f); decide(q); } break;
 			case CHORE: q.mood = cl(q.mood + days * .5f); if (q.timer > 14 + (q.spot >> 24) * .05f) decide(q); break;
@@ -447,6 +452,7 @@ const Method METHODS[] = {
 	{"set_clock", NIL, 2, {FLT, FLT}, FN { P.hour = ARG_F(0); P.day_len = std::max(10.0f, ARG_F(1)); }},
 	{"set_rules", NIL, 2, {FLT, FLT}, FN { P.births = std::clamp(ARG_F(0), 0.0f, 20.0f); P.appetite = std::clamp(ARG_F(1), 0.0f, 10.0f); }},
 	// Zuschläge einer Siedlung durch ihre Bauwerke, Reihenfolge wie enum Gift
+	{"set_season", NIL, 3, {FLT, FLT, FLT}, FN { P.harvest = std::clamp(ARG_F(0), 0.0f, 10.0f); P.cold = std::clamp(ARG_F(1), 0.0f, 1.0f); P.fuel = std::clamp(ARG_F(2), 0.0f, 20.0f); }},
 	{"set_gifts", NIL, 2, {INT, PFA}, FN { int s = ARG_I(0); if (s < 0 || s >= 64) return; const float *v = floats((void *)a[1]); i64 n = size(a[1], PFA); for (int i = 0; i < GIFTS; i++) P.gift[s][i] = i < n ? std::clamp(v[i], 0.0f, 10.0f) : 0; }},
 	{"site_use", INT, 1, {INT}, FN { int k = P.site(ARG_I(0)); RET_I(k < 0 ? 0 : P.p[k].count); }},
 	{"set_alpha", NIL, 1, {FLT}, FN { P.alpha = ARG_F(0); }},

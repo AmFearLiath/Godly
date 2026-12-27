@@ -539,7 +539,7 @@ func _step(c: OmgCreature, dt: float) -> void:
 	if size > c.made * 1.04:
 		_fit(c)
 	var asleep := c.phase == "do" and c.act == "sleep"
-	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6) if _sky != null else 0.0
+	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6 + _sky.along(_sky.COLD) * 0.5) if _sky != null else 0.0
 	c.mind.tick(dt, asleep, cold)
 	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
 	c.attend = maxf(c.attend - dt, 0.0)

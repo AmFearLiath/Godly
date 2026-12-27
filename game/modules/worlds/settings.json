@@ -16,6 +16,7 @@
 	"power": {"group": "start", "from": 0, "to": 300, "step": 10, "std": 100},
 	"creature": {"group": "start", "std": true},
 	"story": {"group": "start", "std": true},
+	"year": {"group": "start", "from": 4, "to": 24, "step": 1, "std": 8},
 
 	"rival": {"group": "rules", "std": true, "rule": true},
 	"rival_power": {"group": "rules", "from": 0.25, "to": 3.0, "std": 1.0, "rule": true},
@@ -25,6 +26,7 @@
 	"land_cost": {"group": "rules", "from": 0.0, "to": 3.0, "std": 1.0, "rule": true},
 	"fog": {"group": "rules", "std": true, "rule": true},
 	"finds": {"group": "rules", "std": true, "rule": true},
+	"seasons": {"group": "rules", "std": true, "rule": true},
 	"tales": {"group": "rules", "std": true, "rule": true},
 	"self_build": {"group": "rules", "std": true, "rule": true},
 	"migration": {"group": "rules", "std": true, "rule": true},

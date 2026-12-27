@@ -10,6 +10,7 @@
 	"hud.dial": "Outside: your alignment. Inside: belief to power miracles.",
 	"hud.paused": "Paused",
 	"hud.time": "Day {day}, {hour}",
+	"hud.time.year": "{season}, day {day}, {hour}",
 	"hud.note.wedding": "{a} and {b} got married.",
 	"hud.note.birth": "{name} was born.",
 	"hud.note.built": "Finished: {kind}",

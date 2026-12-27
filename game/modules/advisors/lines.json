@@ -248,5 +248,51 @@
 			"good",
 			"shock"
 		]
+	],
+	"autumn.1": [
+		[
+			"good",
+			"point"
+		],
+		[
+			"bad",
+			"shrug"
+		]
+	],
+	"winter.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"cross"
+		]
+	],
+	"bare.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"torch"
+		]
+	],
+	"spring.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"facepalm"
+		]
+	],
+	"summer.1": [
+		[
+			"good",
+			"cheer"
+		]
 	]
 }
