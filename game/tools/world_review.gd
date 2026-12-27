@@ -303,6 +303,9 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 	cam.set_process(false)
 	sky.hour = 9.
 	if Omg.args.has("trip"):
+		if Omg.args.has("crew"):
+			await _crew(town,cam,crowd)
+			return
 		if Omg.args.has("farm"):
 			await _farm(cam,sky,crowd)
 			return
@@ -415,6 +418,59 @@ func _trip(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
 		for k in 3:
 			trip.cargo[0] = k
 			await _follow(cart,cam,[Vector3(-4.95,2.08,4.52),Vector3(-4.84,2.74,-2.16),Vector3(4.79,3.38,1.05)][k],Vector3(0,.94,1.02),"cart"+str(k))
+
+
+## Am Brunnen lassen sich Beute und Kleidung ohne Bäume vor der Kamera
+## vergleichen. Das Schiff nutzt das Fahrtmodell und die normale Wasserfläche.
+func _crew(town: Vector3, cam: OmgModule, crowd: OmgModule) -> void:
+	var ground := Omg.mod("terrain")
+	var spot: Vector3 = ground.on(town.x,town.z+4.)
+	crowd.crowd.hide()
+	var group := Node3D.new()
+	add_child(group)
+	for i in 3:
+		var actor := OmgCrowd.single(1 if i==1 else 0,Color(1,.08+.18*i,.13+.21*i,8))
+		OmgCrowd.outfit_outlaw(actor)
+		group.add_child(actor)
+		actor.position = ground.on(spot.x+(i-1)*1.41,spot.z)
+		actor.rotation.y = .32-.49*i
+	cam.node.global_position = spot+Vector3(.34,1.66,4.23)
+	cam.node.look_at(spot+Vector3.UP*1.04)
+	await _photo("outlaws")
+	for i in 3:
+		var actor: MultiMeshInstance3D = group.get_child(i)
+		actor.multimesh.set_instance_custom_data(0,Color(2,.16+.19*i,.13+.21*i+int(i!=1),8))
+	await _photo("loot")
+	group.queue_free()
+	var miracles := Omg.mod("miracles")
+	spot = ground.on(spot.x,spot.z+2.6)
+	cam.node.global_position = spot+Vector3(0,18,8)
+	cam.node.look_at(spot)
+	for sign_ in ["sun","paw"]:
+		var dye := "#ff9ad0" if sign_=="sun" else "#8fd0ff"
+		var made: bool = miracles.make(1,{"name":"Probe","sign":sign_,"tint":dye,"radius":7.,"effects":[{"do":"cheer","power":.2}]})
+		assert(made)
+		miracles.cast("own1",spot,true)
+		await _photo("custom_"+sign_,.55)
+		await get_tree().create_timer(1.3).timeout
+	var trips := Omg.mod("journeys")
+	for dist in range(60,1300,10):
+		var sea := Vector3(town.x,0,town.z+dist)
+		if not ground.inside(sea.x,sea.z) or ground.height(sea.x,sea.z)>-6.:
+			continue
+		Omg.mod("discovery").reveal(sea,150.)
+		trips.voyage = {"town":0,"out":sea-Vector3.BACK*130.,"in_":sea+Vector3.BACK*130.,"at":76.,"back":false,"wait":0}
+		await get_tree().create_timer(.7).timeout
+		await _follow(trips._ship,cam,Vector3(8,4.5,9),Vector3.UP*1.18,"sail")
+		await _follow(trips._ship,cam,Vector3(-2.87,2.1,5.8),Vector3(0,.95,1.99),"deck")
+		await _follow(trips._ship,cam,Vector3(9,7,-10),Vector3.UP,"foam")
+		trips.voyage.back = true
+		trips.voyage.wait = 120
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert(not trips._ship._family.visible and not trips._ship._foam.visible)
+		return
+	push_error("Kein tiefes Wasser für die Bootsprobe gefunden.")
 
 
 func _farm(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
