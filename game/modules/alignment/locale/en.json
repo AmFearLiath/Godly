@@ -8,5 +8,6 @@
 	"alignment.axis.tradition": "Progressive|Traditional",
 	"alignment.divine": "Divine",
 	"alignment.mortal": "Mortal",
-	"alignment.infernal": "Infernal"
+	"alignment.infernal": "Infernal",
+	"alignment.command": "alignment <-1..1>: sets the alignment, -1 infernal, 1 divine"
 }

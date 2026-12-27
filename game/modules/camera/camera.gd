@@ -63,11 +63,11 @@ func jump(at: Vector3, d: float, turn: float = yaw, tilt := -1.0) -> void:
 
 
 ## Sanfter Flug; bei reduzierter Bewegung wird gesprungen.
-func fly(at: Vector3, d: float, seconds := 1.6, turn: float = yaw) -> void:
+func fly(at: Vector3, d: float, seconds := 1.6, turn: float = yaw, tilt := -1.0) -> void:
 	if Omg.config.get_value("access/reduced_motion", false):
-		jump(at, d, turn)
+		jump(at, d, turn, tilt)
 		return
-	_flight = {"t": 0.0, "len": seconds, "from": [_focus, _dist, _yaw, _pitch], "to": [at, d, _yaw + angle_difference(_yaw, turn), natural(d)]}
+	_flight = {"t": 0.0, "len": seconds, "from": [_focus, _dist, _yaw, _pitch], "to": [at, d, _yaw + angle_difference(_yaw, turn), tilt if tilt >= 0.0 else natural(d)]}
 
 
 func natural(d: float) -> float:

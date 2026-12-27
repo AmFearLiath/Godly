@@ -32,7 +32,7 @@ func _ready() -> void:
 		s[0].call()
 		cam.position = s[1]
 		cam.look_at(s[2])
-		for i in 14:
+		for i in int(a.get("frames", "14")):
 			await get_tree().process_frame
 		pics.append(get_viewport().get_texture().get_image())
 	var w := pics[0].get_width()

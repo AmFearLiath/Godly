@@ -53,6 +53,12 @@ func setup(genome: OmgGenome) -> void:
 	for l in LEGS:
 		_rest[l] = [body.rest(l + "1"), body.rest(l + "2"), body.rest(l + "3")]
 		_feet.append([Vector3.ZERO, Vector3.ZERO, false])
+	dress(genome)
+	detail(30.0)
+
+
+## Überträgt das Erbgut auf Körperform und Fell; auch nachträglich aufrufbar.
+func dress(genome: OmgGenome) -> void:
 	var g := func(n: String) -> float: return genome.get_(n)
 	body.skeleton.set_bone_pose_scale(body.bone.head, Vector3.ONE * (1.1 + g.call("broad") * 0.08))
 	for e in ["ear_l", "ear_r"]:
@@ -69,7 +75,6 @@ func setup(genome: OmgGenome) -> void:
 	v.set_instance_shader_parameter("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
 	v.set_instance_shader_parameter("gene", Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss")))
 	v.set_instance_shader_parameter("iris", Color.from_hsv(g.call("iris_h"), 0.85, 0.8))
-	detail(30.0)
 
 
 ## Zahl der Fellschalen nach Abstand in Körperlängen.

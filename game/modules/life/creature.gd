@@ -21,6 +21,7 @@ var goal: Dictionary = {}
 var phase := "think"                    ## think, go, do, carry
 var left := 0.0
 var stuck := 0.0
+var attend := 0.0                       ## so lange hält es still und genießt die Hand
 var best := 1e9
 var pause := 1.0
 var load_: OmgThing

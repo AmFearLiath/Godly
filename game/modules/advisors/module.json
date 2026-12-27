@@ -1,0 +1,1 @@
+{"id": "advisors", "version": "0.1.0", "script": "advisors.gd", "provides": ["advisors", "guide"], "requires": {"camera": "^0.1"}, "optional": {"hand": "^0.1", "settlement": "^0.1", "life": "^0.1", "miracles": "^0.1", "structures": "^0.1", "flora": "^0.1", "fx": "^0.1"}, "side": "client"}

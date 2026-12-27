@@ -1,0 +1,252 @@
+{
+	"welcome": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"cross"
+		]
+	],
+	"move": [
+		[
+			"good",
+			"point"
+		],
+		[
+			"bad",
+			"shrug"
+		]
+	],
+	"tree": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"torch"
+		]
+	],
+	"stroke": [
+		[
+			"good",
+			"talk"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"miracle": [
+		[
+			"good",
+			"talk"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"free": [
+		[
+			"good",
+			"think"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"gift.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"gift.2": [
+		[
+			"bad",
+			"facepalm"
+		]
+	],
+	"throw.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"shrug"
+		]
+	],
+	"throw.2": [
+		[
+			"bad",
+			"think"
+		]
+	],
+	"ruin.1": [
+		[
+			"good",
+			"scold"
+		],
+		[
+			"bad",
+			"shrug"
+		]
+	],
+	"ruin.2": [
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"heal.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"heal.2": [
+		[
+			"bad",
+			"think"
+		]
+	],
+	"fireball.1": [
+		[
+			"bad",
+			"cheer"
+		],
+		[
+			"good",
+			"scold"
+		]
+	],
+	"forest.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"torch"
+		]
+	],
+	"lightning.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"rain.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"rain.2": [
+		[
+			"bad",
+			"shrug"
+		]
+	],
+	"food.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"creature_good.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"creature_bad.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"think"
+		]
+	],
+	"birth.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"facepalm"
+		]
+	],
+	"legend.1": [
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"legend.2": [
+		[
+			"good",
+			"talk"
+		]
+	],
+	"divine.1": [
+		[
+			"good",
+			"polish"
+		],
+		[
+			"bad",
+			"facepalm"
+		]
+	],
+	"infernal.1": [
+		[
+			"bad",
+			"cheer"
+		],
+		[
+			"good",
+			"facepalm"
+		]
+	],
+	"idle.1": [
+		[
+			"bad",
+			"cross"
+		]
+	],
+	"idle.2": [
+		[
+			"good",
+			"think"
+		]
+	],
+	"hungry.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"scold"
+		]
+	],
+	"fire.1": [
+		[
+			"good",
+			"shock"
+		]
+	]
+}

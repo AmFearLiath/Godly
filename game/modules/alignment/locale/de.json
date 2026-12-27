@@ -8,5 +8,6 @@
 	"alignment.axis.tradition": "Fortschrittlich|Traditionell",
 	"alignment.divine": "Himmlisch",
 	"alignment.mortal": "Irdisch",
-	"alignment.infernal": "Höllisch"
+	"alignment.infernal": "Höllisch",
+	"alignment.command": "alignment <-1..1>: setzt die Gesinnung, -1 höllisch, 1 himmlisch"
 }

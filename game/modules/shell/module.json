@@ -1,0 +1,1 @@
+{"id": "shell", "version": "0.1.0", "script": "shell.gd", "provides": ["shell"], "requires": {"camera": "^0.1", "hud": "^0.1", "advisors": "^0.1"}, "optional": {"fx": "^0.1", "sky": "^0.1", "hand": "^0.1", "life": "^0.1", "settlement": "^0.1", "flora": "^0.1"}, "side": "client"}

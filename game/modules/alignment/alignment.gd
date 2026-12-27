@@ -13,10 +13,10 @@ func setup() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://modules/alignment/deeds.json"))
 	_clear()
 	Omg.events.define("alignment", {"deed": TYPE_STRING, "divine": TYPE_FLOAT, "infernal": TYPE_FLOAT})
-	Omg.tools.add_command("gesinnung", "gesinnung <divine 0..1> <infernal 0..1>", func(a: PackedStringArray) -> String:
-		if a.size() < 2:
+	Omg.tools.add_command("alignment", "alignment.command", func(a: Array) -> String:
+		if a.is_empty():
 			return str(axes)
-		set_look(float(a[0]) - float(a[1]))
+		set_look(float(a[0]))
 		return "ok")
 
 

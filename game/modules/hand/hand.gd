@@ -37,6 +37,7 @@ var _tilt := Vector2.ZERO
 var _size := 1.0
 var _stroke := 0.0
 var _down := false
+var _touch := 0                         ## Kreatur, die gerade gestreichelt wird
 var _slapped := 0.0
 var _fade := 1.0
 var _light: OmniLight3D
@@ -107,12 +108,16 @@ func _press() -> void:
 	if held != null:
 		return
 	if not grab(target):
-		if target.get("type", "") != "creature":
+		if target.get("type", "") == "creature":
+			_touch = target.id
+			Omg.events.send("stroke", {"id": _touch, "amount": 0.0})
+		else:
 			_drag = spot
 
 
 func _release() -> void:
 	_down = false
+	_touch = 0
 	_drag = Vector3.INF
 	if capture.is_valid():
 		capture.call("release", spot)
@@ -266,6 +271,10 @@ func _process(delta: float) -> void:
 	if not show:
 		return
 	var fresh := look_under(_mouse)
+	if _touch > 0 and Omg.mod("life").list.has(_touch):
+		var c: OmgCreature = Omg.mod("life").list[_touch]
+		if fresh.type != "creature":
+			fresh = {"type": "creature", "id": _touch, "at": c.pos + Vector3.UP * 1.9 * c.size()}
 	if fresh.type != target.get("type") or fresh.id != target.get("id") or fresh.get("ref") != target.get("ref"):
 		target = fresh
 		hovered.emit(target)
@@ -289,10 +298,10 @@ func _process(delta: float) -> void:
 		elif fast < 1600.0 and _slapped <= 0.0:
 			Omg.events.send("stroke", {"id": target.id, "amount": _stroke})
 		_stroke = 0.0
-	_size = lerpf(_size, clampf(_cam.dist * 0.058, 0.55, 70.0), 1.0 - exp(-delta * 10.0))
+	_size = lerpf(_size, clampf(_cam.dist * 0.078, 0.75, 95.0), 1.0 - exp(-delta * 10.0))
 	var hang := _load()
 	var back := Basis(Vector3.UP, _cam._yaw)
-	var want: Vector3 = spot + Vector3.UP * (lift + hang + _size * 0.95) + back * Vector3(0.10, 0, 0.95) * _size
+	var want: Vector3 = spot + Vector3.UP * (lift + hang + _size * 0.95) + back * Vector3(0.52, 0, 0.90) * _size
 	var old := _pos
 	_pos = _pos.lerp(want, 1.0 - exp(-delta * (22.0 if held == null else clampf(26.0 - held.mass * 0.0016, 9.0, 24.0)))) if _pos.distance_to(want) < _cam.dist * 3.0 else want
 	velocity = velocity.lerp((_pos - old) / maxf(delta, 0.001), 1.0 - exp(-delta * 18.0))
@@ -304,7 +313,7 @@ func _process(delta: float) -> void:
 	_tilt = _tilt.lerp(Vector2(clampf(side.x, -0.9, 0.9), clampf(side.z, -0.9, 0.9)), 1.0 - exp(-delta * 9.0))
 	var t := Time.get_ticks_msec() * 0.001
 	var idle := Vector3(sin(t * 0.9) * 0.03, sin(t * 1.3) * 0.035, 0)
-	root.global_transform = Transform3D((back * Basis(Vector3.RIGHT, -0.34 + _tilt.y * 0.55 + idle.y) * Basis(Vector3.BACK, -_tilt.x * 0.7 + idle.x)).scaled(Vector3.ONE * _size), _pos + Vector3.UP * sin(t * 1.1) * _size * 0.03)
+	root.global_transform = Transform3D((back * Basis(Vector3.UP, 0.50) * Basis(Vector3.RIGHT, -0.34 + _tilt.y * 0.55 + idle.y) * Basis(Vector3.BACK, -_tilt.x * 0.7 + idle.x)).scaled(Vector3.ONE * _size), _pos + Vector3.UP * sin(t * 1.1) * _size * 0.03)
 	gesture = _choose()
 	pose.toward(gesture, 1.0 - exp(-delta * 13.0))
 	power = lerpf(power, 1.0 if capture.is_valid() else (0.45 if held != null else 0.18), 1.0 - exp(-delta * 4.0))
@@ -313,7 +322,7 @@ func _process(delta: float) -> void:
 	_light.light_color = Omg.look.color("glow")
 	_light.omni_range = _size * 5.0
 	_light.light_energy = (0.25 + power * 1.6) * (0.35 + _sky_night() * 1.2)
-	Omg.shader_global("omg_hand", Vector4(spot.x, _pos.y - _size, spot.z, clampf(_size * 1.5, 0.8, 9.0)) if lift < 2.0 else Vector4(0, -999, 0, 0.1))
+	Omg.shader_global("omg_hand", Vector4(spot.x, _pos.y - _size, spot.z, clampf(_size, 0.8, 9.0)) if lift < 2.0 else Vector4(0, -999, 0, 0.1))
 
 
 func _sky_night() -> float:

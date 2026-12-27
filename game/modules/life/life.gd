@@ -31,7 +31,10 @@ func setup() -> void:
 
 
 func start() -> void:
-	Omg.events.on("stroke", func(e: Dictionary) -> void: praise(e.id, clampf(e.amount / 900.0, 0.0, 0.5)))
+	Omg.events.on("stroke", func(e: Dictionary) -> void:
+		if list.has(e.id):
+			list[e.id].attend = 1.2
+		praise(e.id, clampf(e.amount / 900.0, 0.0, 0.5)))
 	Omg.events.on("slap", func(e: Dictionary) -> void: praise(e.id, -clampf(e.power, 0.2, 1.0)))
 	# Taten des Gottes, die Kreaturen in der Nähe abschauen
 	if Omg.mod("settlement") != null:
@@ -262,6 +265,7 @@ func _step(c: OmgCreature, dt: float) -> void:
 	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6) if _sky != null else 0.0
 	c.mind.tick(dt, asleep, cold)
 	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
+	c.attend = maxf(c.attend - dt, 0.0)
 	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
 	match c.phase:
 		"think":
@@ -270,7 +274,10 @@ func _step(c: OmgCreature, dt: float) -> void:
 			if c.pause <= 0.0:
 				_begin(c, c.mind.decide(_options(c)))
 		"go", "carry":
-			_walk(c, dt, size)
+			if c.attend > 0.0:
+				c.speed = move_toward(c.speed, 0.0, dt * 9.0 * size)
+			else:
+				_walk(c, dt, size)
 		"do":
 			c.speed = move_toward(c.speed, 0.0, dt * 8.0 * size)
 			c.left -= dt

@@ -1,7 +1,7 @@
 shader_type spatial;
 // Haut der göttlichen Hand: lebendig, leicht durchscheinend, mit Leuchtzeichen,
 // die der Gesinnung folgen. COLOR: R Verdeckung, G Nagel, B Rötung, A Zeichenfläche.
-render_mode diffuse_burley, specular_schlick_ggx;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 global uniform float omg_divine;
 global uniform float omg_infernal;
 global uniform vec4 omg_glow : source_color;
@@ -27,6 +27,9 @@ float sigil_evil(vec2 p) {
 	d = min(d, min(seg(p, vec2(0.02, 0.40), vec2(-0.07, 0.62)), min(seg(p, vec2(-0.07, 0.62), vec2(0.07, 0.78)), seg(p, vec2(0.07, 0.78), vec2(-0.03, 1.10))))); return d;
 }
 void fragment() {
+	// Der Unterarm löst sich in Licht auf; Punktmuster statt Transparenz, damit die Hand ihre Tiefe behält.
+	float melt = smoothstep(0.75, 1.62, rp.z + (texture(noise_tex, rp.xy * 0.9 + rp.z * 0.7 - TIME * 0.05).r - 0.5) * 0.9); float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (grain > fade || grain < melt * 1.02 - 0.01) discard;
 	vec3 b = pow(abs(rn), vec3(4.0)); b /= b.x + b.y + b.z; float k = 2.3;
 	vec4 t = texture(skin_n, rp.zy * k) * b.x + texture(skin_n, rp.xz * k) * b.y + texture(skin_n, rp.xy * k) * b.z;
 	vec4 n0 = texture(noise_tex, rp.xz * 0.37) * b.y + texture(noise_tex, rp.xy * 0.37) * b.z + texture(noise_tex, rp.zy * 0.37) * b.x;
@@ -41,5 +44,5 @@ void fragment() {
 	ROUGHNESS = mix(mix(0.50, 0.62, t.b), 0.24, nail); SPECULAR = 0.42; SSS_STRENGTH = mix(0.30, 0.08, omg_infernal);
 	vec2 dn = (t.rg * 2.0 - 1.0) * 0.30 * (1.0 - nail); NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(dn.x, 0.0, dn.y, 0.0)).xyz * 0.55);
 	float dg = mix(sigil_good(rp.xz), sigil_evil(rp.xz), smoothstep(0.35, 0.65, omg_infernal)); float pulse = 0.75 + 0.25 * sin(TIME * 1.7 + rp.z * 4.0); float line = smoothstep(0.013, 0.004, dg) + 0.22 * smoothstep(0.07, 0.0, dg);
-	EMISSION = omg_glow.rgb * line * COLOR.a * power * pulse * 3.2; ALPHA = fade; ALPHA_HASH_SCALE = 1.0;
+	EMISSION = omg_glow.rgb * line * COLOR.a * power * pulse * 3.2; EMISSION += omg_glow.rgb * melt * melt * 1.5; if (!FRONT_FACING) { ALBEDO = vec3(0.0); EMISSION = omg_glow.rgb * 0.8; NORMAL = -NORMAL; }
 }

@@ -17,9 +17,9 @@ var _fall: Dictionary = {}
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/miracles.json"))
 	Omg.events.define("miracle", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3})
-	Omg.tools.add_command("wunder", "wunder <%s> – wirkt am Ort der Hand" % "|".join(PackedStringArray(info.keys())), func(a: PackedStringArray) -> String:
+	Omg.tools.add_command("miracle", "miracles.command", func(a: Array) -> String:
 		if a.is_empty() or not info.has(a[0]):
-			return "?"
+			return " ".join(PackedStringArray(info.keys()))
 		var hand := Omg.mod("hand")
 		cast(a[0], hand.spot if hand != null else Omg.mod("terrain").place("village"), true)
 		return "ok")

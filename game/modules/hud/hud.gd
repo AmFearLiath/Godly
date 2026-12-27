@@ -1,0 +1,368 @@
+extends OmgModule
+## Spieloberfläche: wenige, klare Anzeigen am Rand; die Welt bleibt frei.
+
+var layer: CanvasLayer
+var root: Control
+var shown := false:
+	set(v):
+		shown = v
+		if root != null:
+			root.visible = v
+var _stats: Dictionary = {}
+var _dial: OmgDial
+var _miracles: Dictionary = {}
+var _card: PanelContainer
+var _card_box: VBoxContainer
+var _bubble: PanelContainer
+var _bubble_text: Label
+var _bubble_name: Label
+var _speaker := ""
+var _notes: VBoxContainer
+var _clock: Label
+var _tip: PanelContainer
+var _tip_text: Label
+var _due := 0.0
+var _target: Dictionary = {}
+
+
+func start() -> void:
+	Omg.events.on("notice", func(e: Dictionary) -> void: note(OmgLoc.t(e.key, e.args), e.tone))
+	var town := Omg.mod("settlement")
+	if town != null:
+		Omg.events.on("wedding", func(e: Dictionary) -> void:
+			note(OmgLoc.t("hud.note.wedding", {"a": town.full_name(e.a), "b": town.full_name(e.b)}), "good"))
+		Omg.events.on("person_born", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.birth", {"name": town.full_name(e.id)}), "good"))
+		Omg.events.on("building_done", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.built", {"kind": OmgLoc.t("structures.kind." + e.kind)}), "good"))
+		Omg.events.on("gift", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.gift." + e.what, {"n": int(e.amount)}), "good"))
+
+
+func world_begin(_p: Dictionary) -> void:
+	layer = CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	root = Control.new()
+	root.theme = OmgStyle.get_theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.visible = shown
+	layer.add_child(root)
+	_build_stats()
+	_build_miracles()
+	_build_card()
+	_build_bubble()
+	_notes = VBoxContainer.new()
+	_notes.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	_notes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_notes.offset_top = 138
+	_notes.offset_right = -18
+	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_notes)
+	var a := Omg.mod("advisors")
+	if a != null and not a.said.is_connected(_say):
+		a.said.connect(_say)
+		a.hushed.connect(func() -> void: _speaker = "")
+
+
+func world_end() -> void:
+	_speaker = ""
+	_miracles.clear()
+	_stats.clear()
+	layer.queue_free()
+	layer = null
+	root = null
+
+
+func _row(gap := 8) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", gap)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return h
+
+
+func _build_stats() -> void:
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Card"
+	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 18)
+	root.add_child(p)
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var top := _row(14)
+	v.add_child(top)
+	var name_ := OmgStyle.label("", "Strong")
+	_stats.name = name_
+	top.add_child(name_)
+	_clock = OmgStyle.label("", "Small")
+	_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(_clock)
+	var row := _row(18)
+	v.add_child(row)
+	for s in ["people", "food", "wood", "stone", "mood"]:
+		var h := _row(6)
+		h.mouse_filter = Control.MOUSE_FILTER_PASS
+		OmgLoc.bind(h, "tooltip_text", "hud.stat." + s)
+		h.add_child(OmgGlyph.make(s, 22, Omg.look.color("accent")))
+		var l := OmgStyle.label("", "Strong")
+		l.custom_minimum_size.x = 38
+		h.add_child(l)
+		_stats[s] = l
+		row.add_child(h)
+	_dial = OmgDial.new()
+	_dial.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	OmgLoc.bind(_dial, "tooltip_text", "hud.dial")
+	root.add_child(_dial)
+
+
+func _build_miracles() -> void:
+	var m := Omg.mod("miracles")
+	if m == null:
+		return
+	var row := _row(10)
+	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(row)
+	var i := 0
+	for k in m.info:
+		i += 1
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(74, 74)
+		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		b.pressed.connect(func() -> void: m.arm(k))
+		b.mouse_entered.connect(func() -> void: _hint(k))
+		b.mouse_exited.connect(func() -> void: _tip.visible = false)
+		var g := OmgGlyph.make(k, 38, Color(str(m.info[k].tint)).darkened(0.18))
+		g.position = Vector2(18, 13)
+		g.size = Vector2(38, 38)
+		b.add_child(g)
+		var key := OmgStyle.label("", "Small")
+		key.text = str(i)
+		key.position = Vector2(8, 3)
+		b.add_child(key)
+		var cost := OmgStyle.label("", "Small")
+		cost.text = str(int(m.info[k].cost))
+		cost.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		cost.offset_top = -21
+		cost.offset_bottom = -2
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(cost)
+		row.add_child(b)
+		_miracles[k] = b
+	_tip = PanelContainer.new()
+	_tip.theme_type_variation = "Card"
+	_tip.visible = false
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_text = OmgStyle.label("")
+	_tip_text.custom_minimum_size.x = 330
+	_tip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip.add_child(_tip_text)
+	root.add_child(_tip)
+
+
+func _hint(k: String) -> void:
+	_tip_text.text = "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)]
+	_tip.visible = true
+	_tip.reset_size()
+	var b: Button = _miracles[k]
+	_tip.position = b.global_position + Vector2(b.size.x / 2 - _tip.size.x / 2, -_tip.size.y - 10)
+
+
+func _build_card() -> void:
+	_card = PanelContainer.new()
+	_card.theme_type_variation = "Card"
+	_card.position = Vector2(18, 118)
+	_card.custom_minimum_size.x = 300
+	_card.visible = false
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_box = VBoxContainer.new()
+	_card_box.add_theme_constant_override("separation", 5)
+	_card.add_child(_card_box)
+	root.add_child(_card)
+
+
+func _build_bubble() -> void:
+	_bubble = PanelContainer.new()
+	_bubble.theme_type_variation = "Bubble"
+	_bubble.visible = false
+	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	_bubble.add_child(v)
+	_bubble_name = OmgStyle.label("", "Small")
+	v.add_child(_bubble_name)
+	_bubble_text = OmgStyle.label("")
+	_bubble_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble_text.add_theme_font_size_override("font_size", 19)
+	v.add_child(_bubble_text)
+	root.add_child(_bubble)
+
+
+func _say(who: String, text: String, _seconds: float) -> void:
+	_speaker = who
+	_bubble_name.text = OmgLoc.t("advisors." + who)
+	_bubble_text.text = text
+	_bubble_text.custom_minimum_size.x = clampf(text.length() * 9.0, 150.0, 400.0)
+	_bubble.reset_size()
+
+
+## Kurze Meldung am rechten Rand.
+func note(text: String, tone := "") -> void:
+	if _notes == null:
+		return
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Card"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var l := OmgStyle.label("")
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = minf(text.length() * 9.0 + 10.0, 330.0)
+	if tone != "":
+		l.add_theme_color_override("font_color", Omg.look.color(tone))
+	p.add_child(l)
+	_notes.add_child(p)
+	while _notes.get_child_count() > 5:
+		_notes.get_child(0).free()
+	var t := p.create_tween()
+	t.tween_interval(5.0)
+	t.tween_property(p, "modulate:a", 0.0, 0.7)
+	t.tween_callback(p.queue_free)
+
+
+func _process(delta: float) -> void:
+	if root == null or not shown:
+		return
+	_place_bubble()
+	_card.reset_size()
+	var m := Omg.mod("miracles")
+	if m != null:
+		_dial.power = m.power
+		_dial.limit = m.LIMIT
+		for k in _miracles:
+			_miracles[k].set_pressed_no_signal(m.kind == k)
+			_miracles[k].disabled = m.power < m.info[k].cost
+	_due -= delta
+	if _due > 0.0:
+		return
+	_due = 0.2
+	var town := Omg.mod("settlement")
+	if town != null and town.towns.size() > 0:
+		var s: PackedFloat32Array = town.people.stock(0)
+		var sum: PackedFloat32Array = town.people.summary(0)
+		_stats.name.text = town.towns[0].name
+		_stats.people.text = str(town.people.count())
+		_stats.food.text = str(int(s[0]))
+		_stats.wood.text = str(int(s[1]))
+		_stats.stone.text = str(int(s[2]))
+		_stats.mood.text = "%d %%" % int(sum[1] * 100)
+	var sky := Omg.mod("sky")
+	if sky != null:
+		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed > 1.0 else "")
+		_clock.text = "%s   %s" % [OmgLoc.t("hud.time", {"day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
+	_show_target()
+
+
+func _place_bubble() -> void:
+	var a := Omg.mod("advisors")
+	_bubble.visible = _speaker != "" and a != null and a.figures.has(_speaker)
+	if not _bubble.visible:
+		return
+	_bubble.reset_size()
+	var at: Vector2 = a.anchor(_speaker)
+	var view := root.size
+	var x := at.x + (40.0 if _speaker == "good" else -40.0 - _bubble.size.x)
+	_bubble.position = Vector2(clampf(x, 14.0, view.x - _bubble.size.x - 14.0), clampf(at.y - _bubble.size.y - 6.0, 120.0, view.y - _bubble.size.y - 110.0))
+
+
+func _show_target() -> void:
+	var hand := Omg.mod("hand")
+	if hand == null:
+		return
+	var t: Dictionary = hand.target
+	if hand.held != null and is_instance_valid(hand.held):
+		t = {"type": "thing", "ref": hand.held, "id": 0}
+	var show: bool = t.get("type", "ground") in ["person", "creature", "building", "thing"] and hand.enabled
+	_card.visible = show
+	if not show:
+		return
+	for c in _card_box.get_children():
+		c.free()
+	var head := OmgStyle.label("", "Strong")
+	head.text = hand.label(t)
+	_card_box.add_child(head)
+	match t.type:
+		"person":
+			_person(Omg.mod("settlement").person(t.id))
+		"thing":
+			if is_instance_valid(t.ref) and t.ref.kind == "person":
+				_line(OmgLoc.t("hud.flying"))
+		"building":
+			var b: Object = Omg.mod("structures").list.get(t.id)
+			if b != null:
+				_meter("hud.condition", Omg.mod("structures").whole(t.id), "good")
+				if b.fire > 0.02:
+					_meter("hud.fire", b.fire, "bad")
+		"creature":
+			_creature(Omg.mod("life").list.get(t.id))
+	_card.reset_size()
+
+
+func _line(text: String, small := true) -> void:
+	var l := OmgStyle.label("", "Small" if small else "")
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_box.add_child(l)
+
+
+func _meter(key: String, value: float, tone := "accent") -> void:
+	var h := _row()
+	var l := OmgStyle.label(key, "Small")
+	l.custom_minimum_size.x = 118
+	h.add_child(l)
+	var b := ProgressBar.new()
+	b.max_value = 1.0
+	b.value = clampf(value, 0.0, 1.0)
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(130, 10)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var f := StyleBoxFlat.new()
+	f.bg_color = Omg.look.color(tone)
+	f.set_corner_radius_all(5)
+	b.add_theme_stylebox_override("fill", f)
+	h.add_child(b)
+	_card_box.add_child(h)
+
+
+func _person(p: Dictionary) -> void:
+	if p.is_empty():
+		return
+	_line("%s, %s" % [OmgLoc.t("settlement.job.%d" % p.job), OmgLoc.t("hud.age", {"n": int(p.age)})])
+	_line(OmgLoc.t("hud.doing", {"what": OmgLoc.t("settlement.act.%d" % p.act)}))
+	_meter("hud.mood", p.mood, "good")
+	_meter("hud.hunger", p.hunger, "bad")
+	_meter("hud.belief", p.belief)
+	if p.fear > 0.15:
+		_meter("hud.fear", p.fear, "bad")
+	var best := 0
+	for i in p.traits.size():
+		if p.traits[i] > p.traits[best]:
+			best = i
+	_line(OmgLoc.t("hud.trait", {"what": OmgLoc.t("settlement.trait.%d" % best)}))
+	if p.partner > 0:
+		_line(OmgLoc.t("hud.partner", {"name": Omg.mod("settlement").full_name(p.partner)}))
+
+
+func _creature(c: OmgCreature) -> void:
+	if c == null:
+		return
+	_line(OmgLoc.t("life.act." + c.act) if c.act != "" else OmgLoc.t("hud.thinking"))
+	_meter("life.why.mood.bond", c.mind.mood.bond)
+	_meter("life.why.need.hunger", c.mind.need.hunger, "bad")
+	_meter("life.why.need.fatigue", c.mind.need.fatigue, "bad")
+	_meter("life.why.need.lonely", c.mind.need.lonely, "bad")
+	_line(OmgLoc.t("hud.character.good" if c.mind.moral > 0.15 else ("hud.character.bad" if c.mind.moral < -0.15 else "hud.character.open")))
+	var why: Array = Omg.mod("life").explain(c.id, 1)
+	if why.size() > 0:
+		_line(OmgLoc.t("hud.because", {"why": ", ".join(PackedStringArray(why[0].why.map(func(x: String) -> String: return x.rsplit(" ", true, 1)[0])))}))
+	_line(OmgLoc.t("hud.train"))
