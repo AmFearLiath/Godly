@@ -22,11 +22,15 @@ func _ready() -> void:
 func open(target: Dictionary, at: Vector2) -> void:
 	close()
 	var life := Omg.mod("life")
-	if life.list.is_empty():
-		return
-	var kinds: Array[String] = life.orders.choices(target)
-	var c: OmgCreature = life.closest(target.at) if target.get("type", "") != "creature" else life.list.get(target.id)
+	_uses(target)
+	var kinds: Array[String] = []
+	var c: OmgCreature = null
+	if not life.list.is_empty():
+		kinds = life.orders.choices(target)
+		c = life.closest(target.at) if target.get("type", "") != "creature" else life.list.get(target.id)
 	if c == null or kinds.is_empty():
+		if _list.get_child_count() > 0:
+			_show(at)
 		return
 	var head := OmgStyle.label("", "Strong")
 	head.text = OmgLoc.t("life.orders.head", {"name": c.name})
@@ -40,6 +44,26 @@ func open(target: Dictionary, at: Vector2) -> void:
 			Omg.actions.request("order_clear", {"creature": c.id})
 			close()))
 	_list.add_child(OmgStyle.label("life.orders.hint", "Small"))
+	_show(at)
+
+
+## Was der Gott mit dem Gebäude unter der Hand selbst tun kann, etwa ein Fest ausrufen.
+func _uses(target: Dictionary) -> void:
+	var works := Omg.mod("works")
+	if works == null or target.get("type", "") != "building":
+		return
+	for u in works.uses(target.id):
+		if _list.get_child_count() == 0:
+			_list.add_child(OmgStyle.label("structures.kind." + str(Omg.mod("structures").list[target.id].kind), "Strong"))
+		var b := _button("works.use." + u, func() -> void:
+			Omg.actions.request("work_use", {"id": int(target.id), "use": u})
+			close())
+		OmgLoc.bind(b, "tooltip_text", "works.use.%s.tip" % u)
+		b.disabled = u != "ask" and works.wait(target.id) > 0
+		_list.add_child(b)
+
+
+func _show(at: Vector2) -> void:
 	_box.visible = true
 	_open = true
 	_box.reset_size()

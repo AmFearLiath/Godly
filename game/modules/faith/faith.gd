@@ -288,8 +288,9 @@ func _on_assault(e: Dictionary) -> void:
 	if foe.raid.is_empty() or e.town != foe.raid.from:
 		return
 	foe.raid.hits += 1
-	_build.strike(e.pos + Vector3.UP * 1.2, 5.0, 2.2)
-	var loot: float = minf(_town.people.stock(foe.raid.town)[0], 9.0)
+	var safe: float = Omg.mod("works").guard.get(foe.raid.town, 0.0) if Omg.mod("works") != null else 0.0
+	_build.strike(e.pos + Vector3.UP * 1.2, 5.0 * (1.0 - safe), 2.2)
+	var loot: float = minf(_town.people.stock(foe.raid.town)[0], 9.0 * (1.0 - safe))
 	_town.people.add_stock(foe.raid.town, 0, -loot)
 	_town.people.add_stock(foe.raid.from, 0, loot)
 

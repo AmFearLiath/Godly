@@ -197,11 +197,11 @@ func _towns(places: Dictionary, want: int, seed_: int) -> Array:
 			break
 		var name_: String = names.pop_at(rng.below(names.size()))
 		if i == 0:
-			out.append({"id": 0, "name": name_, "place": spot, "temple": "temple", "fields": "fields", "style": looks[0][0], "rough": looks[0][1], "god": 0, "rings": 6, "greens": 6, "wells": 3})
+			out.append({"id": 0, "name": name_, "place": spot, "temple": "temple", "fields": "fields", "style": looks[0][0], "rough": looks[0][1], "god": 0, "rings": 6, "greens": 6, "wells": 3, "works": ["hall", "den", "market", "tavern", "bakery", "mill", "sawmill", "smithy", "healer", "school", "weaver"]})
 		else:
 			# Bei nur zwei Dörfern gehört das zweite dem Rivalen, sonst fehlte der Gegenspieler.
 			var foe := i == 2 or want == 2
-			out.append({"id": 2 if foe else i, "name": name_, "place": spot, "people": rng.below(24) + (48 if foe else 30), "style": looks[i][0], "rough": looks[i][1], "god": 1 if foe else -1, "rings": 4, "greens": 2, "wells": 1})
+			out.append({"id": 2 if foe else i, "name": name_, "place": spot, "people": rng.below(24) + (48 if foe else 30), "style": looks[i][0], "rough": looks[i][1], "god": 1 if foe else -1, "rings": 4, "greens": 2, "wells": 1, "works": ["mason", "smithy", "watchtower", "altar"] if foe else [["sawmill", "tavern", "bakery"], ["bakery", "weaver", "healer"], ["mill", "tavern", "mason"]][i % 3]})
 	return out
 
 

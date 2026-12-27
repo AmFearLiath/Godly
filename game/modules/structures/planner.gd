@@ -138,8 +138,8 @@ static func house(cells: Dictionary, o: Dictionary) -> Array:
 	return out
 
 
-## Offene Halle auf Säulen, z. B. Tempel.
-static func hall(w: int, d: int, st: String, steps := 2) -> Array:
+## Offene Halle auf Säulen, z. B. Tempel. `top` ist die Dachform, "none" lässt sie offen.
+static func hall(w: int, d: int, st: String, steps := 2, top := "gable") -> Array:
 	var out := []
 	for k in steps:
 		var m := steps - 1 - k
@@ -160,7 +160,65 @@ static func hall(w: int, d: int, st: String, steps := 2) -> Array:
 		for z in d:
 			if x in [0, w]:
 				out.append(pc(st + "_beam", Vector3(x * 2.0 - 1.0, y + 3.0, z * 2.0), 90.0))
-	out.append_array(moved(roof(rect(w, d), 0.0, st, "gable"), Vector3(0, y + 3.0, 0)))
+	out.append_array(moved(roof(rect(w, d), 0.0, st, top), Vector3(0, y + 3.0, 0)))
+	return out
+
+
+## Gepflasterter Hof, wahlweise mit vier Ecksäulen und Balken.
+static func court(w: int, d: int, st: String, pillars := false) -> Array:
+	var out := []
+	for q in rect(w, d):
+		out.append(pc(st + "_found", pos(q)))
+	if pillars:
+		for x in [0, w]:
+			for z in [0, d]:
+				out.append(pc(st + "_pillar", Vector3(x * 2.0 - 1.0, 0, z * 2.0 - 1.0)))
+		for x in w:
+			out.append(pc(st + "_beam", Vector3(x * 2.0, 3.0, -1.0)))
+		for z in d:
+			for x in [0, w]:
+				out.append(pc(st + "_beam", Vector3(x * 2.0 - 1.0, 3.0, z * 2.0), 90.0))
+	return out
+
+
+## Langhaus mit Turm an der Rückseite, z. B. Kathedrale oder Rathaus.
+static func church(w: int, d: int, o: Dictionary) -> Array:
+	var st: String = o.get("style", "stone")
+	var out := house(rect(w, d), {"style": st, "storeys": o.get("storeys", 2), "roof": "gable", "seed": o.get("seed", 1), "win": o.get("win", 0.7), "chimney": false})
+	var up := int(o.get("tower", 4))
+	out.append_array(moved(house(rect(2, 2), {"style": st, "storeys": up, "roof": "hip", "seed": int(o.get("seed", 1)) + 7, "win": 0.5, "chimney": false}), Vector3(w - 2.0, 0, -4.0)))
+	return out
+
+
+## Rundweg aus Bögen um einen offenen Kampfplatz.
+static func arena(w: int, d: int, st: String) -> Array:
+	var out := []
+	var all := rect(w, d)
+	for q in all:
+		var rim: bool = q.x == 0 or q.y == 0 or q.x == w - 1 or q.y == d - 1
+		if not rim:
+			continue
+		out.append(pc(st + "_found", pos(q)))
+		out.append(pc(st + "_floor", pos(q, 3.0)))
+		for i in 4:
+			var n: Vector2i = q + D4[i]
+			var side := Vector3(D4[i].x, 0, D4[i].y)
+			if not all.has(n):
+				out.append(pc(st + "_arch", pos(q) + side, i * 90.0))
+				out.append(pc(st + "_battle", pos(q, 3.0) + side, i * 90.0))
+			elif n.x > 0 and n.y > 0 and n.x < w - 1 and n.y < d - 1:
+				out.append(pc(st + "_arch", pos(q) + side, i * 90.0))
+	return out
+
+
+## Bogenreihe mit Wasserrinne entlang X.
+static func aqueduct(w: int, st: String) -> Array:
+	var out := []
+	for x in w:
+		out.append(pc(st + "_found", Vector3(x * 2.0, 0, 0)))
+		for z in [-0.6, 0.6]:
+			out.append(pc(st + "_arch", Vector3(x * 2.0, 0, z), 0.0 if z > 0.0 else 180.0))
+		out.append(pc("decor_channel", Vector3(x * 2.0, 3.0, 0)))
 	return out
 
 

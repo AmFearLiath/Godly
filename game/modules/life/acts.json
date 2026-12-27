@@ -19,7 +19,8 @@
 		"time": 45,
 		"pose": "lie",
 		"kinds": [
-			"self"
+			"self",
+			"den"
 		]
 	},
 	"explore": {
@@ -492,6 +493,68 @@
 		],
 		"trait": {
 			"aggression": 0.2
+		}
+	},
+	"feed": {
+		"needs": {
+			"hunger": -0.8
+		},
+		"base": 0.04,
+		"time": 5,
+		"pose": "eat",
+		"kinds": [
+			"trough"
+		]
+	},
+	"train": {
+		"needs": {
+			"bored": -0.5,
+			"fatigue": 0.2
+		},
+		"base": -0.06,
+		"time": 9,
+		"pose": "toss",
+		"kinds": [
+			"yard"
+		],
+		"trait": {
+			"playful": 0.1
+		}
+	},
+	"play_yard": {
+		"needs": {
+			"bored": -0.8,
+			"lonely": -0.1
+		},
+		"base": 0.03,
+		"time": 6,
+		"pose": "toss",
+		"kinds": [
+			"toys"
+		],
+		"trait": {
+			"playful": 0.3
+		}
+	},
+	"show": {
+		"needs": {
+			"bored": -0.5
+		},
+		"base": -0.12,
+		"time": 10,
+		"pose": "dance",
+		"kinds": [
+			"arena"
+		],
+		"moral": 0.15,
+		"deed": [
+			"creature_good",
+			0.8,
+			0.9,
+			0.9
+		],
+		"trait": {
+			"playful": 0.2
 		}
 	}
 }

@@ -1,5 +1,5 @@
 [
-	{"id": 0, "name": "Morgenthal", "place": "village", "temple": "temple", "quarry": "quarry", "fields": "fields", "style": "timber", "rough": "wood", "god": 0, "rings": 6, "greens": 6, "wells": 3},
-	{"id": 1, "name": "Erlenbruch", "place": "clearing", "people": 44, "style": "wood", "rough": "wood", "god": -1, "rings": 4, "greens": 2, "wells": 1},
-	{"id": 2, "name": "Rabenfels", "place": "ruin", "people": 62, "style": "stone", "rough": "timber", "god": 1, "rings": 4, "greens": 2, "wells": 1}
+	{"id": 0, "name": "Morgenthal", "place": "village", "temple": "temple", "quarry": "quarry", "fields": "fields", "style": "timber", "rough": "wood", "god": 0, "rings": 6, "greens": 6, "wells": 3, "works": ["hall", "den", "market", "tavern", "bakery", "mill", "sawmill", "smithy", "healer", "school", "weaver"]},
+	{"id": 1, "name": "Erlenbruch", "place": "clearing", "people": 44, "style": "wood", "rough": "wood", "god": -1, "rings": 4, "greens": 2, "wells": 1, "works": ["sawmill", "tavern", "bakery"]},
+	{"id": 2, "name": "Rabenfels", "place": "ruin", "people": 62, "style": "stone", "rough": "timber", "god": 1, "rings": 4, "greens": 2, "wells": 1, "works": ["mason", "smithy", "watchtower", "altar"]}
 ]

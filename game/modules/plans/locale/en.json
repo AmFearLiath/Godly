@@ -4,5 +4,13 @@
 	"plans.hint": "Click to place, R to rotate, right click to cancel.",
 	"plans.fault.far": "Your influence does not reach here. Build closer to one of your villages.",
 	"plans.fault.poor": "There is not enough in the store for that.",
-	"plans.fault.ground": "No room here: too steep, too wet or already taken."
+	"plans.fault.ground": "No room here: too steep, too wet or already taken.",
+	"plans.fault.early": "The village is not ready for this yet.",
+	"plans.fault.shore": "The pier must point into the water. Turn it with R.",
+	"plans.group.home": "Homes",
+	"plans.group.faith": "Faith",
+	"plans.group.craft": "Craft",
+	"plans.group.life": "Life",
+	"plans.group.guard": "Defence",
+	"plans.group.beast": "Creature"
 }

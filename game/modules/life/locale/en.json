@@ -110,5 +110,12 @@
 	"life.orders.clear": "Forget all requests",
 	"life.orders.hint": "Shift: keep repeating",
 	"life.refused": "{name} would rather not ({what}). Reason: {why}",
-	"life.tribute": "{name} brings {n} food as tribute."
+	"life.tribute": "{name} brings {n} food as tribute.",
+	"life.act.feed": "Eating from the trough",
+	"life.act.train": "Training",
+	"life.act.play_yard": "Romping on the playground",
+	"life.act.show": "Performing in the arena",
+	"life.order.train": "Train",
+	"life.order.feed": "Eat from the trough",
+	"life.order.show": "Perform"
 }

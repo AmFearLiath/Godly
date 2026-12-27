@@ -4,5 +4,13 @@
 	"plans.hint": "Klick setzt den Bauplatz, R dreht, Rechtsklick bricht ab.",
 	"plans.fault.far": "Hier reicht dein Einfluss nicht hin. Baue näher an einem deiner Dörfer.",
 	"plans.fault.poor": "Dafür liegt zu wenig im Lager.",
-	"plans.fault.ground": "Hier ist kein Platz: zu steil, zu nass oder schon belegt."
+	"plans.fault.ground": "Hier ist kein Platz: zu steil, zu nass oder schon belegt.",
+	"plans.fault.early": "Dafür ist das Dorf noch nicht bereit.",
+	"plans.fault.shore": "Der Steg muss ins Wasser zeigen. Mit R drehen.",
+	"plans.group.home": "Wohnen",
+	"plans.group.faith": "Glaube",
+	"plans.group.craft": "Handwerk",
+	"plans.group.life": "Leben",
+	"plans.group.guard": "Schutz",
+	"plans.group.beast": "Kreatur"
 }

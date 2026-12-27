@@ -86,5 +86,7 @@
 	"worlds.points.769": "Small",
 	"worlds.points.1025": "Medium",
 	"worlds.points.1281": "Large",
-	"worlds.points.1537": "Huge"
+	"worlds.points.1537": "Huge",
+	"worlds.self_build": "People build on their own",
+	"worlds.self_build.tip": "Whether people put up workshops once there is enough in the store"
 }

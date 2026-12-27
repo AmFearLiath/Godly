@@ -30,6 +30,7 @@ var shell: AnimatableBody3D
 var shape: CapsuleShape3D
 var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
+var might := 0.0                        ## geübte Kraft 0..1, wächst auf dem Trainingsplatz
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 const YOUNG := 0.62
@@ -50,7 +51,7 @@ func gait() -> float:
 
 ## Wirkung auf die Welt (Fressen, Helfen, Zerstören), schwächer steigend als die Größe.
 func heft() -> float:
-	return size() * 0.74
+	return size() * 0.74 * (1.0 + 0.45 * might)
 
 
 ## Umhüllende Kugeln in der Welt, z. B. für die Kamera: [[Ort, Radius], ...]
@@ -61,7 +62,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -75,6 +76,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 		c.set(k, d[k])
 	c.wooed = d.get("wooed", 0)
 	c.orders = d.get("orders", [])
+	c.might = d.get("might", 0.0)
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	return c

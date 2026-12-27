@@ -1,0 +1,478 @@
+class_name OmgWorks
+extends OmgModule
+## Göttliche Stätten, Werkstätten und Bauten der Kreatur.
+##
+## Der Katalog works.json beschreibt jedes Gebäude: Bauform, Beiwerk, Aufgabe der Bewohner,
+## Bedarf und Wirkung. Laufend wirken Zuschläge (`gifts`) je Dorf, die in die Bewohnersimulation
+## gehen. Besondere Wirkungen (`does`) stehen hier als Funktionen `_do_<name>`. Mods ergänzen
+## eigene Bauten mit `define`.
+
+const GIFTS := ["food", "wood", "stone", "craft", "build", "pray", "cheer", "heal", "calm", "learn", "social"]
+const GROUPS := ["faith", "craft", "life", "guard", "beast"]
+const BODY := 400000
+const PRICE := 0.5                      ## Holz je Arbeitseinheit, siehe Simulation
+
+var info: Dictionary = {}
+var order: Array = []
+var busy: Dictionary = {}               ## Gebäude -> geglättete Besetzung 0..1
+var rest: Dictionary = {}               ## Gebäude -> Takt, ab dem es wieder benutzbar ist
+var gifts: Dictionary = {}              ## Dorf -> Zuschläge
+var power := {"gain": 1.0, "cost": 1.0, "limit": 0.0}
+var guard: Dictionary = {}              ## Dorf -> Schutz 0..0.8
+var cheer: Dictionary = {}              ## Dorf -> [Takt bis, Stimmung] nach einem Fest
+var _spots: Dictionary = {}             ## Wirkung -> [Gebäude]
+var _rng := OmgRng.new()
+var _build: OmgModule
+var _town: OmgModule
+var _ground: OmgModule
+var _turning: Array = []                ## [Gebäude, Teil, Grundlage] für sich drehende Teile
+
+
+func setup() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/works.json"))
+	order = data.order
+	for k in data.kinds:
+		define(k, data.kinds[k])
+	Omg.events.define("work_used", {"id": TYPE_INT, "use": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("feast", {"town": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("pilgrims", {"town": TYPE_INT, "from": TYPE_INT})
+
+
+## Nimmt ein Gebäude in den Baukasten auf; auch für Mods.
+func define(kind: String, about: Dictionary) -> void:
+	info[kind] = about
+	Omg.mod("structures").info[kind] = about
+	var plans := Omg.mod("plans")
+	if plans != null:
+		plans.info[kind] = {"size": maxf(about.w, about.d) + 1.0, "group": about.group}
+
+
+func start() -> void:
+	_build = Omg.mod("structures")
+	_town = Omg.mod("settlement")
+	_ground = Omg.mod("terrain")
+	Omg.actions.define("work_use", func(e: Dictionary, _who: int) -> bool: return use(int(e.id), str(e.use)), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
+		return e.get("id") is int and e.get("use") is String and e.use in uses(e.id)})
+	Omg.events.on("raid", _on_raid)
+	Omg.events.on("raid_over", func(_e: Dictionary) -> void: _town.people.set_target(0, 0))
+
+
+func world_begin(p: Dictionary) -> void:
+	_rng = OmgRng.new(int(p.seed) + 907)
+	for d in [busy, rest, gifts, guard, cheer, _spots]:
+		d.clear()
+	power = {"gain": 1.0, "cost": 1.0, "limit": 0.0}
+	_turning.clear()
+
+
+func world_ready() -> void:
+	_count()
+
+
+# ---------------------------------------------------------------- Bedarf und Preis
+
+## Was einem Dorf für ein Gebäude noch fehlt: [Textschlüssel, Angaben] oder [].
+func missing(kind: String, town: int) -> Array:
+	var n: Dictionary = info[kind].get("needs", {}) if info.has(kind) else {}
+	if n.has("people") and _town.people.summary(town)[0] < n.people:
+		return ["works.need.people", {"n": int(n.people)}]
+	for k in n.get("has", []):
+		if not has(town, k):
+			return ["works.need.has", {"kind": OmgLoc.t("structures.kind." + k)}]
+	if n.has("towns") and _town.towns.filter(func(t: Dictionary) -> bool: return t.god == 0).size() < n.towns:
+		return ["works.need.towns", {"n": int(n.towns)}]
+	return []
+
+
+func has(town: int, kind: String, any := false) -> bool:
+	for id in _build.list:
+		var b: Object = _build.list[id]
+		if b.town == town and b.kind == kind and (any or b.done):
+			return true
+	return false
+
+
+## Liegt der Steg eines Hafens im Wasser?
+func at_shore(at: Vector3, yaw: float) -> bool:
+	var out := at + Vector3(sin(yaw), 0, cos(yaw)) * 11.0
+	return _ground.is_wet(out.x, out.z) and not _ground.is_wet(at.x, at.z)
+
+
+## Reicht eine Stätte des Spielers bis hierher? Monumente tragen den Einfluss weit hinaus.
+func reaches(at: Vector3) -> int:
+	for id in _spots.get("reach", []):
+		var b: Object = _build.list.get(id)
+		if b != null and _town.town(b.town).get("god", -1) == 0 and b.at.origin.distance_to(at) < 150.0:
+			return b.town
+	return -1
+
+
+# ---------------------------------------------------------------- Laufende Wirkung
+
+func sim_tick(_dt: float) -> void:
+	if Omg.tick % 10 != 6 or _town.people == null:
+		return
+	_count()
+	var beat: int = Omg.tick / 10
+	for id in _build.list.keys():
+		var b: Object = _build.list.get(id)
+		if b == null or b.town < 0 or not info.has(b.kind) or not b.done:
+			continue
+		var what: String = info[b.kind].get("does", "")
+		# Jedes Gebäude wirkt alle zehn Sekunden, versetzt nach seiner Nummer.
+		if what != "" and (beat + id) % 10 == 0 and has_method("_do_" + what) and _build.whole(id) > 0.5:
+			call("_do_" + what, b, _town.town(b.town))
+	if beat % 24 == 11:
+		for t in _town.towns:
+			_wish(t)
+
+
+## Zählt zusammen, was die Gebäude jedes Dorfs beitragen.
+func _count() -> void:
+	var now: Dictionary = {}
+	var seen: Dictionary = {}
+	_spots.clear()
+	guard.clear()
+	power = {"gain": 1.0, "cost": 1.0, "limit": 0.0}
+	for id in _build.list:
+		var b: Object = _build.list[id]
+		if b.town < 0 or not info.has(b.kind) or not b.done:
+			continue
+		var k: Dictionary = info[b.kind]
+		var good := smoothstep(0.35, 0.8, _build.whole(id))
+		if good <= 0.0:
+			continue
+		if k.has("staff"):
+			busy[id] = lerpf(busy.get(id, 0.5), minf(float(_town.people.site_use(id)) / k.staff, 1.0), 0.02)
+			good *= 0.4 + 0.6 * busy[id]
+		# Das zweite Haus gleicher Art bringt nur noch die Hälfte, das dritte ein Viertel.
+		var key := "%d:%s" % [b.town, b.kind]
+		good *= pow(0.75 if k.get("many", false) else 0.5, seen.get(key, 0))
+		seen[key] = seen.get(key, 0) + 1
+		if not now.has(b.town):
+			now[b.town] = PackedFloat32Array()
+			now[b.town].resize(GIFTS.size())
+		for g in k.get("gifts", {}):
+			now[b.town][GIFTS.find(g)] += float(k.gifts[g]) * good
+		if k.has("guard"):
+			guard[b.town] = minf(guard.get(b.town, 0.0) + k.guard * good, 0.8)
+		if k.has("does"):
+			if not _spots.has(k.does):
+				_spots[k.does] = []
+			_spots[k.does].append(id)
+		if _town.town(b.town).get("god", -1) == 0:
+			if k.has("gain") and (k.does != "stars" or _night() > 0.5):
+				power.gain += k.gain * good
+			if k.has("cheap"):
+				power.cost -= k.cheap * good
+			if k.has("vessel"):
+				power.limit += k.vessel * good
+	for t in _town.towns:
+		t.govern = 0
+		for id in _spots.get("govern", []):
+			if _build.list[id].town == t.id:
+				t.govern = maxi(t.govern, int(info[_build.list[id].kind].govern))
+		if not now.has(t.id):
+			now[t.id] = PackedFloat32Array()
+			now[t.id].resize(GIFTS.size())
+		if cheer.has(t.id):
+			if cheer[t.id][0] < Omg.tick:
+				cheer.erase(t.id)
+			else:
+				now[t.id][6] += cheer[t.id][1]
+		if gifts.get(t.id) != now[t.id]:
+			gifts[t.id] = now[t.id]
+			_town.people.set_gifts(t.id, now[t.id])
+
+
+func _night() -> float:
+	var sky := Omg.mod("sky")
+	return sky.night if sky != null else 0.0
+
+
+## Nächste fertige Stätte einer Art im Umkreis oder null.
+func spot(what: String, at: Vector3, reach: float) -> Object:
+	var best: Object = null
+	for id in _spots.get(what, []):
+		var b: Object = _build.list.get(id)
+		if b != null and b.at.origin.distance_to(at) < reach:
+			reach = b.at.origin.distance_to(at)
+			best = b
+	return best
+
+
+## Wunder in der Nähe einer Wunderstätte sind billiger und reichen weiter.
+func boost(at: Vector3) -> bool:
+	var b := spot("boost", at, 70.0)
+	return b != null and _town.town(b.town).get("god", -1) == 0
+
+
+# ---------------------------------------------------------------- Besondere Wirkungen, alle zehn Sekunden
+
+## Freiwillige Gaben, solange genug im Lager liegt.
+func _do_offer(_b: Object, t: Dictionary) -> void:
+	var miracles := Omg.mod("miracles")
+	if t.god != 0 or miracles == null or _town.people.stock(t.id)[0] < _town.people.summary(t.id)[0] * 5.0:
+		return
+	_town.people.add_stock(t.id, 0, -3.0)
+	miracles.add_power(1.5)
+
+
+func _do_heal(b: Object, _t: Dictionary) -> void:
+	_town.people.heal(b.at.origin.x, b.at.origin.z, 28.0, 0.25)
+	_build.douse(b.at.origin, 28.0)
+	_mend(b.at.origin, 45.0, 0.12)
+
+
+func _do_nurse(b: Object, _t: Dictionary) -> void:
+	_mend(b.at.origin, 60.0, 0.06)
+
+
+func _mend(at: Vector3, r: float, amount: float) -> void:
+	var life := Omg.mod("life")
+	if life != null:
+		for c in life.list.values():
+			if c.pos.distance_to(at) < r:
+				c.health = minf(c.health + amount, 1.0)
+
+
+## Pilger tragen den Glauben in fremde Dörfer; ab und zu bleibt einer für immer.
+func _do_pilgrims(b: Object, t: Dictionary) -> void:
+	var faith := Omg.mod("faith")
+	if t.god < 0:
+		return
+	for o in _town.towns:
+		if o.id == t.id or o.god == t.god:
+			continue
+		if faith != null:
+			faith.push(o.id, t.god, 0.012)
+		if _rng.chance(0.04) and _town.people.summary(o.id)[0] > 24.0 and _room(t) > 0:
+			var from: Vector3 = b.at.origin + b.at.basis.z * 7.0
+			var id: int = _town.people.add(t.id, from.x, from.z, _rng.between(18.0, 34.0), _rng.below(2), _rng.below(64), _rng.below(64))
+			_town.people.sway(t.id, 0.01, 0.01)
+			Omg.events.send("pilgrims", {"town": t.id, "from": o.id})
+			if t.god == 0 and id > 0:
+				Omg.events.send("notice", {"key": "works.pilgrim_stays", "args": {"name": _town.person(id).name, "town": o.name}, "tone": "good"})
+
+
+func _room(t: Dictionary) -> int:
+	var n := 0
+	for h in t.homes:
+		if _build.list.has(h):
+			n += int(_build.info[_build.list[h].kind].cap)
+	return n - int(_town.people.summary(t.id)[0])
+
+
+## Handel: Waren gegen das, woran es am meisten fehlt.
+func _do_trade(b: Object, t: Dictionary) -> void:
+	var have: PackedFloat32Array = _town.people.stock(t.id)
+	if have[3] < 2.0:
+		return
+	var n: float = maxf(_town.people.summary(t.id)[0], 1.0)
+	var want := 0
+	var low := 1e9
+	for i in 3:
+		var full: float = have[i] / (n * [5.0, 1.2, 0.8][i])
+		if full < low:
+			low = full
+			want = i
+	_town.people.add_stock(t.id, 3, -2.0)
+	_town.people.add_stock(t.id, want, [9.0, 6.0, 4.0][want])
+	if Omg.mod("fx") != null and _rng.chance(0.3):
+		Omg.mod("fx").play("coins", b.at.origin, 0.4, 4.0)
+
+
+## Ein Aquädukt hält Brände klein.
+func _do_quench(b: Object, _t: Dictionary) -> void:
+	_build.douse(b.at.origin, 60.0, 0.3)
+
+
+## Das Orakel sieht, was der Rivale vorhat.
+func _do_foresee(b: Object, t: Dictionary) -> void:
+	var faith := Omg.mod("faith")
+	if t.god != 0 or faith == null or faith.foe.is_empty() or not faith.foe.awake or rest.get(b.id, 0) > Omg.tick:
+		return
+	if faith.foe.anger > 0.38 and faith.foe.raid.is_empty() and faith.foe.rest < 30:
+		rest[b.id] = Omg.tick + 1800
+		Omg.events.send("notice", {"key": "works.omen.raid", "args": {}, "tone": "bad"})
+	elif not faith.foe.plan.is_empty() and faith.foe.plan.kind != "":
+		rest[b.id] = Omg.tick + 900
+		Omg.events.send("notice", {"key": "works.omen.plan", "args": {"town": _town.town_at(faith.foe.plan.at).name, "miracle": OmgLoc.t("miracles.kind.%s" % faith.foe.plan.kind)}, "tone": ""})
+
+
+## Die Kaserne hält eine kleine Wache unter Waffen.
+func _do_guard(b: Object, t: Dictionary) -> void:
+	var men := int(info[b.kind].get("men", 0))
+	if men == 0 or t.god != 0:
+		return
+	var have: int = _town.people.jobs(t.id)[8]
+	if have < men:
+		_town.people.draft(t.id, men - have)
+
+
+## Bei einem Überfall stellt sich die Wache den Angreifern entgegen.
+func _on_raid(e: Dictionary) -> void:
+	if spot("guard", _town.town(e.town).center, 400.0) != null:
+		var faith := Omg.mod("faith")
+		if _town.people.jobs(e.town)[8] > 0:
+			_town.people.set_target(e.town, int(faith.foe.raid.site))
+		Omg.events.send("notice", {"key": "works.alarm", "args": {"town": _town.town(e.town).name}, "tone": "bad"})
+
+
+# ---------------------------------------------------------------- Benutzen mit der Hand
+
+const USES := {
+	"offer": ["offer", "force"], "feast": ["feast"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"],
+}
+
+
+## Was der Gott mit einem Gebäude tun kann.
+func uses(id: int) -> Array:
+	var b: Object = _build.list.get(id)
+	if b == null or not info.has(b.kind) or not b.done or _town.town(b.town).get("god", -1) != 0:
+		return []
+	return USES.get(info[b.kind].get("does", ""), [])
+
+
+## Sekunden, bis ein Gebäude wieder benutzbar ist.
+func wait(id: int) -> int:
+	return maxi(ceili((int(rest.get(id, 0)) - Omg.tick) * 0.1), 0)
+
+
+func use(id: int, how: String) -> bool:
+	if not how in uses(id):
+		return false
+	var b: Object = _build.list[id]
+	var t: Dictionary = _town.town(b.town)
+	var at: Vector3 = b.at.origin
+	var no := func(key: String, args := {}) -> bool:
+		Omg.events.send("notice", {"key": key, "args": args, "tone": "bad"})
+		return false
+	if how != "ask" and wait(id) > 0:
+		return no.call("works.wait", {"n": wait(id)})
+	var people: float = _town.people.summary(t.id)[0]
+	var food: float = _town.people.stock(t.id)[0]
+	var miracles := Omg.mod("miracles")
+	var fx := Omg.mod("fx")
+	match how:
+		"offer", "force":
+			var part := 0.6 if how == "offer" else 1.2
+			if food < people * part:
+				return no.call("works.no_food")
+			_town.people.add_stock(t.id, 0, -people * part)
+			if miracles != null:
+				miracles.add_power(30.0 if how == "offer" else 75.0)
+			_town.deed("offering" if how == "offer" else "sacrifice", at, 60.0, 0.15 if how == "offer" else -0.5, 0.5, 0.25 if how == "offer" else 0.6)
+			rest[id] = Omg.tick + (1200 if how == "offer" else 2400)
+		"feast":
+			if food < people * 0.8:
+				return no.call("works.no_food")
+			_town.people.add_stock(t.id, 0, -people * 0.8)
+			cheer[t.id] = [Omg.tick + 2400, 0.22]
+			_town.deed("feast", at, 80.0, 0.5, 0.35, 0.3)
+			rest[id] = Omg.tick + 4800
+			Omg.events.send("feast", {"town": t.id, "pos": at})
+			if fx != null:
+				for i in 5:
+					fx.burst("magic", at + Vector3(cos(i * 1.26) * 6.0, 7.0 + i, sin(i * 1.26) * 6.0), 2.5, Color.from_hsv(i * 0.19, 0.6, 1.0))
+		"ask":
+			Omg.events.send("notice", {"key": advice(t), "args": {"town": t.name}, "tone": ""})
+		"awe":
+			if miracles == null or miracles.power < 40.0:
+				return no.call("miracles.too_weak")
+			miracles.add_power(-40.0)
+			_town.deed("wonder", at, 140.0, 0.4, 1.0, 0.8)
+			rest[id] = Omg.tick + 1800
+			if fx != null:
+				fx.burst("magic", at + Vector3.UP * 4.0, 6.0, Color(0.6, 0.8, 1.0))
+		"show":
+			var life := Omg.mod("life")
+			var c: Object = life.closest(at) if life != null else null
+			if c == null or c.pos.distance_to(at) > 160.0:
+				return no.call("works.no_beast")
+			life.orders.give(c, "show", id, at, false)
+			rest[id] = Omg.tick + 600
+	Omg.events.send("work_used", {"id": id, "use": how, "pos": at})
+	return true
+
+
+## Rat des Orakels: woran es dem Dorf gerade am meisten fehlt.
+func advice(t: Dictionary) -> String:
+	var s: PackedFloat32Array = _town.people.summary(t.id)
+	var have: PackedFloat32Array = _town.people.stock(t.id)
+	var n := maxf(s[0], 1.0)
+	var bad := [
+		[1.2 - have[0] / (n * 3.0), "food"], [0.9 - have[1] / (n * 0.8), "wood"], [0.8 - have[2] / (n * 0.5), "stone"],
+		[s[6] / n * 3.0, "homes"], [s[4] * 1.4 - s[3] * 0.4, "fear"], [0.9 - s[5] * 1.6, "belief"], [0.95 - s[1] * 1.5, "mood"],
+	]
+	bad.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	return "works.advice." + (bad[0][1] if bad[0][0] > 0.15 else "fine")
+
+
+# ---------------------------------------------------------------- Eigene Wünsche der Bewohner
+
+## Liegt genug im Lager, bauen die Bewohner von selbst, was ihnen fehlt. Heiligtümer überlassen sie dem Gott.
+func _wish(t: Dictionary) -> void:
+	if not Omg.rule("self_build", true) or _town.busy(t.id) > 0:
+		return
+	var have: PackedFloat32Array = _town.people.stock(t.id)
+	for k in order:
+		var work: float = info[k].work
+		if has(t.id, k, true) or not missing(k, t.id).is_empty():
+			continue
+		if have[1] < work * PRICE * 1.5 + 10.0 or have[2] < work * PRICE * 0.75 + 5.0:
+			return
+		if place(k, t, false) > 0 and t.god == 0:
+			Omg.events.send("notice", {"key": "works.wish", "args": {"kind": OmgLoc.t("structures.kind." + k), "town": t.name}, "tone": ""})
+		return
+
+
+## Sucht einen Bauplatz im Dorf und errichtet dort ein Gebäude; 0, wenn nichts frei ist.
+func place(kind: String, t: Dictionary, done := true) -> int:
+	var k: Dictionary = info[kind]
+	var plot: Dictionary = _town._take_plot(t, maxf(k.w, k.d) + (2.6 if k.has("with") else 0.8))
+	if plot.is_empty():
+		return 0
+	return _town._raise(plot.at, plot.yaw, kind, k.get("style", t.style), t.id, done)
+
+
+# ---------------------------------------------------------------- Bild: Mühlenflügel
+
+func _process(delta: float) -> void:
+	if _build == null or _build.draw == null:
+		return
+	if Engine.get_process_frames() % 60 == 0:
+		_turning.clear()
+		for id in _build.list:
+			var b: Object = _build.list[id]
+			if info.has(b.kind) and info[b.kind].has("spins"):
+				for p in b.pieces:
+					if p.type == "decor_" + str(info[b.kind].spins):
+						_turning.append(p)
+	var turn := Time.get_ticks_msec() * 0.0006
+	for p in _turning:
+		if p.draw:
+			_build.draw.set_xform(p.draw, p.xf * Transform3D(Basis(Vector3.BACK, turn), Vector3.ZERO))
+
+
+func save_state() -> Dictionary:
+	return {"busy": busy, "rest": rest, "gifts": gifts, "guard": guard, "cheer": cheer, "power": power, "rng": _rng.state}
+
+
+func load_state(s: Dictionary) -> void:
+	busy = s.busy
+	rest = s.rest
+	gifts = s.gifts
+	guard = s.guard
+	cheer = s.cheer
+	power = s.power
+	_rng.state = s.rng
+	for t in gifts:
+		_town.people.set_gifts(t, gifts[t])
+	_spots.clear()
+	for id in _build.list:
+		var b: Object = _build.list[id]
+		if b.done and info.has(b.kind) and info[b.kind].has("does"):
+			if not _spots.has(info[b.kind].does):
+				_spots[info[b.kind].does] = []
+			_spots[info[b.kind].does].append(id)

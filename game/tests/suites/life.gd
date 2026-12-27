@@ -292,8 +292,11 @@ func test_every_order_finds_a_target() -> void:
 	var at: Vector3 = town.towns[0].center
 	var who: int = town.people.ids()[0]
 	var bush: Vector3 = Omg.mod("flora").pos[Omg.mod("flora").around(at, 400.0, "food")[0]]
+	var own: Dictionary = {}
+	for k in ["training", "feeder", "arena"]:
+		own[k] = build.raise(k, Omg.mod("terrain").on(at.x + 70.0 + own.size() * 30.0, at.z - 60.0), 0.0, {"style": "wood", "town": 0})
 	for k in OmgOrders.KINDS:
-		var ref: int = {"build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who}.get(k, -1)
+		var ref: int = {"train": own.training, "feed": own.feeder, "show": own.arena, "build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who}.get(k, -1)
 		var a: Array = life.orders._aim(c, {"kind": k, "ref": ref, "at": town.towns[0].quarry if k == "stone" else (bush if k == "eat" else at)})
 		ok(a.size() == 4 and OmgMind.acts.has(a[0]) and a[2].is_finite(), "%s: %s" % [k, str(a)])
 		ok(Omg.loc.text("life.order." + k) != "life.order." + k and Omg.loc.text("life.act." + a[0]) != "life.act." + a[0], "%s hat Texte" % k)

@@ -1,5 +1,5 @@
 {
-	"impress": {"miracle_heal": 0.16, "miracle_rain": 0.13, "miracle_food": 0.16, "growth": 0.11, "wrath": 0.17, "gift": 0.09, "rescue": 0.18, "throw": 0.10, "ruin": 0.12, "creature_good": 0.05, "creature_bad": 0.06},
+	"impress": {"miracle_heal": 0.16, "miracle_rain": 0.13, "miracle_food": 0.16, "growth": 0.11, "wrath": 0.17, "gift": 0.09, "rescue": 0.18, "throw": 0.10, "ruin": 0.12, "feast": 0.14, "offering": 0.06, "sacrifice": 0.16, "wonder": 0.24, "creature_good": 0.05, "creature_bad": 0.06},
 	"rival": {
 		"reach": 48.0, "power": 60.0, "limit": 220.0, "first": 10, "pause": [16, 34],
 		"raid": {"min": 6, "max": 14, "rest": 260, "time": 460, "hits": 12},

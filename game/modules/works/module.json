@@ -1,0 +1,1 @@
+{"id": "works", "version": "0.1.0", "script": "works.gd", "provides": ["works"], "requires": {"structures": "^0.1", "settlement": "^0.1", "terrain": "^0.1"}, "optional": {"plans": "^0.1", "miracles": "^0.1", "faith": "^0.1", "life": "^0.1", "sky": "^0.1", "fx": "^0.1", "worlds": "^0.1"}, "side": "both", "ticks": true}

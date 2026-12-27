@@ -34,8 +34,9 @@ func cost(what: String) -> Array:
 
 
 ## Warum hier nicht gebaut werden kann; leer, wenn alles passt.
-func fault(what: String, at: Vector3) -> String:
+func fault(what: String, at: Vector3, turn := 0.0) -> String:
 	var town := Omg.mod("settlement")
+	var works := Omg.mod("works")
 	var t := _near(at)
 	if t.is_empty():
 		return "plans.fault.far"
@@ -44,7 +45,12 @@ func fault(what: String, at: Vector3) -> String:
 	for i in 3:
 		if have[i] < c[i]:
 			return "plans.fault.poor"
-	if not town._free(at, info[what].size) or town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(at) < info[what].size + 9.0):
+	if works != null and works.info.has(what):
+		if not works.missing(what, t.id).is_empty():
+			return "plans.fault.early"
+		if works.info[what].has("shore") and not works.at_shore(at, turn):
+			return "plans.fault.shore"
+	if not town._free(at, minf(info[what].size, 7.0)) or town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(at) < info[what].size + 9.0):
 		return "plans.fault.ground"
 	return ""
 
@@ -56,13 +62,17 @@ func _near(at: Vector3) -> Dictionary:
 		if t.god == 0 and t.center.distance_to(at) < low:
 			low = t.center.distance_to(at)
 			best = t
+	if best.is_empty() and Omg.mod("works") != null:
+		var far: int = Omg.mod("works").reaches(at)
+		if far >= 0:
+			best = Omg.mod("settlement").town(far)
 	return best
 
 
 func place(what: String, at: Vector3, turn: float) -> bool:
 	var town := Omg.mod("settlement")
 	at = Omg.mod("terrain").on(at.x, at.z)
-	if fault(what, at) != "":
+	if fault(what, at, turn) != "":
 		return false
 	var t := _near(at)
 	if what == "field":
@@ -73,7 +83,7 @@ func place(what: String, at: Vector3, turn: float) -> bool:
 		else:
 			town._place(what, at, turn, t.id)
 	else:
-		town._raise(at, turn, what, t.style, t.id, false)
+		town._raise(at, turn, what, Omg.mod("structures").info[what].get("style", t.style), t.id, false)
 	if what == "field" or Omg.mod("structures").info[what].has("model"):
 		var c := cost(what)
 		for i in 3:
@@ -112,7 +122,7 @@ func drop() -> void:
 func _touch(phase: String, at: Vector3) -> void:
 	if phase != "release" or kind == "":
 		return
-	var f := fault(kind, at)
+	var f := fault(kind, at, yaw)
 	if f != "":
 		Omg.events.send("notice", {"key": f, "args": {}, "tone": "bad"})
 		return
@@ -181,5 +191,5 @@ func _process(_delta: float) -> void:
 	_ghost.position = at
 	_ghost.rotation.y = yaw
 	if Engine.get_process_frames() % 6 == 0:
-		_ok = fault(kind, at) == ""
+		_ok = fault(kind, at, yaw) == ""
 	_mat.albedo_color = Color(0.45, 1.0, 0.5, 0.38) if _ok else Color(1.0, 0.35, 0.25, 0.38)

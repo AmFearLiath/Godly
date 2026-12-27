@@ -110,5 +110,12 @@
 	"life.orders.clear": "Alle Aufträge vergessen",
 	"life.orders.hint": "Umschalt: immer wieder",
 	"life.refused": "{name} will gerade nicht ({what}). Grund: {why}",
-	"life.tribute": "{name} bringt {n} Nahrung als Tribut."
+	"life.tribute": "{name} bringt {n} Nahrung als Tribut.",
+	"life.act.feed": "Aus dem Trog fressen",
+	"life.act.train": "Trainieren",
+	"life.act.play_yard": "Auf dem Spielplatz toben",
+	"life.act.show": "In der Arena auftreten",
+	"life.order.train": "Trainiere",
+	"life.order.feed": "Friss aus dem Trog",
+	"life.order.show": "Tritt auf"
 }

@@ -7,6 +7,7 @@ static var _table: Dictionary = {
 	"bark": {"tex": "bark"}, "cloth": {"tex": "cloth"}, "crystal": {"tex": "crystal", "metallic": 0.05, "glow": 0.9},
 	"fur": {"tex": "fur"}, "glass": {"tex": "crystal", "rough": 0.6, "metallic": 0.2, "glow": 0.5}, "pane": {"tex": "crystal", "rough": 0.4, "metallic": 0.3, "glow": 0.7, "base": Color(1.0, 0.72, 0.38)},
 	"glowing": {"tex": "crystal", "glow": 3.2}, "gold": {"tex": "metal", "metallic": 1.0, "rough": 0.75}, "leather": {"tex": "leather"},
+	"brass": {"tex": "metal", "metallic": 0.55, "rough": 0.6, "base": Color(1.0, 0.70, 0.26)}, "ember": {"tex": "crystal", "glow": 2.6, "base": Color(1.0, 0.42, 0.12)},
 	"marble": {"tex": "marble"}, "metal": {"tex": "metal", "metallic": 0.92}, "moss": {"tex": "moss"}, "paper": {"tex": "plaster", "bump": 0.3},
 	"plaster": {"tex": "plaster", "worn": 1.0}, "skin": {"tex": "plaster", "bump": 0.2, "rough": 0.7}, "rock": {"tex": "rock", "rocky": 1.0}, "slate": {"tex": "stone", "rough": 0.8, "mossy": 0.22, "worn": 0.3},
 	"soil": {"tex": "dirt", "base": Color(0.80, 0.72, 0.66)}, "stone": {"tex": "stone", "mossy": 0.45}, "cut": {"tex": "stone", "rough": 0.9, "base": Color(0.80, 0.77, 0.70)}, "thatch": {"tex": "thatch", "mossy": 0.28, "worn": 0.35}, "wood": {"tex": "wood", "worn": 0.55}, "leaf": {"shader": "leaf"},

@@ -19,12 +19,12 @@ const REPAIR := 9
 const WELL := 10
 const CAMP := 11
 const TARGET := 12
-const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKSHOP}
+const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKSHOP, "square": SQUARE, "field": FIELD, "camp": CAMP}
 ## Kennungen eigener Stätten liegen über denen der Gebäude.
 const PLACES := 100000
 const FIXING := 200000
 ## Arten von Erlebnissen für Erinnerungen und Legenden
-const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11, "raid": 12, "feast": 13}
+const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11, "raid": 12, "feast": 13, "offering": 14, "sacrifice": 15, "wonder": 16}
 const RES := ["food", "wood", "stone", "goods"]
 
 var people: Object
@@ -82,7 +82,9 @@ func world_begin(params: Dictionary) -> void:
 		_ground.changed.connect(_on_ground)
 		_build.changed.connect(_on_building)
 		_build.finished.connect(_on_finished)
-		_build.lost.connect(func(id: int) -> void: people.remove_site(id))
+		_build.lost.connect(func(id: int) -> void:
+			people.remove_site(id)
+			people.remove_site(OmgWorks.BODY + id))
 		_things.hit.connect(_on_hit)
 
 
@@ -182,6 +184,7 @@ func found(spec: Dictionary, count: int) -> void:
 			break
 		_yard(town, _raise_at(town, plot, kind))
 		room += int(_build.info[kind].cap)
+	_first_works(town, spec, count)
 	_make_fields(town, spec)
 	var wood := _densest(mid, 45.0, 170.0, "wood")
 	site(FOREST, wood, 26.0, 40, 1.0, id)
@@ -235,11 +238,25 @@ func _shrine(town: Dictionary, spec: Dictionary) -> void:
 		temple = _flat(mid, 34.0, 95.0, 11.0)
 	var to := mid - temple
 	var yaw := atan2(to.x, to.z)
-	town.temple = _raise(temple, yaw, "temple", "stone", town.id)
+	var small: bool = town.id == 0 and int(Omg.world.get("people", 200)) < 60
+	town.temple = _raise(temple, yaw, "shrine" if small and Omg.mod("works") != null else "temple", "stone", town.id)
 	town.shrine = temple
 	for k in [[-1, 1], [1, 1]]:
 		_place("brazier", temple + Basis(Vector3.UP, yaw) * Vector3(k[0] * 5.4, 0, 9.5), 0.0, town.id)
 	_place("statue", temple + Basis(Vector3.UP, yaw) * Vector3(0, 0, 13.0), yaw, town.id)
+
+
+## Womit ein Dorf anfängt: der kleine Anfang mit Dorfhalle und Kreaturenhort, größere Dörfer mit ihrem Handwerk.
+func _first_works(town: Dictionary, spec: Dictionary, count: int) -> void:
+	var works := Omg.mod("works")
+	if works == null:
+		return
+	var list: Array = spec.get("works", [])
+	if town.id == 0:
+		list = ["den", "hall"] if count < 60 else list
+	for k in list:
+		if works.info.has(k) and int(works.info[k].get("needs", {}).get("people", 0)) <= count * 1.3:
+			works.place(k, town)
 
 
 ## Steinbruch am Hang: Felswand, Sohle, Brocken, Kran und fertige Werksteine.
@@ -524,7 +541,8 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, don
 	_ground.paint("splat", 1, at + Vector3(sin(yaw), 0, cos(yaw)) * (r + 1.0), 2.6, 0.7)
 	at.y = top + 0.12
 	var id: int = _build.raise(kind, at, yaw, {"style": style, "town": town, "done": done})
-	people.mark_block(at.x, at.z, r * 0.72, 1)
+	if not k.get("open", false):
+		people.mark_block(at.x, at.z, r * 0.72, 1)
 	var role: int = ROLE.get(k.get("role", ""), 0)
 	if done and role:
 		_open(id)
@@ -540,6 +558,13 @@ func _open(id: int) -> void:
 	var k: Dictionary = _build.info[b.kind]
 	var role: int = ROLE.get(k.get("role", ""), 0)
 	if role == 0:
+		return
+	if k.has("yard"):
+		# Gelebt wird davor oder auf dem Hof; das Haus selbst ist nur im Weg.
+		var out: Vector3 = b.at * Vector3(0, 0, k.yard[0])
+		people.set_site(id, role, out.x, out.z, k.yard[1], int(k.get("cap", 5)), 1.0, b.town)
+		if not k.get("open", false):
+			people.set_site(OmgWorks.BODY + id, 13, b.at.origin.x, b.at.origin.z, maxf(k.w, k.d) / 0.82, 0, 0.0, b.town)
 		return
 	var r: float = maxf(k.w, k.get("d", 1)) + 0.8
 	people.set_site(id, role, b.at.origin.x, b.at.origin.z, r if role != TEMPLE else r + 5.0, int(k.get("cap", 5)), 1.0, b.town)
@@ -706,13 +731,18 @@ func _watch_sites() -> void:
 	stock.refresh()
 
 
+## Laufende Baustellen eines Dorfs.
+func busy(town: int) -> int:
+	var n := 0
+	for id in _projects:
+		n += int(_build.list.has(id) and _build.list[id].town == town and not _build.list[id].done)
+	return n
+
+
 ## Neubau, sobald Wohnraum knapp wird und Vorräte reichen.
 func _plan_ahead() -> void:
 	for t in towns:
-		var busy := 0
-		for id in _projects:
-			busy += int(_build.list.has(id) and _build.list[id].town == t.id)
-		if busy >= 2:
+		if busy(t.id) >= 2 + int(t.get("govern", 0)):
 			continue
 		var room := 0
 		for h in t.homes:

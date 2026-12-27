@@ -164,13 +164,21 @@ func plan(kind: String, style: String, seed_value: int) -> Array:
 	if k.has("model"):
 		return [{"k": "decor_" + str(k.model), "p": Vector3.ZERO, "y": 0.0}]
 	var parts: Array
-	if k.get("form", "house") == "hall":
-		parts = OmgPlanner.hall(int(k.w), int(k.d), style, int(k.get("steps", 2)))
-	elif k.get("form") == "bridge":
-		parts = OmgPlanner.bridge(int(k.w), style, k.get("deep", 5.0))
-	else:
-		parts = OmgPlanner.house(OmgPlanner.rect(int(k.w), int(k.d)), {"style": style, "storeys": int(k.get("storeys", 1)), "roof": k.get("roof", "gable"), "seed": seed_value, "chimney": k.get("chimney", true), "win": k.get("win", 0.45)})
-	return OmgPlanner.moved(parts, Vector3(-(k.w - 1.0), 0, -(k.d - 1.0) if k.get("form", "") != "bridge" else 0.0))
+	match str(k.get("form", "house")):
+		"hall": parts = OmgPlanner.hall(int(k.w), int(k.d), style, int(k.get("steps", 2)), k.get("roof", "gable"))
+		"bridge": parts = OmgPlanner.bridge(int(k.w), style, k.get("deep", 5.0))
+		"court": parts = OmgPlanner.court(int(k.w), int(k.d), style, k.get("pillars", false))
+		"church": parts = OmgPlanner.church(int(k.w), int(k.d), {"style": style, "storeys": int(k.get("storeys", 2)), "tower": int(k.get("tower", 4)), "seed": seed_value, "win": k.get("win", 0.7)})
+		"arena": parts = OmgPlanner.arena(int(k.w), int(k.d), style)
+		"aqueduct": parts = OmgPlanner.aqueduct(int(k.w), style)
+		"yard": parts = []
+		_:
+			parts = OmgPlanner.house(OmgPlanner.rect(int(k.w), int(k.d)), {"style": style, "storeys": int(k.get("storeys", 1)), "roof": k.get("roof", "gable"), "seed": seed_value, "chimney": k.get("chimney", true), "win": k.get("win", 0.45)})
+	parts = OmgPlanner.moved(parts, Vector3(-(k.w - 1.0), 0, -(k.d - 1.0) if k.get("form", "") != "bridge" else 0.0))
+	# Beiwerk: Ofen, Schild, Altar und Ähnliches, vom Mittelpunkt aus gemessen.
+	for e in k.get("with", []):
+		parts.append({"k": "decor_" + str(e[0]), "p": Vector3(e[1], e[2], e[3]), "y": float(e[4])})
+	return parts
 
 
 ## Stellt ein Gebäude auf. `o`: style, seed, town, done (fertig oder als Baustelle)
@@ -233,15 +241,18 @@ func _link(b: Building, key: String) -> void:
 	if not _links.has(key):
 		var boxes: Array[AABB] = []
 		var out: Array = []
-		var low := 1e9
+		var low := 1e9 if b.pieces.any(func(p: Piece) -> bool: return not p.type.begins_with("decor_")) else 0.0
 		for p in b.pieces:
 			var a := (b.at.affine_inverse() * p.xf) * box(p.type)
 			boxes.append(a.grow(0.07))
-			low = minf(low, a.position.y)
+			# Beiwerk wie ein Steg auf Pfählen reicht tiefer als das Fundament und zählt hier nicht.
+			if not p.type.begins_with("decor_") or b.pieces.size() == 1:
+				low = minf(low, a.position.y)
 			out.append(PackedInt32Array())
 		var base := PackedByteArray()
 		for i in boxes.size():
-			base.append(1 if b.pieces[i].type.ends_with("_found") and boxes[i].position.y < low + 1.2 or boxes[i].position.y < low + 0.15 else 0)
+			var kit := b.pieces[i].type
+			base.append(1 if kit.ends_with("_found") and boxes[i].position.y < low + 1.2 or boxes[i].position.y < low + 0.15 or kit.begins_with("decor_") and boxes[i].position.y < 0.3 else 0)
 			for j in i:
 				if boxes[i].intersects(boxes[j]):
 					out[i].append(j)
@@ -559,7 +570,7 @@ func _morph(b: Building) -> void:
 	var left := 0
 	var pick := -1
 	for i in b.pieces.size():
-		if b.pieces[i].style != b.aim:
+		if b.pieces[i].style != b.aim and b.pieces[i].style != "decor":
 			left += 1
 			if pick < 0 or _rng.chance(1.0 / left):
 				pick = i

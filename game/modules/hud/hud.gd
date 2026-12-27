@@ -22,8 +22,7 @@ var _goals: OmgGoals
 var _band: PanelContainer
 var _band_text: Label
 var _band_left := 0.0
-var _plans: Dictionary = {}
-var _plan_row: HBoxContainer
+var _plan_row: OmgPlanBar
 var _plan_button: Button
 var _end: PanelContainer
 var _clock: Label
@@ -102,7 +101,6 @@ func world_end() -> void:
 	_target = {}
 	_rows.clear()
 	_miracles.clear()
-	_plans.clear()
 	_stats.clear()
 	_band_left = 0.0
 	_end = null
@@ -221,27 +219,19 @@ func _build_plans(row: HBoxContainer) -> void:
 	OmgLoc.bind(_plan_button, "tooltip_text", "hud.build")
 	_plan_button.pressed.connect(func() -> void: open_plans(not _plan_row.visible))
 	row.add_child(_plan_button)
-	_plan_row = _row(8)
+	_plan_row = OmgPlanBar.new()
+	_plan_row.tip = func(b: Control, text: String) -> void:
+		_tip.visible = false
+		if text != "":
+			_show_tip(b, text)
 	_plan_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
 	_plan_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_plan_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_plan_row.offset_top = -168
-	_plan_row.offset_bottom = -104
+	_plan_row.offset_top = -204
+	_plan_row.offset_bottom = -100
 	_plan_row.visible = false
 	root.add_child(_plan_row)
-	for k in m.info:
-		var b: Button = tile.call(k, Omg.look.color("accent"))
-		b.pressed.connect(func() -> void: m.arm(k))
-		b.mouse_entered.connect(func() -> void:
-			var c: Array = m.cost(k)
-			var parts: Array[String] = []
-			for i in 3:
-				if c[i] > 0.0:
-					parts.append("%d %s" % [ceili(c[i]), OmgLoc.t("hud.res.%d" % i)])
-			_show_tip(b, "%s\n%s\n%s" % [OmgLoc.t("structures.kind." + k) if k != "field" else OmgLoc.t("plans.field"), ", ".join(parts), OmgLoc.t("plans.hint")]))
-		b.mouse_exited.connect(func() -> void: _tip.visible = false)
-		_plan_row.add_child(b)
-		_plans[k] = b
+	_plan_row.show_group("home")
 	if Omg.mod("land") != null and Omg.mod("land").bar != null:
 		var b: Button = OmgStyle.button("land.open", func() -> void: Omg.mod("land").bar.open(not Omg.mod("land").bar.is_open()))
 		b.focus_mode = Control.FOCUS_NONE
@@ -401,12 +391,10 @@ func _process(delta: float) -> void:
 		_band.position = Vector2((root.size.x - _band.size.x) / 2, 22)
 	if _plan_row != null:
 		_plan_button.set_pressed_no_signal(_plan_row.visible)
-		for k in _plans:
-			_plans[k].set_pressed_no_signal(Omg.mod("plans").kind == k)
 	var m := Omg.mod("miracles")
 	if m != null:
 		_dial.power = m.power
-		_dial.limit = m.LIMIT
+		_dial.limit = m.limit()
 		for k in _miracles:
 			_miracles[k].set_pressed_no_signal(m.kind == k)
 			_miracles[k].disabled = m.power < m.cost(k)

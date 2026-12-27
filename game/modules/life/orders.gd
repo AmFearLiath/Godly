@@ -8,7 +8,7 @@ extends RefCounted
 const KINDS := {
 	"wood": {"tone": "good"}, "stone": {"tone": "good"}, "field": {"tone": "good"}, "build": {"tone": "good"}, "douse": {"tone": "good"},
 	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
-	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"},
+	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
 	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
 }
 const MOST := 4
@@ -44,6 +44,10 @@ func choices(t: Dictionary) -> Array[String]:
 				out.append("build")
 			if town != null and town.town(b.town).get("store", 0) == t.id and town.town(b.town).god != 0:
 				out.append("tribute")
+			var works := Omg.mod("works")
+			var own: String = {"den": "rest", "feed": "feed", "train": "train", "show": "show"}.get(works.info[b.kind].get("does", "") if works != null and works.info.has(b.kind) and b.done else "", "")
+			if own != "":
+				out.append(own)
 			out.append_array(["cheer", "guard", "smash"])
 		"creature":
 			out.append("rest")
@@ -127,6 +131,8 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 			return ["patrol", "place", _near(c, at, 9.0), 0]
 		"patrol": return ["patrol", "place", _near(c, at, 22.0), 0]
 		"plant": return ["plant", "place", _near(c, at, 9.0), 0]
+		"train", "feed", "show": return [o.kind, {"train": "yard", "feed": "trough", "show": "arena"}[o.kind], build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and build.whole(o.ref) > 0.4 else []
+		"rest" when build.list.has(o.ref) and build.list[o.ref].kind == "den": return ["sleep", "den", build.list[o.ref].at.origin, o.ref]
 		"rest": return ["sleep" if c.mind.need.fatigue > 0.35 else "rest", "self", c.pos, 0]
 	return []
 

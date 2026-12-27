@@ -11,6 +11,8 @@ const ADULT := 1.0
 
 const DAY := 480.0
 const SIGHT := 110.0
+## Bauten der Kreatur: Wirkung, Tat, Zielart, Abstand vor der Mitte
+const PLACES := [["den", "sleep", "den", 0.5], ["feed", "feed", "trough", 3.4], ["train", "train", "yard", 1.6], ["toys", "play_yard", "toys", 1.0], ["show", "show", "arena", 0.0]]
 
 var list: Dictionary = {}
 ## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female}
@@ -226,12 +228,16 @@ func _egg_mesh(g: OmgGenome) -> Mesh:
 
 ## Liegt das Ei warm: am Nest oder bei einer erwachsenen Kreatur?
 func snug(t: OmgThing) -> bool:
-	if t.global_position.distance_to(_ground.place("nest")) < NEST:
+	if t.global_position.distance_to(_ground.place("nest")) < NEST or _brooding(t.global_position):
 		return true
 	for c in list.values():
 		if c.age >= ADULT and c.pos.distance_to(t.global_position) < 6.0 * c.size():
 			return true
 	return false
+
+
+func _brooding(at: Vector3) -> bool:
+	return Omg.mod("works") != null and Omg.mod("works").spot("brood", at, 16.0) != null
 
 
 func _brood() -> void:
@@ -241,7 +247,7 @@ func _brood() -> void:
 		if not is_instance_valid(t) or t.kind != "egg" or t.held:
 			continue
 		if snug(t):
-			t.data.warm = float(t.data.warm) + 1.0 / BROOD
+			t.data.warm = float(t.data.warm) + (2.0 if _brooding(t.global_position) else 1.0) / BROOD
 		if t.data.warm >= 1.0:
 			var d: Dictionary = t.data
 			var at: Vector3 = t.global_position
@@ -361,6 +367,12 @@ func _options(c: OmgCreature) -> Array:
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
 					break
+	var works := Omg.mod("works")
+	if works != null:
+		for e in PLACES:
+			var b: Object = works.spot(e[0], c.pos, SIGHT * 1.6)
+			if b != null:
+				add.call(e[1], e[2], b.at * Vector3(0, 0, e[3]), b.id)
 	var love := _mate(c)
 	if love != null:
 		add.call("court", "creature", love.pos, love.id)
@@ -467,7 +479,10 @@ func _step(c: OmgCreature, dt: float) -> void:
 			c.speed = move_toward(c.speed, 0.0, dt * 8.0 * gait)
 			c.left -= dt
 			if asleep:
-				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / 45.0, 0.0)
+				var soft: bool = c.goal.kind == "den"
+				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / (28.0 if soft else 45.0), 0.0)
+				if soft:
+					c.health = minf(c.health + dt * 0.004, 1.0)
 				if c.mind.need.fatigue > 0.03 and c.mind.mood.fear < 0.4:
 					c.left = 1.0
 			elif c.goal.kind == "person" and _town != null:
@@ -569,7 +584,7 @@ func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
 	if _build != null:
 		for id in _build.near(c.pos, reach + size):
 			var b: Object = _build.list[id]
-			if not (id == c.goal.ref and c.goal.kind == "house" or b.kind == "bridge" or b.top < 1.0):
+			if not (id == c.goal.ref and c.goal.kind in ["house", "den", "trough", "yard", "toys", "arena"] or b.kind == "bridge" or b.top < 1.0):
 				walls.append([Vector2(b.at.origin.x, b.at.origin.z) - here, b.radius * 0.8 + 0.85 * size, 1.0])
 	if _flora != null and size > 1.4:
 		for id in _flora.around(c.pos, reach, "wood"):
@@ -619,6 +634,13 @@ func _effect(c: OmgCreature, size: float) -> void:
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * c.heft())
 		"help_field":
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, 10.0 * c.heft())
+		"feed":
+			var b: Object = _build.list.get(int(c.goal.ref))
+			ok = b != null and _town.people.stock(b.town)[0] > 4.0
+			if ok:
+				_town.people.add_stock(b.town, 0, -7.0 * c.heft())
+		"train":
+			c.might = minf(c.might + 0.04 * (1.0 - c.might), 1.0)
 		"eat_person":
 			ok = _town.people.impact(at.x, at.z, 1.2, 9.0).size() > 0
 		"smash":
@@ -735,7 +757,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed", "orders"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed", "orders", "might"]
 
 
 func sync_extra() -> bool:

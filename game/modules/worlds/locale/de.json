@@ -86,5 +86,7 @@
 	"worlds.points.769": "Klein",
 	"worlds.points.1025": "Mittel",
 	"worlds.points.1281": "Groß",
-	"worlds.points.1537": "Riesig"
+	"worlds.points.1537": "Riesig",
+	"worlds.self_build": "Bewohner bauen selbst",
+	"worlds.self_build.tip": "Ob die Bewohner Werkstätten errichten, sobald genug im Lager liegt"
 }

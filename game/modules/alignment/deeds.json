@@ -11,6 +11,10 @@
 		"wrath": {"mercy": -0.07, "peace": -0.05, "order": -0.02},
 		"throw": {"mercy": -0.09, "earnest": -0.04, "peace": -0.03},
 		"ruin": {"mercy": -0.04, "peace": -0.06, "order": -0.04},
+		"offering": {"order": 0.02, "tradition": 0.03},
+		"sacrifice": {"mercy": -0.10, "selfless": -0.08, "order": 0.02},
+		"feast": {"selfless": 0.04, "peace": 0.03, "mercy": 0.02},
+		"wonder": {"tradition": 0.03, "order": 0.02},
 		"creature_good": {"mercy": 0.012, "selfless": 0.012},
 		"creature_bad": {"mercy": -0.014, "order": -0.01}
 	}
