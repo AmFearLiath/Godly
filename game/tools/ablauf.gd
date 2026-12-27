@@ -50,6 +50,13 @@ func _ready() -> void:
 			"play":
 				shell.play({"guide": p.size() > 1})
 				await get_tree().create_timer(5.5).timeout
+			"welt":
+				# welt:<startwert>[:<einstellung>=<wert>…] spielt eine erzeugte Welt
+				var pick := {"map": "random", "seed": p[1]}
+				for e in p.slice(2):
+					pick[e.get_slice("=", 0)] = float(e.get_slice("=", 1))
+				shell.play(Omg.mod("worlds").params(pick))
+				await get_tree().create_timer(5.5).timeout
 			"pause":
 				shell.pause()
 				await get_tree().create_timer(0.3).timeout

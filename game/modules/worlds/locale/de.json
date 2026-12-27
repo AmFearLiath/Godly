@@ -10,7 +10,7 @@
 	"worlds.seed.roll": "Würfeln",
 	"worlds.working": "Die Insel entsteht …",
 	"worlds.bad": "Mit diesen Einstellungen findet sich kein guter Platz zum Leben. Bitte etwas ändern.",
-	"worlds.about": "Startwert {seed}. {name} und {towns} Dörfer insgesamt, {land} Hektar Land, höchster Gipfel {top} m.",
+	"worlds.about": "Startwert {seed}. Dein Dorf heißt {name}, insgesamt {towns} Dörfer, {land} Hektar Land, höchster Gipfel {top} m.",
 	"worlds.copy": "Welt kopieren",
 	"worlds.paste": "Welt einfügen",
 	"worlds.copied": "Kopiert. Wer diesen Text einfügt, bekommt genau diese Welt.",

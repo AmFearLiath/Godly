@@ -10,7 +10,7 @@
 	"worlds.seed.roll": "Roll",
 	"worlds.working": "The island is taking shape …",
 	"worlds.bad": "No good place to live with these settings. Please change something.",
-	"worlds.about": "Seed {seed}. {name}, {towns} villages in total, {land} hectares of land, highest peak {top} m.",
+	"worlds.about": "Seed {seed}. Your village is {name}, {towns} in total, {land} hectares of land, highest peak {top} m.",
 	"worlds.copy": "Copy world",
 	"worlds.paste": "Paste world",
 	"worlds.copied": "Copied. Anyone who pastes this text gets exactly this world.",
