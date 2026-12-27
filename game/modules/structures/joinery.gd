@@ -46,6 +46,8 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 			tub.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(i))
 			tub.surface_set_material(tub.get_surface_count()-1,mat)
 		mesh = tub
+	if type.begins_with("decor_"):
+		mesh.set_meta("ornament",type.trim_prefix("decor_"))
 	if type in ["decor_campfire","decor_brazier"]:
 		for i in mesh.get_surface_count():
 			if mesh.surface_get_material(i).resource_name=="glowing":

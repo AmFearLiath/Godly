@@ -4,7 +4,7 @@ extends Node3D
 
 const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
-const RINGS := [0.0, 19.0, 54.0, 900.0]
+const RINGS := [0.0, 14.0, 42.0, 900.0]
 ## Eigene Bewegungen je Beruf, Last und Lage: Platz -> [Name in clips.json, allgemeine Bewegung als Ersatz].
 ## Steht der Name in clips.json, nutzt das Spiel ihn von selbst; an der Simulation ist nichts zu ändern.
 const WISHES := {

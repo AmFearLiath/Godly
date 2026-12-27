@@ -19,7 +19,7 @@ float damp_at(vec2 xz) { return textureLod(omg_damp, xz / (omg_map.x * 2.0) + 0.
 float height_at(vec2 xz) { return textureLod(omg_height, map_uv(xz), 0.0).r; }
 float cloud_shade(vec2 xz) { float n = textureLod(omg_noise, xz * 0.00095 + TIME * vec2(0.0021, 0.0012), 1.0).r * 0.72 + textureLod(omg_noise, xz * 0.0036 + TIME * vec2(0.0034, 0.0019), 1.0).g * 0.28; return 1.0 - 0.54 * smoothstep(0.73 - omg_cloud * 0.55, 0.92 - omg_cloud * 0.55, n) * (1.0 - omg_night); }
 // Verwandlung kriecht vom Tempel aus über das Land: x = göttlich, y = höllisch
-vec2 spread(vec2 xz) { float d = distance(xz, omg_center.xy) / 820.0; float n = textureLod(omg_noise, xz * 0.0045, 0.0).r * 0.7 + textureLod(omg_noise, xz * 0.021, 0.0).g * 0.3; float edge = d * 0.55 + (n - 0.5) * 0.55; return clamp((vec2(omg_divine, omg_infernal) * 1.75 - 0.30 - edge) * 3.0, 0.0, 1.0) * smoothstep(0.02, 0.12, vec2(omg_divine, omg_infernal)); }
+vec2 spread(vec2 xz) { if(max(omg_divine,omg_infernal)<=.02) return vec2(0.); float d = distance(xz, omg_center.xy) / 820.0; float n = textureLod(omg_noise, xz * 0.0045, 0.0).r * 0.7 + textureLod(omg_noise, xz * 0.021, 0.0).g * 0.3; float edge = d * 0.55 + (n - 0.5) * 0.55; return clamp((vec2(omg_divine, omg_infernal) * 1.75 - 0.30 - edge) * 3.0, 0.0, 1.0) * smoothstep(0.02, 0.12, vec2(omg_divine, omg_infernal)); }
 vec3 meadow(vec2 xz, vec4 cover, vec2 sp) {
 	vec4 n = texture(omg_noise, xz * 0.0031); vec4 m = texture(omg_noise, xz * 0.017 + 0.3);
 	vec3 c = mix(vec3(0.020, 0.108, 0.044), vec3(0.123, 0.264, 0.038), smoothstep(0.30, 0.70, n.r)); c = mix(c, vec3(0.034, 0.128, 0.056), smoothstep(0.55, 0.80, n.b) * 0.55);

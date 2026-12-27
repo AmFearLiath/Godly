@@ -85,7 +85,7 @@ func _stitch(start: int, count: int, open := false) -> void:
 
 
 func _oval(at: Vector3, r: Vector3, c: Color, reg: int, turn := 0., steps := 10) -> void:
-	var sides := maxi(4,steps >> _lod)
+	var sides := maxi(4,steps/3) if _lod==1 and steps<17 else maxi(4,steps >> _lod)
 	var rows := maxi(2,sides/2)
 	var rot := Basis(Vector3.BACK,turn)
 	for j in range(rows+1):
@@ -177,7 +177,7 @@ func _face() -> void:
 		[.106,.151,.15,-.008],[.15,.128,.123,-.01],[.184,.086,.093,-.012],[.205,.01,.01,0.]]
 	if _lod==2:
 		rings = [rings[1],rings[4],rings[6],rings[10],rings[13],rings[15]]
-	var sides: int = [40,18,8][_lod]
+	var sides: int = [36,14,8][_lod]
 	var rows := rings.size()
 	var base := _v.size()
 	for j in rows:

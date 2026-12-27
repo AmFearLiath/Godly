@@ -73,7 +73,26 @@ func _process(delta: float) -> void:
 		_wheat(settlement.fields,sky,eye)
 	var build := Omg.mod("structures")
 	if build and build.draw:
+		if not build.draw.child_entered_tree.is_connected(_prop):
+			build.draw.child_entered_tree.connect(_prop)
+			for n in build.draw.get_children(): _prop(n)
 		_houses(build,eye)
+
+
+## Die Häuser behalten ihre Silhouetten und Schatten. Kleine Ausstattung
+## braucht keinen eigenen Schatten in jeder Kaskade für die ganze Insel.
+func _prop(n: Node) -> void:
+	if not n is MultiMeshInstance3D or not n.multimesh: return
+	var shape: Mesh = n.multimesh.mesh
+	if not shape or not shape.has_meta("ornament"): return
+	var kind: String = shape.get_meta("ornament")
+	if kind.begins_with("sign_") or kind in ["sack","trunk","chest","anvil","herbs","toys","haybale","block","garland","lantern","walltorch","veggies","planter","gardenbed","gravestone","rubble","nest","woodpile","blockpile","lectern","bed","trough"]:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.visibility_range_end = 145.
+		n.visibility_range_end_margin = 8.
+	elif kind in ["crate","barrel","bench","workbench","wardrobe","table","sawbench","loom","oven","booth","dummy","cart","rowboat","forge","bath"]:
+		n.visibility_range_end = 193.
+		n.visibility_range_end_margin = 10.
 
 
 func _prune(group: Dictionary, keep: Dictionary) -> void:

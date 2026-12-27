@@ -90,7 +90,7 @@ func dress(genome: OmgGenome) -> void:
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
 func detail(dist: float) -> void:
 	var d := dist / maxf(size * 3.0, 0.5)
-	var lod := 5 if d < 3.0 else (4 if d < 7.0 else (3 if d < 16.0 else 2))
+	var lod := 5 if d < 2.4 else (4 if d < 3.8 else (3 if d < 10.0 else (2 if d < 23.0 else 1)))
 	if lod != _lod:
 		_lod = lod
 		OmgFur.dress(body.view, lod)
