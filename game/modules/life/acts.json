@@ -668,5 +668,6 @@
 		"mood": {
 			"anger": 0.8
 		}
-	}
+	},
+	"chase": {"needs": {"bored": -0.25}, "base": -0.14, "time": 4, "pose": "roar", "kinds": ["gang"], "moral": 0.4, "deed": ["creature_good", 0.7, 0.8, 0.7], "trait": {"courage": 0.35, "aggression": 0.1}, "mood": {"anger": 0.4}}
 }

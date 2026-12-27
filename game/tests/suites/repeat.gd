@@ -35,6 +35,9 @@ func test_restore_and_continue() -> void:
 			finds.gang.set_out(f, town.towns[0])
 			f.gang.at = finds.gang.length(f) - 52.0
 	Omg.mod("tales").begin("fence")
+	# Und ein Tier am Pflock.
+	var pet: OmgCreature = Omg.mod("life").list.values()[0]
+	Omg.mod("life").leash.tie(pet.id, 1, pet.pos)
 	for i in 5:
 		Omg.sim_step()
 	for t in Omg.mod("things").list.duplicate():

@@ -1001,3 +1001,20 @@ func load_state(s: Dictionary) -> void:
 	_rng.state = s.rng
 	for b in _build.list.values():
 		_solid(b)
+
+
+## Hinweise in der Welt: Brände in eigenen Dörfern, je Dorf einer am stärksten Feuer, siehe OmgAlerts.
+func alerts() -> Array:
+	var worst: Dictionary = {}
+	for b in _build.list.values():
+		if b.fire > 0.05:
+			var w: Array = worst.get_or_add(b.town, [b, 0])
+			w[1] += 1
+			if b.fire > w[0].fire:
+				w[0] = b
+	var out: Array = []
+	for id in worst:
+		var t := town(id)
+		if not t.is_empty() and t.god == 0:
+			out.append({"id": "fire:%d" % id, "pos": worst[id][0].at.origin, "sign": "fireball", "tone": "bad", "level": 2, "text": "alerts.fire" if worst[id][1] == 1 else "alerts.fires", "args": {"town": t.name, "n": worst[id][1]}})
+	return out

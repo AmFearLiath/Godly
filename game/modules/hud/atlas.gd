@@ -80,11 +80,16 @@ func _draw() -> void:
 				var p := _at(f.at)
 				draw_circle(p,6.,Gold.NIGHT)
 				Gold._diamond(self,p,4.,5.,Color("f46547") if f.kind=="bandits" and f.used=="" else Color("8fe07a") if f.used=="" else Color("8d8672"))
-			var pack: Dictionary = f.get("gang",{})
-			if pack.get("seen",false):
-				var here: Vector2 = finds.gang.here(f)
-				draw_circle(_at(Vector3(here.x,0.,here.y)),4.5,Gold.NIGHT)
-				draw_circle(_at(Vector3(here.x,0.,here.y)),3.,Color("f46547"))
+	var news := Omg.mod("alerts")
+	if news and news.on():
+		for a in news.view():
+			if a.level<1: continue
+			var p := _at(a.pos)
+			var tint := Color("f46547") if a.tone=="bad" else Gold.GOLD
+			var beat := .5 if Omg.config.get_value("access/reduced_motion") else fposmod(news.clock*.8,1.)
+			draw_arc(p,5.+beat*9.,0.,TAU,24,Color(tint,1.-beat),2.,true)
+			draw_circle(p,4.5,Gold.NIGHT)
+			draw_circle(p,3.,tint)
 	if _map:
 		for scout in _map.scouts:
 			var here: Vector2 = _map.spot(scout,scout.at)

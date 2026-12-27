@@ -6,7 +6,7 @@ Stand 27. Dezember 2026, geschrieben während Runde 3 noch läuft. **Bitte Runde
 
 Deine Commits bis `382deb5` sind schon übernommen und liegen auf `origin/entwicklung`: Streicheln, Klaps, Halsband, Leine, Zeigegeste, Mimik, Eisen, Tücher, vorbereitete Wunder. Streicheln und Klaps sitzen am Kopf, die Leine hängt glaubwürdig durch. Herbst und Winter sehen schon im Entwurf hervorragend aus.
 
-Vor der Übergabe bitte `origin/entwicklung` in deinen Zweig holen. Dort ändert sich `fx/bond.gd` an einer Stelle: Die Leine ruft das Tier nicht mehr alle 0,7 Sekunden, sondern nutzt die echte Leine aus Abschnitt 1.
+Vor der Übergabe bitte `origin/entwicklung` in deinen Zweig holen. Dort ändert sich `fx/bond.gd` an einer Stelle (`toggle`, `release`, `_follow`): Die Leine ruft das Tier nicht mehr alle 0,7 Sekunden, sondern nutzt die echte Leine aus Abschnitt 1.
 
 ## 0 · Kurze Korrekturen
 
@@ -19,7 +19,7 @@ Vor der Übergabe bitte `origin/entwicklung` in deinen Zweig holen. Dort ändert
 
 Ich baue dazu die Mechanik, du das Bild. Sie steht an der Kreatur und gilt für alle Mitspieler:
 
-`c.lead` ist leer oder `{"who": Spieler, "at": Ort, "tied": bool}`. Handlungen: `leash {id, at}`, `leash_to {id, at}`, `leash_tie {id, at}`, `leash_off {id}`. Ereignis: `leash {id, state}` mit `on`, `tied`, `off`.
+`c.lead` ist leer oder `{"who": Spieler, "at": Ort, "tied": bool}`. Handlungen: `leash {id}`, `leash_tie {id, at}`, `leash_off {id}`; an der Hand folgt `at` von selbst dem Zeiger ihres Spielers. Leinen am Pflock und in fremder Hand zeichnet vorerst schlicht `life/tethers.gd` mit deiner `lead.gd`. Ereignis: `leash {id, state}` mit `on`, `tied`, `off`.
 
 - **Angebunden:** ein Pflock mit Ring, der beim Festmachen in den Boden fährt; die Leine liegt locker, das Tier läuft im Kreis darum. Beim Ableinen springt der Pflock heraus.
 - **Zug:** Will das Tier woanders hin, spannt sich die Leine, es stemmt sich dagegen oder zerrt. Folgt es gern, hängt sie durch.
@@ -60,5 +60,5 @@ Passt nicht alles in diese Runde: lieber 1 bis 4 ganz als alles halb.
 Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) unverändert, dazu:
 
 - **Leistung:** Der Stand liegt auf „hoch“ jetzt bei 59 bis 82 Bildern je Sekunde, die Kreatur aus 16 m bei 59 bis 60. Dort ist nichts mehr frei. Was neu hinzukommt, muss an anderer Stelle eingespart werden, am ehesten bei Fellschalen und Zeichenaufrufen im Dorf.
-- **Dein Bereich wächst** um `alerts/markers.gd` und `alerts/beacon.gd`. Was dort steht, darfst du ganz ersetzen; die Liste der Meldungen kommt aus `alerts.view()`.
+- **Dein Bereich wächst** um `alerts/markers.gd`, `alerts/beacon.gd` und `life/tethers.gd`. Was dort steht, darfst du ganz ersetzen; die Liste der Meldungen kommt aus `alerts.view()`.
 - **Übergabe** in `astra.md`, der vorige Bericht wird `astra-3.md`. Dazu bitte zwei Zeilen, welche Punkte aus dieser Runde du schon angefangen hast.

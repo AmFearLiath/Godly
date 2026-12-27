@@ -24,6 +24,7 @@ var _bubble_name: Label
 var _speaker := ""
 var _notes: VBoxContainer
 var _goals: OmgGoals
+var side: VBoxContainer                 ## rechte Spalte mit Aufgaben und Meldungen
 var _band: PanelContainer
 var _band_text: Label
 var _band_left := 0.0
@@ -111,7 +112,7 @@ func world_begin(_p: Dictionary) -> void:
 	_build_card()
 	_build_bubble()
 	# Rechte Spalte: oben die Aufgaben, darunter kurze Meldungen.
-	var side := VBoxContainer.new()
+	side = VBoxContainer.new()
 	side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
 	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	side.offset_top = 132

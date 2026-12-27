@@ -39,6 +39,7 @@ var air_was := 0.0
 var fly := Vector3.ZERO                 ## Flug nach dem Loslassen
 var patience := 0.0                     ## so viele Sekunden lässt es sich noch tragen
 var from := Vector3.ZERO                ## hier wurde es hochgehoben
+var lead: Dictionary = {}               ## Leine, siehe OmgLeash; leer heißt frei
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 const YOUNG := 0.62
@@ -70,7 +71,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft, "lead": lead}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -85,6 +86,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.wooed = d.get("wooed", 0)
 	c.orders = d.get("orders", [])
 	c.might = d.get("might", 0.0)
+	c.lead = d.get("lead", {})
 	c.craft.merge(d.get("craft", {}), true)
 	c.was = c.pos
 	c.yaw_was = c.yaw

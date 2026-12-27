@@ -1,0 +1,11 @@
+{
+	"alerts.option": "Hinweise, wo etwas los ist",
+	"alerts.hint": "Siehst du das Zeichen am Rand? Dort passiert etwas. Klick darauf oder drück N, dann sind wir sofort da.",
+	"alerts.gang": "Wegelagerer auf dem Weg nach {town}",
+	"alerts.fight": "{town} wehrt sich gegen Wegelagerer",
+	"alerts.loot": "Diebe fliehen mit {n} Nahrung",
+	"alerts.raid": "Überfall auf {town}",
+	"alerts.fire": "Feuer in {town}",
+	"alerts.fires": "{n} Brände in {town}",
+	"alerts.order": "{name}: {what}"
+}

@@ -463,3 +463,51 @@ func load_state(s: Dictionary) -> void:
 	_next = s.next
 	_theft = s.theft
 	_checked = s.checked
+
+
+## Wo eine Kreatur die Wegelagerer packen kann: beim Zug, solange er etwas zu verlieren hat, sonst am Lager. INF, wenn es nichts zu jagen gibt.
+func prey(id: int) -> Vector3:
+	var f: Dictionary = list.get(id, {})
+	if f.get("kind", "") != "bandits" or f.used != "":
+		return Vector3.INF
+	var g: Dictionary = f.get("gang", {})
+	if g.is_empty():
+		return f.at
+	var p := gang.here(f)
+	return Vector3.INF if g.back and g.loot <= 0.0 else _ground.on(p.x, p.y)
+
+
+## Nächster Zug der Wegelagerer im Umkreis, 0 wenn keiner unterwegs ist.
+func hunted(at: Vector3, r: float) -> int:
+	var best := 0
+	for f in list.values():
+		if f.get("gang", {}).is_empty():
+			continue
+		var d := _flat(prey(f.id), at) if prey(f.id) != Vector3.INF else 1e9
+		if d < r:
+			r = d
+			best = f.id
+	return best
+
+
+## Hinweise in der Welt: Züge der Wegelagerer gegen das eigene Dorf, siehe OmgAlerts.
+func alerts() -> Array:
+	var out: Array = []
+	for f in list.values():
+		var g: Dictionary = f.get("gang", {})
+		if g.is_empty() or f.used == "hire" or not (g.seen or g.back):
+			continue
+		var t: Dictionary = _town.town(g.town)
+		var p := gang.here(f)
+		var at: Vector3 = _ground.on(p.x, p.y)
+		if t.is_empty() or t.god != 0 or _map != null and not _map.knows(at):
+			continue
+		var a := {"id": "gang:%d" % f.id, "pos": at, "sign": "sword", "tone": "bad", "level": 2, "text": "alerts.gang", "args": {"town": t.name, "n": roundi(g.loot)}}
+		if g.has("stand") and g.stand.on:
+			a.merge({"id": "fight:%d" % f.id, "level": 3, "text": "alerts.fight"}, true)
+		elif g.back:
+			if g.loot <= 0.0:
+				continue
+			a.merge({"id": "loot:%d" % f.id, "sign": "food", "text": "alerts.loot"}, true)
+		out.append(a)
+	return out

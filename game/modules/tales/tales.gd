@@ -363,6 +363,12 @@ func view() -> Array:
 	return out
 
 
+## Hinweise in der Welt: Wo jemand auf eine Antwort wartet, siehe OmgAlerts.
+func alerts() -> Array:
+	return running.filter(func(e: Dictionary) -> bool: return e.asked).map(func(e: Dictionary) -> Dictionary:
+		return {"id": "tale:" + e.id, "pos": place(e.id), "sign": info[e.id].sign, "tone": "", "level": 1, "text": "tales.%s.title" % e.id, "args": {}, "open": open.bind(e.id)})
+
+
 # ---------------------------------------------------------------- Fenster
 
 func open(id: String) -> void:
