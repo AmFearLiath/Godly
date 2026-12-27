@@ -2,6 +2,7 @@ class_name OmgCrowd
 extends Node3D
 ## Zeichnet alle Bewohner in wenigen Aufrufen: drei Figuren mal drei Detailstufen.
 
+const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
 const RINGS := [0.0, 45.0, 130.0, 900.0]
 
@@ -40,7 +41,7 @@ static func _node(who: int, lod: int) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
-	mm.mesh = load("res://assets/crowd/%s_%d.res" % [WHO[who], lod])
+	mm.mesh = Portraits.new().build("res://assets/crowd/%s_%d.res" % [WHO[who], lod],who,lod)
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.material_override = material(2 - lod)

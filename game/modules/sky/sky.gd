@@ -190,7 +190,7 @@ func apply(delta: float) -> void:
 		sun.light_energy = 2.85 * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(0.95, 0.55, 0.50), w.z * 0.6)
-		sun.light_energy = 0.70 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
+		sun.light_energy = 0.88 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
 	# Schattenweite folgt der Kamerahöhe, damit nah scharf und fern vorhanden ist.
 	var cam := get_viewport().get_camera_3d()
 	var up := 40.0
@@ -210,7 +210,7 @@ func apply(delta: float) -> void:
 	if storm > 0.85 and randf() < delta * 0.12:
 		flash()
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
-	env.ambient_light_energy = lerpf(2.5, 0.82, light) + _flash * 3.0
+	env.ambient_light_energy = lerpf(3.2, 0.82, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = 1.23 * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")

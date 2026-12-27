@@ -14,6 +14,13 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var out: Array = []
 	if part == "beam" and home and style in ["marble", "stone"] and r.f() < 0.5:
 		out.append(["trim_flag", Transform3D(Basis.IDENTITY, Vector3(0, -0.02, 0))])
+	if home and style in ["timber","wood"]:
+		if part=="slope" and r.f()<.33:
+			out.append(["trim_dormer", Transform3D.IDENTITY])
+		if part in ["wall","window","door"]:
+			out.append(["trim_frame", Transform3D.IDENTITY])
+		if (part=="wall" and corner and y<.1) or part=="door":
+			out.append(["trim_lamp", Transform3D(Basis.IDENTITY, Vector3(.84,0,0))])
 	if not part in ["wall", "window", "bigwin", "door"]:
 		return out
 	var low := y < 0.1
@@ -55,6 +62,9 @@ static func mesh(name: String) -> Mesh:
 			"step": m = _plinth(7, true)
 			"corner": m = _corner(n)
 			"ivy": m = _ivy(n)
+			"dormer": m = _dormer()
+			"frame": m = _frame()
+			"lamp": m = _lamp()
 			"garden": m = _garden(n)
 			"canopy": m = _canopy(n)
 			"box": m = _box(n)
@@ -291,3 +301,78 @@ static func _canopy(n: int) -> ArrayMesh:
 	for x in [-.91,.91]:
 		_stone(wood,r,Vector3(x-.045,2.12,.1),Vector3(x+.045,2.2,1.64),Color(.51,.32,.14))
 	return _done([[cloth,"cloth"],[wood,"wood"]])
+
+
+## Balken zwischen zwei Punkten mit Fasen und quer zur Länge laufender Maserung.
+static func _beam(st: SurfaceTool, start: Vector3, end: Vector3, w: float, depth: float, color: Color) -> void:
+	var axis := (end-start).normalized()
+	var back := Vector3.BACK if absf(axis.z)<.95 else Vector3.UP
+	var x := axis.cross(back).normalized()
+	var z := x.cross(axis)
+	var profile := [Vector2(-.8,-1.),Vector2(.8,-1.),Vector2(1.,-.8),Vector2(1.,.8),Vector2(.8,1.),Vector2(-.8,1.),Vector2(-1.,.8),Vector2(-1.,-.8)]
+	for i in 8:
+		var u: Vector2 = profile[i]
+		var v: Vector2 = profile[(i+1)%8]
+		var normal := (x*(u.x+v.x)+z*(u.y+v.y)).normalized()
+		for q in [0,1,3,0,3,2]:
+			var p := u if q%2==0 else v
+			st.set_color(color)
+			st.set_normal(normal)
+			st.set_uv(Vector2(.17*(q%2),0. if q<2 else start.distance_to(end)*.74))
+			st.add_vertex((start if q<2 else end)+x*w*p.x+z*depth*p.y)
+		for point in [start,end]:
+			var sign_ := 1. if point==end else -1.
+			for p in [Vector2.ZERO,u,v] if sign_>0. else [Vector2.ZERO,v,u]:
+				st.set_color(color.darkened(.28))
+				st.set_normal(axis*sign_)
+				st.set_uv(p*.14)
+				st.add_vertex(point+x*w*p.x+z*depth*p.y)
+
+
+static func _frame() -> ArrayMesh:
+	var st := _tool()
+	var oak := Color(.42,.255,.135)
+	_beam(st,Vector3(-1,2.88,.16),Vector3(1,2.88,.16),.116,.114,oak)
+	for side in [-1.,1.]:
+		_beam(st,Vector3(side*.96,1.94,.165),Vector3(side*.28,2.84,.165),.087,.072,oak)
+	_beam(st,Vector3(.945,0.,.122),Vector3(.945,2.88,.122),.094,.109,oak)
+	return _done([[st,"wood"]])
+
+
+## Eine vorstehende Gaube samt Kehlbalken und beleuchtetem Sprossenfenster.
+static func _dormer() -> ArrayMesh:
+	var st := _tool()
+	var glass := _tool()
+	var oak := Color(.54,.30,.15)
+	var r := OmgRng.new(37)
+	_stone(st,r,Vector3(-.69,.13,-.39),Vector3(.69,1.19,.826),oak,"-y,-z")
+	_stone(glass,r,Vector3(-.46,.36,.95),Vector3(.46,1.115,1.04),Color(1.,.76,.29),"-z")
+	for x in [-.47,0.,.47]:
+		_beam(st,Vector3(x,.3,1.066),Vector3(x,1.19,1.066),.04,.04,oak)
+	for y in [.34,.75,1.13]:
+		_beam(st,Vector3(-.53,y,1.065),Vector3(.53,y,1.065),.046,.043,oak)
+	for side in [-1.,1.]:
+		var a := Vector3(0,1.84,.46)
+		var b := Vector3(side*.87,1.02,.46)
+		_beam(st,a,b,.105,.87,Color(.49,.144,.065))
+		_beam(st,a+Vector3.BACK*.9,b+Vector3.BACK*.9,.12,.099,oak)
+	_beam(st,Vector3(-.54,1.2,.72),Vector3(.54,1.2,.72),.102,.288,oak)
+	_beam(st,Vector3(-.29,1.38,.72),Vector3(.29,1.38,.72),.1,.288,oak)
+	_beam(st,Vector3(0,1.12,.96),Vector3(0,1.74,.96),.11,.095,oak)
+	_beam(st,Vector3(-.76,.26,1.),Vector3(.76,.26,1.),.092,.18,oak)
+	return _done([[st,"wood"],[glass,"pane"]])
+
+
+static func _lamp() -> ArrayMesh:
+	var st := _tool()
+	var light := _tool()
+	var bronze := Color(.31,.17,.061)
+	var r := OmgRng.new(39)
+	_beam(st,Vector3(0,2.39,.12),Vector3(0,2.39,.84),.058,.061,bronze)
+	_beam(st,Vector3(0,2.4,.70),Vector3(0,2.05,.70),.028,.028,bronze)
+	_stone(light,r,Vector3(-.145,1.68,.555),Vector3(.145,2.08,.845),Color(1.,.57,.14))
+	for y in [1.67,2.08]:
+		_beam(st,Vector3(-.205,y,.70),Vector3(.205,y,.70),.051,.20,bronze)
+	for x in [-.14,.14]:
+		_beam(st,Vector3(x,1.67,.85),Vector3(x,2.09,.85),.022,.021,bronze)
+	return _done([[st,"metal"],[light,"glowing"]])
