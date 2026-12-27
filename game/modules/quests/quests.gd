@@ -103,6 +103,10 @@ func sim_tick(_dt: float) -> void:
 		_due[id] = int(_due.get(id, data[id].get("after", 5))) - 1
 		if _due[id] <= 0:
 			_due.erase(id)
+			# Fehlt dieser Welt das Dorf oder der Gegenspieler, geht die Geschichte ohne diese Aufgabe weiter.
+			if data[id].has("town") and _town(int(data[id].town)).is_empty() or data[id].has("rule") and not Omg.rule(data[id].rule, true):
+				done[id] = "skipped"
+				continue
 			_begin(id)
 	for id in open.keys():
 		var o: Dictionary = open[id]

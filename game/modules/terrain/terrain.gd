@@ -16,6 +16,7 @@ var heights := PackedFloat32Array()
 var levels := PackedFloat32Array()          ## Wasserstand je Punkt, 0 = Meer
 var splat: Image                            ## R Wald, G Weg, B Sand, A Asche
 var cover: Image                            ## R Grasdichte, G Trockenheit, B Acker, A Brand
+var plants := PackedFloat32Array()          ## Bewuchs der Karte: Art, x, z, Größe, Drehung
 var root: Node3D
 
 var ponds: Array = []                        ## von Götterhand angelegt: [x, Spiegel, z, Halbmesser x, z]
@@ -51,15 +52,16 @@ func setup() -> void:
 
 
 func world_begin(params: Dictionary) -> void:
-	var dir := "res://worlds/%s" % params.get("map", "genesis")
-	info = JSON.parse_string(FileAccess.get_file_as_string(dir + "/map.json"))
+	var map: Dictionary = Omg.mod("worlds").map(params)
+	info = map.info
+	plants = map.plants
 	n = int(info.n)
 	cell = info.cell
 	half = (n - 1) * cell * 0.5
-	heights = _raw(dir + "/height.bin", n * n * 4).to_float32_array()
+	heights = map.height.duplicate()
 	_original = heights.duplicate()
-	splat = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, _raw(dir + "/splat.bin", n * n * 4))
-	cover = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, _raw(dir + "/cover.bin", n * n * 4))
+	splat = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, map.splat)
+	cover = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, map.cover)
 	_build_levels()
 	root = Node3D.new()
 	root.name = "Terrain"
@@ -85,10 +87,6 @@ func world_end() -> void:
 	ponds.clear()
 	_sea_mat = null
 	_grass = null
-
-
-func _raw(path: String, size: int) -> PackedByteArray:
-	return FileAccess.get_file_as_bytes(path).decompress(size, FileAccess.COMPRESSION_DEFLATE)
 
 
 # ---------------------------------------------------------------- Abfragen
@@ -280,7 +278,8 @@ func _build_levels() -> void:
 			for i in range(a.x, b.x + 1):
 				if Vector2(i * cell - half - p[0], j * cell - half - p[1]).length() < p[3] * 1.25:
 					levels[j * n + i] = p[2]
-	_fill_level(info.lake)
+	if info.lake.size() > 0:
+		_fill_level(info.lake)
 	for l in ponds:
 		_fill_level(l)
 
@@ -329,7 +328,7 @@ func _build_view() -> void:
 	Omg.shader_global("omg_height", _tex_h)
 	Omg.shader_global("omg_splat", _tex_s)
 	Omg.shader_global("omg_cover", _tex_c)
-	Omg.shader_global("omg_map", Vector4(half, cell, n, 122))
+	Omg.shader_global("omg_map", Vector4(half, cell, n, info.get("snow", 122.0)))
 	_tex_d = ImageTexture.create_from_image(_damp_image())
 	Omg.shader_global("omg_damp", _tex_d)
 	_mat = ShaderMaterial.new()
@@ -353,8 +352,10 @@ func _build_view() -> void:
 		var m := _patch(wide if l == 0 else hole, sea, 4.0 * pow(4, l), 96)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_sea.append(m)
-	_still(info.lake, sea)
-	_river()
+	if info.lake.size() > 0:
+		_still(info.lake, sea)
+	if info.river.size() > 1:
+		_river()
 	_grass = OmgGrass.new()
 	root.add_child(_grass)
 	_grass.build(int(Omg.config.get_value("graphics/grass", 2)))
@@ -369,7 +370,7 @@ func _damp_image() -> Image:
 	_damp = Image.create(512, 512, false, Image.FORMAT_R8)
 	for p in info.river:
 		_damp_spot([p[0], p[1], p[3], p[3]])
-	for l in [info.lake] + ponds:
+	for l in ([info.lake] if info.lake.size() > 0 else []) + ponds:
 		_damp_spot([l[0], l[2], l[3], l[4]])
 	return _damp
 

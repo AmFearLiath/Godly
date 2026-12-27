@@ -96,7 +96,7 @@ func test_houses_fields_and_banks_are_safe() -> void:
 	Omg.mod("miracles").power = 0.5
 	ok(not _do("raise", _spot_free()), "ohne Kraft kein Land")
 	Omg.end_world()
-	_open({"land": false})
+	_open({"rules": {"shaping": false}})
 	ok(not _do("raise", _spot_free()), "die Weltregel kann es ganz verbieten")
 	Omg.end_world()
 

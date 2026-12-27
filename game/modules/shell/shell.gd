@@ -19,7 +19,7 @@ var _skip: Label
 var _fps: Label
 var _intro: OmgIntro
 var _auto := AUTOSAVE
-var _new := {"creature_name": "Brumm", "people": 200, "guide": true}
+var _new := {"creature_name": "Brumm", "guide": true, "world": {}}
 var _busy := false
 var _net: OmgModule
 var _net_status: Label
@@ -225,7 +225,7 @@ func play(params: Dictionary = {}) -> void:
 		return
 	_busy = true
 	await _fade_to(1.0, 0.5)
-	var p := {"id": "genesis", "people": int(_new.people), "creature_name": str(_new.creature_name), "story": true}
+	var p := {"id": "genesis", "people": 200, "creature_name": str(_new.creature_name), "story": true}
 	p.merge(params, true)
 	Omg.begin_world(p)
 	_enter_game()
@@ -505,25 +505,25 @@ func _page_new(v: VBoxContainer) -> void:
 	name_.custom_minimum_size.x = 260
 	name_.text_changed.connect(func(t: String) -> void: _new.creature_name = t.strip_edges() if t.strip_edges() != "" else "Brumm")
 	v.add_child(_row("shell.new.creature", name_))
-	var many := OptionButton.new()
-	for n in [80, 200, 400]:
-		many.add_item(str(n))
-		if n == _new.people:
-			many.select(many.item_count - 1)
-	many.item_selected.connect(func(i: int) -> void: _new.people = [80, 200, 400][i])
-	v.add_child(_row("shell.new.people", many))
 	var guide := CheckButton.new()
 	guide.button_pressed = _new.guide
 	guide.toggled.connect(func(on: bool) -> void: _new.guide = on)
 	v.add_child(_row("shell.new.guide", guide))
-	var go := OmgStyle.button("shell.new.start", func() -> void: play({"guide": _new.guide}))
+	var form := OmgWorldForm.new(_new.world)
+	var go := OmgStyle.button("shell.new.start", func() -> void:
+		_new.world = form.choice.duplicate()
+		play(form.params({"guide": _new.guide, "creature_name": str(_new.creature_name)})))
 	go.add_theme_font_size_override("font_size", 22)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(go)
 	v.add_child(HSeparator.new())
+	var rest := _scroll(v)
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rest.add_child(form)
+	rest.add_child(HSeparator.new())
 	var keys := OmgStyle.label("shell.keys")
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(keys)
+	rest.add_child(keys)
 
 
 func _page_load(v: VBoxContainer) -> void:

@@ -47,6 +47,7 @@ inline float cl(float v, float a = 0, float b = 1) { return v < a ? a : v > b ? 
 struct Population {
 	float alpha = 1;                        // Anteil des laufenden Simulationsschritts beim Zeichnen
 	std::vector<Citizen> c; std::vector<Place> p; std::vector<Town> t; std::vector<i32> events; Rng rng; i32 next_id = 1, next_event = 1; i64 tick = 0;
+	float births = 1, appetite = 1;         // Weltregeln: Kindersegen und Hunger
 	float hour = 8, day_len = 480; float fx = 0, fz = 0, fr = 220;
 	// Gelände
 	int hn = 0; float hs = 1, ho = 0; std::vector<float> h;
@@ -252,7 +253,7 @@ struct Population {
 	}
 	static float scale(const Citizen &q) { return q.age < 14 ? .52f + .42f * q.age / 14 : .95f + .1f * q.look; }
 	void act(Citizen &q, float dt) {
-		float days = dt / day_len; q.age += days; q.hunger = cl(q.hunger + days * 1.5f); if (q.act != SLEEP) q.energy = cl(q.energy - days * 1.35f); q.social = cl(q.social - days * (1.1f + .4f * q.trait[SOCIABLE])); q.fear = cl(q.fear - days * .25f); q.belief = cl(q.belief - days * .03f, .02f); q.love *= 1 - days * .02f; for (Memory &m : q.mem) m.strength *= 1 - days * .06f;
+		float days = dt / day_len; q.age += days; q.hunger = cl(q.hunger + days * 1.5f * appetite); if (q.act != SLEEP) q.energy = cl(q.energy - days * 1.35f); q.social = cl(q.social - days * (1.1f + .4f * q.trait[SOCIABLE])); q.fear = cl(q.fear - days * .25f); q.belief = cl(q.belief - days * .03f, .02f); q.love *= 1 - days * .02f; for (Memory &m : q.mem) m.strength *= 1 - days * .06f;
 		float want = .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
 		if (q.health <= 0) { die(q, q.hunger >= 1 ? C_HUNGER : C_WOUND); return; } if (q.age > q.span) { die(q, C_AGE); return; } if (q.job == CHILD && q.age >= 14) { q.job = NONE; emit(E_ADULT, q.id); }
 		if (q.act == FLEE) { drift(q, 3.4f, dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
@@ -284,7 +285,7 @@ struct Population {
 	void families() {
 		std::vector<int> n(p.size(), 0); for (auto &q : c) if (q.alive && q.home >= 0) { int s = site(q.home); if (s < 0) q.home = -1; else n[s]++; }
 		for (auto &q : c) if (q.alive && q.home < 0) { int b = -1; for (size_t i = 0; i < p.size(); i++) if (p[i].used && p[i].type == S_HOME && p[i].settlement == q.settlement && n[i] < p[i].cap && (b < 0 || n[i] < n[b])) b = (int)i; if (b >= 0) { q.home = p[b].id; n[b]++; } }
-		size_t m = c.size(); for (size_t i = 0; i < m; i++) { Citizen &q = c[i]; if (!q.alive || !q.female || !q.partner || q.age < 18 || q.age > 42 || q.mode != FREE) continue; int s = q.home >= 0 ? site(q.home) : -1; if (s < 0 || n[s] >= p[s].cap) continue; Town &w = town(q.settlement); if (w.stock[FOOD] < 10 || q.mood < .4f || rng.f() > .02f) continue;
+		size_t m = c.size(); for (size_t i = 0; i < m; i++) { Citizen &q = c[i]; if (!q.alive || !q.female || !q.partner || q.age < 18 || q.age > 42 || q.mode != FREE) continue; int s = q.home >= 0 ? site(q.home) : -1; if (s < 0 || n[s] >= p[s].cap) continue; Town &w = town(q.settlement); if (w.stock[FOOD] < 10 || q.mood < .4f || rng.f() > .02f * births) continue;
 			int pa = find(q.partner); if (pa < 0) continue; i32 mother = q.id, father = q.partner, home = q.home; int fam = q.family, st = q.settlement; float x = p[s].x, z = p[s].z; Citizen A = q, B = c[pa]; i32 id = add(st, x, z, 0, rng.f() < .5f, rng.n(64), fam); Citizen &k = c[find(id)]; k.mother = mother; k.father = father; k.home = home; for (int j = 0; j < TRAITS; j++) k.trait[j] = cl((rng.f() < .5f ? A.trait[j] : B.trait[j]) * .7f + k.trait[j] * .45f, -1, 1); k.belief = (A.belief + B.belief) * .4f; k.love = (A.love + B.love) * .35f; n[s]++; emit(E_BIRTH, id, mother, father); }
 	}
 	// Eine Erinnerung wird zur Legende, wenn viele sie kennen und einige davon nur vom Hörensagen.
@@ -365,6 +366,7 @@ using namespace gd;
 const Method METHODS[] = {
 	{"set_seed", NIL, 1, {INT}, FN { P.rng.s = (u64)ARG_L(0) * 2 + 1; for (int i = 0; i < 4; i++) P.rng.u(); }},
 	{"set_clock", NIL, 2, {FLT, FLT}, FN { P.hour = ARG_F(0); P.day_len = std::max(10.0f, ARG_F(1)); }},
+	{"set_rules", NIL, 2, {FLT, FLT}, FN { P.births = std::clamp(ARG_F(0), 0.0f, 20.0f); P.appetite = std::clamp(ARG_F(1), 0.0f, 10.0f); }},
 	{"set_alpha", NIL, 1, {FLT}, FN { P.alpha = ARG_F(0); }},
 	{"hour", FLT, 0, {}, FN { RET_F(P.hour); }},
 	{"set_focus", NIL, 3, {FLT, FLT, FLT}, FN { P.fx = ARG_F(0); P.fz = ARG_F(1); P.fr = ARG_F(2); }},

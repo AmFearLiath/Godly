@@ -94,6 +94,11 @@ func shader_global(key: String, value: Variant) -> void:
 	RenderingServer.global_shader_parameter_add(key, kind, value)
 
 
+## Regel der laufenden Welt; steht in `world.rules` und lässt sich mit der Handlung `rule` ändern.
+func rule(key: String, fallback: Variant = 1.0) -> Variant:
+	return world.get("rules", {}).get(key, world.get(key, fallback))
+
+
 ## Startet eine Welt. `params` landet vollständig im Spielstand.
 func begin_world(params: Dictionary) -> void:
 	if not world.is_empty():

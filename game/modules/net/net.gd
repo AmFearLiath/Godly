@@ -548,7 +548,12 @@ func serve() -> void:
 	if FileAccess.file_exists(Omg.saves.path(slot)) and Omg.saves.load_slot(slot):
 		Omg.log.info("net", "Welt %s geladen, Takt %d" % [slot, Omg.tick])
 	else:
-		Omg.begin_world({"id": "genesis", "people": int(a.get("people", "200"))})
+		# Mit world=<Welttext> aus dem Menü oder seed=<Startwert> entsteht eine eigene Welt.
+		var w := Omg.mod("worlds")
+		var pick: Dictionary = w.from_code(str(a.get("world", "")))
+		if pick.is_empty() and a.has("seed"):
+			pick = {"map": "random", "seed": str(a.seed), "story": false}
+		Omg.begin_world(w.params(pick, {"people": int(a.people)} if a.has("people") else {}) if not pick.is_empty() else {"id": "genesis", "people": int(a.get("people", "200"))})
 	if not host(int(a.get("port", str(PORT))), str(a.get("pass", "")), str(a.get("name", "Server")), int(a.get("most", "16"))):
 		get_tree().quit(2)
 		return

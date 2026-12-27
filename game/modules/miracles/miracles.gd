@@ -34,11 +34,16 @@ func start() -> void:
 
 
 ## Wunder, das als Körper in die Hand kommt.
+## Preis eines Wunders nach den Regeln der Welt.
+func cost(k: String) -> float:
+	return float(info[k].cost) * float(Omg.rule("miracle_cost"))
+
+
 func _conjure(e: Dictionary, who: int) -> bool:
 	var hands := Omg.mod("touch")
-	if hands == null or not info[e.kind].get("held", false) or power < info[e.kind].cost or hands.held(who) != null:
+	if hands == null or not info[e.kind].get("held", false) or power < cost(e.kind) or hands.held(who) != null:
 		return false
-	power -= info[e.kind].cost
+	power -= cost(e.kind)
 	var t: OmgThing = Omg.mod("things").make("fireball", {"radius": info[e.kind].radius}, Transform3D(Basis.IDENTITY, e.at))
 	t.burning = 99.0
 	hands.take(who, t)
@@ -46,7 +51,7 @@ func _conjure(e: Dictionary, who: int) -> bool:
 
 
 func world_begin(_p: Dictionary) -> void:
-	power = 120.0
+	power = float(Omg.world.get("power", 120.0))
 	kind = ""
 	clouds.clear()
 	Omg.mod("things").makers.fireball = _ball
@@ -78,7 +83,7 @@ func arm(which: String) -> void:
 	var hand := Omg.mod("hand")
 	if which == kind or hand == null or hand.held != null:
 		return disarm()
-	if power < info[which].cost:
+	if power < cost(which):
 		Omg.events.send("notice", {"key": "miracles.too_weak", "args": {}, "tone": "bad"})
 		return
 	kind = which
@@ -104,7 +109,7 @@ func _touch(phase: String, at: Vector3) -> void:
 	if phase == "release" and kind != "":
 		var k := kind
 		Omg.actions.request("cast", {"kind": k, "at": at})
-		if power < info[k].cost:
+		if power < cost(k):
 			disarm()
 
 
@@ -112,10 +117,10 @@ func _touch(phase: String, at: Vector3) -> void:
 func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
 	var m: Dictionary = info[k]
 	if not free:
-		if power < m.cost:
+		if power < cost(k):
 			Omg.events.send("notice", {"key": "miracles.too_weak", "args": {}, "tone": "bad"})
 			return false
-		power -= m.cost
+		power -= cost(k)
 	var r: float = m.radius
 	var town := Omg.mod("settlement")
 	var flora := Omg.mod("flora")
@@ -275,7 +280,7 @@ func sim_tick(dt: float) -> void:
 			if t.god == 0:
 				var s: PackedFloat32Array = town.people.summary(t.id)
 				gain += town.people.take_belief(t.id) * 4.0 + s[0] * s[5] * 0.004
-		power = minf(power + gain, LIMIT)
+		power = minf(power + gain * float(Omg.rule("power_gain")), LIMIT)
 	for c in clouds.duplicate():
 		c[2] -= dt
 		if Omg.tick % 10 == 4:

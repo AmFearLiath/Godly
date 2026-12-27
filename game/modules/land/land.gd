@@ -61,7 +61,7 @@ func _shores() -> void:
 	_banks.clear()
 	for p in _ground.info.river:
 		_banks.append(Vector3(p[0], p[1], p[3] * 1.25))
-	for l in [_ground.info.lake] + _ground.ponds:
+	for l in ([_ground.info.lake] if _ground.info.lake.size() > 0 else []) + _ground.ponds:
 		_shore(l)
 
 
@@ -71,7 +71,7 @@ func _shore(l: Array) -> void:
 
 
 func allowed() -> bool:
-	return bool(Omg.world.get("land", true))
+	return bool(Omg.rule("shaping", true))
 
 
 ## Preisfaktor an dieser Stelle.
@@ -82,7 +82,7 @@ func dear(at: Vector3) -> float:
 		for t in town.towns:
 			if t.god == 0:
 				near = minf(near, t.center.distance_to(at))
-	return clampf(remap(near, FREE, FREE * 2.5, 1.0, FAR), 1.0, FAR) * float(Omg.world.get("land_cost", 1.0))
+	return clampf(remap(near, FREE, FREE * 2.5, 1.0, FAR), 1.0, FAR) * float(Omg.rule("land_cost"))
 
 
 # ---------------------------------------------------------------- Formen

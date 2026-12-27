@@ -56,6 +56,10 @@ func setup() -> void:
 	Omg.events.define("deed", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "seen": TYPE_INT, "valence": TYPE_FLOAT, "god": TYPE_INT})
 
 
+func start() -> void:
+	Omg.events.on("rule_changed", func(_e: Dictionary) -> void: _rules())
+
+
 func world_begin(params: Dictionary) -> void:
 	_ground = Omg.mod("terrain")
 	_build = Omg.mod("structures")
@@ -64,6 +68,7 @@ func world_begin(params: Dictionary) -> void:
 	_rng = OmgRng.new(int(params.seed) + 13)
 	people = ClassDB.instantiate("OmgPopulation")
 	people.set_seed(int(params.seed))
+	_rules()
 	people.set_heights(_ground.n, _ground.cell, -_ground.half, _ground.heights)
 	_block_water()
 	_things.makers.person = _loose
@@ -88,7 +93,7 @@ func world_ready() -> void:
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
 	if Omg.world.get("people", 200) > 0:
-		for spec in _specs:
+		for spec in _ground.info.get("towns", _specs):
 			if int(spec.id) == 0 or Omg.world.get("others", true):
 				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))
 
@@ -126,7 +131,14 @@ func _block_water() -> void:
 	for p in _ground.info.river:
 		people.mark_block(p[0], p[1], p[3] + 0.5, 1)
 	var l: Array = _ground.info.lake
-	people.mark_block(l[0], l[2], l[3], 1)
+	if l.size() > 0:
+		people.mark_block(l[0], l[2], l[3], 1)
+
+
+## Weltregeln an die Bewohnersimulation weiterreichen.
+func _rules() -> void:
+	if people != null:
+		people.set_rules(float(Omg.rule("births")), float(Omg.rule("hunger")))
 
 
 # ---------------------------------------------------------------- Dorf gründen
@@ -156,13 +168,15 @@ func found(spec: Dictionary, count: int) -> void:
 	_streets(town)
 	_find_plots(town, int(spec.rings))
 	town.store = _raise_at(town, _take_plot(town, 5.6), "store")
-	for i in (2 if id == 0 else 1):
+	# Ein kleiner Anfang: sechs Hütten, ein Brunnen, eine Werkstatt. Der Rest ist Sache der Bewohner.
+	var small := count < 60 and id == 0
+	for i in (2 if id == 0 and not small else 1):
 		_raise_at(town, _take_plot(town, 5.0), "workshop")
 	_shrine(town, spec)
-	_greens(town, int(spec.greens), int(spec.wells))
+	_greens(town, mini(int(spec.greens), 2) if small else int(spec.greens), 1 if small else int(spec.wells))
 	var room := 0
 	while room < count * 1.12:
-		var kind: String = _rng.pick(["house", "house", "cottage", "hut", "manor"] if id == 0 else ["house", "hut", "cottage", "hut"])
+		var kind: String = "hut" if small else _rng.pick(["house", "house", "cottage", "hut", "manor"] if id == 0 else ["house", "hut", "cottage", "hut"])
 		var plot := _take_plot(town, {"hut": 3.6, "house": 4.4, "cottage": 5.0, "manor": 6.0}[kind])
 		if plot.is_empty():
 			break
@@ -176,7 +190,7 @@ func found(spec: Dictionary, count: int) -> void:
 	_boulders(town)
 	if id == 0:
 		_bridge()
-	var share := count / 200.0
+	var share := count / 200.0 * (float(Omg.world.get("stock", 1.0)) if id == 0 else 1.0)
 	people.add_stock(id, 0, 900.0 * share)
 	people.add_stock(id, 1, 160.0 * share + 20.0)
 	people.add_stock(id, 2, 90.0 * share + 15.0)
@@ -539,7 +553,7 @@ func _make_fields(town: Dictionary, spec: Dictionary) -> void:
 	var spots: Array[Vector3] = []
 	if spec.has("fields"):
 		var mid: Vector3 = _ground.place(spec.fields)
-		for i in 7:
+		for i in (3 if int(Omg.world.get("people", 200)) < 60 else 7):
 			spots.append(_ground.on(mid.x + (i % 3 - 1) * 27.0 + _rng.between(-2, 2), mid.z + (i / 3 - 1) * 25.0 + _rng.between(-2, 2)))
 	else:
 		for i in 3:
@@ -566,6 +580,18 @@ func make_field(at: Vector3, town: int) -> int:
 	return s
 
 
+## Liegt kein Fluss zwischen zwei Orten?
+func _same_bank(a: Vector3, b: Vector3) -> bool:
+	var line := Vector2(b.x - a.x, b.z - a.z)
+	var river: Array = _ground.info.river
+	for i in range(0, river.size(), 3):
+		var p := Vector2(river[i][0] - a.x, river[i][1] - a.z)
+		var t := clampf(p.dot(line) / maxf(line.length_squared(), 1.0), 0.0, 1.0)
+		if p.distance_to(line * t) < river[i][3] + 3.5:
+			return false
+	return true
+
+
 func _densest(mid: Vector3, near_: float, far: float, what: String) -> Vector3:
 	var best := mid + Vector3(near_, 0, 0)
 	var most := -1e9
@@ -574,15 +600,18 @@ func _densest(mid: Vector3, near_: float, far: float, what: String) -> Vector3:
 		var r := _rng.between(near_, far)
 		var at := _ground.on(mid.x + cos(a) * r, mid.z + sin(a) * r) as Vector3
 		var n := (_flora.around(at, 24.0, what) as PackedInt32Array).size() - r * (0.12 if what == "wood" else 0.03)
-		if n > most and _ground.inside(at.x, at.z) and not _ground.is_wet(at.x, at.z) and people.passable(at.x, at.z) > 0 and (at.x < 40.0 or mid.x > 100.0):
+		if n > most and _ground.inside(at.x, at.z) and not _ground.is_wet(at.x, at.z) and people.passable(at.x, at.z) > 0 and _same_bank(mid, at):
 			most = n
 			best = at
 	return best
 
 
 func _bridge() -> void:
-	var a := Vector3(54.4, 0, 202.6)
-	var b := Vector3(78.0, 0, 207.2)
+	var e: Array = _ground.info.get("bridge", [54.4, 202.6, 78.0, 207.2])
+	if e.size() < 4:
+		return
+	var a := Vector3(e[0], 0, e[1])
+	var b := Vector3(e[2], 0, e[3])
 	var way := b - a
 	var at := (a + b) * 0.5
 	var level := maxf(_ground.height(a.x, a.z), _ground.height(b.x, b.z)) + 0.15
@@ -601,8 +630,8 @@ func _bridge() -> void:
 			var k: Vector2i = _ground._index(p.x, p.z)
 			people.patch_heights(k.x, k.y, 1, 1, PackedFloat32Array([level]))
 	if n > 0:
-		for e in [a - u * 2.2, b + u * 2.2]:
-			_ground.flatten(e, 2.0, level - 0.08, 6.0)
+		for end in [a - u * 2.2, b + u * 2.2]:
+			_ground.flatten(end, 2.0, level - 0.08, 6.0)
 
 
 # ---------------------------------------------------------------- Laufend

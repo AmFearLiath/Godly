@@ -1,0 +1,30 @@
+{
+	"shape": {"group": "land", "of": ["island", "crescent", "isles", "broad"], "std": 0, "gen": true},
+	"points": {"group": "land", "of": [769, 1025, 1281, 1537], "std": 1025, "gen": true},
+	"land": {"group": "land", "from": 0.0, "to": 1.0, "std": 0.5, "gen": true},
+	"relief": {"group": "land", "from": 0.0, "to": 1.0, "std": 0.5, "gen": true},
+	"climate": {"group": "land", "of": ["mild", "warm", "cool", "dry"], "std": 0, "gen": true},
+	"forest": {"group": "land", "from": 0.0, "to": 1.0, "std": 0.5, "gen": true},
+	"rich": {"group": "land", "from": 0.0, "to": 1.0, "std": 0.5, "gen": true},
+	"volcano": {"group": "land", "std": true, "gen": true},
+	"river": {"group": "land", "std": true, "gen": true},
+	"towns": {"group": "land", "from": 1, "to": 6, "step": 1, "std": 3, "gen": true},
+	"apart": {"group": "land", "from": 0.0, "to": 1.0, "std": 0.5, "gen": true},
+
+	"people": {"group": "start", "of": [24, 80, 200, 400], "std": 24},
+	"stock": {"group": "start", "from": 0.25, "to": 3.0, "std": 1.0},
+	"power": {"group": "start", "from": 0, "to": 300, "step": 10, "std": 100},
+	"creature": {"group": "start", "std": true},
+	"story": {"group": "start", "std": true},
+
+	"rival": {"group": "rules", "std": true, "rule": true},
+	"rival_power": {"group": "rules", "from": 0.25, "to": 3.0, "std": 1.0, "rule": true},
+	"power_gain": {"group": "rules", "from": 0.25, "to": 4.0, "std": 1.0, "rule": true},
+	"miracle_cost": {"group": "rules", "from": 0.0, "to": 3.0, "std": 1.0, "rule": true},
+	"shaping": {"group": "rules", "std": true, "rule": true},
+	"land_cost": {"group": "rules", "from": 0.0, "to": 3.0, "std": 1.0, "rule": true},
+	"births": {"group": "rules", "from": 0.0, "to": 4.0, "std": 1.0, "rule": true},
+	"hunger": {"group": "rules", "from": 0.25, "to": 2.5, "std": 1.0, "rule": true},
+	"damage": {"group": "rules", "from": 0.0, "to": 3.0, "std": 1.0, "rule": true},
+	"creature_growth": {"group": "rules", "from": 0.25, "to": 5.0, "std": 1.0, "rule": true}
+}

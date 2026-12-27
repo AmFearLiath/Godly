@@ -47,7 +47,7 @@ func world_begin(params: Dictionary) -> void:
 		_ground.changed.connect(_on_ground)
 	kinds = _ground.info.kinds
 	var count := int(_ground.info.plants)
-	var raw := FileAccess.get_file_as_bytes("res://worlds/%s/plants.bin" % params.get("map", "genesis")).decompress(count * 20, FileAccess.COMPRESSION_DEFLATE).to_float32_array()
+	var raw: PackedFloat32Array = _ground.plants
 	for a in [kind, pos, size, full, yaw, burn, alive]:
 		a.clear()
 	for i in count:

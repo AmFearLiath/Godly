@@ -353,6 +353,9 @@ func _on_hit(t: OmgThing, other: RID, at: Vector3, energy: float) -> void:
 ## Schlag gegen Gebäude: verteilt Wucht auf nahe Teile. Liefert die Zahl gebrochener Teile.
 func strike(at: Vector3, energy: float, r: float, push := Vector3.ZERO) -> int:
 	var total := 0
+	energy *= float(Omg.rule("damage"))
+	if energy <= 0.0:
+		return 0
 	for id in near(at, r):
 		var b: Building = list[id]
 		var n := 0

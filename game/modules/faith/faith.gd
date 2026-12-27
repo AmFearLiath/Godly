@@ -143,7 +143,7 @@ func sim_tick(_dt: float) -> void:
 		# Ohne Tempel verblasst der Glaube an den fernen Gott.
 		if t.god == 1 and _build.whole(int(t.get("temple", -1))) < 0.35:
 			g[1] = maxf(g[1] - 0.008, 0.0)
-	if Omg.world.get("rival", true) and not foe.beaten:
+	if Omg.rule("rival", true) and not foe.beaten:
 		if not foe.awake:
 			foe.wait -= 1
 			if foe.wait <= 0:
@@ -157,7 +157,7 @@ func _live() -> void:
 	for t in _own():
 		var s: PackedFloat32Array = _town.people.summary(t.id)
 		gain += _town.people.take_belief(t.id) * 4.0 + s[0] * 0.5 * 0.006
-	foe.power = minf(foe.power + gain, data.rival.limit)
+	foe.power = minf(foe.power + gain * float(Omg.rule("rival_power")), data.rival.limit)
 	foe.anger = maxf(foe.anger - 0.0015, 0.0)
 	foe.rest = maxi(foe.rest - 1, 0)
 	if not foe.raid.is_empty():

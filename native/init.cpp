@@ -101,6 +101,6 @@ EXPORT GDExtensionBool omg_init(GDExtensionInterfaceGetProcAddress p, GDExtensio
 	return 1;
 }
 
-extern const gd::ClassDef POPULATION_CLASS;
-const gd::ClassDef *gd::CLASSES[] = {&POPULATION_CLASS};
-const int gd::CLASS_COUNT = 1;
+extern const gd::ClassDef POPULATION_CLASS, WORLDGEN_CLASS;
+const gd::ClassDef *gd::CLASSES[] = {&POPULATION_CLASS, &WORLDGEN_CLASS};
+const int gd::CLASS_COUNT = 2;

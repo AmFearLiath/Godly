@@ -417,6 +417,13 @@ func _shore(p: Vector3) -> Vector3:
 			low = d.length()
 			var n := d.normalized()
 			best = _ground.on(l[0] - n.x * (l[3] + 1.0), l[2] - n.y * (l[4] + 1.0))
+	if best == Vector3.INF and _build != null:
+		# Ohne Bach in der Nähe tut es ein Brunnen.
+		for id in _build.list:
+			var b: Object = _build.list[id]
+			if b.kind == "well" and b.at.origin.distance_to(p) < low:
+				low = b.at.origin.distance_to(p)
+				best = b.at.origin + (p - b.at.origin).normalized() * 2.4
 	return best
 
 
@@ -434,7 +441,7 @@ func sim_tick(dt: float) -> void:
 func _step(c: OmgCreature, dt: float) -> void:
 	c.was = c.pos
 	c.yaw_was = c.yaw
-	c.age += dt / DAY
+	c.age += dt / DAY * float(Omg.rule("creature_growth"))
 	var size := c.size()
 	var gait := c.gait()
 	if size > c.made * 1.04:

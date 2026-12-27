@@ -180,7 +180,7 @@ func _build_miracles() -> void:
 		key.position = Vector2(8, 3)
 		b.add_child(key)
 		var cost := OmgStyle.label("", "Small")
-		cost.text = str(int(m.info[k].cost))
+		cost.text = str(int(m.cost(k)))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		cost.offset_top = -21
 		cost.offset_bottom = -2
@@ -409,7 +409,7 @@ func _process(delta: float) -> void:
 		_dial.limit = m.LIMIT
 		for k in _miracles:
 			_miracles[k].set_pressed_no_signal(m.kind == k)
-			_miracles[k].disabled = m.power < m.info[k].cost
+			_miracles[k].disabled = m.power < m.cost(k)
 	_due -= delta
 	if _due > 0.0:
 		return
