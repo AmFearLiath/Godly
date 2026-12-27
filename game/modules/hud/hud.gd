@@ -23,6 +23,10 @@ var _tip: PanelContainer
 var _tip_text: Label
 var _due := 0.0
 var _target: Dictionary = {}
+var _rows: Array[Control] = []          ## Zeilen der Infokarte
+var _row_no := 0
+var _rest := 0                          ## wie lange die Hand schon auf demselben Ziel ruht
+var _stay := 0
 
 
 func start() -> void:
@@ -65,6 +69,8 @@ func world_begin(_p: Dictionary) -> void:
 
 func world_end() -> void:
 	_speaker = ""
+	_target = {}
+	_rows.clear()
 	_miracles.clear()
 	_stats.clear()
 	layer.queue_free()
@@ -275,6 +281,8 @@ func _place_bubble() -> void:
 	_bubble.position = Vector2(clampf(x, 14.0, view.x - _bubble.size.x - 14.0), clampf(at.y - _bubble.size.y - 6.0, 120.0, view.y - _bubble.size.y - 110.0))
 
 
+## Infokarte zum Ziel unter der Hand. Sie erscheint erst nach kurzem Verweilen und bleibt
+## einen Moment stehen, damit sie beim Überfahren nicht flackert.
 func _show_target() -> void:
 	var hand := Omg.mod("hand")
 	if hand == null:
@@ -282,15 +290,27 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
-	var show: bool = t.get("type", "ground") in ["person", "creature", "building", "thing"] and hand.enabled
-	_card.visible = show
-	if not show:
+	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing"] and hand.enabled
+	if good:
+		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
+		_rest = _rest + 1 if same else 0
+		_target = {"type": t.type, "id": t.id, "ref": t.get("ref")}
+		_stay = 2
+		if _rest < 1 and not _card.visible:
+			return
+	else:
+		_rest = 0
+		_stay -= 1
+		if _stay <= 0 or not hand.enabled:
+			_card.visible = false
+			_target = {}
+			return
+		t = _target
+	if t.get("ref") != null and not is_instance_valid(t.ref):
+		_card.visible = false
 		return
-	for c in _card_box.get_children():
-		c.free()
-	var head := OmgStyle.label("", "Strong")
-	head.text = hand.label(t)
-	_card_box.add_child(head)
+	_row_no = 0
+	_line(hand.label(t), "Strong")
 	match t.type:
 		"person":
 			_person(Omg.mod("settlement").person(t.id))
@@ -305,33 +325,54 @@ func _show_target() -> void:
 					_meter("hud.fire", b.fire, "bad")
 		"creature":
 			_creature(Omg.mod("life").list.get(t.id))
-	_card.reset_size()
+	for i in range(_row_no, _rows.size()):
+		_rows[i].visible = false
+	_card.visible = true
 
 
-func _line(text: String, small := true) -> void:
-	var l := OmgStyle.label("", "Small" if small else "")
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_box.add_child(l)
+## Zeilen der Karte bleiben bestehen und wechseln nur ihren Inhalt; neu gebaut würde sie springen.
+func _slot(kind: String) -> Control:
+	while _row_no < _rows.size() and _rows[_row_no].get_meta("kind") != kind:
+		_rows[_row_no].free()
+		_rows.remove_at(_row_no)
+	if _row_no == _rows.size():
+		var c: Control
+		if kind == "meter":
+			c = _row()
+			var l := OmgStyle.label("", "Small")
+			l.custom_minimum_size.x = 118
+			c.add_child(l)
+			var bar := ProgressBar.new()
+			bar.max_value = 1.0
+			bar.show_percentage = false
+			bar.custom_minimum_size = Vector2(130, 10)
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var f := StyleBoxFlat.new()
+			f.set_corner_radius_all(5)
+			bar.add_theme_stylebox_override("fill", f)
+			c.add_child(bar)
+		else:
+			c = OmgStyle.label("", kind)
+			c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			c.custom_minimum_size.x = 262
+		c.set_meta("kind", kind)
+		_card_box.add_child(c)
+		_rows.append(c)
+	_row_no += 1
+	_rows[_row_no - 1].visible = true
+	return _rows[_row_no - 1]
+
+
+func _line(text: String, look := "Small") -> void:
+	(_slot(look) as Label).text = text
 
 
 func _meter(key: String, value: float, tone := "accent") -> void:
-	var h := _row()
-	var l := OmgStyle.label(key, "Small")
-	l.custom_minimum_size.x = 118
-	h.add_child(l)
-	var b := ProgressBar.new()
-	b.max_value = 1.0
-	b.value = clampf(value, 0.0, 1.0)
-	b.show_percentage = false
-	b.custom_minimum_size = Vector2(130, 10)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var f := StyleBoxFlat.new()
-	f.bg_color = Omg.look.color(tone)
-	f.set_corner_radius_all(5)
-	b.add_theme_stylebox_override("fill", f)
-	h.add_child(b)
-	_card_box.add_child(h)
+	var h := _slot("meter")
+	(h.get_child(0) as Label).text = OmgLoc.t(key)
+	var bar := h.get_child(1) as ProgressBar
+	bar.value = clampf(value, 0.0, 1.0)
+	(bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Omg.look.color(tone)
 
 
 func _person(p: Dictionary) -> void:

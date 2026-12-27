@@ -168,8 +168,7 @@ func _at_store(p: Vector3) -> bool:
 	var town := Omg.mod("settlement")
 	if town == null or town.towns.is_empty():
 		return false
-	var b: Object = Omg.mod("structures").list.get(town.towns[0].store)
-	return b != null and b.at.origin.distance_to(p) < 11.0
+	return town.store_near(p) >= 0
 
 
 ## Ein Mitspieler ist gegangen: Last fallen lassen, Hand entfernen.

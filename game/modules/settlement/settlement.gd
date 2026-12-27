@@ -16,12 +16,16 @@ const TEMPLE := 6
 const SQUARE := 7
 const WORKSHOP := 8
 const REPAIR := 9
+const WELL := 10
+const CAMP := 11
+const TARGET := 12
 const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKSHOP}
 ## Kennungen eigener Stätten liegen über denen der Gebäude.
 const PLACES := 100000
 const FIXING := 200000
 ## Arten von Erlebnissen für Erinnerungen und Legenden
-const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11}
+const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11, "raid": 12, "feast": 13}
+const RES := ["food", "wood", "stone", "goods"]
 
 var people: Object
 var crowd: OmgCrowd
@@ -34,18 +38,20 @@ var _things: OmgModule
 var _flora: OmgModule
 var _rng := OmgRng.new()
 var _site_no := 0
-var _plots: Array[Dictionary] = []
-var _wood_seen := 0.0
+var _specs: Array = []
+var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
 
 
 func setup() -> void:
+	_specs = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/towns.json"))
 	names = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/names.json"))
 	Omg.events.define("person_born", {"id": TYPE_INT})
 	Omg.events.define("person_died", {"id": TYPE_INT, "cause": TYPE_INT})
 	Omg.events.define("gift", {"what": TYPE_STRING, "amount": TYPE_FLOAT, "pos": TYPE_VECTOR3})
 	Omg.events.define("wedding", {"a": TYPE_INT, "b": TYPE_INT})
 	Omg.events.define("legend", {"event": TYPE_INT, "kind": TYPE_INT, "knowers": TYPE_INT})
+	Omg.events.define("assault", {"who": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("deed", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "seen": TYPE_INT, "valence": TYPE_FLOAT})
 
 
@@ -74,10 +80,12 @@ func world_ready() -> void:
 	if not Omg.is_headless():
 		crowd = OmgCrowd.new()
 		add_child(crowd)
-	if Omg.world.get("people", 200) > 0:
-		found(int(Omg.world.get("people", 200)))
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
+	if Omg.world.get("people", 200) > 0:
+		for spec in _specs:
+			if int(spec.id) == 0 or Omg.world.get("others", true):
+				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))
 
 
 func world_end() -> void:
@@ -87,9 +95,8 @@ func world_end() -> void:
 	people = null
 	towns.clear()
 	fields.clear()
-	_plots.clear()
+	_trodden.clear()
 	_projects.clear()
-	_wood_seen = 0.0
 	_site_no = 0
 
 
@@ -124,45 +131,218 @@ func site(type: int, at: Vector3, r: float, cap: int, work := 0.0, town := 0, id
 	return id
 
 
-## Gründet das Startdorf mit Häusern, Feldern, Tempel und Bewohnern.
-func found(count: int) -> void:
-	var mid: Vector3 = _ground.place("village")
-	var town := {"id": 0, "name": "Morgenthal", "center": mid, "style": "timber", "homes": [], "temple": 0, "store": 0}
+## Gründet ein Dorf mit Häusern, Feldern, Tempel, Treffpunkten und Bewohnern.
+func found(spec: Dictionary, count: int) -> void:
+	var id := int(spec.id)
+	var mid: Vector3 = _ground.place(spec.place)
+	var town := {"id": id, "name": spec.name, "center": mid, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0}
 	towns.append(town)
-	site(SQUARE, mid, 9.0, 60)
-	_place("well", mid + Vector3(2.5, 0, -1.5), 0.3)
-	for k in [["stall", -8.5, 3.0, 1.9], ["stall", -7.5, -5.0, 1.1], ["cart", 8.0, 6.5, 0.7], ["bench", 5.5, -4.5, 2.4], ["bench", -3.5, -6.5, 0.2], ["streetlamp", 5.0, 2.8, 0.0], ["streetlamp", -4.4, 1.2, 0.0], ["signpost", 1.0, 9.5, 0.4], ["barrel", -9.6, 0.6, 0.0], ["crate", -9.7, 1.4, 0.4], ["crate", -9.2, 1.9, 1.0], ["haybale", 9.8, 4.2, 0.6]]:
-		_place(k[0], mid + Vector3(k[1], 0, k[2]), k[3])
-	_find_plots(mid)
-	town.store = _raise_at(_take_plot(5.6), "store")
-	for i in 2:
-		_raise_at(_take_plot(5.0), "workshop")
-	var temple: Vector3 = _ground.place("temple")
-	var to := mid - temple
-	town.temple = _raise(temple, atan2(to.x, to.z), "temple", "stone")
-	for k in [[-1, 1], [1, 1]]:
-		_place("brazier", temple + Basis(Vector3.UP, atan2(to.x, to.z)) * Vector3(k[0] * 5.4, 0, 9.5), 0.0)
-	_place("statue", temple + Basis(Vector3.UP, atan2(to.x, to.z)) * Vector3(0, 0, 13.0), atan2(to.x, to.z))
+	people.set_foreign(id, int(town.god != 0))
+	site(SQUARE, mid, 11.0, 14 if id else 22, 0.0, id)
+	var stuff := [["stall", -8.5, 3.0, 1.9], ["cart", 8.0, 6.5, 0.7], ["bench", 5.5, -4.5, 2.4], ["streetlamp", 5.0, 2.8, 0.0], ["signpost", 1.0, 9.5, 0.4], ["barrel", -9.6, 0.6, 0.0], ["crate", -9.7, 1.4, 0.4]]
+	if id == 0:
+		stuff.append_array([["stall", -7.5, -5.0, 1.1], ["bench", -3.5, -6.5, 0.2], ["streetlamp", -4.4, 1.2, 0.0], ["crate", -9.2, 1.9, 1.0], ["haybale", 9.8, 4.2, 0.6]])
+	for k in stuff:
+		_place(k[0], mid + Vector3(k[1], 0, k[2]), k[3], id)
+	_well(mid + Vector3(2.5, 0, -1.5), id)
+	_streets(town)
+	_find_plots(town, int(spec.rings))
+	town.store = _raise_at(town, _take_plot(town, 5.6), "store")
+	for i in (2 if id == 0 else 1):
+		_raise_at(town, _take_plot(town, 5.0), "workshop")
+	_shrine(town, spec)
+	_greens(town, int(spec.greens), int(spec.wells))
 	var room := 0
 	while room < count * 1.12:
-		var kind: String = _rng.pick(["house", "house", "cottage", "hut", "manor"])
-		var plot := _take_plot({"hut": 3.6, "house": 4.4, "cottage": 5.0, "manor": 6.0}[kind])
+		var kind: String = _rng.pick(["house", "house", "cottage", "hut", "manor"] if id == 0 else ["house", "hut", "cottage", "hut"])
+		var plot := _take_plot(town, {"hut": 3.6, "house": 4.4, "cottage": 5.0, "manor": 6.0}[kind])
 		if plot.is_empty():
 			break
-		_raise_at(plot, kind)
+		_yard(town, _raise_at(town, plot, kind))
 		room += int(_build.info[kind].cap)
-	_make_fields()
-	var wood := _densest(mid, 60.0, 190.0)
-	site(FOREST, wood, 24.0, 40, 1.0)
+	_make_fields(town, spec)
+	var wood := _densest(mid, 45.0, 170.0, "wood")
+	site(FOREST, wood, 26.0, 40, 1.0, id)
 	town.forest = wood
-	var quarry: Vector3 = _ground.place("quarry")
-	site(QUARRY, quarry, 12.0, 24, 1.0)
+	var quarry: Vector3 = _ground.place(spec.quarry) if spec.has("quarry") else _densest(mid, 40.0, 170.0, "stone")
+	site(QUARRY, quarry, 14.0, 24, 1.0, id)
 	town.quarry = quarry
-	_bridge()
-	people.add_stock(0, 0, 900.0)
-	people.add_stock(0, 1, 160.0)
-	people.add_stock(0, 2, 90.0)
+	if id == 0:
+		_bridge()
+	var share := count / 200.0
+	people.add_stock(id, 0, 900.0 * share)
+	people.add_stock(id, 1, 160.0 * share + 20.0)
+	people.add_stock(id, 2, 90.0 * share + 15.0)
 	_settle_people(count, town)
+	people.settle(id)
+
+
+## Wer in der Nähe wohnt: das Dorf, das einem Ort am nächsten liegt, oder {}.
+func town_at(at: Vector3, reach := 1e9) -> Dictionary:
+	var best: Dictionary = {}
+	for t in towns:
+		var d := Vector2(t.center.x - at.x, t.center.z - at.z).length()
+		if d < reach:
+			reach = d
+			best = t
+	return best
+
+
+func town(id: int) -> Dictionary:
+	for t in towns:
+		if t.id == id:
+			return t
+	return {}
+
+
+## Tempel oder, abseits des Startdorfs, ein eigener Schrein am Dorfrand.
+func _shrine(town: Dictionary, spec: Dictionary) -> void:
+	var mid: Vector3 = town.center
+	if not spec.has("temple") and town.god < 0:
+		var plot := _take_plot(town, 5.0)
+		if not plot.is_empty():
+			_place("statue", plot.at, plot.yaw, town.id)
+			_place("brazier", plot.at + Vector3(3, 0, 1), 0.0, town.id)
+			var s := site(TEMPLE, plot.at, 9.0, 20, 0.0, town.id)
+			people.face_site(s, plot.yaw)
+			town.shrine = plot.at
+		return
+	var temple := Vector3.ZERO
+	if spec.has("temple"):
+		temple = _ground.place(spec.temple)
+	else:
+		temple = _flat(mid, 34.0, 95.0, 11.0)
+	var to := mid - temple
+	var yaw := atan2(to.x, to.z)
+	town.temple = _raise(temple, yaw, "temple", "stone", town.id)
+	town.shrine = temple
+	for k in [[-1, 1], [1, 1]]:
+		_place("brazier", temple + Basis(Vector3.UP, yaw) * Vector3(k[0] * 5.4, 0, 9.5), 0.0, town.id)
+	_place("statue", temple + Basis(Vector3.UP, yaw) * Vector3(0, 0, 13.0), yaw, town.id)
+
+
+## Brunnen mit Platz für ein paar Wartende.
+func _well(at: Vector3, town: int) -> void:
+	_place("well", at, 0.3, town)
+	site(WELL, _ground.on(at.x, at.z), 3.4, 5, 0.0, town)
+
+
+## Kleine Treffpunkte zwischen den Häusern, damit sich das Leben über das ganze Dorf verteilt.
+func _greens(town: Dictionary, count: int, wells: int) -> void:
+	var mid: Vector3 = town.center
+	for i in count:
+		var want := TAU * (i + 0.35) / count
+		var best: Dictionary = {}
+		var score := 1e9
+		for p in town.plots:
+			if p.get("used", false) or p.ring < 30.0 or p.ring > 84.0 or not _free(p.at, 4.2):
+				continue
+			var off := absf(angle_difference(atan2(p.at.x - mid.x, p.at.z - mid.z), want)) * 40.0 + absf(p.ring - (42.0 if i % 2 else 62.0))
+			if off < score:
+				score = off
+				best = p
+		if best.is_empty():
+			continue
+		best.used = true
+		var at: Vector3 = best.at
+		var turn := Basis(Vector3.UP, best.yaw)
+		_ground.paint("splat", 1, at, 3.6, 0.55, 0.6)
+		if i < wells - 1:
+			_well(at, town.id)
+		else:
+			_place("campfire", at, 0.0, town.id)
+		_place("bench", at + turn * Vector3(-3.4, 0, 0.4), best.yaw + PI / 2, town.id)
+		_place("streetlamp" if i % 2 else "barrel", at + turn * Vector3(2.8, 0, 2.4), 0.0, town.id)
+		site(SQUARE, at, 6.0, 8, 0.0, town.id)
+		town.greens.append(at)
+
+
+## Hof: Beet, Holzstapel, Fass oder Heu neben dem Haus und ein Pfad von der Tür zum nächsten Weg.
+func _yard(town: Dictionary, id: int) -> void:
+	if id <= 0:
+		return
+	var b: Object = _build.list[id]
+	var k: Dictionary = _build.info[b.kind]
+	var side := 1.0 if _rng.chance(0.5) else -1.0
+	var what: String = _rng.pick(["gardenbed", "gardenbed", "woodpile", "barrel", "haybale", "crate", "cart"])
+	var at: Vector3 = b.at * Vector3(side * (k.w + 1.5), 0, _rng.between(-0.5, 1.5))
+	if _build.near(at, 0.6).size() <= 1 and not _ground.is_wet(at.x, at.z):
+		_place(what, at, b.yaw + _rng.between(-0.2, 0.2), town.id)
+	_path_from(b.at * Vector3(0, 0, k.d + 1.2), town.center)
+
+
+## Pfad vom Haus zum nächsten schon vorhandenen Weg.
+func _path_from(door: Vector3, mid: Vector3) -> void:
+	var from := Vector2(door.x, door.z)
+	var to := Vector2(mid.x, mid.z)
+	var near := from.distance_to(to)
+	for p in _trodden:
+		if from.distance_to(p) < near:
+			near = from.distance_to(p)
+			to = p
+	var bend := (to - from).orthogonal() * _rng.between(-0.12, 0.12)
+	var n := maxi(int(near / 1.4), 1)
+	for i in n + 1:
+		var t := float(i) / n
+		var q := from.lerp(to, t) + bend * sin(t * PI)
+		if _build.near(Vector3(q.x, 0, q.y), -1.4).size() > 0:
+			continue
+		_ground.paint("splat", 1, Vector3(q.x, 0, q.y), 1.35, 0.62, 0.7)
+		_ground.paint("cover", 0, Vector3(q.x, 0, q.y), 1.2, 0.0, 0.5)
+		people.mark_road(q.x, q.y, 0.5, 1)
+		if i % 3 == 0:
+			_trodden.append(q)
+
+
+## Vorhandene Wege der Karte gelten als Straßen; abgelegene Dörfer bekommen eigene.
+func _streets(town: Dictionary) -> void:
+	var mid: Vector3 = town.center
+	if town.id == 0:
+		for path in _ground.info.paths:
+			for p in path:
+				people.mark_road(p[0], p[1], 1.0, 1)
+				if Vector2(p[0] - mid.x, p[1] - mid.z).length() < 110.0:
+					_trodden.append(Vector2(p[0], p[1]))
+		return
+	var start := _rng.f() * TAU
+	for k in 3:
+		var a := start + k * TAU / 3.0
+		var at := Vector2(mid.x, mid.z)
+		for i in 34:
+			a += _rng.between(-0.07, 0.07)
+			at += Vector2(cos(a), sin(a)) * 1.8
+			if _ground.is_wet(at.x, at.y) or _ground.normal(at.x, at.y).y < 0.8:
+				break
+			_ground.paint("splat", 1, Vector3(at.x, 0, at.y), 1.9, 0.75, 0.7)
+			_ground.paint("cover", 0, Vector3(at.x, 0, at.y), 1.7, 0.0, 0.6)
+			people.mark_road(at.x, at.y, 0.5, 1)
+			if i % 2 == 0:
+				_trodden.append(at)
+
+
+## Ebener, freier Platz im Umkreis.
+func _flat(mid: Vector3, near_: float, far: float, r: float) -> Vector3:
+	var best := mid + Vector3(near_, 0, 0)
+	var low := 1e9
+	for i in 220:
+		var a := _rng.f() * TAU
+		var d := _rng.between(near_, far)
+		var at := _ground.on(mid.x + cos(a) * d, mid.z + sin(a) * d) as Vector3
+		if not _ground.inside(at.x, at.z) or not _build.near(at, r).is_empty():
+			continue
+		var lo := 1e9
+		var hi := -1e9
+		var wet := false
+		for k in 12:
+			var q := at + Vector3(cos(k * TAU / 12), 0, sin(k * TAU / 12)) * r
+			wet = wet or _ground.is_wet(q.x, q.z)
+			lo = minf(lo, _ground.height(q.x, q.z))
+			hi = maxf(hi, _ground.height(q.x, q.z))
+		var score := (hi - lo) * 10.0 + d * 0.12
+		if not wet and score < low:
+			low = score
+			best = at
+	return best
 
 
 func _settle_people(count: int, town: Dictionary) -> void:
@@ -175,42 +355,44 @@ func _settle_people(count: int, town: Dictionary) -> void:
 		var name_: int = family % names.family.size()
 		family += 1
 		var n := mini(cap - 1, count - made)
+		var where: int = town.id
 		if n <= 0:
 			break
-		var pa: int = people.add(0, at.x, at.z, _rng.between(23, 46), 0, _rng.below(64), name_)
+		var pa: int = people.add(where, at.x, at.z, _rng.between(23, 46), 0, _rng.below(64), name_)
 		people.set_home(pa, h)
 		made += 1
 		if n > 1:
-			var ma: int = people.add(0, at.x, at.z, _rng.between(21, 41), 1, _rng.below(64), name_)
+			var ma: int = people.add(where, at.x, at.z, _rng.between(21, 41), 1, _rng.below(64), name_)
 			people.set_home(ma, h)
 			people.marry(pa, ma)
 			made += 1
 			for c in n - 2:
 				var age := _rng.between(1, 17) if c < 3 else _rng.between(52, 70)
-				var kid: int = people.add(0, at.x, at.z, age, _rng.below(2), _rng.below(64), name_)
+				var kid: int = people.add(where, at.x, at.z, age, _rng.below(2), _rng.below(64), name_)
 				people.set_home(kid, h)
 				if age < 20:
 					people.kin(kid, ma, pa)
 				made += 1
 
 
-func _place(kind: String, at: Vector3, yaw: float) -> int:
-	return _build.raise(kind, _ground.on(at.x, at.z), yaw, {"style": "decor", "town": 0})
+func _place(kind: String, at: Vector3, yaw: float, town := 0) -> int:
+	return _build.raise(kind, _ground.on(at.x, at.z), yaw, {"style": "decor", "town": town})
 
 
 ## Bauplätze: Ringe um den Dorfplatz, frei von Wegen, Wasser und Steilhang.
-func _find_plots(mid: Vector3) -> void:
-	for ring in [22.0, 36.0, 50.0, 64.0, 78.0, 92.0]:
+func _find_plots(town: Dictionary, rings: int) -> void:
+	var mid: Vector3 = town.center
+	for ring in [22.0, 36.0, 50.0, 64.0, 78.0, 92.0].slice(0, rings):
 		var n := int(TAU * ring / 13.5)
 		for i in n:
 			var a := TAU * (i + 0.5 * int(ring / 14.0)) / n + _rng.between(-0.05, 0.05)
 			var r: float = ring + _rng.between(-2.0, 2.0)
 			var at := _ground.on(mid.x + cos(a) * r, mid.z + sin(a) * r) as Vector3
-			_plots.append({"at": at, "yaw": atan2(mid.x - at.x, mid.z - at.z) + _rng.between(-0.12, 0.12), "ring": ring})
+			town.plots.append({"at": at, "yaw": atan2(mid.x - at.x, mid.z - at.z) + _rng.between(-0.35, 0.35), "ring": ring})
 
 
-func _take_plot(size: float) -> Dictionary:
-	for p in _plots:
+func _take_plot(town: Dictionary, size: float) -> Dictionary:
+	for p in town.plots:
 		if not p.get("used", false) and _free(p.at, size):
 			p.used = true
 			return p
@@ -234,11 +416,12 @@ func _free(at: Vector3, r: float) -> bool:
 	return true
 
 
-func _raise_at(plot: Dictionary, kind: String, done := true) -> int:
-	return _raise(plot.at, plot.yaw, kind, "timber" if _rng.f() < 0.7 else "wood", done) if not plot.is_empty() else 0
+func _raise_at(town: Dictionary, plot: Dictionary, kind: String, done := true) -> int:
+	return _raise(plot.at, plot.yaw, kind, town.style if _rng.f() < 0.7 else town.rough, town.id, done) if not plot.is_empty() else 0
 
 
-func _raise(at: Vector3, yaw: float, kind: String, style: String, done := true) -> int:
+## Errichtet ein Gebäude auf vorbereitetem Grund; `done` falsch legt nur die Baustelle an.
+func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, done := true) -> int:
 	var k: Dictionary = _build.info[kind]
 	var r: float = maxf(k.w, k.get("d", 1)) * 1.0 + 0.6
 	var top := -1e9
@@ -252,14 +435,14 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, done := true) 
 	_ground.paint("cover", 0, at, r + 1.5, 0.0, 0.3)
 	_ground.paint("splat", 1, at + Vector3(sin(yaw), 0, cos(yaw)) * (r + 1.0), 2.6, 0.7)
 	at.y = top + 0.12
-	var id: int = _build.raise(kind, at, yaw, {"style": style, "town": 0, "done": done})
+	var id: int = _build.raise(kind, at, yaw, {"style": style, "town": town, "done": done})
 	people.mark_block(at.x, at.z, r * 0.72, 1)
 	var role: int = ROLE.get(k.get("role", ""), 0)
 	if done and role:
 		_open(id)
 	elif not done:
 		_projects[id] = float(k.work)
-		people.set_site(FIXING + id, REPAIR, at.x, at.z, r + 1.5, 6, float(k.work), 0)
+		people.set_site(FIXING + id, REPAIR, at.x, at.z, r + 1.5, 6, float(k.work), town)
 	return id
 
 
@@ -271,36 +454,53 @@ func _open(id: int) -> void:
 	if role == 0:
 		return
 	var r: float = maxf(k.w, k.get("d", 1)) + 0.8
-	people.set_site(id, role, b.at.origin.x, b.at.origin.z, r if role != TEMPLE else r + 5.0, int(k.get("cap", 5)), 1.0, 0)
-	if role == HOME and not id in towns[0].homes:
-		towns[0].homes.append(id)
+	people.set_site(id, role, b.at.origin.x, b.at.origin.z, r if role != TEMPLE else r + 5.0, int(k.get("cap", 5)), 1.0, b.town)
+	people.face_site(id, b.yaw)
+	var t := town(b.town)
+	if role == HOME and not t.is_empty() and not id in t.homes:
+		t.homes.append(id)
 
 
-func _make_fields() -> void:
-	var mid: Vector3 = _ground.place("fields")
-	for i in 7:
-		var at := _ground.on(mid.x + (i % 3 - 1) * 27.0 + _rng.between(-2, 2), mid.z + (i / 3 - 1) * 25.0 + _rng.between(-2, 2)) as Vector3
+func _make_fields(town: Dictionary, spec: Dictionary) -> void:
+	var spots: Array[Vector3] = []
+	if spec.has("fields"):
+		var mid: Vector3 = _ground.place(spec.fields)
+		for i in 7:
+			spots.append(_ground.on(mid.x + (i % 3 - 1) * 27.0 + _rng.between(-2, 2), mid.z + (i / 3 - 1) * 25.0 + _rng.between(-2, 2)))
+	else:
+		for i in 3:
+			var at := _flat(town.center, 38.0 + i * 8.0, 105.0, 9.0)
+			if spots.all(func(o: Vector3) -> bool: return o.distance_to(at) > 24.0):
+				spots.append(at)
+	for at in spots:
 		if _ground.is_wet(at.x, at.z) or _ground.ground_at("splat", at.x, at.z).g > 0.5:
 			continue
-		for a in range(-10, 11):
-			for b in range(-8, 9):
-				var q := at + Vector3(a, 0, b)
-				if _ground.ground_at("splat", q.x, q.z).g < 0.3 and not _ground.is_wet(q.x, q.z):
-					_ground.paint("cover", 2, q, 1.4, 1.0, 0.6)
-		for id in _flora.around(at, 14.0):
-			_flora.take(id)
-		fields.append({"at": at, "site": site(FIELD, at, 9.0, 8, 1.0)})
+		make_field(at, town.id)
 
 
-func _densest(mid: Vector3, near_: float, far: float) -> Vector3:
+## Legt ein Feld an: Acker, keine Pflanzen, Arbeitsplätze für Bauern.
+func make_field(at: Vector3, town: int) -> int:
+	for a in range(-10, 11):
+		for b in range(-8, 9):
+			var q := at + Vector3(a, 0, b)
+			if _ground.ground_at("splat", q.x, q.z).g < 0.3 and not _ground.is_wet(q.x, q.z):
+				_ground.paint("cover", 2, q, 1.4, 1.0, 0.6)
+	for id in _flora.around(at, 14.0):
+		_flora.take(id)
+	var s := site(FIELD, at, 9.0, 8, 1.0, town)
+	fields.append({"at": at, "site": s, "town": town})
+	return s
+
+
+func _densest(mid: Vector3, near_: float, far: float, what: String) -> Vector3:
 	var best := mid + Vector3(near_, 0, 0)
-	var most := -1
+	var most := -1e9
 	for i in 160:
 		var a := _rng.f() * TAU
 		var r := _rng.between(near_, far)
 		var at := _ground.on(mid.x + cos(a) * r, mid.z + sin(a) * r) as Vector3
-		var n := (_flora.around(at, 24.0, "wood") as PackedInt32Array).size() - int(r * 0.12)
-		if n > most and at.x < 40.0:
+		var n := (_flora.around(at, 24.0, what) as PackedInt32Array).size() - r * (0.12 if what == "wood" else 0.03)
+		if n > most and _ground.inside(at.x, at.z) and not _ground.is_wet(at.x, at.z) and people.passable(at.x, at.z) > 0 and (at.x < 40.0 or mid.x > 100.0):
 			most = n
 			best = at
 	return best
@@ -360,6 +560,10 @@ func _event(kind: int, a: int, b: int, c: int) -> void:
 			Omg.events.send("person_died", {"id": a, "cause": b})
 		3:
 			Omg.events.send("wedding", {"a": a, "b": b})
+		11:
+			var p := person(a)
+			if not p.is_empty():
+				Omg.events.send("assault", {"who": a, "town": c, "pos": p.pos})
 		6:
 			legend.emit(a, b, c)
 			Omg.events.send("legend", {"event": a, "kind": b, "knowers": c})
@@ -374,33 +578,37 @@ func _watch_sites() -> void:
 			continue
 		var left: float = people.site_work(FIXING + id)
 		_build.build_to(id, 1.0 - maxf(left, 0.0) / _projects[id])
-	var stock: PackedFloat32Array = people.stock(0)
-	if stock.size() > 1:
-		if stock[1] > _wood_seen + 9.0 and towns.size() > 0 and towns[0].has("forest"):
-			_wood_seen = stock[1]
-			var trees: PackedInt32Array = _flora.around(towns[0].forest, 24.0, "wood")
+	for t in towns:
+		var stock: PackedFloat32Array = people.stock(t.id)
+		if stock[1] > t.wood_seen + 9.0 and t.has("forest"):
+			t.wood_seen = stock[1]
+			var trees: PackedInt32Array = _flora.around(t.forest, 24.0, "wood")
 			if trees.size() > 0:
-				var t: int = _rng.pick(Array(trees))
-				var gone: Dictionary = _flora.take(t)
+				var n: int = _rng.pick(Array(trees))
+				var gone: Dictionary = _flora.take(n)
 				_flora.plant(gone.kind, gone.xform.origin, gone.size, 0.08, _rng.f() * TAU)
-		elif stock[1] < _wood_seen:
-			_wood_seen = stock[1]
+		elif stock[1] < t.wood_seen:
+			t.wood_seen = stock[1]
 
 
 ## Neubau, sobald Wohnraum knapp wird und Vorräte reichen.
 func _plan_ahead() -> void:
-	if towns.is_empty() or _projects.size() >= 2:
-		return
-	var room := 0
-	for h in towns[0].homes:
-		if _build.list.has(h):
-			room += int(_build.info[_build.list[h].kind].cap)
-	var stock: PackedFloat32Array = people.stock(0)
-	if people.count() > room * 0.88 and stock[1] > 20.0 and stock[2] > 8.0:
-		var kind: String = _rng.pick(["house", "cottage", "house", "hut"])
-		var plot := _take_plot(5.0)
-		if not plot.is_empty():
-			grown.emit(0, _raise_at(plot, kind, false))
+	for t in towns:
+		var busy := 0
+		for id in _projects:
+			busy += int(_build.list.has(id) and _build.list[id].town == t.id)
+		if busy >= 2:
+			continue
+		var room := 0
+		for h in t.homes:
+			if _build.list.has(h):
+				room += int(_build.info[_build.list[h].kind].cap)
+		var stock: PackedFloat32Array = people.stock(t.id)
+		if people.summary(t.id)[0] > room * 0.88 and stock[1] > 20.0 and stock[2] > 8.0:
+			var kind: String = _rng.pick(["house", "cottage", "house", "hut"])
+			var plot := _take_plot(t, 5.0)
+			if not plot.is_empty():
+				grown.emit(t.id, _raise_at(t, plot, kind, false))
 
 
 func _on_building(id: int) -> void:
@@ -410,7 +618,7 @@ func _on_building(id: int) -> void:
 	var share: float = _build.whole(id)
 	var work := maxf(float(_build.info[b.kind].get("work", 10)), 1.0)
 	_projects[id] = work
-	people.set_site(FIXING + id, REPAIR, b.at.origin.x, b.at.origin.z, b.radius + 1.0, 6, work * (1.0 - share), 0)
+	people.set_site(FIXING + id, REPAIR, b.at.origin.x, b.at.origin.z, b.radius + 1.0, 6, work * (1.0 - share), b.town)
 	if share < 0.45:
 		people.remove_site(id)
 
@@ -444,8 +652,10 @@ func _bump(t: OmgThing, speed: float) -> void:
 func _on_rest(t: OmgThing) -> void:
 	if t.kind == "person":
 		put(t)
-	elif t.data.has("kind") and towns.size() > 0 and _build.list.has(towns[0].store) and _build.list[towns[0].store].at.origin.distance_to(t.global_position) < 11.0:
-		give(t)
+	elif t.data.has("kind") or t.kind == "goods":
+		var at := store_near(t.global_position)
+		if at >= 0:
+			give(t, at)
 
 
 ## Setzt einen fliegenden oder gehaltenen Bewohner wieder in die Welt.
@@ -458,18 +668,33 @@ func put(t: OmgThing) -> void:
 	_things.remove(t)
 
 
-## Nimmt Holz, Stein oder Nahrung ins Lager auf.
-func give(t: OmgThing) -> void:
-	var k: Dictionary = _flora.info[t.data.kind]
-	var s: float = t.data.size
-	var n := 0.0
-	for e in [["food", 0, 3.0], ["wood", 1, 1.0], ["stone", 2, 1.0]]:
-		if k.has(e[0]):
-			n = k[e[0]] * s * s * e[2]
-			people.add_stock(0, e[1], n)
-			Omg.events.send("gift", {"what": e[0], "amount": n, "pos": t.global_position})
-	deed("gift", t.global_position, 45.0, 0.6, 0.6, 0.4)
+## Dorf, dessen Lager gleich nebenan steht, sonst -1.
+func store_near(at: Vector3, reach := 12.0) -> int:
+	for t in towns:
+		if _build.list.has(t.store) and _build.list[t.store].at.origin.distance_to(at) < reach:
+			return t.id
+	return -1
+
+
+## Nimmt Holz, Stein oder Nahrung ins Lager eines Dorfs auf.
+func give(t: OmgThing, town := 0) -> void:
+	if t.kind == "goods":
+		_got(RES[int(t.data.res)], int(t.data.res), float(t.data.amount), t.global_position, town)
+	else:
+		var k: Dictionary = _flora.info[t.data.kind]
+		var s: float = t.data.size
+		for e in [["food", 0, 3.0], ["wood", 1, 1.0], ["stone", 2, 1.0]]:
+			if k.has(e[0]):
+				_got(e[0], e[1], k[e[0]] * s * s * e[2], t.global_position, town)
+	# Waren aus dem eigenen Lager umzuräumen beeindruckt niemanden.
+	if t.kind != "goods" or int(t.data.get("from", -1)) != town:
+		deed("gift", t.global_position, 45.0, 0.6, 0.6, 0.4)
 	_things.remove(t)
+
+
+func _got(what: String, res: int, n: float, at: Vector3, town: int) -> void:
+	people.add_stock(town, res, n)
+	Omg.events.send("gift", {"what": what, "amount": n, "pos": at})
 
 
 func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
@@ -505,7 +730,7 @@ func person(id: int) -> Dictionary:
 	var f: PackedFloat32Array = people.info_f(id)
 	if i.size() == 0:
 		return {}
-	return {"id": id, "name": full_name(id), "female": i[2] == 1, "job": i[3], "act": i[4], "partner": i[5], "mother": i[6], "father": i[7], "home": i[8], "pos": Vector3(f[0], f[1], f[2]), "age": f[3], "hunger": f[4], "energy": f[5], "social": f[6], "health": f[7], "mood": f[8], "love": f[9], "fear": f[10], "belief": f[11], "traits": f.slice(12, 18), "scores": f.slice(18)}
+	return {"id": id, "name": full_name(id), "female": i[2] == 1, "job": i[3], "act": i[4], "partner": i[5], "mother": i[6], "father": i[7], "home": i[8], "town": i[10], "pos": Vector3(f[0], f[1], f[2]), "age": f[3], "hunger": f[4], "energy": f[5], "social": f[6], "health": f[7], "mood": f[8], "love": f[9], "fear": f[10], "belief": f[11], "traits": f.slice(12, 18), "scores": f.slice(18)}
 
 
 ## Figur für die Hand oder den Flug, passend zum Bewohner.
@@ -527,16 +752,15 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "plots": _plots, "projects": _projects, "sites": _site_no, "rng": _rng.state, "wood": _wood_seen, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD)}
+	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD)}
 
 
 func load_state(s: Dictionary) -> void:
 	people.set_ways((s.ways as PackedByteArray).decompress(256 * 256 * 2, FileAccess.COMPRESSION_ZSTD))
 	people.load(s.people)
-	_wood_seen = s.wood
+	_trodden = s.trodden
 	towns.assign(s.towns)
 	fields.assign(s.fields)
-	_plots.assign(s.plots)
 	_projects = s.projects
 	_site_no = s.sites
 	_rng.state = s.rng

@@ -143,7 +143,7 @@ func cast(k: String, at: Vector3, free := false) -> bool:
 					var p := Omg.mod("terrain").on(at.x + cos(a) * r * 0.5, at.z + sin(a) * r * 0.5) as Vector3
 					flora.plant("berry", p, 1.1, 0.7, a)
 			if town != null:
-				town.people.add_stock(0, 0, 90.0)
+				town.people.add_stock(town.town_at(at).id, 0, 90.0)
 		"forest":
 			for i in 14:
 				var a := i * 2.4
@@ -270,8 +270,12 @@ func sim_tick(dt: float) -> void:
 	var town := Omg.mod("settlement")
 	if town != null and Omg.tick % 10 == 1:
 		# Gebete am Tempel zählen voll, stiller Glaube im Alltag gibt einen kleinen, steten Strom.
-		var s: PackedFloat32Array = town.people.summary(0)
-		power = minf(power + town.people.take_belief(0) * 4.0 + s[0] * s[5] * 0.004 + 0.05, LIMIT)
+		var gain := 0.05
+		for t in town.towns:
+			if t.god == 0:
+				var s: PackedFloat32Array = town.people.summary(t.id)
+				gain += town.people.take_belief(t.id) * 4.0 + s[0] * s[5] * 0.004
+		power = minf(power + gain, LIMIT)
 	for c in clouds.duplicate():
 		c[2] -= dt
 		if Omg.tick % 10 == 4:
@@ -281,7 +285,7 @@ func sim_tick(dt: float) -> void:
 			if town != null:
 				for f in town.fields:
 					if f.at.distance_to(c[0]) < c[1] + 8.0:
-						town.people.add_stock(0, 0, 3.0)
+						town.people.add_stock(f.town, 0, 3.0)
 		if c[2] <= 0.0:
 			clouds.erase(c)
 

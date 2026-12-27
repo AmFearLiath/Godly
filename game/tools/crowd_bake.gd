@@ -7,6 +7,11 @@ const FPS := 20.0
 
 
 func _init() -> void:
+	# Erst wenn der Baum läuft, rechnet das Skelett Haltungen neu.
+	_bake.call_deferred()
+
+
+func _bake() -> void:
 	var a := OS.get_cmdline_user_args()
 	var lib: AnimationLibrary = ResourceLoader.load(a[1])
 	var rows: Array[PackedVector4Array] = []
@@ -26,7 +31,7 @@ func _init() -> void:
 			for c in CLIPS:
 				var an := lib.get_animation(c)
 				var n := maxi(2, roundi(an.length * FPS))
-				info.append([rows.size(), n, an.length, c])
+				info.append([rows.size(), n, an.length, c, _stride(skel, an)])
 				for f in n:
 					rows.append(_frame(skel, an, an.length * f / n))
 		scene.queue_free()
@@ -82,7 +87,33 @@ func _mesh(mi: MeshInstance3D, skel: Skeleton3D, _used: PackedStringArray, path:
 	print("%s: %d Punkte, %d Dreiecke, Höhe %.2f" % [path.get_file(), n, a[Mesh.ARRAY_INDEX].size() / 3, mi.mesh.get_aabb().size.y])
 
 
-func _frame(skel: Skeleton3D, an: Animation, t: float) -> PackedVector4Array:
+## Strecke je Umlauf in Metern: so weit schiebt der stehende Fuß den Körper voran.
+func _stride(skel: Skeleton3D, an: Animation) -> float:
+	var way := 0.0
+	var old: Array = []
+	for f in 61:
+		_pose(skel, an, an.length * f / 60.0)
+		var now: Array = []
+		for k in ["ball_l", "ball_r"]:
+			now.append(_global(skel, skel.find_bone(k)).origin)
+		if old.size() > 0:
+			var low := 0 if now[0].y < now[1].y else 1
+			way += maxf(old[low].z - now[low].z, 0.0)
+		old = now
+	return snappedf(way, 0.001)
+
+
+## Lage eines Knochens aus der ganzen Kette, unabhängig vom Zwischenspeicher des Skeletts.
+func _global(skel: Skeleton3D, b: int) -> Transform3D:
+	var x := skel.get_bone_pose(b)
+	var p := skel.get_bone_parent(b)
+	while p >= 0:
+		x = skel.get_bone_pose(p) * x
+		p = skel.get_bone_parent(p)
+	return x
+
+
+func _pose(skel: Skeleton3D, an: Animation, t: float) -> void:
 	skel.reset_bone_poses()
 	for i in an.get_track_count():
 		var b := skel.find_bone(an.track_get_path(i).get_concatenated_subnames())
@@ -91,10 +122,14 @@ func _frame(skel: Skeleton3D, an: Animation, t: float) -> PackedVector4Array:
 		match an.track_get_type(i):
 			Animation.TYPE_POSITION_3D: skel.set_bone_pose_position(b, an.position_track_interpolate(i, t))
 			Animation.TYPE_ROTATION_3D: skel.set_bone_pose_rotation(b, an.rotation_track_interpolate(i, t))
+
+
+func _frame(skel: Skeleton3D, an: Animation, t: float) -> PackedVector4Array:
+	_pose(skel, an, t)
 	var out := PackedVector4Array()
 	for k in NAMES:
 		var b := skel.find_bone(k)
-		var m := skel.get_bone_global_pose(b) * skel.get_bone_global_rest(b).affine_inverse()
+		var m := _global(skel, b) * skel.get_bone_global_rest(b).affine_inverse()
 		for r in 3:
 			out.append(Vector4(m.basis.x[r], m.basis.y[r], m.basis.z[r], m.origin[r]))
 	return out

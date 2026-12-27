@@ -65,6 +65,10 @@ static func get_theme() -> Theme:
 static func refresh() -> void:
 	if theme == null:
 		return
+	# Jede einzelne Änderung würde die ganze Oberfläche neu aufbauen; gemeldet wird erst am Ende.
+	theme.set_block_signals(true)
+	for k in _boxes:
+		_boxes[k].set_block_signals(true)
 	var l := Omg.look
 	var ink := l.color("ink")
 	var panel := l.color("panel")
@@ -113,6 +117,10 @@ static func refresh() -> void:
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
 			theme.set_color(c, t, ink)
 		theme.set_color("font_disabled_color", t, Color(ink, 0.45))
+	for k in _boxes:
+		_boxes[k].set_block_signals(false)
+	theme.set_block_signals(false)
+	theme.emit_changed()
 
 
 static func label(text_key: String, kind := "", args: Dictionary = {}) -> Label:

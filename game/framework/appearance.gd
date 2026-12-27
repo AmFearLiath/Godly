@@ -6,7 +6,11 @@ extends RefCounted
 ## Quelle der Gewichte ist das Modul `alignment`; andere Module lesen nur
 ## `weights`, `value()` und `color()` oder hören auf `changed`.
 
+## Meldet sich beim Angleichen höchstens alle `PAUSE` Sekunden: die Oberfläche neu zu
+## färben ist teuer, die Shader bekommen ihre Werte dagegen in jedem Bild.
 signal changed
+
+const PAUSE := 0.25
 
 const PROFILE_FILE := "res://framework/appearance.json"
 
@@ -18,6 +22,8 @@ var inertia := 6.0
 var profiles: Dictionary = {}
 
 var _sent := Vector3(-1, 0, 0)
+var _told := Vector3(-1, 0, 0)
+var _quiet := 0.0
 
 
 func setup(_kernel: Node) -> void:
@@ -37,6 +43,7 @@ func aim(divine: float, infernal: float, instantly := false) -> void:
 	if instantly:
 		weights = target
 		_push()
+		_tell()
 
 
 func advance(delta: float) -> void:
@@ -44,6 +51,9 @@ func advance(delta: float) -> void:
 		weights = weights.lerp(target, 1.0 - exp(-delta * 3.0 / inertia))
 	if weights.distance_squared_to(_sent) > 1e-6:
 		_push()
+	_quiet += delta
+	if _quiet >= PAUSE and weights.distance_squared_to(_told) > 1e-4:
+		_tell()
 
 
 func _push() -> void:
@@ -52,6 +62,11 @@ func _push() -> void:
 	RenderingServer.global_shader_parameter_set("omg_infernal", weights.z)
 	RenderingServer.global_shader_parameter_set("omg_glow", color("glow"))
 	RenderingServer.global_shader_parameter_set("omg_gold", color("metal"))
+
+
+func _tell() -> void:
+	_told = weights
+	_quiet = 0.0
 	changed.emit()
 
 

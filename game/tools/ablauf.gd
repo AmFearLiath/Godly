@@ -93,6 +93,21 @@ func _ready() -> void:
 			"say":
 				print(_state())
 				continue
+			"talk":
+				await _talk()
+				continue
+			"wreck":
+				# wreck:<wucht>:<radius> zerschlägt das größte Haus und misst die Bildzeiten danach
+				await _wreck(float(p[1]), float(p[2]))
+				continue
+			"walker":
+				# walker:<abstand>:<bilder> verfolgt einen gehenden Bewohner und fotografiert ihn mehrmals
+				await _walker(float(p[1]), int(p[2]))
+				continue
+			"boxes":
+				# boxes:<bilder> fährt über Bewohner und meldet jede Änderung sichtbarer Kästen
+				await _boxes(int(p[1]))
+				continue
 			"mouse":
 				# Echte Mauseingabe: mouse:x:y bewegt, press und release klicken.
 				await _mouse(p)
@@ -142,6 +157,336 @@ func _mouse(p: PackedStringArray) -> void:
 		Input.parse_input_event(b)
 	for i in 4:
 		await get_tree().process_frame
+
+
+func _wreck(energy: float, r: float) -> void:
+	var build := Omg.mod("structures")
+	var things := Omg.mod("things")
+	var town := Omg.mod("settlement")
+	var best := 0
+	for id in town.towns[0].homes:
+		if best == 0 or build.list[id].pieces.size() > build.list[best].pieces.size():
+			best = id
+	var b: Object = build.list[best]
+	Omg.mod("camera").fly(b.at.origin, 45.0, 0.3)
+	await get_tree().create_timer(1.0).timeout
+	var hits := [0]
+	things.hit.connect(func(_a: Object, _b: RID, _c: Vector3, _d: float) -> void: hits[0] += 1)
+	print("Haus mit %d Teilen" % b.pieces.size())
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	print("Körper: Bäume und Steine %d, Gebäude %d" % [Omg.mod("flora").list.size() if "list" in Omg.mod("flora") else -1, build.list.size()])
+	for part in (3 if Omg.args.get("suche", "") == "2" else 9):
+		if part == 1:
+			build.strike(b.at.origin + Vector3.UP * 2.0, energy, r, Vector3(4, 3, 0))
+		var worst := 0.0
+		var n := 0
+		var phys := 0.0
+		var proc := 0.0
+		var cpu := 0.0
+		var gpu := 0.0
+		var cost: Dictionary = {}
+		var t0 := Time.get_ticks_usec()
+		var last := t0
+		while Time.get_ticks_usec() - t0 < 600000:
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			worst = maxf(worst, (now - last) / 1000.0)
+			last = now
+			n += 1
+			phys = maxf(phys, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+			proc = maxf(proc, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+			cpu = maxf(cpu, RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+			gpu = maxf(gpu, RenderingServer.viewport_get_measured_render_time_gpu(vp))
+			for m in Omg.sim_cost:
+				cost[m] = maxf(cost.get(m, 0.0), Omg.sim_cost[m] / 1000.0)
+		print("%.1f s: %3d Bilder/s, schlechtestes %.0f ms, Physik %.1f ms, Ablauf %.1f ms (Zeichnen %.1f, Grafikkarte %.1f), lose Teile %d, Treffer %d, Zeichenaufrufe %d" % [(part) * 0.6, int(n / 0.6), worst, phys, proc, cpu, gpu, things.list.size(), hits[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		var top: Array = cost.keys().filter(func(m: String) -> bool: return cost[m] > 3.0)
+		if not top.is_empty():
+			print("   Simulation: ", top.map(func(m: String) -> String: return "%s %.0f ms" % [m, cost[m]]))
+	if Omg.args.get("suche", "") == "2":
+		await _narrow(things)
+	elif Omg.args.has("suche"):
+		await _hunt(things)
+	print("Physikkörper aktiv %d, Knoten %d" % [Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+	pics.append(get_viewport().get_texture().get_image())
+
+
+## Zerlegt jedes langsame Bild in Abschnitte: Physik, Skripte, Zeichnen, Rest (Fenster, Ton, Warten).
+func _hunt(things: Object) -> void:
+	var t := {"proc": 0, "pre": 0, "post": 0, "phys": 0, "steps": 0, "hits": 0}
+	var slow: Array = []
+	var all := [0]
+	things.hit.connect(func(_a: Object, _b: RID, _c: Vector3, _d: float) -> void: t.hits += 1)
+	get_tree().physics_frame.connect(func() -> void:
+		if t.steps == 0:
+			t.phys = Time.get_ticks_usec()
+		t.steps += 1)
+	RenderingServer.frame_pre_draw.connect(func() -> void: t.pre = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: t.post = Time.get_ticks_usec())
+	var began := [0]
+	var acts: Dictionary = {}
+	Omg.actions.running.connect(func(_n: String, _a: Dictionary, _w: int) -> void: began[0] = Time.get_ticks_usec())
+	Omg.actions.ran.connect(func(n: String, _w: int, _r: Variant) -> void:
+		var ms: float = (Time.get_ticks_usec() - began[0]) / 1000.0
+		var e: Array = acts.get_or_add(n, [0, 0.0, 0.0])
+		e[0] += 1
+		e[1] += ms
+		e[2] = maxf(e[2], ms))
+	var fx := Omg.mod("fx")
+	for name in fx._names:
+		var a := Time.get_ticks_usec()
+		fx._last.clear()
+		fx.play(name, Vector3.ZERO)
+		var ms := (Time.get_ticks_usec() - a) / 1000.0
+		if ms > 4.0:
+			print("Klang %s: %.0f ms" % [name, ms])
+	for name in fx.BURSTS:
+		var a := Time.get_ticks_usec()
+		fx.burst(name, Vector3.ZERO)
+		var ms := (Time.get_ticks_usec() - a) / 1000.0
+		if ms > 4.0:
+			print("Effekt %s: %.0f ms" % [name, ms])
+	# Alle Abläufe von Hand aufrufen und einzeln stoppen.
+	var own: Array = []
+	for n in [get_node("/root/Omg")] + get_node("/root/Omg").find_children("*", "", true, false):
+		if n.is_processing() and n.has_method("_process") and n.get_script() != null:
+			n.set_process(false)
+			own.append(n)
+	var spent: Dictionary = {}
+	get_tree().process_frame.connect(func() -> void:
+		for n in own:
+			if is_instance_valid(n) and n.is_inside_tree():
+				var a := Time.get_ticks_usec()
+				n._process(get_process_delta_time())
+				var ms := (Time.get_ticks_usec() - a) / 1000.0
+				if ms > 8.0:
+					var w: String = n.get_script().resource_path.get_file()
+					spent[w] = [spent.get(w, [0, 0.0])[0] + 1, maxf(ms, spent.get(w, [0, 0.0])[1])])
+	var build := Omg.mod("structures")
+	var homes: Array = Omg.mod("settlement").towns[0].homes
+	for k in 8:
+		var id: int = homes[k * 3 + 1]
+		if not build.list.has(id):
+			continue
+		Omg.mod("camera").fly(build.list[id].at.origin, 45.0, 0.01)
+		build.strike(build.list[id].at.origin + Vector3.UP * 2.0, 900.0, 7.0, Vector3(4, 3, 0))
+		var end := Time.get_ticks_usec() + 3000000
+		var worst := 0.0
+		var n := 0
+		var parts := [0.0, 0.0, 0.0, 0.0]
+		while Time.get_ticks_usec() < end:
+			var was: int = t.proc
+			var pre: int = t.pre
+			var post: int = t.post
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			t.proc = now
+			n += 1
+			if was > 0 and t.post > was:
+				var ph: int = t.phys if t.steps > 0 else now
+				var seg := [(now - ph) / 1000.0, (t.pre - was) / 1000.0, (t.post - t.pre) / 1000.0, (ph - t.post) / 1000.0]
+				if now - was > 40000:
+					all[0] += 1
+					for i in 4:
+						parts[i] += seg[i]
+				worst = maxf(worst, (now - was) / 1000.0)
+			t.steps = 0
+		print("Haus %d: %3.0f Bilder/s, schlechtestes %.0f ms, Treffer %d, Teile %d; in langsamen Bildern (%d) Physik %.0f, Skripte %.0f, Zeichnen %.0f, Rest %.0f ms" % [k, n / 3.0, worst, t.hits, things.list.size(), all[0], parts[0], parts[1], parts[2], parts[3]])
+		if not spent.is_empty():
+			print("    über 8 ms (Anzahl, höchstens ms): ", spent)
+		if not acts.is_empty():
+			print("    Eingriffe (Anzahl, Summe, höchstens ms): ", acts)
+		acts.clear()
+		spent.clear()
+		all[0] = 0
+		t.hits = 0
+
+
+class Marker extends Node:
+	var fn: Callable
+	func _process(_d: float) -> void:
+		fn.call()
+
+
+## Schaltet bei anhaltendem Ruckeln Zweige einzeln ab: Ablauf, Sichtbarkeit, Kinderarten.
+func _narrow(things: Object) -> void:
+	var probe := func() -> float:
+		var t0 := Time.get_ticks_usec()
+		var n := 0
+		while Time.get_ticks_usec() - t0 < 450000:
+			await get_tree().process_frame
+			n += 1
+		return 450.0 / n
+	var build := Omg.mod("structures")
+	var hand := Omg.mod("hand")
+	for id in Omg.mod("settlement").towns[0].homes.duplicate():
+		var ms: float = await probe.call()
+		print("Teile %d, Hand über %s: %.0f ms" % [things.list.size(), hand.target.get("type", "nichts"), ms])
+		if ms > 60.0:
+			break
+		if build.list.has(id):
+			Omg.mod("camera").fly(build.list[id].at.origin, 40.0, 0.01)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var e := InputEventMouseMotion.new()
+			e.position = Omg.mod("camera").node.unproject_position(build.list[id].at.origin + Vector3.UP * 2.0)
+			e.global_position = e.position
+			Input.parse_input_event(e)
+			build.strike(build.list[id].at.origin + Vector3.UP * 2.0, 900.0, 7.0, Vector3(4, 3, 0))
+			await get_tree().create_timer(0.6).timeout
+	# Marken setzen: vor und nach allen Abläufen, nach Zeitgebern, vor dem Zeichnen
+	var mark := {"frame": 0, "first": 0, "last": 0, "timer": 0, "pre": 0}
+	var sum := {"aufgeschoben": 0.0, "Abläufe": 0.0, "Zeitgeber": 0.0, "Lagen": 0.0}
+	var first := Marker.new()
+	first.process_priority = -100000
+	first.fn = func() -> void: mark.first = Time.get_ticks_usec()
+	add_child(first)
+	var last := Marker.new()
+	last.process_priority = 100000
+	last.fn = func() -> void:
+		mark.last = Time.get_ticks_usec()
+		get_tree().create_timer(0.0).timeout.connect(func() -> void: mark.timer = Time.get_ticks_usec())
+	add_child(last)
+	var on_frame := func() -> void: mark.frame = Time.get_ticks_usec()
+	get_tree().process_frame.connect(on_frame)
+	var on_draw := func() -> void:
+		mark.pre = Time.get_ticks_usec()
+		sum["aufgeschoben"] += (mark.first - mark.frame) / 1000.0
+		sum["Abläufe"] += (mark.last - mark.first) / 1000.0
+		sum["Zeitgeber"] += maxf(mark.timer - mark.last, 0) / 1000.0
+		sum["Lagen"] += (mark.pre - maxi(mark.timer, mark.last)) / 1000.0
+	RenderingServer.frame_pre_draw.connect(on_draw)
+	print("alles an: %.0f ms" % await probe.call())
+	print("Summe in 450 ms: ", sum)
+	print("Größte Zweige: ", get_tree().root.get_children().map(func(n: Node) -> String: return "%s %d" % [n.name, n.find_children("*", "", true, false).size()]))
+	print("Zeitgeber/Tweens: ", get_tree().get_processed_tweens().size())
+	var kinds: Dictionary = {}
+	for n in get_tree().root.find_children("*", "", true, false):
+		if n.is_processing_internal() or n.is_processing():
+			var c: String = n.get_class() + ("*" if n.get_script() != null else "")
+			kinds[c] = kinds.get(c, 0) + 1
+	print("Laufende Knoten: ", kinds)
+	for k in ["fx", "things", "hud", "advisors", "hand", "camera", "structures", "settlement", "life", "sky", "flora", "terrain", "miracles", "net", "touch", "shell"]:
+		var m: Node = Omg.mod(k)
+		if m == null:
+			continue
+		m.process_mode = Node.PROCESS_MODE_DISABLED
+		print("Ablauf aus %s: %.0f ms" % [k, await probe.call()])
+		m.process_mode = Node.PROCESS_MODE_INHERIT
+	var fx := Omg.mod("fx")
+	for c in ["GPUParticles3D", "AudioStreamPlayer3D"]:
+		var all: Array = fx.find_children("*", c, true, false)
+		for n in all:
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			if n is Node3D:
+				n.visible = false
+			if n is AudioStreamPlayer3D:
+				n.stop()
+		print("%d × %s aus: %.0f ms" % [all.size(), c, await probe.call()])
+	things.root.visible = false
+	print("Teile unsichtbar: %.0f ms" % await probe.call())
+	for t in things.list:
+		t.freeze = true
+	print("Teile eingefroren: %.0f ms" % await probe.call())
+	for t in things.list.duplicate():
+		things.remove(t)
+	print("Teile entfernt: %.0f ms" % await probe.call())
+
+
+## Misst, was sprechende Berater kosten, ohne dass sonst etwas geschieht.
+func _talk() -> void:
+	var a := Omg.mod("advisors")
+	var hud := Omg.mod("hud")
+	var probe := func(what: String) -> void:
+		var t0 := Time.get_ticks_usec()
+		var n := 0
+		var worst := 0.0
+		var last := t0
+		while Time.get_ticks_usec() - t0 < 700000:
+			await get_tree().process_frame
+			n += 1
+			worst = maxf(worst, (Time.get_ticks_usec() - last) / 1000.0)
+			last = Time.get_ticks_usec()
+		print("%s: %.0f ms, höchstens %.0f ms" % [what, 700.0 / n, worst])
+	await probe.call("still")
+	for key in ["ruin.1", "ruin.2", "ruin.3", "birth.1", "gift.1"]:
+		if not a.lines.has(key):
+			continue
+		a.enabled = true
+		a.say(key, true)
+		await probe.call("%s Anfang" % key)
+		await probe.call("%s danach" % key)
+	hud._bubble.modulate.a = 0.0
+	hud.set_process(false)
+	a.say("ruin.1", true)
+	await probe.call("ohne HUD-Ablauf")
+	hud.set_process(true)
+	for f in a.figures.values():
+		f.process_mode = Node.PROCESS_MODE_DISABLED
+	a.say("ruin.1", true)
+	await probe.call("Figuren ohne Ablauf")
+	for f in a.figures.values():
+		f.body.visible = false
+	await probe.call("Figuren unsichtbar")
+
+
+func _walker(dist: float, count: int) -> void:
+	var town := Omg.mod("settlement")
+	var cam := Omg.mod("camera")
+	var who := 0
+	var was: Dictionary = {}
+	for id in town.people.ids():
+		if town.people.info_i(id)[11] == 0:
+			was[id] = town.person(id).pos
+	await get_tree().create_timer(1.0).timeout
+	for id in was:
+		var p: Dictionary = town.person(id)
+		if not p.is_empty() and p.pos.distance_to(was[id]) > 0.7 and p.age > 14 and p.pos.distance_to(town.towns[0].center) < 90.0:
+			who = id
+			break
+	if who == 0:
+		print("kein Gehender gefunden")
+		return
+	Omg.mod("hand").enabled = false
+	for k in count:
+		var p: Dictionary = town.person(who)
+		cam.fly(p.pos, dist, 0.01, float(Omg.args.get("turn", "0.25")))
+		await get_tree().create_timer(0.17).timeout
+		var i: PackedInt32Array = town.people.info_i(who)
+		print("%s Tun %d Ort %s" % [p.name, i[4], p.pos])
+		var img := get_viewport().get_texture().get_image()
+		if dist < 20.0:
+			var wide := float(img.get_width()) / get_viewport().get_visible_rect().size.x
+			var q: Vector2 = cam.node.unproject_position(town.person(who).pos + Vector3.UP * 0.9) * wide
+			var r := Rect2i(Vector2i(q) - Vector2i(260, 330), Vector2i(520, 600)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+			img = img.get_region(r)
+		pics.append(img)
+
+
+## Bewegt die Maus von Bewohner zu Bewohner und schreibt auf, welche Kästen dabei auftauchen.
+func _boxes(frames: int) -> void:
+	var seen: Dictionary = {}
+	var town := Omg.mod("settlement")
+	var cam: Camera3D = Omg.mod("camera").node
+	var size := get_viewport().get_visible_rect().size
+	for i in frames:
+		if i % 7 == 0:
+			var ids: PackedInt32Array = town.people.ids()
+			for n in 40:
+				var at: Vector3 = town.person(ids[(i * 13 + n * 5) % ids.size()]).pos
+				var q := cam.unproject_position(at)
+				if not cam.is_position_behind(at) and Rect2(Vector2.ZERO, size).has_point(q):
+					await _mouse(PackedStringArray(["mouse", str(q.x / size.x), str(q.y / size.y), ""]))
+					break
+		await RenderingServer.frame_post_draw
+		for c in get_tree().root.find_children("*", "PanelContainer", true, false):
+			if c.is_visible_in_tree() and c.size.x > 20:
+				var r: Rect2 = c.get_global_rect()
+				var key := "%s %s" % [c.get_path().get_concatenated_names().right(46), Rect2i(r)]
+				if not seen.has(key):
+					seen[key] = i
+					print("Bild %d: %s" % [i, key])
 
 
 func _find(what: String) -> Vector3:

@@ -28,7 +28,7 @@ def load(name, wanted):
     return arm, out
 
 
-def bake(o, fig, region):
+def bake(o, fig, region, part=""):
     """Formregler anwenden, Farbe je Werkstoff in die Punktfarben legen."""
     me = o.data; ks = me.shape_keys
     if ks:
@@ -45,6 +45,12 @@ def bake(o, fig, region):
     for p in me.polygons: vm[list(p.vertices)] = mat[p.index]
     tone = np.array([TONE.get(k, (CLOTH, (.5, .45, .4)))[1] for k in names], np.float32)[vm]; reg = np.array([TONE.get(k, (CLOTH, 0))[0] for k in names])[vm]; reg = np.full(n, region) if region is not None else reg
     rgb = tone * np.where((reg == EYE)[:, None], 1, np.clip(C[:, :3], 0, 1.4)) * (.45 + .55 * C[:, 3:4]); rgb = np.where(np.isin(reg, [HAIR_A, HAIR_B, BEARD])[:, None], np.clip(C[:, :3].mean(1, keepdims=True) * 1.2 * (.4 + .6 * C[:, 3:4]), .15, 1), rgb)
+    if part == "face":
+        # Beim Gesicht sind die Farbkanäle Masken: R Vorderseite, G Röte, B Bartzone. Augenhöhe 1,67 m, Mund 7,5 cm darunter.
+        P = np.array([v.co[:] for v in me.vertices]); x, y = np.abs(P[:, 0]), P[:, 2] - 1.67; base = np.array(TONE["face"][1]); rgb = np.repeat(base[None], n, 0) * (.55 + .45 * C[:, 3:4]); front = P[:, 1] < -.06
+        red = np.clip(C[:, 1], 0, 1)[:, None] * .55; rgb = rgb * (1 - red) + rgb * np.array([1.12, .72, .66]) * red
+        lip = (np.exp(-((y + .0755) / .0062) ** 2) * (x < .024) * front)[:, None] * .75; rgb = rgb * (1 - lip) + np.array([.46, .19, .15]) * lip
+        lid = (np.exp(-((y - .004) / .011) ** 2 - ((x - .033) / .017) ** 2) * front)[:, None] * .38; rgb = rgb * (1 - lid) + rgb * np.array([.62, .52, .50]) * lid
     if (reg == EYE).any(): P = np.array([v.co[:] for v in me.vertices]); c = np.array([[np.sign(x) * .032, 0, 0] for x in P[:, 0]]); mid = np.array([P[P[:, 0] * s > 0].mean(0) for s in (1, -1)]); ctr = np.where(P[:, :1] > 0, mid[:1], mid[1:]); front = P[:, 1] < ctr[:, 1] - .004; r = np.hypot(P[:, 0] - ctr[:, 0], P[:, 2] - ctr[:, 2]); rgb[front & (r < .0062)] = (.10, .07, .045); rgb[front & (r < .003)] = (.01, .01, .01)
     while len(me.color_attributes): me.color_attributes.remove(me.color_attributes[0])
     a = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.concatenate([rgb, ((reg + .5) / 16)[:, None]], 1).astype(np.float32).ravel()); me.materials.clear()
@@ -75,7 +81,7 @@ for f in sorted({p[0] for p in fig["parts"].values()}):
     a, got = load(f, {k for k, p in fig["parts"].items() if p[0] == f}); parts.update(got)
     if arms is None: arms = a
 print(WHO, "Teile", sorted(parts)); assert set(parts) == set(fig["parts"]), set(fig["parts"]) - set(parts)
-for k, o in parts.items(): o.parent = arms; [setattr(m, "object", arms) for m in o.modifiers if m.type == "ARMATURE"]; bake(o, fig, fig["parts"][k][4])
+for k, o in parts.items(): o.parent = arms; [setattr(m, "object", arms) for m in o.modifiers if m.type == "ARMATURE"]; bake(o, fig, fig["parts"][k][4], k)
 keep = [arms]
 for lod in range(3):
     obs = []

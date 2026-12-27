@@ -14,7 +14,7 @@ static func material(detail: int) -> ShaderMaterial:
 		var info: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json"))
 		var clips: Array = []
 		for c in info:
-			clips.append(Vector4(c[0], c[1], c[2], 0))
+			clips.append(Vector4(c[0], c[1], c[2], c[4] if c[4] > 0.5 else 0.0))
 		for d in 3:
 			var m := ShaderMaterial.new()
 			m.shader = load("res://shaders/crowd.gdshader")

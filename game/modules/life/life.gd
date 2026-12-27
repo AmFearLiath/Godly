@@ -199,11 +199,12 @@ func _options(c: OmgCreature) -> Array:
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
 					break
-	if _town != null and _town.towns.size() > 0:
-		var mid: Vector3 = _town.towns[0].center
+	var here: Dictionary = _town.town_at(c.pos) if _town != null else {}
+	if not here.is_empty():
+		var mid: Vector3 = here.center
 		if mid.distance_to(c.pos) < SIGHT * 2.0:
 			add.call("dance", "square", mid + Vector3(4, 0, 12))
-			var store: Object = _build.list.get(_town.towns[0].store)
+			var store: Object = _build.list.get(here.store)
 			if store != null:
 				add.call("eat_store", "store", store.at.origin + store.at.basis.z * 6.0)
 		for f in _town.fields:
@@ -393,9 +394,9 @@ func _effect(c: OmgCreature, size: float) -> void:
 			if ok:
 				_things.remove(t)
 		"eat_field", "eat_store":
-			_town.people.add_stock(0, 0, -12.0 * size)
+			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * size)
 		"help_field":
-			_town.people.add_stock(0, 0, 10.0 * size)
+			_town.people.add_stock(_town.town_at(c.pos).id, 0, 10.0 * size)
 		"eat_person":
 			ok = _town.people.impact(at.x, at.z, 1.2, 9.0).size() > 0
 		"smash":
@@ -408,7 +409,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"bring_wood":
 			if c.load_ == null:
 				c.load_ = _flora.uproot(c.goal.ref)
-				var store: Object = _build.list.get(_town.towns[0].store) if _town.towns.size() > 0 else null
+				var store: Object = _build.list.get(_town.town_at(c.pos).get("store", 0))
 				if c.load_ == null or store == null:
 					return _end(c)
 				c.load_.gravity_scale = 0.0
@@ -431,7 +432,7 @@ func _deliver(c: OmgCreature) -> void:
 	var t := c.load_
 	c.load_ = null
 	if is_instance_valid(t):
-		_town.give(t)
+		_town.give(t, _town.town_at(c.pos).id)
 	c.left = 0.4
 
 
