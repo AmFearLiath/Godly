@@ -36,7 +36,7 @@
 | G-030 | OPTION | Zeit-, Gravitations- und komplexe Transformationswunder |
 | G-031 | OPTION | Eigenständige SysCore-Server-App |
 | G-032 | MUSS | Offizieller Titel **Oh My Gods!**; konsistente Verwendung in Dokumentation und Spiel; Logo und Markenidentität noch zu gestalten |
-| G-033 | ENTSCHEIDUNG | Finale Engine (UE5 empfohlen, Benchmarks ausstehend) |
+| G-033 | MUSS | Initial Godot 4.x mit hybrider GDScript/C++-GDExtension-Architektur; technische Qualitätsnachweise verpflichtend; Enginewechsel nur nach begründeter Neubewertung und Freigabe |
 | G-034 | ENTSCHEIDUNG | Anzahl spielbarer Arten/Kreaturen, Vererbungsdetails, Sterblichkeit |
 | G-035 | ENTSCHEIDUNG | Kampagnenlänge, Weltgröße, Spielerzahlen, Hardwareziele |
 | G-036 | ENTSCHEIDUNG | Konkrete Lore, Pantheonregeln, Multiplayer-Transferpolitik |
