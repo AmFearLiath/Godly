@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"lead":"paw", "free":"paw", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
+const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
 
 var _box: PanelContainer
 var _list: VBoxContainer
@@ -44,11 +44,19 @@ func open(target: Dictionary, at: Vector2) -> void:
 	var head := OmgStyle.label("", "Strong")
 	head.text = OmgLoc.t("life.orders.head", {"name": c.name})
 	_list.add_child(head)
+	if lead and target.get("type","")!="creature" and hand:
+		_list.add_child(_button("life.orders.tie",func() -> void:
+			hand.bond.tie(target.at)
+			close()))
 	if target.get("type","")=="creature" and hand and hand.bond:
-		var key := "life.orders.free" if c.id==lead else "life.orders.lead"
-		_list.add_child(_button(key,func() -> void:
+		var tied: bool = c.lead.get("tied",false)
+		_list.add_child(_button("life.orders.lead" if c.lead.is_empty() or tied else "life.orders.free",func() -> void:
 			hand.bond.toggle(c.id)
 			close()))
+		if tied:
+			_list.add_child(_button("life.orders.free",func() -> void:
+				Omg.actions.request("leash_off",{"id":c.id})
+				close()))
 		_list.add_child(OmgStyle.label("life.orders.training","Small"))
 	for k in kinds:
 		_list.add_child(_button("life.order." + k, func() -> void:
@@ -133,7 +141,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			close()
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_K and hand.bond:
-		if hand.bond.leading:
+		if hand.bond.leading and e.shift_pressed:
+			hand.bond.tie(hand.spot)
+		elif hand.bond.leading:
 			hand.bond.release()
 		elif hand.target.get("type","")=="creature":
 			hand.bond.toggle(hand.target.id)

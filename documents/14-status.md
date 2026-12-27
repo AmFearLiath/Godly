@@ -27,7 +27,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-002 | umgesetzt | Greifen, Tragen, Werfen, Pflanzen, Streicheln, Schlagen; Tests `world`, `shared` |
 | G-003 | umgesetzt | Kamera von Bodennähe bis Inselblick; nur mit Maus und Tastatur, kein Gamepad |
 | G-004 | teilweise | vier Stufen gemessen; die Bildqualität nähert sich dem Zielbild, erreicht es aber noch nicht |
-| G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; Kampagne fehlt |
+| G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; Test `life` |
 | G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf, nur eine Art |
@@ -39,7 +39,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1136 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1182 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
@@ -56,8 +56,8 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-040 | umgesetzt | |
 | G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
-| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, Test `finds` |
-| G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
+| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
+| G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
 | G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
@@ -91,7 +91,10 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
 - Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
-- Verletzt wird bei Überfällen der Wegelagerer niemand, und die Bewohner wehren sich nicht.
+- Die Leine wirkt immer: Ein unwilliges Tier wird bockig, reißt sich aber nie los. Angebunden wird nur ein Tier je Pflock, das Bild von Pflock und fremder Leine ist schlicht (bei Astra beauftragt).
+- Hinweise gibt es für Wegelagerer, Überfälle, Brände, Begebenheiten und Aufträge, nicht für Hunger oder Krankheit.
+- Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nicht. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
+- Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.

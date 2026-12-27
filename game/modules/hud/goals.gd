@@ -8,6 +8,8 @@ var _rows: Dictionary = {}
 func refresh() -> void:
 	var q := Omg.mod("quests")
 	var now: Array = q.view() if q != null and q.go else []
+	if Omg.mod("tales") != null:
+		now.append_array(Omg.mod("tales").view())
 	for id in _rows.keys():
 		if not now.any(func(g: Dictionary) -> bool: return g.id == id):
 			_rows[id].queue_free()
@@ -28,6 +30,8 @@ func _make(g: Dictionary) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.x = 312
 	b.pressed.connect(func() -> void:
+		if g.has("tale"):
+			return Omg.mod("tales").open(g.tale)
 		var at: Vector3 = Omg.mod("quests").mark(g.id)
 		if at.is_finite():
 			Omg.mod("camera").fly(Omg.mod("terrain").on(at.x, at.z), 60.0, 1.4))
@@ -40,7 +44,7 @@ func _make(g: Dictionary) -> Button:
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
-	var emblem := OmgGlyph.make("star" if not g.side else "leaf",23)
+	var emblem := OmgGlyph.make(g.get("sign", "star" if not g.side else "leaf"),23)
 	emblem.follow_ink = true
 	top.add_child(emblem)
 	Omg.look.changed.connect(emblem.queue_redraw)

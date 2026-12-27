@@ -184,6 +184,18 @@ func _ready() -> void:
 					m.make(1, {"name": p[1].replace("_", " "), "sign": "sun", "tint": "#ff9ad0", "radius": 18.0, "effects": [{"do": "mend", "power": 0.6}, {"do": "plant", "what": "blossom", "n": 8}, {"do": "cheer", "power": 0.2}]})
 				m.open_forge()
 				await get_tree().create_timer(0.4).timeout
+			"leash":
+				# leash[:tie] nimmt die Kreatur an die Leine oder bindet sie dort an, wo sie steht
+				var pet: OmgCreature = Omg.mod("life").list.values()[0]
+				Omg.actions.request("leash_tie" if p.size() > 1 else "leash", {"id": pet.id, "at": pet.pos + Vector3(3.0, 0, 1.0) * pet.size()})
+			"tale":
+				# tale:<name>[:schritt] beginnt eine Begebenheit und öffnet ihr Fenster
+				var tales := Omg.mod("tales")
+				tales.begin(p[1], {"who": tales._grown()})
+				if p.size() > 2:
+					tales._entry(p[1]).step = p[2]
+				tales.open(p[1])
+				await get_tree().create_timer(2.5).timeout
 			"zug":
 				# zug[:anteil] schickt die Wegelagerer ins Dorf, über 1 = Heimweg mit Beute; Ziele: zug, fund-bandits
 				var finds := Omg.mod("finds")

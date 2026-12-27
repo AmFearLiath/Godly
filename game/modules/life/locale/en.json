@@ -162,5 +162,9 @@
 	"life.genes.legend": "Bar: what you see. Bright line: hidden trait that may return in its young.",
 	"life.lift.hint": "Shift and click: lift up.",
 	"life.lift.free": "{name} has had enough and wriggles free.",
-	"life.lift.use": "{name} understands: {what}"
+	"life.lift.use": "{name} understands: {what}",
+	"life.act.chase": "Chasing bandits",
+	"life.order.chase": "Chase off the bandits",
+	"life.why.leash": "Leash",
+	"life.orders.tie": "Tie up here  ·  Shift + K"
 }

@@ -66,7 +66,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | things | `make(art, daten, lage, schwung)`, Signale `hit`, `settled`, `splash` |
 | structures | `raise(art, ort, drehung)`, `strike`, `tear`, `ignite`, `restyle`, `whole`; Zierrat ohne Spielwirkung in `trim.gd` |
 | settlement | `person(id)`, `lift`, `put`, `give`, `deed(tat, ort, …)`, `people` (nativ) |
-| life | `create`, `breed`, `praise`, `explain(id)`, `refit(kreatur)` nach einer Altersänderung |
+| life | `create`, `breed`, `orders.give`, `leash` (Handlungen `leash`, `leash_tie`, `leash_off`), `praise`, `explain(id)`, `refit(kreatur)` nach einer Altersänderung |
 | camera | `jump`, `fly`, `solids`: Körper, in die die Kamera nie eintaucht, als `Callable() -> [[Ort, Radius], …]` |
 | miracles | `cast(art, ort)`, `power`, `make(platz, wunder)`, `blocks` (Bausteine), `element(art)`; Wunder in `miracles.json`, Verbindungen in `pairs.json` |
 | alignment | `judge(tat)`, `lean()` |
@@ -77,6 +77,9 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | land | `shape(werkzeug, von, nach, radius, stärke, neu, spieler)`, `quote(ort)`, `undo(spieler)` |
 | worlds | `params(wahl)`, `to_code`, `from_code`, `set_rule(regel, wert)`; Katalog in `settings.json`, Voreinstellungen in `presets.json` |
 | works | `define(art, angaben)`, `missing(art, dorf)`, `has(dorf, art)`, `uses(id)`, `use(id, wie)`, `boost(ort)` |
+| finds | Funde in `finds.json`, `gang` für Zug und Kampf der Wegelagerer, Ereignisse `find_used` und `gang_fight` |
+| tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
+| alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |
 | net | `host(port, passwort)`, `join(adresse, port, passwort, name)`, Signale `joined`, `refused`, `lost` |
 
@@ -99,6 +102,30 @@ Der Eintrag gehört in `works.json` oder an `Omg.mod("works").define(...)`, dazu
 Der Eintrag gehört in `miracles.json`, dazu die Texte `miracles.kind.blessing` und `miracles.info.blessing`. Im Spiel geht es ohne Datei: Die Wunderwerkstatt öffnet sich über das Plus neben den Wundern, sobald eine Akademie steht, und jederzeit im Werkzeugfenster (F10). Ein fertiges Wunder lässt sich als Code `OMGW1-…` weitergeben; fremde Codes werden vor dem Einbau auf erlaubte Werte begrenzt.
 
 Bausteine: `heal`, `bless`, `rain`, `douse`, `plant`, `stock`, `mend`, `cheer`, `belief`, `calm`, `warm`, `grove`, `strike`, `ignite`, `blast`, `storm`. Ein Modul meldet weitere an mit `Omg.mod("miracles").blocks.define(name, angaben, funktion)`; Aufbau der Angaben wie in `blocks.json`, dazu der Text `miracles.block.<name>`. Die Werkstatt zeigt ihn dann von selbst.
+
+## Eigene Begebenheit ohne Code
+
+```
+"lost_ring": {"sign": "leaf", "needs": {"people": 20}, "cast": {"who": "adult", "place": "who"},
+              "steps": {"start": {"help": {"power": -10, "love": 0.05, "next": "thanks", "in": 90}, "laugh": {"love": -0.03}},
+                        "thanks": {"accept": {"food": 20}, "wave": {"belief": 0.02}}}}
+```
+
+Der Eintrag gehört in `modules/tales/tales.json`, dazu die Texte `tales.<name>.title`, `.good` und `.bad` (Meinung der Berater), `.<schritt>`, `.<schritt>.<antwort>` und `.<schritt>.<antwort>.end`. Platzhalter: `{name}`, `{g}`, `{beast}`, `{town}`. Die letzte Antwort gilt, wenn niemand entscheidet, sie sollte also nichts kosten.
+
+- Bedingungen `needs`: `people`, `food`, `stone`, `food_below`, `day`, `temple`, `miracles`, `creature`, `night`.
+- Auslöser `on` statt Zufall: `{"find": "wreck", "use": "rescue", "after": 150}`; `cast.who` ist dann `given`.
+- Wirkungen: `food`, `wood`, `stone`, `power`, `love`, `belief`, `push`, `deed`, `harm`, `heal`, `brave`, `join`, `leave`, `away`, `weather`, `fire`, `trees`, `calm_raids`, `bond`, `might`; dazu `beast` (nur mit Kreatur wählbar), `tone`, `next` und `in` (Sekunden).
+- Bild, falls vorhanden: `assets/ui/tales/<name>.png`, 1024 × 384. Probe im Werkzeugfenster: `tale lost_ring`. Der Test `tales` spielt jede Antwort durch.
+
+## Eigener Hinweis in der Welt
+
+```
+func alerts() -> Array:
+	return [{"id": "well:3", "pos": ort, "sign": "well", "tone": "bad", "level": 2, "text": "mymod.dry", "args": {"town": name}}] if trocken else []
+```
+
+Mehr braucht es nicht: Zeichen, Randpfeil, Lichtsäule, Kartenpunkt und Taste N folgen daraus. `level` 0 zeigt sich nur vor Ort, 1 ist wissenswert, 2 dringend und läutet, 3 passiert jetzt. Mit `open` öffnet ein Klick etwas Eigenes, statt hinzufliegen. Die Funktion darf nichts verändern.
 
 ## Regeln einer Welt
 

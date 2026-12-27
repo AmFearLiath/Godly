@@ -25,6 +25,7 @@
 	"land_cost": {"group": "rules", "from": 0.0, "to": 3.0, "std": 1.0, "rule": true},
 	"fog": {"group": "rules", "std": true, "rule": true},
 	"finds": {"group": "rules", "std": true, "rule": true},
+	"tales": {"group": "rules", "std": true, "rule": true},
 	"self_build": {"group": "rules", "std": true, "rule": true},
 	"migration": {"group": "rules", "std": true, "rule": true},
 	"births": {"group": "rules", "from": 0.0, "to": 4.0, "std": 1.0, "rule": true},

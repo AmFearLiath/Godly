@@ -1,0 +1,11 @@
+{
+	"alerts.option": "Show where things happen",
+	"alerts.hint": "See the sign at the edge? Something is going on there. Click it or press N and we are there at once.",
+	"alerts.gang": "Bandits on their way to {town}",
+	"alerts.fight": "{town} is fighting off bandits",
+	"alerts.loot": "Thieves escaping with {n} food",
+	"alerts.raid": "Raid on {town}",
+	"alerts.fire": "Fire in {town}",
+	"alerts.fires": "{n} fires in {town}",
+	"alerts.order": "{name}: {what}"
+}

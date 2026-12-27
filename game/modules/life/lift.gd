@@ -26,6 +26,7 @@ func take(id: int, who: int) -> bool:
 		return false
 	if Omg.mod("touch").held(who) != null:
 		return false
+	life.leash.off(c)
 	life._end(c)
 	c.phase = "held"
 	c.held = who

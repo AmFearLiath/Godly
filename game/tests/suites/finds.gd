@@ -70,7 +70,17 @@ func test_choices_have_consequences() -> void:
 	ok(_said.has("miracles.too_weak") and f.used == "", "und nichts geschieht")
 
 
+## Nachts schläft das Dorf, niemand stellt sich in den Weg.
+func _night() -> void:
+	Omg.mod("sky").hour = 23.0
+	_town.people.set_clock(23.0, 480.0)
+	for id in _town.people.ids():
+		_town.people.settle(0)
+		break
+
+
 func test_bandits_steal_until_driven_off() -> void:
+	_night()
 	var f := _one("bandits")
 	f.found = false
 	f.at = _town.towns[0].center + Vector3(170, 0, 0)
@@ -101,6 +111,7 @@ func test_bandits_steal_until_driven_off() -> void:
 
 
 func test_gang_drops_the_loot() -> void:
+	_night()
 	var f := _one("bandits")
 	f.at = _town.towns[0].center + Vector3(170, 0, 0)
 	_town.people.add_stock(0, 0, 200.0)
@@ -123,6 +134,92 @@ func test_gang_drops_the_loot() -> void:
 	var had: float = _town.people.stock(0)[0]
 	_f.gang.scatter(f, "finds.fled.wrath", {})
 	near(_town.people.stock(0)[0], had + loot, 0.5, "die Beute ist zurück")
+
+
+## Stellt den Zug kurz vor das Dorf und liefert den Fund.
+func _raid() -> Dictionary:
+	var f := _one("bandits")
+	f.at = _town.towns[0].center + Vector3(170, 0, 0)
+	_town.people.add_stock(0, 0, 200.0)
+	_f._theft = 0
+	simulate(2.0)
+	f.gang.at = maxf(_f.gang.length(f) - 60.0, 1.0)
+	return f
+
+
+func test_people_defend_themselves() -> void:
+	simulate(20.0)
+	var f := _raid()
+	for i in 60:
+		simulate(1.0)
+		if f.gang.has("stand"):
+			break
+	ok(f.gang.has("stand") and f.gang.met > 0, "%d Bewohner stellen sich ihnen" % f.gang.get("met", 0))
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	for i in 40:
+		simulate(1.0)
+		if _said.has("finds.fight"):
+			break
+	ok(_said.has("finds.fight"), "es kommt zum Kampf")
+	var hit := 0
+	for id in _town.people.ids():
+		hit += int(_town.person(id).act == 13)
+	ok(hit >= 1, "%d kämpfen" % hit)
+	var had: float = _town.people.summary(0)[0]
+	for i in 90:
+		simulate(1.0)
+		if not f.gang.has("stand"):
+			break
+	ok(not f.gang.has("stand"), "der Kampf endet")
+	note("Ausgang: %s" % str(_said.filter(func(k: String) -> bool: return k in ["finds.beaten", "finds.overrun"])))
+	eq(_said.has("finds.beaten"), f.gang.back and f.gang.loot == 0.0, "wer verliert, geht leer aus")
+	near(_town.people.summary(0)[0], had, 0.5, "niemand stirbt dabei")
+	ok(_town.people.has_site(OmgGang.PLACE + f.id) == 0, "der Kampfplatz ist geräumt")
+	# Mitten im Anmarsch gesichert und geladen: Es geht an derselben Stelle weiter.
+	Omg.saves.restore(snap)
+	f = _one("bandits")
+	ok(f.gang.has("stand") and _town.people.has_site(OmgGang.PLACE + f.id) == 1, "der Kampf steht im Spielstand")
+
+
+func test_help_and_surrender() -> void:
+	simulate(20.0)
+	var f := _raid()
+	for i in 100:
+		simulate(1.0)
+		if _said.has("finds.fight"):
+			break
+	var p: Vector2 = _f.gang.here(f)
+	Omg.events.send("miracle", {"kind": "lightning", "pos": Vector3(p.x + 2.0, 0, p.y), "god": 0})
+	ok(f.gang.back and not f.gang.has("stand"), "ein Blitz entscheidet den Kampf")
+	f.lost = OmgGang.ENOUGH
+	f.gang.at = _f.gang.length(f) - 0.5
+	simulate(2.0)
+	ok(_said.has("finds.gave_up") and not _f.list.has(f.id), "nach drei Niederlagen geben sie auf")
+
+
+## Übermächtige Räuber drängen die Leute ab und nehmen dafür mehr mit.
+func test_defenders_can_lose() -> void:
+	simulate(20.0)
+	var f := _raid()
+	for i in 100:
+		simulate(1.0)
+		if f.gang.has("stand"):
+			f.gang.stand.nerve = 12.0
+			break
+	for i in 60:
+		simulate(1.0)
+		if not f.gang.has("stand"):
+			break
+	ok(_said.has("finds.overrun") and not f.gang.back, "die Verteidiger weichen, der Zug geht weiter")
+	var hurt := 0
+	for id in _town.people.ids():
+		hurt += int(_town.person(id).health < 0.5)
+	ok(hurt > 0, "%d Verletzte, denen ein Heilwunder hilft" % hurt)
+	for i in 40:
+		simulate(1.0)
+		if f.gang.back:
+			break
+	ok(f.gang.loot > 40.0, "mit fetterer Beute (%.0f)" % f.gang.loot)
 
 
 func test_wrath_and_scouts() -> void:

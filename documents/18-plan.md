@@ -8,10 +8,10 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 |---|---|---|
 | 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken, Terrassen und Bauten im Hintergrund; Kreatur, Felsen, Wurzelballen und Häuser sind überarbeitet | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
-| 3 | Kreatur vertiefen: zweite Art; Hochheben, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | zwei Arten leben nebeneinander |
+| 3 | Kreatur vertiefen: zweite Art; Hochheben, Leine und Pflock, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | zwei Arten leben nebeneinander |
 | 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
 | 5 | Wunder ausbauen: eigene Bilder und Klänge je Baustein, Wunder im Netz auch für Mitspieler anlegen; Wunderwerkstatt, 16 Bausteine und Austauschcode sind da | ein eigenes Wunder ist ohne Text erkennbar |
-| 6 | Entdeckungen vertiefen: Bewohner wehren sich gegen Wegelagerer, Ereignisse mit mehreren Schritten, Überlebende mit eigener Geschichte; Funde, Gefahren, Boot, verdeckte Karte und Handel sind da | jede Erkundung erzählt etwas |
+| 6 | Begebenheiten ausbauen: mehr Geschichten, eigene Bilder, Geschichten zwischen den Dörfern; Gegenwehr, zwölf Begebenheiten mit Folgen, Überlebende mit eigener Geschichte, Funde, Boot, verdeckte Karte und Handel sind da | jede Erkundung erzählt etwas |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |

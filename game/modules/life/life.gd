@@ -30,6 +30,8 @@ var book: Dictionary = {}
 var orders := OmgOrders.new(self)
 var magic := OmgMagic.new(self)
 var lift := OmgLift.new(self)
+var leash := OmgLeash.new(self)          ## Führen und Anbinden
+var tethers: Node3D                     ## sichtbare Leinen am Pflock und in fremder Hand
 var menu: OmgOrderMenu
 var card: OmgGenomeCard
 var blessing := ""                      ## wartet auf das nächste Ei, siehe BLESSINGS
@@ -53,6 +55,7 @@ func setup() -> void:
 	Omg.events.define("hatched", {"id": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
 	Omg.events.define("order_done", {"id": TYPE_INT, "kind": TYPE_STRING, "tone": TYPE_STRING})
 	Omg.events.define("order_refused", {"id": TYPE_INT, "kind": TYPE_STRING, "why": TYPE_STRING})
+	Omg.events.define("leash", {"id": TYPE_INT, "state": TYPE_STRING})
 	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
 
 
@@ -69,7 +72,14 @@ func start() -> void:
 		e.v = e.v.limit_length(130.0)
 		e.view = clampf(float(e.get("view", 50.0)), 3.0, 2000.0)
 		return true})
+	Omg.actions.define("leash", func(e: Dictionary, who: int) -> bool: return leash.take(e.id, who), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id)})
+	Omg.actions.define("leash_tie", func(e: Dictionary, who: int) -> bool: return leash.tie(e.id, who, e.at), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
+		return e.get("id") is int and list.has(e.id) and e.get("at") is Vector3 and e.at.is_finite() and _ground.inside(e.at.x, e.at.z)})
+	Omg.actions.define("leash_off", func(e: Dictionary, _who: int) -> bool: return leash.off(list[e.id]), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id)})
 	if not Omg.is_headless():
+		tethers = preload("res://modules/life/tethers.gd").new()
+		tethers.life = self
+		add_child(tethers)
 		menu = OmgOrderMenu.new()
 		add_child(menu)
 		card = OmgGenomeCard.new()
@@ -355,6 +365,7 @@ func summon(at: Vector3) -> bool:
 	var best := closest(at)
 	if best == null or best.phase == "do" and best.act == "sleep" and best.mind.need.fatigue > 0.6:
 		return false
+	leash.off(best)
 	_end(best)
 	_begin(best, {"act": "come", "kind": "place", "pos": _ground.on(at.x, at.z), "ref": 0, "dist": best.pos.distance_to(at), "why": [], "total": 0.0})
 	return true
@@ -375,6 +386,8 @@ func _show(at: Vector3, act: String) -> void:
 	for id in list:
 		if list[id].pos.distance_to(at) < 160.0:
 			list[id].mind.watch(act)
+			if leash.of(list[id].lead.get("who", 0)) == list[id]:
+				list[id].mind.watch(act)
 
 
 func label(id: int) -> String:
@@ -464,6 +477,9 @@ func _options(c: OmgCreature) -> Array:
 	var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT) if Omg.mod("touch") != null else null
 	if hand != null:
 		add.call("follow", "hand", hand.spot)
+	var foe: int = Omg.mod("finds").hunted(c.pos, SIGHT * 1.5) if Omg.mod("finds") != null else 0
+	if foe > 0:
+		add.call("chase", "gang", Omg.mod("finds").prey(foe), foe)
 	out.append_array(magic.options(c, here, _build))
 	out.append_array(orders.options(c))
 	if c.mind.mood.fear > 0.35:
@@ -533,12 +549,13 @@ func _step(c: OmgCreature, dt: float) -> void:
 		c.pos.y = _ground.height(c.pos.x, c.pos.z)
 		c.shell.global_transform = Transform3D(Basis(Vector3.UP, c.yaw), c.pos + Vector3.UP * c.air)
 		return
+	leash.step(c, dt)
 	match c.phase:
 		"think":
 			c.speed = move_toward(c.speed, 0.0, dt * 6.0 * gait)
 			c.pause -= dt
 			if c.pause <= 0.0:
-				_begin(c, c.mind.decide(_options(c)))
+				_begin(c, c.mind.decide(leash.within(c, _options(c))))
 		"go", "carry":
 			if c.attend > 0.0:
 				c.speed = move_toward(c.speed, 0.0, dt * 9.0 * gait)
@@ -587,6 +604,7 @@ func _reach(c: OmgCreature, size: float) -> float:
 		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
 		"hand": return 5.0 * size
 		"creature": return 3.4 * size
+		"gang": return 5.0 + 2.0 * size
 		"place" when c.act.begins_with("spell_"): return 9.0 + 2.6 * size
 		"person", "bush", "tree", "gift", "toy": return 2.3 * size
 	return 1.8 * size + 1.0
@@ -607,6 +625,14 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		if hand == null:
 			return _end(c)
 		c.goal.pos = hand.spot
+	elif c.goal.kind == "gang":
+		var prey: Vector3 = Omg.mod("finds").prey(int(c.goal.ref)) if Omg.mod("finds") != null else Vector3.INF
+		if prey == Vector3.INF:
+			# Schon auf der Flucht: War es selbst der Grund, brüllt es hinterher.
+			if c.pos.distance_to(c.goal.pos) > 14.0 + 3.0 * size:
+				return _end(c)
+			prey = c.pos
+		c.goal.pos = prey
 	var to: Vector3 = c.goal.pos - c.pos
 	to.y = 0
 	var d := to.length()
@@ -638,8 +664,10 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 	var pace := 1.7 * gait
 	if c.act == "flee":
 		pace = 8.0 * gait
+	elif c.act == "chase":
+		pace = 6.0 * gait
 	elif c.act == "come":
-		pace = 6.5 * gait
+		pace = leash.pace(c, d) if c.goal.has("lead") else 6.5 * gait
 	elif d > 26.0 * gait:
 		pace = 3.6 * gait
 	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4)
@@ -911,7 +939,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft", "held", "air", "air_was", "fly", "patience", "from"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft", "lead", "held", "air", "air_was", "fly", "patience", "from"]
 
 
 func sync_extra() -> bool:
@@ -968,3 +996,13 @@ func load_state(s: Dictionary) -> void:
 	blessing = s.get("blessing", "")
 	_next = s.next
 	_rng.state = s.rng
+
+
+## Hinweise in der Welt: offene Aufträge an ihrem Ziel, nur vor Ort zu sehen, siehe OmgAlerts.
+func alerts() -> Array:
+	var out: Array = []
+	for c: OmgCreature in list.values():
+		for i in c.orders.size():
+			var o: Dictionary = c.orders[i]
+			out.append({"id": "order:%d:%d" % [c.id, i], "pos": o.at, "sign": OmgOrderMenu.SIGNS.get(o.kind, "paw"), "tone": OmgOrders.KINDS[o.kind].tone, "level": 0, "text": "alerts.order", "args": {"name": c.name, "what": Omg.loc.text("life.order." + o.kind)}})
+	return out

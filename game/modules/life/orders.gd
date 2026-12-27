@@ -9,6 +9,7 @@ const KINDS := {
 	"wood": {"tone": "good"}, "stone": {"tone": "good"}, "field": {"tone": "good"}, "build": {"tone": "good"}, "douse": {"tone": "good"},
 	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
 	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
+	"chase": {"tone": "good"},
 	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
 	"cure": {"tone": "neutral"}, "lesson_work": {"tone": "good"}, "lesson_kind": {"tone": "good"}, "lesson_manners": {"tone": "neutral"}, "lesson_fear": {"tone": "bad"},
 	"learn_water": {"tone": "neutral"}, "learn_nature": {"tone": "neutral"}, "learn_fire": {"tone": "neutral"}, "learn_storm": {"tone": "neutral"},
@@ -58,6 +59,9 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 		"creature":
 			out.append("rest")
 		"find":
+			var f: Dictionary = Omg.mod("finds").list.get(t.id, {}) if Omg.mod("finds") != null else {}
+			if f.get("kind", "") == "bandits" and f.used == "":
+				out.append("chase")
 			out.append("guard")
 		"ground":
 			if town != null and town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(t.at) < 14.0):
@@ -65,6 +69,8 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			else:
 				out.append("plant")
 			out.append_array(["patrol", "guard"])
+	if t.has("at") and not "chase" in out and t.get("type", "") != "creature" and Omg.mod("finds") != null and Omg.mod("finds").hunted(t.at, 18.0) > 0:
+		out.push_front("chase")
 	if c != null and t.get("type", "") in ["person", "building", "ground", "find"]:
 		for e: String in OmgMagic.ELEMENTS:
 			if life.magic.able(c, e):
@@ -77,6 +83,11 @@ func give(c: OmgCreature, kind: String, ref: int, at: Vector3, again: bool) -> b
 		return false
 	while c.orders.size() >= MOST:
 		c.orders.pop_front()
+	# An der Hand geführt, wird es für einen Auftrag losgelassen; am Pflock bleibt es.
+	if not c.lead.is_empty() and not c.lead.tied:
+		life.leash.off(c)
+	if kind == "chase" and Omg.mod("finds") != null and not Omg.mod("finds").list.has(ref):
+		ref = Omg.mod("finds").hunted(at, 60.0)
 	c.orders.append({"kind": kind, "ref": ref, "at": at, "again": again or kind in ["guard", "patrol"], "wait": 0, "n": 0})
 	# Es horcht auf: Ein begonnenes Vorhaben ohne Not wird neu bedacht.
 	if c.phase == "go" and not c.goal.has("order"):
@@ -140,7 +151,13 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 			var foe := raider(at, 55.0)
 			if foe > 0:
 				return ["fight", "person", town.person(foe).pos, foe]
+			var gang: int = Omg.mod("finds").hunted(at, 70.0) if Omg.mod("finds") != null else 0
+			if gang > 0:
+				return ["chase", "gang", Omg.mod("finds").prey(gang), gang]
 			return ["patrol", "place", _near(c, at, 9.0), 0]
+		"chase":
+			var prey: Vector3 = Omg.mod("finds").prey(o.ref) if Omg.mod("finds") != null else Vector3.INF
+			return ["chase", "gang", prey, o.ref] if prey != Vector3.INF else []
 		"patrol": return ["patrol", "place", _near(c, at, 22.0), 0]
 		"plant": return ["plant", "place", _near(c, at, 9.0), 0]
 		"rest" when build.list.has(o.ref) and build.list[o.ref].kind == "den": return ["sleep", "den", build.list[o.ref].at.origin, o.ref]
@@ -208,6 +225,8 @@ func tick(c: OmgCreature) -> void:
 				var w: Array = c.mind.last[0].why.duplicate()
 				w.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
 				why = w[0][0]
+			if not c.lead.is_empty() and Vector2(o.at.x - c.lead.at.x, o.at.z - c.lead.at.z).length() > life.leash.room(c):
+				why = "leash"
 			o.wait = -60
 			Omg.events.send("order_refused", {"id": c.id, "kind": o.kind, "why": why})
 			Omg.events.send("notice", {"key": "life.refused", "args": {"name": c.name, "what": Omg.loc.text("life.order." + o.kind), "why": Omg.loc.text("life.why." + why)}, "tone": ""})

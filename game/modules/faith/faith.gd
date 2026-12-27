@@ -340,3 +340,11 @@ func load_state(s: Dictionary) -> void:
 	foe = s.foe
 	_worn = s.worn
 	_rng.state = s.rng
+
+
+## Hinweise in der Welt: laufender Überfall auf ein eigenes Dorf, siehe OmgAlerts.
+func alerts() -> Array:
+	if foe.get("raid", {}).is_empty() or not _build.list.has(foe.raid.house):
+		return []
+	var t: Dictionary = _town.town(foe.raid.town)
+	return [{"id": "raid:%d" % foe.raid.site, "pos": _build.list[foe.raid.house].at.origin, "sign": "sword", "tone": "bad", "level": 3, "text": "alerts.raid", "args": {"town": t.name}}] if not t.is_empty() and t.god == 0 else []

@@ -20,8 +20,6 @@ var _down := Vector2.ZERO
 var _pet := Vector2.ZERO
 var _track := Vector2.ZERO
 var _lead_age := 0.
-var _last := Vector3.INF
-var _due := .0
 var _calm := false
 var _blend := .0
 var _transition := 1.
@@ -57,7 +55,6 @@ func _action(key: String, e: Dictionary, who: int) -> void:
 	var c: OmgCreature = _life.list.get(id)
 	if c==null or c.node==null: return
 	if key=="creature_lift":
-		if leading==id: release()
 		if local:
 			_start_transition()
 			_mode = ""
@@ -66,7 +63,6 @@ func _action(key: String, e: Dictionary, who: int) -> void:
 		if key=="order" and not OmgOrders.KINDS.has(e.kind): return
 		c.node.acting.listen(e.at)
 		if not local: return
-		release()
 		_tone = OmgOrders.KINDS[e.kind].tone if key=="order" else "neutral"
 		_aim = e.at
 		_mode = "point"
@@ -91,53 +87,39 @@ func _action(key: String, e: Dictionary, who: int) -> void:
 	_age = 0.
 
 
+## An- und Ableinen sind Handlungen; die Leine selbst steht an der Kreatur, siehe OmgLeash.
 func toggle(id: int) -> void:
 	if leading==id:
 		release()
 		return
 	var c: OmgCreature = _life.list.get(id)
 	if c==null or c.node==null or c.phase in ["held","fall"] or _hand.capture.is_valid() or _hand.held!=null: return
-	leading = id
-	_start_transition()
-	_mode = ""
-	_lead_age = 0.
-	_due = .68
-	_last = Vector3.INF
-	c.node.acting.listen(_hand.root.global_position)
+	Omg.actions.request("leash",{"id":id})
+	_follow()
 
 
 func release() -> void:
-	leading = 0
-	_last = Vector3.INF
+	if leading!=0: Omg.actions.request("leash_off",{"id":leading})
+	_follow()
 
 
-## Ein kurzer Wegpunkt vor dem Tier nutzt den normalen Ruf. Bei mehreren
-## Tieren kommt nur ein Punkt infrage, für den das geführte Tier das nächste ist.
-func _guide(c: OmgCreature, delta: float) -> void:
-	_lead_age += delta
-	_due -= delta
-	if _due>0. or Omg.speed<=0. or _hand._down or _life.menu._open: return
-	if c.phase=="do" and c.act=="sleep" and c.mind.need.fatigue>.6: return
-	var control := get_viewport().gui_get_hovered_control()
-	if control!=null and control.mouse_filter==Control.MOUSE_FILTER_STOP: return
-	var at: Vector3 = _hand.spot
-	var toward := at-c.pos
-	toward.y = 0.
-	var s := c.size()
-	if toward.length()<3.*s+1.: return
-	var ground := Omg.mod("terrain")
-	var step := toward.limit_length(maxf(15.,s*7.))
-	var dest: Vector3 = c.pos+step
-	while _life.closest(dest)!=c and step.length()>2.2*s+1.:
-		step *= .65
-		dest = c.pos+step
-	if step.length()<2.2*s+1. or _life.closest(dest)!=c: return
-	if not ground.inside(dest.x,dest.z) or ground.is_wet(dest.x,dest.z): return
-	if _last.is_finite() and dest.distance_to(_last)<maxf(1.3,s*.85): return
-	if c.act=="come" and c.phase=="go" and (c.goal.pos as Vector3).distance_to(dest)<maxf(4.,2.*s): return
-	_due = .68
-	var ok: Variant = Omg.actions.request("call",{"at":dest})
-	if ok!=false: _last = dest
+## Bindet das geführte Tier an diesem Ort fest.
+func tie(at: Vector3) -> void:
+	if leading!=0: Omg.actions.request("leash_tie",{"id":leading,"at":at})
+	_follow()
+
+
+## Übernimmt, welches Tier gerade an der eigenen Hand geht.
+func _follow() -> void:
+	var c: OmgCreature = _life.leash.of(Omg.actions.me)
+	var now := c.id if c!=null else 0
+	if now==leading: return
+	leading = now
+	if now==0: return
+	_start_transition()
+	_mode = ""
+	_lead_age = 0.
+	if c.node!=null: c.node.acting.listen(_hand.root.global_position)
 
 
 func _process(delta: float) -> void:
@@ -146,8 +128,9 @@ func _process(delta: float) -> void:
 		if _lines: _lines.hide()
 		_blend = 0.
 		_mode = ""
-		release()
+		_follow()
 		return
+	_follow()
 	_age += delta
 	_transition += delta
 	_time += delta
@@ -164,8 +147,7 @@ func _process(delta: float) -> void:
 	if _mode=="slap" and _age>.96: _mode = ""
 	if _mode=="point" and _age>1.17: _mode = ""
 	var pet: OmgCreature = _life.list.get(leading)
-	if pet==null or pet.node==null or pet.phase in ["held","fall"]: release()
-	if leading!=0: _guide(pet,delta)
+	if leading!=0: _lead_age += delta
 	elif _lines and _mode!="point" and _lines.visible: _lines.hide()
 	var active := true
 	match _mode:
