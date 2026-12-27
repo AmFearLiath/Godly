@@ -152,3 +152,50 @@ func test_creature_lives_in_the_world() -> void:
 	var d: OmgCreature = life.list.values()[0]
 	eq([d.name, d.mind.learned.size(), d.genome.get_("size"), d.pos], before, "Kreatur nach dem Laden gleich")
 	Omg.end_world()
+
+
+func test_egg_needs_warmth_and_hatches() -> void:
+	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var n: int = life.list.size()
+	var t: OmgThing = life.lay(OmgGenome.wild(OmgRng.new(3)), Omg.mod("terrain").place("crater"), {"female": true})
+	simulate(30.0)
+	ok(is_instance_valid(t) and t.data.warm < 0.01, "in der Kälte tut sich nichts")
+	t.global_position = Omg.mod("terrain").place("nest") + Vector3.UP
+	simulate(40.0)
+	ok(is_instance_valid(t) and t.data.warm > 0.3, "im Nest wird es warm: %.2f" % (t.data.warm if is_instance_valid(t) else 1.0))
+	simulate(65.0)
+	eq(life.list.size(), n + 1, "geschlüpft")
+	Omg.end_world()
+
+
+func test_pair_courts_and_lays() -> void:
+	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var mid: Vector3 = Omg.mod("terrain").place("village")
+	var rng := OmgRng.new(8)
+	var a: OmgCreature = life.create(OmgGenome.wild(rng), mid + Vector3(-30, 0, 20), {"female": true, "age": 2.0})
+	var b: OmgCreature = life.create(OmgGenome.wild(rng), mid + Vector3(-34, 0, 24), {"female": false, "age": 2.0})
+	ok(life._mate(a) != null, "sie finden sich")
+	a.goal = {"ref": b.id}
+	var eggs := []
+	Omg.events.on("egg_laid", func(e: Dictionary) -> void: eggs.append(e))
+	for i in 3:
+		life._court(a)
+	eq(eggs.size(), 1, "nach drei Malen liegt ein Ei")
+	ok(eggs.size() > 0 and eggs[0].mother == a.id and eggs[0].father > 0, "mit Mutter und Vater")
+	life._court(a)
+	eq(eggs.size(), 1, "danach ist erst einmal Ruhe")
+	Omg.end_world()
+
+
+func test_creature_comes_when_called() -> void:
+	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var c: OmgCreature = life.list.values()[0]
+	var at: Vector3 = c.pos + Vector3(26, 0, 0)
+	ok(life.summon(at), "Ruf gehört")
+	eq(c.act, "come", "es macht sich auf den Weg")
+	simulate(14.0)
+	ok(c.pos.distance_to(at) < 12.0 or c.act != "come", "es kommt an, Abstand %.1f" % c.pos.distance_to(at))
+	Omg.end_world()

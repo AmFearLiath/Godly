@@ -5,6 +5,10 @@ signal chose(creature: OmgCreature)
 signal did(creature: OmgCreature, act: String)
 signal hatched(creature: OmgCreature)
 
+const NEST := 20.0                      ## so nah am Nest bleibt ein Ei warm
+const BROOD := 90.0                     ## Sekunden Wärme bis zum Schlüpfen
+const ADULT := 1.0
+
 const DAY := 480.0
 const SIGHT := 110.0
 
@@ -27,10 +31,18 @@ func setup() -> void:
 	OmgMind.acts = JSON.parse_string(FileAccess.get_file_as_string("res://modules/life/acts.json"))
 	Omg.events.define("creature_act", {"id": TYPE_INT, "act": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("creature_reward", {"id": TYPE_INT, "amount": TYPE_FLOAT, "act": TYPE_STRING})
+	Omg.events.define("egg_laid", {"thing": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
+	Omg.events.define("hatched", {"id": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
 	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
 
 
 func start() -> void:
+	Omg.actions.define("call", func(e: Dictionary, _who: int) -> bool: return summon(e.at), {"right": "act", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("at") is Vector3 and e.at.is_finite() and _ground.inside(e.at.x, e.at.z)})
+	Omg.events.on("miracle", func(e: Dictionary) -> void:
+		if e.kind == "heal" and _things != null:
+			for t in _things.list:
+				if is_instance_valid(t) and t.kind == "egg" and t.global_position.distance_to(e.pos) < 18.0:
+					t.data.warm = float(t.data.warm) + 0.35)
 	Omg.events.on("stroke", func(e: Dictionary) -> void:
 		if list.has(e.id):
 			list[e.id].attend = 1.2
@@ -49,6 +61,8 @@ func world_begin(params: Dictionary) -> void:
 	_build = Omg.mod("structures")
 	_town = Omg.mod("settlement")
 	_things = Omg.mod("things")
+	if _things != null:
+		_things.makers.egg = _egg
 	_sky = Omg.mod("sky")
 	_rng = OmgRng.new(int(params.seed) + 77)
 	_root = Node3D.new()
@@ -133,6 +147,120 @@ func breed(a: int, b: int) -> OmgCreature:
 	return create(OmgGenome.child(ma.genome, pa.genome, _rng), ma.pos + Vector3(3, 0, 3), {"mother": ma.id, "father": pa.id, "age": 0.05})
 
 
+# ---------------------------------------------------------------- Eier und Nachwuchs
+
+## Legt ein Ei. `o` ergänzt Mutter, Vater, Geschlecht und Alter beim Schlüpfen.
+func lay(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgThing:
+	var d := {"genome": genome.pack(), "warm": 0.0, "mother": 0, "father": 0, "female": _rng.chance(0.5), "age": 0.05}
+	d.merge(o, true)
+	var t: OmgThing = _things.make("egg", d, Transform3D(Basis.IDENTITY, _ground.on(at.x, at.z) + Vector3.UP * 0.2))
+	Omg.events.send("egg_laid", {"thing": t.id, "mother": d.mother, "father": d.father})
+	return t
+
+
+func _egg(d: Dictionary) -> Dictionary:
+	var s := SphereShape3D.new()
+	s.radius = 0.62
+	var out := {"shapes": [[s, Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 0))]], "mass": 90.0, "volume": 0.12, "hard": 0.25}
+	if not Omg.is_headless():
+		out.mesh = _egg_mesh(OmgGenome.unpack(d.genome))
+	return out
+
+
+## Eiform mit gesprenkelter Schale in der Fellfarbe des Kindes.
+func _egg_mesh(g: OmgGenome) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base := Color.from_hsv(fposmod(0.08 + g.get_("size") * 0.4, 1.0), 0.16, 0.92)
+	for j in 21:
+		for i in 25:
+			var v := j / 20.0 * PI
+			var u := i / 24.0 * TAU
+			var r := sin(v) * 0.6 * (1.0 + 0.16 * cos(v) * -1.0)
+			var spot := sin(u * 5.0 + j * 1.7) * sin(v * 9.0 + i * 0.6)
+			st.set_color(base.lerp(Color(0.42, 0.24, 0.16), smoothstep(0.35, 0.6, spot) * 0.8))
+			st.set_smooth_group(0)
+			st.add_vertex(Vector3(cos(u) * r, 0.8 - cos(v) * -0.8, sin(u) * r))
+	for j in 20:
+		for i in 24:
+			var a := j * 25 + i
+			for k in [a, a + 1, a + 25, a + 1, a + 26, a + 25]:
+				st.add_index(k)
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.45
+	st.set_material(mat)
+	return st.commit()
+
+
+## Liegt das Ei warm: am Nest oder bei einer erwachsenen Kreatur?
+func snug(t: OmgThing) -> bool:
+	if t.global_position.distance_to(_ground.place("nest")) < NEST:
+		return true
+	for c in list.values():
+		if c.age >= ADULT and c.pos.distance_to(t.global_position) < 6.0 * c.size():
+			return true
+	return false
+
+
+func _brood() -> void:
+	if _things == null:
+		return
+	for t in _things.list.duplicate():
+		if not is_instance_valid(t) or t.kind != "egg" or t.held:
+			continue
+		if snug(t):
+			t.data.warm = float(t.data.warm) + 1.0 / BROOD
+		if t.data.warm >= 1.0:
+			var d: Dictionary = t.data
+			var at: Vector3 = t.global_position
+			_things.remove(t)
+			var c := create(OmgGenome.unpack(d.genome), at, {"mother": d.mother, "father": d.father, "female": d.female, "age": d.age})
+			var fx := Omg.mod("fx")
+			if fx != null:
+				fx.burst("magic", at + Vector3.UP, 1.2)
+			Omg.events.send("hatched", {"id": c.id, "mother": c.mother, "father": c.father})
+
+
+## Partner in Sichtweite, mit dem ein Tier Nachwuchs haben könnte.
+func _mate(c: OmgCreature) -> OmgCreature:
+	if c.age < ADULT or c.health < 0.6:
+		return null
+	for o: OmgCreature in list.values():
+		if o != c and o.female != c.female and o.age >= ADULT and o.pos.distance_to(c.pos) < SIGHT * 2.0 and not c.id in [o.mother, o.father] and not o.id in [c.mother, c.father]:
+			return o
+	return null
+
+
+## Balz geglückt: Das Weibchen legt nach genug gemeinsamer Zeit ein Ei.
+func _court(c: OmgCreature) -> void:
+	var o: OmgCreature = list.get(int(c.goal.ref))
+	if o == null or _mate(c) == null:
+		return
+	o.mind.feel("joy", 0.2)
+	var ma := c if c.female else o
+	var pa := o if c.female else c
+	ma.wooed += 1
+	if ma.wooed >= 3 and list.size() < 8:
+		ma.wooed = -6
+		lay(OmgGenome.child(ma.genome, pa.genome, _rng), ma.pos + Vector3(2.5, 0, 2.5), {"mother": ma.id, "father": pa.id})
+
+
+## Ruft die nächste Kreatur zur Hand.
+func summon(at: Vector3) -> bool:
+	var best: OmgCreature
+	for c: OmgCreature in list.values():
+		if best == null or c.pos.distance_to(at) < best.pos.distance_to(at):
+			best = c
+	if best == null or best.phase == "do" and best.act == "sleep" and best.mind.need.fatigue > 0.6:
+		return false
+	_end(best)
+	_begin(best, {"act": "come", "kind": "place", "pos": _ground.on(at.x, at.z), "ref": 0, "dist": best.pos.distance_to(at), "why": [], "total": 0.0})
+	return true
+
+
 ## Lob oder Strafe durch die göttliche Hand.
 func praise(id: int, amount: float) -> void:
 	var c: OmgCreature = list.get(id)
@@ -199,6 +327,9 @@ func _options(c: OmgCreature) -> Array:
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
 					break
+	var love := _mate(c)
+	if love != null:
+		add.call("court", "creature", love.pos, love.id)
 	var here: Dictionary = _town.town_at(c.pos) if _town != null else {}
 	if not here.is_empty():
 		var mid: Vector3 = here.center
@@ -253,6 +384,8 @@ func _shore(p: Vector3) -> Vector3:
 func sim_tick(dt: float) -> void:
 	for id in list:
 		_step(list[id], dt)
+	if Omg.tick % 10 == 2:
+		_brood()
 
 
 func _step(c: OmgCreature, dt: float) -> void:
@@ -317,6 +450,7 @@ func _reach(c: OmgCreature, size: float) -> float:
 		"self": return 1e9
 		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
 		"hand": return 5.0 * size
+		"creature": return 3.4 * size
 		"person", "bush", "tree", "gift", "toy": return 2.3 * size
 	return 1.8 * size + 1.0
 
@@ -327,6 +461,10 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		if p.is_empty():
 			return _end(c)
 		c.goal.pos = p.pos
+	elif c.goal.kind == "creature":
+		if not list.has(int(c.goal.ref)):
+			return _end(c)
+		c.goal.pos = list[int(c.goal.ref)].pos
 	elif c.goal.kind == "hand":
 		var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT * 2.0) if Omg.mod("touch") != null else null
 		if hand == null:
@@ -363,6 +501,8 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 	var pace := 1.7 * size
 	if c.act == "flee":
 		pace = 8.0 * size
+	elif c.act == "come":
+		pace = 6.5 * size
 	elif d > 26.0 * size:
 		pace = 3.6 * size
 	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4)
@@ -393,6 +533,8 @@ func _effect(c: OmgCreature, size: float) -> void:
 			ok = t != null and not t.held
 			if ok:
 				_things.remove(t)
+		"court":
+			_court(c)
 		"eat_field", "eat_store":
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * size)
 		"help_field":
@@ -489,7 +631,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed"]
 
 
 func sync_extra() -> bool:

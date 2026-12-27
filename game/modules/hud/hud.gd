@@ -18,6 +18,14 @@ var _bubble_text: Label
 var _bubble_name: Label
 var _speaker := ""
 var _notes: VBoxContainer
+var _goals: OmgGoals
+var _band: PanelContainer
+var _band_text: Label
+var _band_left := 0.0
+var _plans: Dictionary = {}
+var _plan_row: HBoxContainer
+var _plan_button: Button
+var _end: PanelContainer
 var _clock: Label
 var _tip: PanelContainer
 var _tip_text: Label
@@ -34,8 +42,11 @@ func start() -> void:
 	var town := Omg.mod("settlement")
 	if town != null:
 		Omg.events.on("wedding", func(e: Dictionary) -> void:
-			note(OmgLoc.t("hud.note.wedding", {"a": town.full_name(e.a), "b": town.full_name(e.b)}), "good"))
-		Omg.events.on("person_born", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.birth", {"name": town.full_name(e.id)}), "good"))
+			if town.person(e.a).get("town", 0) == 0:
+				note(OmgLoc.t("hud.note.wedding", {"a": town.full_name(e.a), "b": town.full_name(e.b)}), "good"))
+		Omg.events.on("person_born", func(e: Dictionary) -> void:
+			if town.person(e.id).get("town", 0) == 0:
+				note(OmgLoc.t("hud.note.birth", {"name": town.full_name(e.id)}), "good"))
 		Omg.events.on("building_done", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.built", {"kind": OmgLoc.t("structures.kind." + e.kind)}), "good"))
 		Omg.events.on("gift", func(e: Dictionary) -> void: note(OmgLoc.t("hud.note.gift." + e.what, {"n": int(e.amount)}), "good"))
 
@@ -50,17 +61,36 @@ func world_begin(_p: Dictionary) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.visible = shown
 	layer.add_child(root)
+	var plates := OmgPlates.new()
+	plates.set_anchors_preset(Control.PRESET_FULL_RECT)
+	plates.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(plates)
 	_build_stats()
 	_build_miracles()
 	_build_card()
 	_build_bubble()
+	# Rechte Spalte: oben die Aufgaben, darunter kurze Meldungen.
+	var side := VBoxContainer.new()
+	side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	side.offset_top = 132
+	side.offset_right = -18
+	side.add_theme_constant_override("separation", 10)
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(side)
+	_goals = OmgGoals.new()
+	_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_child(_goals)
 	_notes = VBoxContainer.new()
-	_notes.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
-	_notes.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_notes.offset_top = 138
-	_notes.offset_right = -18
 	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_notes)
+	side.add_child(_notes)
+	_build_band()
+	var q := Omg.mod("quests")
+	if q != null and not q.chapter.is_connected(_chapter):
+		q.chapter.connect(_chapter)
+	var f := Omg.mod("faith")
+	if f != null and not f.spoke.is_connected(_shout):
+		f.spoke.connect(_shout)
 	var a := Omg.mod("advisors")
 	if a != null and not a.said.is_connected(_say):
 		a.said.connect(_say)
@@ -72,7 +102,10 @@ func world_end() -> void:
 	_target = {}
 	_rows.clear()
 	_miracles.clear()
+	_plans.clear()
 	_stats.clear()
+	_band_left = 0.0
+	_end = null
 	layer.queue_free()
 	layer = null
 	root = null
@@ -155,6 +188,7 @@ func _build_miracles() -> void:
 		b.add_child(cost)
 		row.add_child(b)
 		_miracles[k] = b
+	_build_plans(row)
 	_tip = PanelContainer.new()
 	_tip.theme_type_variation = "Card"
 	_tip.visible = false
@@ -166,11 +200,125 @@ func _build_miracles() -> void:
 	root.add_child(_tip)
 
 
+## Bauplätze: ein Knopf neben den Wundern öffnet die Reihe darüber.
+func _build_plans(row: HBoxContainer) -> void:
+	var m := Omg.mod("plans")
+	if m == null:
+		return
+	var tile := func(glyph: String, tint: Color) -> Button:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(64, 64)
+		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		var g := OmgGlyph.make(glyph, 36, tint)
+		g.position = Vector2(14, 14)
+		g.size = Vector2(36, 36)
+		b.add_child(g)
+		return b
+	_plan_button = tile.call("build", Omg.look.color("accent"))
+	_plan_button.custom_minimum_size = Vector2(74, 74)
+	_plan_button.get_child(0).position = Vector2(19, 19)
+	OmgLoc.bind(_plan_button, "tooltip_text", "hud.build")
+	_plan_button.pressed.connect(func() -> void: open_plans(not _plan_row.visible))
+	row.add_child(_plan_button)
+	_plan_row = _row(8)
+	_plan_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
+	_plan_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_plan_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_plan_row.offset_top = -168
+	_plan_row.offset_bottom = -104
+	_plan_row.visible = false
+	root.add_child(_plan_row)
+	for k in m.info:
+		var b: Button = tile.call(k, Omg.look.color("accent"))
+		b.pressed.connect(func() -> void: m.arm(k))
+		b.mouse_entered.connect(func() -> void:
+			var c: Array = m.cost(k)
+			var parts: Array[String] = []
+			for i in 3:
+				if c[i] > 0.0:
+					parts.append("%d %s" % [ceili(c[i]), OmgLoc.t("hud.res.%d" % i)])
+			_show_tip(b, "%s\n%s\n%s" % [OmgLoc.t("structures.kind." + k) if k != "field" else OmgLoc.t("plans.field"), ", ".join(parts), OmgLoc.t("plans.hint")]))
+		b.mouse_exited.connect(func() -> void: _tip.visible = false)
+		_plan_row.add_child(b)
+		_plans[k] = b
+
+
+func open_plans(on: bool) -> void:
+	if _plan_row == null:
+		return
+	_plan_row.visible = on
+	if not on:
+		_tip.visible = false
+		Omg.mod("plans").drop()
+
+
+## Sprechband am oberen Rand: der Rivale meldet sich.
+func _build_band() -> void:
+	_band = PanelContainer.new()
+	_band.theme_type_variation = "Bubble"
+	_band.visible = false
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	_band.add_child(v)
+	var n := OmgStyle.label("faith.rival", "Strong")
+	n.add_theme_color_override("font_color", Color(0.85, 0.2, 0.12))
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(n)
+	_band_text = OmgStyle.label("")
+	_band_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_band_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_band_text)
+	root.add_child(_band)
+
+
+func _shout(key: String) -> void:
+	if _band == null:
+		return
+	_band_text.text = OmgLoc.t(key)
+	_band_text.custom_minimum_size.x = clampf(_band_text.text.length() * 9.5, 200.0, 520.0)
+	_band_left = clampf(2.5 + _band_text.text.length() * 0.06, 3.5, 8.0)
+	if shown and Omg.mod("fx") != null:
+		Omg.mod("fx").ui("thud", -10.0)
+
+
+## Abschluss eines Kapitels: was war, und die Welt läuft weiter.
+func _chapter(number: int) -> void:
+	if root == null or _end != null:
+		return
+	_end = PanelContainer.new()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_end.add_child(v)
+	var q := Omg.mod("quests")
+	var ends: Array = q.done.values()
+	var good := ends.count("good")
+	var bad := ends.count("bad")
+	var town := Omg.mod("settlement")
+	for l in [["hud.chapter.title", "Title", {"n": number}], ["hud.chapter.good" if good >= bad else "hud.chapter.bad", "", {}], ["hud.chapter.facts", "Small", {"days": Omg.mod("sky").day, "people": town.people.count(), "good": good, "bad": bad}]]:
+		var t := OmgStyle.label("", l[1])
+		t.text = OmgLoc.t(l[0], l[2])
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.custom_minimum_size.x = 460
+		v.add_child(t)
+	v.add_child(OmgStyle.button("hud.chapter.on", func() -> void:
+		_end.queue_free()
+		_end = null))
+	_end.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	_end.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_end.grow_vertical = Control.GROW_DIRECTION_BOTH
+	root.add_child(_end)
+
+
 func _hint(k: String) -> void:
-	_tip_text.text = "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)]
+	_show_tip(_miracles[k], "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)])
+
+
+func _show_tip(b: Button, text: String) -> void:
+	_tip_text.text = text
 	_tip.visible = true
 	_tip.reset_size()
-	var b: Button = _miracles[k]
 	_tip.position = b.global_position + Vector2(b.size.x / 2 - _tip.size.x / 2, -_tip.size.y - 10)
 
 
@@ -241,6 +389,15 @@ func _process(delta: float) -> void:
 		return
 	_place_bubble()
 	_card.reset_size()
+	_band_left -= delta
+	_band.visible = _band_left > 0.0
+	if _band.visible:
+		_band.reset_size()
+		_band.position = Vector2((root.size.x - _band.size.x) / 2, 22)
+	if _plan_row != null:
+		_plan_button.set_pressed_no_signal(_plan_row.visible)
+		for k in _plans:
+			_plans[k].set_pressed_no_signal(Omg.mod("plans").kind == k)
 	var m := Omg.mod("miracles")
 	if m != null:
 		_dial.power = m.power
@@ -257,7 +414,7 @@ func _process(delta: float) -> void:
 		var s: PackedFloat32Array = town.people.stock(0)
 		var sum: PackedFloat32Array = town.people.summary(0)
 		_stats.name.text = town.towns[0].name
-		_stats.people.text = str(town.people.count())
+		_stats.people.text = str(int(sum[0]))
 		_stats.food.text = str(int(s[0]))
 		_stats.wood.text = str(int(s[1]))
 		_stats.stone.text = str(int(s[2]))
@@ -266,6 +423,7 @@ func _process(delta: float) -> void:
 	if sky != null:
 		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed >= 2.0 else "")
 		_clock.text = "%s   %s" % [OmgLoc.t("hud.time", {"day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
+	_goals.refresh()
 	_show_target()
 
 

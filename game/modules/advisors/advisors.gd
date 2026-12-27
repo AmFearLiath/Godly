@@ -5,12 +5,13 @@ extends OmgModule
 ## Text beginnt; `who` ist good oder bad, `anchor` liefert den Bildpunkt des Sprechers.
 signal said(who: String, text: String, seconds: float)
 signal hushed
+signal guided                           ## die Einführung ist vorbei
 
 const GUIDE := ["welcome", "move", "tree", "stroke", "miracle", "free"]
 const REST := {"gift": 45.0, "throw": 25.0, "ruin": 30.0, "heal": 50.0, "fireball": 40.0, "forest": 60.0, "lightning": 45.0, "rain": 60.0, "food": 60.0, "creature_good": 90.0, "creature_bad": 40.0, "birth": 200.0, "legend": 160.0, "divine": 900.0, "infernal": 900.0, "idle": 150.0, "hungry": 120.0, "fire": 60.0}
 
 ## Anlässe, die ein laufendes Gespräch unterbrechen dürfen.
-const URGENT := ["throw", "ruin", "fire", "fireball", "lightning", "creature_bad", "hungry"]
+const URGENT := ["story", "throw", "ruin", "fire", "fireball", "lightning", "creature_bad", "hungry"]
 
 var lines: Dictionary = {}
 var figures: Dictionary = {}
@@ -101,11 +102,18 @@ func world_end() -> void:
 
 ## Startet die Einführung für neue Götter.
 func begin_guide() -> void:
+	if not guided.is_connected(_story):
+		guided.connect(_story)
 	guide = 0
 	_seen = Omg.mod("camera").focus
 	say("welcome", true)
 	guide = 1
 	say("move")
+
+
+func _story() -> void:
+	if Omg.actions.table.has("story_go"):
+		Omg.actions.request("story_go")
 
 
 ## Ein Einführungsschritt ist geschafft; der nächste folgt.
@@ -116,6 +124,7 @@ func _step(done: String) -> void:
 	say(GUIDE[guide])
 	if guide >= GUIDE.size() - 1:
 		guide = -1
+		guided.emit()
 
 
 ## Kommentar zu einem Anlass, mit Ruhezeit je Anlass. Während der Einführung schweigen sie dazu.
@@ -146,6 +155,14 @@ func say(key: String, at_once := false) -> void:
 	_heard[key] = int(_heard.get(key, 0)) + 1
 	for i in lines[key].size():
 		_queue.append([lines[key][i][0], lines[key][i][1], "advisors.say.%s.%d" % [key, i + 1]])
+
+
+## Gespräch aus der Geschichte: [[wer, Geste, Textschlüssel], ...]. Verdrängt Geplauder.
+func tell(what: Array) -> void:
+	if _topic != "story":
+		_queue.clear()
+	_topic = "story"
+	_queue.append_array(what)
 
 
 func skip() -> void:

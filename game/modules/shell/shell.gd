@@ -225,7 +225,7 @@ func play(params: Dictionary = {}) -> void:
 		return
 	_busy = true
 	await _fade_to(1.0, 0.5)
-	var p := {"id": "genesis", "people": int(_new.people), "creature_name": str(_new.creature_name)}
+	var p := {"id": "genesis", "people": int(_new.people), "creature_name": str(_new.creature_name), "story": true}
 	p.merge(params, true)
 	Omg.begin_world(p)
 	_enter_game()
@@ -381,6 +381,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				var m := Omg.mod("miracles")
 				if m != null and m.kind != "":
 					m.disarm()
+				elif Omg.mod("plans") != null and Omg.mod("plans").kind != "":
+					Omg.mod("plans").drop()
 				else:
 					pause()
 		KEY_SPACE:
@@ -397,6 +399,19 @@ func _unhandled_input(e: InputEvent) -> void:
 		KEY_F9:
 			if state == "game" and Omg.authority and FileAccess.file_exists(Omg.saves.path("quick")):
 				load_game("quick")
+		KEY_B:
+			if state == "game":
+				Omg.mod("hud").open_plans(not Omg.mod("hud")._plan_row.visible)
+		KEY_C:
+			if state == "game" and Omg.mod("hand") != null:
+				Omg.actions.request("call", {"at": Omg.mod("hand").spot})
+		KEY_J:
+			# Zum Ziel der wichtigsten Aufgabe fliegen
+			var q := Omg.mod("quests")
+			if state == "game" and q != null and q.go and q.open.size() > 0:
+				var at: Vector3 = q.mark(q.view()[0].id)
+				if at.is_finite():
+					Omg.mod("camera").fly(Omg.mod("terrain").on(at.x, at.z), 60.0, 1.4)
 		KEY_H:
 			if state == "game":
 				Omg.mod("hud").shown = not Omg.mod("hud").shown

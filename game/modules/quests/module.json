@@ -1,0 +1,1 @@
+{"id": "quests", "version": "0.1.0", "script": "quests.gd", "provides": ["quests", "story"], "requires": {"settlement": "^0.1", "terrain": "^0.1"}, "optional": {"faith": "^0.1", "life": "^0.1", "miracles": "^0.1", "structures": "^0.1", "alignment": "^0.1", "advisors": "^0.1", "things": "^0.1", "flora": "^0.1"}, "side": "both", "ticks": true}

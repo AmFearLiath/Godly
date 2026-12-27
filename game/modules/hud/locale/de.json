@@ -32,5 +32,14 @@
 	"hud.because": "Grund: {why}",
 	"hud.train": "Langsam streicheln lobt, ein schneller Hieb straft.",
 	"hud.amount": "Menge: {n}",
-	"hud.stock_hint": "Greifen, um etwas mitzunehmen"
+	"hud.stock_hint": "Greifen, um etwas mitzunehmen",
+	"hud.build": "Bauen (B)",
+	"hud.res.0": "Nahrung",
+	"hud.res.1": "Holz",
+	"hud.res.2": "Stein",
+	"hud.chapter.title": "Kapitel {n} geschafft",
+	"hud.chapter.good": "Die Insel glaubt an dich, weil du da warst, als sie dich brauchte.",
+	"hud.chapter.bad": "Die Insel glaubt an dich, weil niemand es wagt, es nicht zu tun.",
+	"hud.chapter.facts": "Tag {days}, {people} Bewohner. Gute Entscheidungen: {good}, finstere: {bad}.",
+	"hud.chapter.on": "Weiterspielen"
 }

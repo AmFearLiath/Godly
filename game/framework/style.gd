@@ -48,6 +48,10 @@ static func get_theme() -> Theme:
 		theme.set_stylebox("selected_focus", "ItemList", _boxes.fill)
 		theme.set_stylebox("hovered", "ItemList", _boxes.hover_row)
 		theme.set_stylebox("hover", "PopupMenu", _boxes.hover_row)
+		theme.set_type_variation("Goal", "Button")
+		for s in ["normal", "pressed", "disabled", "focus"]:
+			theme.set_stylebox(s, "Goal", _boxes.card)
+		theme.set_stylebox("hover", "Goal", _boxes.hover)
 		theme.set_type_variation("Title", "Label")
 		theme.set_font("font", "Title", load("res://assets/fonts/Inter-schwer.ttf"))
 		theme.set_font_size("font_size", "Title", 26)

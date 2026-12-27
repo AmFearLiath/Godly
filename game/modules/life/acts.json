@@ -303,5 +303,32 @@
 		"kinds": [
 			"gift"
 		]
+	},
+	"court": {
+		"needs": {
+			"lonely": -0.6,
+			"bored": -0.2
+		},
+		"base": 0.12,
+		"time": 6,
+		"pose": "nuzzle",
+		"kinds": [
+			"creature"
+		],
+		"trait": {
+			"affection": 0.25,
+			"social": 0.1
+		}
+	},
+	"come": {
+		"needs": {
+			"lonely": -0.2
+		},
+		"base": -9.0,
+		"time": 6,
+		"pose": "look",
+		"kinds": [
+			"place"
+		]
 	}
 }

@@ -1,0 +1,8 @@
+{
+	"plans.command": "Building plots",
+	"plans.field": "Field",
+	"plans.hint": "Click to place, R to rotate, right click to cancel.",
+	"plans.fault.far": "Your influence does not reach here. Build closer to one of your villages.",
+	"plans.fault.poor": "There is not enough in the store for that.",
+	"plans.fault.ground": "No room here: too steep, too wet or already taken."
+}

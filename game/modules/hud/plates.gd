@@ -1,0 +1,72 @@
+class_name OmgPlates
+extends Control
+## Schilder über den Dörfern (Name, wem es glaubt) und Pfeile am Rand zu den Zielen.
+
+const GOLD := Color(1.0, 0.80, 0.36)
+const RED := Color(0.93, 0.27, 0.18)
+const BLUE := Color(0.55, 0.80, 1.0)
+
+
+func _process(_d: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	var cam_ := Omg.mod("camera")
+	var town := Omg.mod("settlement")
+	if cam_ == null or town == null or Omg.world.is_empty():
+		return
+	var cam: Camera3D = cam_.node
+	var font := get_theme_font("font", "Strong")
+	var faith := Omg.mod("faith")
+	for t in town.towns:
+		var at: Vector3 = t.center + Vector3.UP * 24.0
+		var d := cam.global_position.distance_to(at)
+		if d < 95.0 or cam.is_position_behind(at):
+			continue
+		var fade := clampf((d - 95.0) / 40.0, 0.0, 1.0)
+		var p := cam.unproject_position(at)
+		var wide := maxf(font.get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 26.0, 116.0)
+		if faith == null or not faith.grip.has(t.id) or p.x < -wide or p.x > size.x + wide:
+			continue
+		var r := Rect2(p - Vector2(wide / 2, 20), Vector2(wide, 40))
+		var box := StyleBoxFlat.new()
+		box.set_corner_radius_all(10)
+		box.bg_color = Color(0.08, 0.09, 0.10, 0.72 * fade)
+		box.border_color = Color({0: GOLD, 1: RED}.get(t.god, Color(0.7, 0.72, 0.74)), fade)
+		box.set_border_width_all(2)
+		draw_style_box(box, r)
+		draw_string(font, r.position + Vector2(0, 20), t.name, HORIZONTAL_ALIGNMENT_CENTER, wide, 17, Color(1, 1, 1, fade))
+		var g: Array = faith.grip[t.id]
+		var bar := Rect2(r.position + Vector2(12, 28), Vector2(wide - 24, 5))
+		draw_rect(bar, Color(1, 1, 1, 0.16 * fade))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * g[0], 5)), Color(GOLD, fade))
+		draw_rect(Rect2(bar.position + Vector2(bar.size.x * (1.0 - g[1] * (1.0 - g[0])), 0), Vector2(bar.size.x * g[1] * (1.0 - g[0]), 5)), Color(RED, fade))
+	var q := Omg.mod("quests")
+	if q == null or not q.go:
+		return
+	for id in q.open:
+		var at: Vector3 = q.mark(id)
+		if at.is_finite():
+			_arrow(cam, at + Vector3.UP * 3.0, BLUE if q.data[id].get("side", false) else GOLD)
+
+
+## Pfeil am Bildrand, sobald das Ziel nicht im Bild ist.
+func _arrow(cam: Camera3D, at: Vector3, tint: Color) -> void:
+	var p := cam.unproject_position(at)
+	var back := cam.is_position_behind(at)
+	var mid := size / 2
+	if not back and Rect2(Vector2.ZERO, size).grow(-30.0).has_point(p):
+		return
+	var dir := (p - mid) * (-1.0 if back else 1.0)
+	if dir.length() < 1.0:
+		dir = Vector2.DOWN
+	var room := mid - Vector2(64, 78)
+	var k := minf(room.x / maxf(absf(dir.x), 0.01), room.y / maxf(absf(dir.y), 0.01))
+	p = mid + dir * k
+	dir = dir.normalized()
+	var side := dir.orthogonal()
+	var push := 3.0 * sin(Time.get_ticks_msec() * 0.005)
+	p += dir * push
+	draw_circle(p, 19.0, Color(0.08, 0.09, 0.10, 0.6))
+	draw_colored_polygon(PackedVector2Array([p + dir * 13.0, p - dir * 7.0 + side * 9.0, p - dir * 3.0, p - dir * 7.0 - side * 9.0]), tint)

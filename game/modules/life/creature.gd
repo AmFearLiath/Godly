@@ -28,6 +28,7 @@ var load_: OmgThing
 var node: OmgPuppet
 var shell: AnimatableBody3D
 var shape: CapsuleShape3D
+var wooed := 0                          ## gelungene Balz seit dem letzten Ei
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 
@@ -37,7 +38,7 @@ func size() -> float:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -49,6 +50,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.mind.unpack(d.mind)
 	for k in ["id", "name", "female", "mother", "father", "pos", "yaw", "age", "health"]:
 		c.set(k, d[k])
+	c.wooed = d.get("wooed", 0)
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	return c

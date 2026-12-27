@@ -77,5 +77,7 @@
 	"life.gene.fire": "Fire affinity",
 	"life.gene.water": "Water affinity",
 	"life.gene.nature": "Nature affinity",
-	"life.gene.storm": "Storm affinity"
+	"life.gene.storm": "Storm affinity",
+	"life.act.court": "Courting a mate",
+	"life.act.come": "Coming when called"
 }
