@@ -18,6 +18,9 @@ var _petals: Array[StandardMaterial3D] = []
 var _warm := OmniLight3D.new()
 var _red := OmniLight3D.new()
 var reveal := 1.0
+var close_up := 0.0
+var _shine := MeshInstance3D.new()
+var _match := MeshInstance3D.new()
 var _idle := 0.0
 var _t := 0.0
 
@@ -32,6 +35,17 @@ func _init() -> void:
 		a.scale = Vector3.ONE * 0.95
 		add_child(a)
 	_plant()
+	_shine.mesh = QuadMesh.new()
+	_shine.mesh.size = Vector2.ONE*.78
+	var glint := ShaderMaterial.new()
+	glint.shader = load("res://modules/shell/glint.gdshader")
+	_shine.material_override = glint
+	add_child(_shine)
+	_match.mesh = flames.front().mesh
+	_match.rotation.y = PI
+	_match.scale = Vector3.ONE*.44
+	_match.material_override = flames.front().material_override
+	add_child(_match)
 	for l in [[_warm, Color(1.0, 0.80, 0.50), Vector3(4.5, 4.0, -5.5)], [_red, Color(1.0, 0.28, 0.12), Vector3(-5.0, 0.5, -4.0)]]:
 		l[0].light_color = l[1]
 		l[0].position = l[2]
@@ -84,17 +98,17 @@ func _plant() -> void:
 		bed.material_override = _petals[tone]
 		add_child(bed)
 	var flame := QuadMesh.new()
-	flame.size = Vector2(0.9, 1.4)
+	flame.size = Vector2(0.93, 1.29)
 	flame.center_offset = Vector3(0, 0.55, 0)
 	for i in 9:
 		var f := MeshInstance3D.new()
 		f.mesh = flame
 		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/stage_fire.gdshader")
+		m.shader = load("res://modules/shell/wick.gdshader")
 		m.set_shader_parameter("noise_tex", OmgMaterials.tex("noise"))
 		m.set_shader_parameter("shift", i * 0.37)
 		f.material_override = m
-		var a := lerpf(2.7, 4.2, i / 8.0)
+		var a := lerpf(4.1, 2.85, i / 8.0)
 		f.position = Vector3(-cos(a) * 3.56, 0.85 + sin(a) * 2.71, -0.73)
 		f.rotation.y = PI
 		f.visible = false
@@ -123,7 +137,7 @@ func _process(delta: float) -> void:
 	k *= 1.0 + 0.06 * punch * punch
 	scale = Vector3.ONE * k
 	logo.pulse = punch
-	position = Vector3(0, high * 0.53*s - .95*k + sin(_t*.83)*.047*k, -DEPTH)
+	position = Vector3(2.61*close_up, high * 0.53*s - (.95-.32*close_up)*k + sin(_t*.83)*.047*k, -DEPTH+1.34*close_up)
 	rotation = Vector3(.018*sin(_t*.72), PI + (0. if calm else (1.-reveal)*.65) + (.038-.018*s)*sin(_t*.57), 0)
 	if corner>=.98:
 		_idle += delta if not calm else 0.
@@ -140,7 +154,17 @@ func _process(delta: float) -> void:
 			a.rotation = Vector3(0,sign_*.86,.04*sin(_t*1.3))
 	else:
 		_idle = 0.
-	for l in [[_warm, 1.5], [_red, 1.1]]:
+	_shine.visible = good.visible and good.halo_in_hand>.75 and not calm
+	if _shine.visible:
+		_shine.global_position = good.halo.global_position + Vector3(.055,.016,.085)
+		_shine.rotation.z = _t*3.
+		_shine.scale = Vector3.ONE*(.64+.29*sin(_t*11.))
+	_match.visible = bad.visible and bad.gesture=="torch" and fire<.5
+	if _match.visible:
+		_match.global_position = bad.hand_at()
+		_match.material_override.set_shader_parameter("clock",_t)
+	_red.position.x = lerpf(-5.,3.55,fire)
+	for l in [[_warm, 1.5], [_red, 1.1 + 6.*fire]]:
 		l[0].omni_range = 13.0 * k
 		l[0].light_energy = l[1] * k * k
 	for m in _petals:
@@ -148,4 +172,6 @@ func _process(delta: float) -> void:
 	for i in flames.size():
 		var f := clampf(fire * 9.0 - i, 0.0, 1.0)
 		flames[i].visible = f > 0.01
+		if flames[i].visible:
+			flames[i].material_override.set_shader_parameter("clock",_t)
 		flames[i].scale = Vector3(1, maxf(f, 0.01), 1) * (0.8 + 0.25 * sin(i * 2.3))

@@ -8,6 +8,7 @@ var _birds: Array[Node3D] = []
 var _dust := MultiMeshInstance3D.new()
 var _wind := Vector2.ZERO
 var _old_cap: int
+var _ambience: AudioStreamPlayer
 
 func _ready() -> void:
 	fov = 40
@@ -48,12 +49,12 @@ func _ready() -> void:
 	_flock()
 	_motes()
 	if Omg.mod("fx") != null:
-		var air := AudioStreamPlayer.new()
-		air.stream = load("res://assets/sfx/amb_water.ogg")
-		air.bus = "Ambient"
-		air.volume_db = -19
-		add_child(air)
-		air.play()
+		_ambience = AudioStreamPlayer.new()
+		_ambience.stream = load("res://assets/sfx/amb_water.ogg")
+		_ambience.bus = "Ambient"
+		_ambience.volume_db = -19
+		add_child(_ambience)
+		_ambience.play()
 
 func _limit() -> void:
 	var cap := 60 if get_window().has_focus() or Omg.args.has("out") else 15
@@ -64,6 +65,9 @@ func _notification(what: int) -> void:
 		_limit.call_deferred()
 
 func _exit_tree() -> void:
+	if is_instance_valid(_ambience):
+		_ambience.stop()
+		_ambience.stream = null
 	Engine.max_fps = _old_cap
 
 func _flock() -> void:

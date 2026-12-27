@@ -3,6 +3,8 @@ extends OmgModule
 
 const Regalia := preload("regalia.gd")
 const Theatre := preload("theatre.gd")
+const AUTOSAVE := 300.0
+
 var _scene: Camera3D
 var _version: Label
 var _language: Button
@@ -15,7 +17,6 @@ var _seed := ""
 var _layout := Vector2.ZERO
 var _loading: Label
 var _speaker_side := 0.
-const AUTOSAVE := 300.0
 
 var state := ""                         ## intro, menu, game, pause
 var layer: CanvasLayer
@@ -35,6 +36,7 @@ var _intro: OmgIntro
 var _auto := AUTOSAVE
 var _new := {"creature_name": "Brumm", "people": 200, "guide": true}
 var _busy := false
+var _quitting := false
 var _net: OmgModule
 var _net_status: Label
 
@@ -74,7 +76,9 @@ func start() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
 	_menu = VBoxContainer.new()
+	_menu.hide()
 	_menu.draw.connect(Regalia.flourish.bind(_menu))
+	Omg.look.changed.connect(_menu.queue_redraw)
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(_menu)
 	_version = OmgStyle.label("", "Strong")
@@ -207,6 +211,8 @@ func _start_intro() -> void:
 	_sub.hide()
 	stage.logo.rest_hand()
 	stage.fire = 0.
+	stage.close_up = 0.
+	stage.punch = 0.
 	for a in [stage.good,stage.bad]:
 		a.flying = true
 		a.scale = Vector3.ONE * 1.04
@@ -397,6 +403,10 @@ func to_main() -> void:
 
 
 func quit() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	_busy = true
 	if state in ["game", "pause"]:
 		_autosave()
 	_drop_scene()
@@ -404,7 +414,8 @@ func quit() -> void:
 		Omg.end_world()
 	if Omg.mod("fx") != null:
 		Omg.mod("fx").silence()
-	await get_tree().create_timer(0.1).timeout
+	# OGG-Decoder und den letzten Puffer des Audiothreads auslaufen lassen.
+	await get_tree().create_timer(0.4).timeout
 	get_tree().quit()
 
 
