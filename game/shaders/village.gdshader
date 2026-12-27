@@ -9,7 +9,7 @@ uniform sampler2D relief : filter_linear_mipmap_anisotropic,repeat_enable;
 uniform int layer = 0;
 varying vec3 world;
 varying vec3 local;
-varying vec3 state;
+varying vec4 state;
 varying vec3 normal_world;
 varying vec2 influence;
 varying float ground;
@@ -17,7 +17,7 @@ void vertex(){
 	local = VERTEX;
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	normal_world = normalize(MODEL_NORMAL_MATRIX*NORMAL);
-	state = INSTANCE_CUSTOM.xyz;
+	state = INSTANCE_CUSTOM;
 	influence = spread(world.xz);
 	ground = world.y-height_at(world.xz);
 }
@@ -133,6 +133,24 @@ void fragment(){
 	base *= 1.-foot*.28;
 	base = mix(base,base*vec3(1.16,1.09,.92)+.014,pale);
 	base = mix(base,base*vec3(.48,.29,.26),charred);
+	// Kleine Haarrisse werden zu breiten, rußigen Fugen. Die beschädigte
+	// Schieferdeckung zeigt das dunkle Holz unter einzelnen Schindeln.
+	float harm = max(state.x,state.w);
+	if (harm>.058 && layer<=4){
+		float seam = abs(grain.g*.67+weather.b*.33-.511);
+		float crack = 1.-smoothstep(.002,.006+.024*harm,seam);
+		float chip = 1.-smoothstep(.0,.046*harm,seam);
+		float broken = smoothstep(.1,.37,harm);
+		base = mix(base,vec3(.034,.017,.011),max(crack,chip*.62)*broken);
+		base *= 1.-harm*.21;
+		if(layer==3){
+			vec2 roof = floor(world.xz*vec2(2.6,3.8));
+			float lost = fract(sin(dot(roof,vec2(74.38,4.14)))*357.84);
+			float bare = step(lost,max(0.,harm-.35)*.72);
+			base = mix(base,vec3(.062,.029,.012)*(.71+grain.r),bare);
+			depth *= 1.-bare;
+		}
+	}
 	float ash = state.x*smoothstep(.22,.74,grain.b+state.x*.67);
 	ALBEDO = mix(base,vec3(.017,.012,.014),ash)*cloud_shade(world.xz);
 	ROUGHNESS = mix(rough,.31,omg_center.w*.6*smoothstep(.0,.63,normal_world.y));

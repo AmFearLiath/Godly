@@ -303,6 +303,9 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 	cam.set_process(false)
 	sky.hour = 9.
 	if Omg.args.has("trip"):
+		if Omg.args.has("farm"):
+			await _farm(cam,sky,crowd)
+			return
 		if Omg.args.has("island"):
 			var finds := Omg.mod("finds")
 			for f in finds.list.values():
@@ -402,3 +405,47 @@ func _trip(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
 		for k in 3:
 			trip.cargo[0] = k
 			await _follow(cart,cam,[Vector3(-4.95,2.08,4.52),Vector3(-4.84,2.74,-2.16),Vector3(4.79,3.38,1.05)][k],Vector3(0,.94,1.02),"cart"+str(k))
+
+
+func _farm(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
+	var f: Dictionary = crowd.fields[0]
+	var ground := Omg.mod("terrain")
+	var build := Omg.mod("structures")
+	var field: Vector3 = f.at
+	Omg.mod("discovery").reveal(field,112.)
+	await get_tree().create_timer(2.38).timeout
+	cam.node.global_position = field+Vector3(5.,3.85,10.)
+	cam.node.look_at(field+Vector3.UP*.46)
+	var yards: Node3D
+	for child in Omg.mod("fx")._root.get_children():
+		if child.get_script()==preload("res://modules/fx/homestead.gd"):
+			yards = child
+	await get_tree().create_timer(.7).timeout
+	for step in 4:
+		yards._fields[f.site].set_instance_shader_parameter("phase",step)
+		yards._last = 1.
+		await _photo("farm"+str(step),.33)
+	var pos: Vector3 = ground.on(field.x-7.,field.z-2.)
+	var id: int = crowd._raise(pos,0.,"house","timber",0,false)
+	var b: Object = build.list[id]
+	cam.node.global_position = b.at*Vector3(7.,6.5,12.)
+	cam.node.look_at(b.at*Vector3(0,2.4,0))
+	for progress in [.2,.72,1.]:
+		build.build_to(id,progress)
+		await _photo("site"+str(int(progress*100)),1.71)
+		print("Baufortschritt ",progress," fertig ",b.done," Gerüste ",yards._frames.size())
+	build.strike(b.at*Vector3(0,3.8,1.8),1.88,5.9)
+	await _photo("cracks",1.3)
+	for kit in yards._homes.values():
+		if kit.has("sheets") and kit.sheets.visible:
+			cam.node.global_position = kit.rail.xf*Vector3(1.,1.723,4.939)
+			cam.node.look_at(kit.rail.xf*Vector3(0,1.55,0))
+			await _photo("linen",.42)
+			break
+
+	Omg.config.set_value("access/reduced_motion",true)
+	await get_tree().create_timer(.81).timeout
+	assert(yards._calm and yards._smoke.all(func(n: GPUParticles3D)->bool: return not n.emitting))
+	assert(OmgCrowd.material(2).get_shader_parameter("calm"))
+	Omg.config.set_value("access/reduced_motion",false)
+	print("Bewegungsoption geprüft")
