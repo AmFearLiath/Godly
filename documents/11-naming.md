@@ -32,3 +32,6 @@ Diese Namen wurden verworfen oder nicht ausgewählt. Godish bezeichnet außerdem
 
 ## Kriterien
 Eigenständig; gut aussprechbar in mehreren Sprachen; humorvoll ohne albern zu wirken; geeignet für Göttlichkeit **und** künstliches Leben; gut für Logo, Spielcover und Domain; möglichst nicht verwechslungsfähig. Die Titelentscheidung ist getroffen; eine juristische Verfügbarkeits- und Kennzeichenprüfung für **Oh My Gods!** bleibt vor Veröffentlichung erforderlich.
+
+## Logo-Familie
+Der dritte Logoentwurf (kreisförmiges Gut/Böse-Emblem mit Landschaften und goldenem Schriftzug) ist die bevorzugte gestalterische Grundlage. Geplante Varianten: Master-Logo, separater Schriftzug, separates Symbol, Divine Edition, Mortal Edition, Infernal Edition, dynamisches 3D-Logo und minimalistisches Icon. Das dynamische Logo soll später als tatsächlich animierbares 3D-Asset mit Gesinnungsparametern umgesetzt werden; statische Bilder sind nur Designreferenzen. Das genehmigte Logo-Intro ist in 07-presentation.md beschrieben.
