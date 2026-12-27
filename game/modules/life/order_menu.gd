@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
+const SIGNS := {"lead":"paw", "free":"paw", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
 
 var _box: PanelContainer
 var _list: VBoxContainer
@@ -30,8 +30,12 @@ func open(target: Dictionary, at: Vector2) -> void:
 	_choices(target)
 	var kinds: Array[String] = []
 	var c: OmgCreature = null
+	var hand := Omg.mod("hand")
+	var lead: int = hand.bond.leading if hand and hand.bond else 0
 	if not life.list.is_empty():
 		c = life.closest(target.at) if target.get("type", "") != "creature" else life.list.get(target.id)
+		if lead and target.get("type","")!="creature" and life.list.has(lead):
+			c = life.list[lead]
 		kinds = life.orders.choices(target, c)
 	if c == null or kinds.is_empty():
 		if _list.get_child_count() > 0:
@@ -40,6 +44,12 @@ func open(target: Dictionary, at: Vector2) -> void:
 	var head := OmgStyle.label("", "Strong")
 	head.text = OmgLoc.t("life.orders.head", {"name": c.name})
 	_list.add_child(head)
+	if target.get("type","")=="creature" and hand and hand.bond:
+		var key := "life.orders.free" if c.id==lead else "life.orders.lead"
+		_list.add_child(_button(key,func() -> void:
+			hand.bond.toggle(c.id)
+			close()))
+		_list.add_child(OmgStyle.label("life.orders.training","Small"))
 	for k in kinds:
 		_list.add_child(_button("life.order." + k, func() -> void:
 			Omg.actions.request("order", {"creature": c.id, "kind": k, "ref": int(target.get("id", 0)), "at": target.at, "again": Input.is_key_pressed(KEY_SHIFT)})
@@ -122,7 +132,16 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _open:
 			close()
 		return
-	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_K and hand.bond:
+		if hand.bond.leading:
+			hand.bond.release()
+		elif hand.target.get("type","")=="creature":
+			hand.bond.toggle(hand.target.id)
+		else:
+			return
+		close()
+		get_viewport().set_input_as_handled()
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T:
 		if _open:
 			close()
 		else:

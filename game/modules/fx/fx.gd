@@ -102,6 +102,8 @@ func start() -> void:
 				burst("leaves", e.pos + Vector3.UP * 3.0, 1.3))
 		ev.on("hand_throw", func(e: Dictionary) -> void: play("whoosh", e.pos, clampf(1.3 - e.speed * 0.008, 0.6, 1.3)))
 	if Omg.mod("life") != null:
+		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false))
+		ev.on("order_done",func(e: Dictionary) -> void: _answer(e.id,true))
 		ev.on("creature_act", func(e: Dictionary) -> void:
 			if e.act in ["scare", "smash"]:
 				play("roar", e.pos, 0.8, 6.0)
@@ -110,11 +112,20 @@ func start() -> void:
 		ev.on("creature_reward", func(e: Dictionary) -> void:
 			var c: OmgCreature = Omg.mod("life").list.get(e.id)
 			if c != null and e.amount < 0.0:
-				play("hurt", c.pos, 0.7)
-				play("slam", c.pos, 1.2)
+				var world := _root
+				get_tree().create_timer(preload("res://modules/fx/bond.gd").IMPACT).timeout.connect(func() -> void:
+					if is_instance_valid(world) and world==_root:
+						play("hurt", c.pos, .7)
+						play("slam", c.pos, 1.2))
 			elif c != null and _ready_for("purr", 0.9):
 				play("growl", c.pos, 1.7)
 				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
+
+
+func _answer(id: int, done: bool) -> void:
+	var c: OmgCreature = Omg.mod("life").list.get(id)
+	if c!=null and c.node!=null:
+		c.node.acting.answer(done)
 
 
 func _shaped(e: Dictionary) -> void:
