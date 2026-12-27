@@ -81,6 +81,24 @@ func setup() -> void:
 	Omg.events.define("building_hit", {"id": TYPE_INT, "pos": TYPE_VECTOR3, "energy": TYPE_FLOAT})
 
 
+func start() -> void:
+	if Omg.mod("camera") != null:
+		Omg.mod("camera").solids.append(_near_camera)
+
+
+## Häuser dicht an der Kamera als Kugeln, damit der Blick nie unter ein Dach gerät.
+func _near_camera() -> Array:
+	var out: Array = []
+	var cam: Camera3D = Omg.mod("camera").node
+	if root == null or cam == null or cam.position.y - _ground.height(cam.position.x, cam.position.z) > 26.0:
+		return out
+	for id in near(cam.position, 3.0):
+		var b: Building = list[id]
+		if b.top > 4.0 and not info[b.kind].get("open", false) and b.kind != "bridge":
+			out.append([b.at.origin + Vector3.UP * b.top * 0.4, maxf(b.radius, b.top) * 0.6])
+	return out
+
+
 func world_begin(params: Dictionary) -> void:
 	_ground = Omg.mod("terrain")
 	_things = Omg.mod("things")

@@ -46,6 +46,10 @@ Die Oberfläche soll deutlich besser werden und sichtbar zeigen, was für ein Go
 | Glaubenswechsel | keiner | Welle in der Farbe des Gottes läuft durchs Dorf, Banner wechseln | Ereignis `converted` |
 | Hand | leuchtende Zeichen | eigene Geste je Wunder, Schweif beim Werfen, Grollmars Hand mit dunklem Rauch | `modules/hand`, `modules/touch` |
 
+**Die Kreatur zaubert jetzt selbst** (Regen, Heilung, Feuer, Blitz) und übt in der Wunderarena. Handlungen `practice` und `spell_water`, `spell_nature`, `spell_fire`, `spell_storm`: Maul, Pranken und Fell sollen das Element zeigen.
+
+**Händlerkarren** fahren zwischen Dörfern (`modules/journeys`, Bild in `_make`): Zugtier, wechselnde Ladung, drehende Räder. Für Siedler, die per Boot kommen, fehlt das Boot.
+
 **Neu im Spiel, noch ohne Bild.** Zwei Wunder am selben Ort verbinden sich. Das Ereignis `combo {kind, pos, radius}` meldet `storm` (Unwetter mit mehreren Blitzen), `firestorm` (Funkenregen), `steam` (Dampfwolke), `jungle` (Urwald), `harvest` (goldener Segensregen), `banquet` (gedeckte Tafel) und `grove` (leuchtender Heilhain).
 
 ## 3 · Animationen der Bewohner
@@ -68,7 +72,7 @@ Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten 
 
 ## 5 · Gebäude
 
-- **Meine 36 Modelle** (`art/staetten.py`, `game/assets/models/decor/`) sind Rohfassungen: Altar, Orakel, Monument, Schmiede, Backofen, Webstuhl, Teleskop, Windmühlenflügel, Kreaturenhort, Futtertrog, Brunnen, Marktstand. Bitte in deinem Stil ersetzen, Dateinamen und Abmessungen behalten.
+- **Meine 40 Modelle** (`art/staetten.py`, `game/assets/models/decor/`) sind Rohfassungen: Altar, Orakel, Monument, Schmiede, Backofen, Webstuhl, Teleskop, Windmühlenflügel, Kreaturenhort, Futtertrog, Brunnen, Marktstand, neu auch Heilbad (`bath`), Kreaturenschule (`lectern`), Wunderarena (`spellring`) und Genomheiligtum (`helix`). Bitte in deinem Stil ersetzen, Dateinamen und Abmessungen behalten.
 - **Bauphasen** mit Gerüst, Balkenstapel und arbeitenden Leuten, statt schwebender Teile.
 - **Schadensstufen:** Risse, fehlende Schindeln, Ruß, Notstützen.
 - **Göttliche und höllische Fassung** der Stätten: heller Marmor mit Gold, schwarzer Stein mit Glut.

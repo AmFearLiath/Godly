@@ -34,8 +34,8 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-009 | umgesetzt | Kreatur und Bewohner, Tests `life`, `population` |
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
 | G-011 | umgesetzt | Beruf, Familie, Freundschaft, Erinnerung, Gerüchte, Legenden |
-| G-012 | teilweise | drei Dörfer, Bauplätze, 39 Stätten und Werkstätten, Selbstausbau; keine Verwaltung, kein Handel zwischen Dörfern |
-| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten; Kombinationen fehlen |
+| G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
+| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, Test `divine`; Wundereditor fehlt |
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
@@ -54,9 +54,9 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
-| G-042 | teilweise | 39 Bauten mit Bedarf, Aufgabe und Wirkung, Test `works`; es fehlen Genomheiligtum, Kreaturenakademie, eigene Heilstätte für Kreaturen und Wunderarena, die Arena dient Vorführungen |
+| G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
-| G-044 | teilweise | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes oder Furcht; keine Zuwanderung, keine verdeckte Karte |
+| G-044 | teilweise | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; keine verdeckte Karte |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
@@ -72,7 +72,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
 | Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen springen |
-| Kreatur | 3+ | nachvollziehbares Verhalten, einfache Wegsuche, nur eine Art |
+| Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
 | Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; es fehlen Bauten in der Tiefe, Wildtiere und dichtere Gassen, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |

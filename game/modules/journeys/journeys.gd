@@ -1,0 +1,353 @@
+class_name OmgJourneys
+extends OmgModule
+## Verkehr zwischen den Dörfern: Familien ziehen dorthin, wo es sich besser lebt, Siedler kommen
+## übers Meer, und Händler fahren mit dem Karren zum Markt des Nachbarn. Ein Dorf wächst so nicht
+## nur durch Geburten, und guter Handel trägt den Ruf eines Gottes weiter.
+
+const BEAT := 300                       ## Takte zwischen zwei Blicken auf die Lage
+const STAY := 14                        ## so viele Bewohner behält jedes Dorf
+const PULL := 0.22                      ## so viel besser muss es anderswo sein
+const REST := 1800                      ## Takte Ruhe zwischen zwei Umzügen eines Dorfs
+const BOAT := 3600                      ## Takte zwischen zwei Booten
+const PACE := 2.1                       ## Karren, Meter je Sekunde
+const LOAD := [45.0, 26.0, 16.0]        ## größte Fuhre je Ware: Nahrung, Holz, Stein
+const PLENTY := [5.0, 1.2, 0.8]         ## je Kopf: ab hier hat ein Dorf genug
+const WORTH := [1.0, 1.7, 2.6]          ## Tauschwert
+const GOODS := ["food", "wood", "stone"]
+
+var trips: Array = []                   ## {id, from, to, way, at, cargo: [Ware, Menge], back, wait}
+var quiet: Dictionary = {}              ## Dorf -> Takt, bis zu dem niemand umzieht
+var boat := 0                           ## Takt des nächsten Boots
+var known: Array = []                   ## Handelswege, von denen der Spieler schon weiß
+var _next := 1
+var _rng := OmgRng.new()
+var _town: OmgModule
+var _build: OmgModule
+var _carts: Dictionary = {}             ## Fahrt -> [Knoten, Händler, Händler]
+var _long: Dictionary = {}              ## Fahrt -> Weglänge
+
+
+func setup() -> void:
+	Omg.events.define("moved", {"from": TYPE_INT, "to": TYPE_INT, "count": TYPE_INT})
+	Omg.events.define("caravan", {"id": TYPE_INT, "from": TYPE_INT, "to": TYPE_INT})
+	Omg.events.define("traded", {"from": TYPE_INT, "to": TYPE_INT, "what": TYPE_STRING, "got": TYPE_STRING})
+
+
+func start() -> void:
+	_town = Omg.mod("settlement")
+	_build = Omg.mod("structures")
+	if Omg.mod("miracles") != null:
+		Omg.events.on("miracle", _on_miracle)
+
+
+func world_begin(p: Dictionary) -> void:
+	_rng = OmgRng.new(int(p.seed) + 1301)
+	trips = []
+	quiet = {}
+	known = []
+	boat = 1200
+	_next = 1
+
+
+func world_end() -> void:
+	for id in _carts:
+		_carts[id][0].queue_free()
+	_carts.clear()
+	_long.clear()
+
+
+func sim_tick(dt: float) -> void:
+	if _town.people == null:
+		return
+	for t in trips.duplicate():
+		_drive(t, dt)
+	if Omg.tick % BEAT == 170 and Omg.rule("migration", true):
+		_migrate()
+		_boats()
+	if Omg.tick % BEAT == 20:
+		for t in _town.towns:
+			_trade(t)
+
+
+# ---------------------------------------------------------------- Umzug
+
+## Wie gut es sich in einem Dorf lebt, etwa 0 bis 1.5.
+func appeal(t: Dictionary) -> float:
+	var s: PackedFloat32Array = _town.people.summary(t.id)
+	if s[0] <= 0.0:
+		return 0.0
+	var food: float = _town.people.stock(t.id)[0] / (s[0] * PLENTY[0])
+	return s[1] * 0.8 + minf(food, 1.0) * 0.35 + clampf(room(t) / 12.0, 0.0, 1.0) * 0.3 - s[4] * 0.6 - s[6] / s[0] * 0.5
+
+
+func room(t: Dictionary) -> int:
+	var n := 0
+	for h in t.homes:
+		if _build.list.has(h) and _build.list[h].done:
+			n += int(_build.info[_build.list[h].kind].cap)
+	return n - int(_town.people.summary(t.id)[0])
+
+
+func _migrate() -> void:
+	var from: Dictionary = {}
+	var to: Dictionary = {}
+	var low := 1e9
+	var high := -1e9
+	for t in _town.towns:
+		var a := appeal(t)
+		if a < low and _town.people.summary(t.id)[0] > STAY and quiet.get(t.id, 0) <= Omg.tick:
+			low = a
+			from = t
+		if a > high and room(t) >= 3:
+			high = a
+			to = t
+	if from.is_empty() or to.is_empty() or from.id == to.id or high - low < PULL:
+		return
+	move(from, to)
+
+
+## Der unglücklichste Haushalt eines Dorfs macht sich auf den Weg. Liefert die Zahl der Umziehenden.
+func move(from: Dictionary, to: Dictionary) -> int:
+	var id: int = _town.people.restless(from.id)
+	var name_: String = _town.full_name(id)
+	var n: int = _town.people.move(id, to.id)
+	if n == 0:
+		return 0
+	quiet[from.id] = Omg.tick + REST
+	Omg.events.send("moved", {"from": from.id, "to": to.id, "count": n})
+	if to.god == 0 or from.god == 0:
+		Omg.events.send("notice", {"key": "journeys.moved" if n > 1 else "journeys.moved_one", "args": {"name": name_, "n": n - 1, "from": from.name, "to": to.name}, "tone": "good" if to.god == 0 else "bad"})
+	return n
+
+
+## In einem Hafen legen ab und zu Siedler an, wenn das Dorf Platz und Essen hat.
+func _boats() -> void:
+	if boat > Omg.tick:
+		return
+	for id in _build.list:
+		var b: Object = _build.list[id]
+		if b.kind != "harbour" or not b.done:
+			continue
+		var t: Dictionary = _town.town(b.town)
+		if t.is_empty() or room(t) < 4 or appeal(t) < 0.75:
+			continue
+		var at: Vector3 = b.at * Vector3(3.5, 0, -3.5)
+		var family := _rng.below(64)
+		var a: int = _town.people.add(t.id, at.x, at.z, _rng.between(20.0, 32.0), 1, _rng.below(64), family)
+		var o: int = _town.people.add(t.id, at.x + 1.0, at.z, _rng.between(20.0, 34.0), 0, _rng.below(64), family)
+		_town.people.marry(a, o)
+		var n := 2
+		for i in _rng.below(3):
+			_town.people.kin(_town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family), a, o)
+			n += 1
+		boat = Omg.tick + BOAT
+		if t.god == 0:
+			Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(a), "n": n}, "tone": "good"})
+		return
+
+
+# ---------------------------------------------------------------- Handel
+
+## Vorrat einer Ware gemessen am Bedarf: 1 heißt genug.
+func ease_(t: Dictionary, res: int) -> float:
+	return _town.people.stock(t.id)[res] / (maxf(_town.people.summary(t.id)[0], 1.0) * PLENTY[res])
+
+
+## Das lohnendste Geschäft: [Nachbar, eigene Ware, fremde Ware] oder [].
+func deal(t: Dictionary) -> Array:
+	var best: Array = []
+	var gain := 0.35
+	for o in _town.towns:
+		# Zwischen verfeindeten Göttern fährt kein Karren.
+		if o.id == t.id or t.god + o.god == 1 and t.god >= 0 and o.god >= 0:
+			continue
+		for give in 3:
+			for get_ in 3:
+				if give == get_ or ease_(t, give) < 0.9 or ease_(o, get_) < 0.6:
+					continue
+				var g := minf(ease_(t, give) - ease_(t, get_), 1.5) + minf(ease_(o, get_) - ease_(o, give), 1.5)
+				if g > gain and ease_(t, give) > ease_(o, give) and ease_(o, get_) > ease_(t, get_):
+					gain = g
+					best = [o, give, get_]
+	return best
+
+
+func _trade(t: Dictionary) -> void:
+	var works := Omg.mod("works")
+	if works == null or not works.has(t.id, "market") or trips.any(func(x: Dictionary) -> bool: return x.from == t.id):
+		return
+	var d := deal(t)
+	if not d.is_empty():
+		send(t, d[0], d[1], d[2])
+
+
+## Schickt einen Karren los. Falsch, wenn kein Weg hinführt.
+func send(t: Dictionary, o: Dictionary, give: int, get_: int) -> bool:
+	var pts: PackedFloat32Array = _town.people.route(t.center.x + 9.0, t.center.z + 9.0, o.center.x + 8.0, o.center.z + 8.0)
+	if pts.size() < 6:
+		return false
+	var way := PackedVector2Array()
+	for i in range(0, pts.size(), 2):
+		var p := Vector2(pts[i], pts[i + 1])
+		# Gerade Stücke zusammenfassen
+		if way.size() > 1 and absf((way[-1] - way[-2]).angle_to(p - way[-1])) < 0.02:
+			way[-1] = p
+		else:
+			way.append(p)
+	var n: float = minf(LOAD[give], _town.people.stock(t.id)[give] * 0.3)
+	_town.people.add_stock(t.id, give, -n)
+	var trip := {"id": _next, "from": t.id, "to": o.id, "way": way, "at": 0.0, "cargo": [give, n], "want": get_, "back": false, "wait": 0}
+	_next += 1
+	trips.append(trip)
+	Omg.events.send("caravan", {"id": trip.id, "from": t.id, "to": o.id})
+	if t.god == 0 or o.god == 0:
+		var pair := "%d-%d" % [mini(t.id, o.id), maxi(t.id, o.id)]
+		if not pair in known:
+			known.append(pair)
+			Omg.events.send("notice", {"key": "journeys.route", "args": {"a": t.name, "b": o.name}, "tone": "good"})
+	return true
+
+
+func length(t: Dictionary) -> float:
+	if not _long.has(t.id):
+		var l := 0.0
+		for i in range(1, t.way.size()):
+			l += t.way[i].distance_to(t.way[i - 1])
+		_long[t.id] = l
+	return _long[t.id]
+
+
+func _drive(t: Dictionary, dt: float) -> void:
+	if t.wait > 0:
+		t.wait -= 1
+		return
+	t.at += PACE * dt
+	if t.at < length(t):
+		return
+	if t.back:
+		_town.people.add_stock(t.from, t.cargo[0], t.cargo[1])
+		_drop(t)
+		return
+	# Beim Nachbarn: abladen, tauschen, umkehren.
+	var o: Dictionary = _town.town(t.to)
+	var from: Dictionary = _town.town(t.from)
+	_town.people.add_stock(o.id, t.cargo[0], t.cargo[1])
+	var n: float = minf(t.cargo[1] * WORTH[t.cargo[0]] / WORTH[t.want] * 1.1, _town.people.stock(o.id)[t.want] * 0.4)
+	_town.people.add_stock(o.id, t.want, -n)
+	var faith := Omg.mod("faith")
+	if faith != null and from.god >= 0 and o.god != from.god:
+		faith.push(o.id, from.god, 0.02)
+	Omg.events.send("traded", {"from": from.id, "to": o.id, "what": GOODS[t.cargo[0]], "got": GOODS[t.want]})
+	t.cargo = [t.want, n]
+	var way: PackedVector2Array = t.way
+	way.reverse()
+	t.way = way
+	t.at = 0.0
+	t.back = true
+	t.wait = 80
+
+
+func _drop(t: Dictionary) -> void:
+	trips.erase(t)
+	_long.erase(t.id)
+	if _carts.has(t.id):
+		_carts[t.id][0].queue_free()
+		_carts.erase(t.id)
+
+
+## Ein Einschlag auf der Straße kostet die Fuhre.
+func _on_miracle(e: Dictionary) -> void:
+	if not e.kind in ["fireball", "lightning"]:
+		return
+	for t in trips.duplicate():
+		var p := spot(t, t.at)
+		if p.distance_to(Vector2(e.pos.x, e.pos.z)) < 7.0:
+			if Omg.mod("fx") != null:
+				Omg.mod("fx").burst("splinters", e.pos + Vector3.UP, 2.0)
+			var o: Dictionary = _town.town(t.from)
+			if o.god == 0:
+				Omg.events.send("notice", {"key": "journeys.lost", "args": {"town": o.name}, "tone": "bad"})
+			_drop(t)
+
+
+# ---------------------------------------------------------------- Bild
+
+## Punkt auf dem Weg nach `at` Metern.
+func spot(t: Dictionary, at: float) -> Vector2:
+	var way: PackedVector2Array = t.way
+	for i in range(1, way.size()):
+		var l := way[i].distance_to(way[i - 1])
+		if at <= l:
+			return way[i - 1].lerp(way[i], maxf(at, 0.0) / maxf(l, 0.001))
+		at -= l
+	return way[-1]
+
+
+func _process(_delta: float) -> void:
+	if Omg.is_headless() or _town == null or _town.people == null or _build.draw == null:
+		return
+	for id in _carts.keys():
+		if not trips.any(func(t: Dictionary) -> bool: return t.id == id):
+			_carts[id][0].queue_free()
+			_carts.erase(id)
+	var cam := get_viewport().get_camera_3d()
+	for t in trips:
+		var c: Array = _carts.get(t.id, [])
+		if c.is_empty():
+			c = _make(t)
+			_carts[t.id] = c
+		var at: float = t.at + (clampf(Omg._acc * Omg.SIM_HZ, 0.0, 1.0) * PACE / Omg.SIM_HZ if t.wait == 0 else 0.0)
+		var here := _stand(t, at)
+		c[0].visible = cam == null or cam.global_position.distance_to(here) < 420.0
+		if not c[0].visible:
+			continue
+		var ahead := _stand(t, at + 1.6)
+		var back := _stand(t, at - 1.6)
+		if ahead.distance_squared_to(back) > 0.01:
+			c[0].global_transform = Transform3D(Basis.looking_at(back - ahead), here)
+		for i in 2:
+			var going: bool = t.wait == 0
+			var side := Vector3(0.55 if i else -0.55, 0, 2.3 + i * 0.25)
+			var man: MultiMeshInstance3D = c[1 + i]
+			var p: Vector3 = c[0].global_transform * side
+			man.position = Vector3(side.x, c[0].to_local(Vector3(p.x, _town.people.height(p.x, p.z), p.z)).y, side.z)
+			man.multimesh.set_instance_custom_data(0, Color(1.0 if going else 7.0, fposmod(at / 1.275 + i * 0.4, 1.0) if going else 0.0, 0.31 + 0.37 * i + t.id * 0.013, 6.0))
+
+
+func _stand(t: Dictionary, at: float) -> Vector3:
+	var p := spot(t, at)
+	return Vector3(p.x, _town.people.height(p.x, p.y), p.y)
+
+
+func _make(t: Dictionary) -> Array:
+	var n := Node3D.new()
+	add_child(n)
+	var cart := MeshInstance3D.new()
+	cart.mesh = _build.mesh("decor_cart")
+	n.add_child(cart)
+	for e in [["decor_barrel", Vector3(-0.3, 0.75, -0.4)], ["decor_crate", Vector3(0.35, 0.75, 0.2)]]:
+		var m := MeshInstance3D.new()
+		m.mesh = _build.mesh(e[0])
+		m.position = e[1]
+		m.scale = Vector3.ONE * 0.6
+		n.add_child(m)
+	var out := [n]
+	for i in 2:
+		var man := OmgCrowd.single(i, Color(1.0, 0.0, 0.3, 6.0))
+		n.add_child(man)
+		out.append(man)
+	return out
+
+
+func save_state() -> Dictionary:
+	return {"trips": trips, "quiet": quiet, "boat": boat, "known": known, "next": _next, "rng": _rng.state}
+
+
+func load_state(s: Dictionary) -> void:
+	trips = s.trips
+	quiet = s.quiet
+	boat = s.boat
+	known = s.known
+	_next = s.next
+	_rng.state = s.rng
+	_long.clear()

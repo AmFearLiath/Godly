@@ -299,6 +299,10 @@ func test_finds_a_way_around_houses() -> void:
 		if c.phase != "go":
 			break
 	ok(turned, "erkennt die Sackgasse")
+	c.goal = {"act": "patrol", "kind": "place", "pos": goal + Vector3(60, 0, 0), "ref": 0}
+	var t0 := Time.get_ticks_usec()
+	life._detour(c, c.size())
+	note("Umweg gesucht in %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	ok(c.pos.distance_to(goal) < 8.0, "und kommt außen herum an: noch %.1f m" % c.pos.distance_to(goal))
 	Omg.end_world()
 

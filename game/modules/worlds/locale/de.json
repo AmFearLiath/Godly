@@ -88,5 +88,7 @@
 	"worlds.points.1281": "Groß",
 	"worlds.points.1537": "Riesig",
 	"worlds.self_build": "Bewohner bauen selbst",
-	"worlds.self_build.tip": "Ob die Bewohner Werkstätten errichten, sobald genug im Lager liegt"
+	"worlds.self_build.tip": "Ob die Bewohner Werkstätten errichten, sobald genug im Lager liegt",
+	"worlds.migration": "Umzüge zwischen Dörfern",
+	"worlds.migration.tip": "Ob Familien dorthin ziehen, wo es sich besser lebt, und Siedler übers Meer kommen"
 }

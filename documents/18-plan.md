@@ -8,10 +8,10 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 |---|---|---|
 | 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken, Terrassen und Bauten im Hintergrund; Kreatur, Felsen, Wurzelballen und Häuser sind überarbeitet | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
-| 3 | Kreatur vertiefen: zweite Art, Hochheben, bessere Wegsuche, Genomheiligtum und Akademie | zwei Arten leben nebeneinander |
+| 3 | Kreatur vertiefen: zweite Art und Hochheben; Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | zwei Arten leben nebeneinander |
 | 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
-| 5 | Wunder kombinieren (Regen löscht Feuer ist da; Sturm und Feuer, Heilung und Wald fehlen) und Wundereditor | drei Kombinationen mit Test |
-| 6 | Zuwanderung, Handel zwischen Dörfern, verdeckte Karte und Kundschafter | ein Dorf wächst durch Zuzug |
+| 5 | Wundereditor; sieben Verbindungen aus zwei Wundern sind da | ein neues Wunder entsteht ohne Programmieren |
+| 6 | Verdeckte Karte und Kundschafter; Umzüge, Boote und Handel sind da | die Insel wird Stück für Stück entdeckt |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |

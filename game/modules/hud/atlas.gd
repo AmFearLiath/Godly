@@ -50,6 +50,11 @@ func _draw() -> void:
 			var p := _at(creature.pos)
 			draw_circle(p,4.,Gold.NIGHT)
 			draw_circle(p,2.7,Gold.CYAN)
+	var roads := Omg.mod("journeys")
+	if roads:
+		for trip in roads.trips:
+			var here: Vector2 = roads.spot(trip,trip.at)
+			draw_circle(_at(Vector3(here.x,0.,here.y)),2.2,Gold.IVORY)
 	var center := _at(cam.focus)
 	var dir := Vector2(-sin(cam.yaw),-cos(cam.yaw))
 	draw_arc(center,11.,0.,TAU,32,Color.WHITE,1.8,true)

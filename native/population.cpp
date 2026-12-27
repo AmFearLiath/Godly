@@ -100,16 +100,38 @@ struct Population {
 	}
 	int cell(float x, float z) const { int i = (int)((x - go) / gs), j = (int)((z - go) / gs); return std::clamp(j, 0, gn - 1) * gn + std::clamp(i, 0, gn - 1); }
 	std::vector<std::vector<i32>> bucket;
-	// Richtungsfeld zum Ziel: Eimer-Dijkstra, Kosten sind kleine Ganzzahlen.
 	void compute(int f) {
-		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 		Place *q = nullptr; for (auto &s : p) if (s.used && s.field == f) q = &s; if (!q) return;
-		std::vector<u8> &o = fields[f]; o.assign((size_t)gn * gn, 255); std::vector<i32> dist((size_t)gn * gn, 1 << 30); const int B = 512; bucket.resize(B); for (auto &b : bucket) b.clear();
-		int s0 = cell(q->x, q->z); dist[s0] = 0; o[s0] = 254; bucket[0].push_back(s0); int left = 1;
+		flood(fields[f], q->x, q->z); field_age[f] = 0; computed++;
+	}
+	// Richtungsfeld zum Ziel: Eimer-Dijkstra, Kosten sind kleine Ganzzahlen.
+	void flood(std::vector<u8> &o, float tx, float tz) {
+		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+		o.assign((size_t)gn * gn, 255); std::vector<i32> dist((size_t)gn * gn, 1 << 30); const int B = 512; bucket.resize(B); for (auto &b : bucket) b.clear();
+		int s0 = cell(tx, tz); dist[s0] = 0; o[s0] = 254; bucket[0].push_back(s0); int left = 1;
 		for (int d = 0; left > 0; d++) { auto &b = bucket[d % B]; for (size_t i = 0; i < b.size(); i++) { int k = b[i]; left--; if (dist[k] != d) continue; int x = k % gn, z = k / gn;
 			for (int e = 0; e < 8; e++) { int X = x + DX[e], Z = z + DZ[e]; if (X < 0 || Z < 0 || X >= gn || Z >= gn) continue; int m = Z * gn + X; int w = cost[m]; if (!w) continue;
 				if ((e & 1) && (!cost[z * gn + X] || !cost[Z * gn + x])) continue; int nd = d + ((e & 1) ? w * 14 / 10 : w); if (nd < dist[m]) { dist[m] = nd; o[m] = (u8)((e + 4) & 7); bucket[nd % B].push_back(m); left++; } } } b.clear(); }
-		field_age[f] = 0; computed++;
+	}
+	// Weg zwischen zwei Orten für Karren und Boten: x, z, x, z, ...; leer, wenn keiner hinführt.
+	void route(std::vector<float> &out, float ax, float az, float bx, float bz) {
+		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+		if (!gn) return; std::vector<u8> o; flood(o, bx, bz); int k = cell(ax, az), end = cell(bx, bz); out = {ax, az};
+		for (int i = 0; k != end; i++) { if (o[k] > 7 || i > gn * 8) { out.clear(); return; } k += DZ[o[k]] * gn + DX[o[k]]; out.push_back(go + (k % gn + .5f) * gs); out.push_back(go + (k / gn + .5f) * gs); }
+		out.push_back(bx); out.push_back(bz);
+	}
+	// Ein Haushalt zieht in eine andere Siedlung: Paar und Kinder. Den Weg gehen sie zu Fuß.
+	int relocate(i32 id, int s) {
+		int k = find(id); if (k < 0 || c[k].settlement == s) return 0; int was = c[k].settlement, n = 0; std::vector<int> all{k};
+		int m = c[k].partner ? find(c[k].partner) : -1; if (m >= 0 && c[m].settlement == was) all.push_back(m); size_t grown = all.size();
+		for (size_t i = 0; i < c.size(); i++) if (c[i].alive && c[i].age < 16 && c[i].settlement == was) for (size_t g = 0; g < grown; g++) if (c[i].mother == c[all[g]].id || c[i].father == c[all[g]].id) { all.push_back((int)i); break; }
+		town(s); for (int i : all) { Citizen &q = c[i]; if (q.mode != FREE) continue; leave(q); q.settlement = (u8)s; q.home = -1; q.carry = 0; if (q.job != CHILD) q.job = NONE; q.act = IDLE; q.timer = .2f + rng.f(); n++; }
+		return n;
+	}
+	// Wen es am ehesten fortzieht: obdachlos, unglücklich oder voller Furcht.
+	i32 restless(int s) const {
+		i32 id = 0; float most = -1; for (const Citizen &q : c) if (q.alive && q.settlement == s && q.mode == FREE && q.age >= 18 && q.age < 56 && q.job != SOLDIER && q.job != PRIEST) { float v = (q.home < 0 ? 1.0f : 0) + (1 - q.mood) + q.fear * .5f; if (v > most) { most = v; id = q.id; } }
+		return id;
 	}
 	int field_for(int s) { Place &q = p[s]; if (q.field < 0) { q.field = (i32)fields.size(); fields.emplace_back(); field_age.push_back(-1); } if (field_age[q.field] < 0 && std::find(want.begin(), want.end(), q.field) == want.end()) want.push_back(q.field); return q.field; }
 
@@ -424,6 +446,9 @@ const Method METHODS[] = {
 	{"strand", INT, 3, {INT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { Citizen &q = P.c[k]; P.leave(q); q.mode = LOST; q.act = IDLE; q.moving = 0; q.inside = 0; q.gesture = 10; q.x = q.px = ARG_F(1); q.z = q.pz = ARG_F(2); } RET_I(k >= 0); }},
 	{"release", NIL, 5, {INT, FLT, FLT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k < 0) return; Citizen &q = P.c[k]; q.mode = FREE; q.x = q.px = ARG_F(1); q.z = q.pz = ARG_F(2); q.act = IDLE; q.timer = 1.5f + ARG_F(4) * 3; q.health -= ARG_F(3); q.fear = cl(q.fear + ARG_F(4) * .5f * (1 - .4f * q.trait[COURAGE])); q.belief = cl(q.belief + .25f); q.love = cl(q.love - ARG_F(3) * .8f, -1, 1); if (q.health <= 0) P.die(q, C_WOUND); }},
 	{"impact", PIA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<i32> o; P.impact(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3)); put_ints(r, o); }},
+	{"move", INT, 2, {INT, INT}, FN { RET_I(P.relocate(ARG_I(0), std::clamp(ARG_I(1), 0, 63))); }},
+	{"restless", INT, 1, {INT}, FN { RET_I(P.restless(ARG_I(0))); }},
+	{"route", PFA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<float> o; P.route(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3)); put_floats(r, o); }},
 	{"heal", INT, 4, {FLT, FLT, FLT, FLT}, FN { i64 n = 0; for (Citizen &q : P.c) if (q.alive && std::hypot(q.x - ARG_F(0), q.z - ARG_F(1)) < ARG_F(2) && q.health < 1) { q.health = std::min(1.0f, q.health + ARG_F(3)); n++; } RET_I(n); }},
 	{"ids", PIA, 0, {}, FN { std::vector<i32> o; for (auto &q : P.c) if (q.alive) o.push_back(q.id); put_ints(r, o); }},
 	// Ganzzahlen: Vorname, Familie, weiblich, Beruf, Tun, Partner, Mutter, Vater, Heim, Gespräch, Siedlung, drinnen, Zustand

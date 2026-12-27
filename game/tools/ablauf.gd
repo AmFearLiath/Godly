@@ -152,6 +152,27 @@ func _ready() -> void:
 					break
 				await get_tree().create_timer(0.3).timeout
 				continue
+			"cart":
+				# cart:<meter> schickt einen Karren vom ersten zum zweiten Dorf und stellt ihn auf die Strecke; Ziel: karren
+				var j := Omg.mod("journeys")
+				j.send(Omg.mod("settlement").towns[0], Omg.mod("settlement").towns[1], 0, 1)
+				j.trips[0].at = float(p[1])
+				await get_tree().create_timer(0.2).timeout
+				continue
+			"genes":
+				# öffnet die Erbgutkarte der ersten Kreatur
+				Omg.mod("life").card.open(_find("creature"))
+				await get_tree().create_timer(0.3).timeout
+			"site":
+				# site:<bau>:<ort>[:<drehung>] stellt ein fertiges Gebäude auf, danach als Ziel bau-<bau> erreichbar
+				Omg.mod("settlement")._raise(_find(p[2]), float(p[3]) if p.size() > 3 else 0.0, p[1], Omg.mod("works").info[p[1]].get("style", "timber"), 0)
+				continue
+			"order":
+				# order:<auftrag>:<bau> gibt der ersten Kreatur einen Auftrag an einer Stätte
+				var life := Omg.mod("life")
+				var b: Object = Omg.mod("structures").list[_built(p[2])]
+				life.orders.give(life.list.values()[0], p[1], b.id, b.at.origin, true)
+				continue
 			"rub":
 				# langsam über die Stelle streichen
 				var c := _last
@@ -583,6 +604,14 @@ func _boxes(frames: int) -> void:
 					print("Bild %d: %s" % [i, key])
 
 
+func _built(kind: String) -> int:
+	var list: Dictionary = Omg.mod("structures").list
+	for id in list:
+		if list[id].kind == kind:
+			return id
+	return 0
+
+
 func _find(what: String) -> Vector3:
 	# <ziel>+<dx>+<dz> versetzt ein Ziel, z. B. village+95+-40
 	if "+" in what:
@@ -595,6 +624,11 @@ func _find(what: String) -> Vector3:
 		return town.town(int(what.substr(4))).center
 	if what == "ueberfall":
 		return Omg.mod("structures").list[Omg.mod("faith").foe.raid.house].at.origin
+	if what == "karren":
+		var t: Dictionary = Omg.mod("journeys").trips[0]
+		return Omg.mod("journeys")._stand(t, t.at)
+	if what.begins_with("bau-"):
+		return Omg.mod("structures").list[_built(what.substr(4))].at.origin
 	if what.begins_with("ziel-"):
 		return Omg.mod("quests").mark(what.substr(5))
 	if what.begins_with("stollen"):
