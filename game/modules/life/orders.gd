@@ -1,0 +1,191 @@
+class_name OmgOrders
+extends RefCounted
+## Aufträge des Gottes an eine Kreatur. Ein Auftrag ist ein Wunsch, kein Befehl: Er geht als
+## Möglichkeit mit Zuschlag in dieselbe Abwägung wie Hunger, Laune und Gelerntes. Wie groß der
+## Zuschlag ist, hängt an Bindung und Erfahrung. Wer zu hungrig ist, sagt also auch einmal nein.
+
+## Auftrag -> {tone, on: passende Ziele}. tone: good, bad, neutral.
+const KINDS := {
+	"wood": {"tone": "good"}, "stone": {"tone": "good"}, "field": {"tone": "good"}, "build": {"tone": "good"}, "douse": {"tone": "good"},
+	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
+	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"},
+	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
+}
+const MOST := 4
+const PATIENCE := 40                    ## so viele Sekunden wartet ein Auftrag, bis das Tier sich erklärt
+const AREA := 38.0
+
+var life: OmgModule
+
+
+func _init(owner: OmgModule) -> void:
+	life = owner
+
+
+## Aufträge, die zu einem Ziel unter der Hand passen.
+func choices(t: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var town := Omg.mod("settlement")
+	match t.get("type", ""):
+		"plant":
+			var p: Dictionary = Omg.mod("flora").props(t.id)
+			for e in [["wood", "wood"], ["stone", "stone"], ["food", "eat"]]:
+				if p.has(e[0]):
+					out.append(e[1])
+		"person":
+			out.assign(["greet", "heal", "scare", "attack"])
+		"building":
+			var b: Object = Omg.mod("structures").list.get(t.id)
+			if b == null:
+				return out
+			if b.fire > 0.02:
+				out.append("douse")
+			if town != null and town._projects.has(t.id):
+				out.append("build")
+			if town != null and town.town(b.town).get("store", 0) == t.id and town.town(b.town).god != 0:
+				out.append("tribute")
+			out.append_array(["cheer", "guard", "smash"])
+		"creature":
+			out.append("rest")
+		"ground":
+			if town != null and town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(t.at) < 14.0):
+				out.append("field")
+			else:
+				out.append("plant")
+			out.append_array(["patrol", "guard"])
+	return out
+
+
+func give(c: OmgCreature, kind: String, ref: int, at: Vector3, again: bool) -> bool:
+	if not KINDS.has(kind):
+		return false
+	while c.orders.size() >= MOST:
+		c.orders.pop_front()
+	c.orders.append({"kind": kind, "ref": ref, "at": at, "again": again or kind in ["guard", "patrol"], "wait": 0, "n": 0})
+	# Es horcht auf: Ein begonnenes Vorhaben ohne Not wird neu bedacht.
+	if c.phase == "go" and not c.goal.has("order"):
+		life._end(c)
+		c.pause = 0.5
+	return true
+
+
+## Zuschlag, mit dem ein Auftrag in die Abwägung geht.
+func pull(c: OmgCreature, act: String, kind: String) -> float:
+	return 0.34 + c.mind.mood.bond * 0.75 + c.mind.value(act, kind) * 0.2 - c.mind.mood.anger * 0.5 - c.mind.mood.fear * 0.3
+
+
+## Möglichkeiten aus den offenen Aufträgen. Erledigtes und Unmögliches fällt heraus.
+func options(c: OmgCreature) -> Array:
+	var out: Array = []
+	for o in c.orders.duplicate():
+		var a := _aim(c, o)
+		if a.is_empty():
+			c.orders.erase(o)
+			continue
+		var e := {"act": a[0], "kind": a[1], "pos": a[2], "ref": a[3], "dist": minf(c.pos.distance_to(a[2]), 90.0), "bonus": pull(c, a[0], a[1]), "order": o.kind}
+		out.append(e)
+	return out
+
+
+## Übersetzt einen Auftrag in [Tat, Zielart, Ort, Verweis] und sucht im Umkreis das nächste passende Ziel.
+func _aim(c: OmgCreature, o: Dictionary) -> Array:
+	var flora := Omg.mod("flora")
+	var build := Omg.mod("structures")
+	var town := Omg.mod("settlement")
+	var at: Vector3 = o.at
+	match o.kind:
+		"wood", "stone", "eat":
+			var what: String = "food" if o.kind == "eat" else o.kind
+			var act: String = {"wood": "bring_wood", "stone": "bring_stone", "eat": "eat_bush"}[o.kind]
+			var id: int = o.ref
+			if id < 0 or id >= flora.alive.size() or not flora.alive[id] or not flora.props(id).has(what):
+				id = -1
+				var low := 1e9
+				for n in flora.around(at, AREA, what):
+					if o.kind == "stone" and flora.props(n).get("stone", 0) > 12:
+						continue
+					var d: float = flora.pos[n].distance_squared_to(at)
+					if d < low:
+						low = d
+						id = n
+			return [act, "bush" if o.kind == "eat" else "tree", (flora.xform(id) as Transform3D).origin, id] if id >= 0 else []
+		"field": return ["help_field", "field", at, 0]
+		"build": return ["build", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and town._projects.has(o.ref) else []
+		"douse": return ["douse", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and build.list[o.ref].fire > 0.02 else []
+		"smash": return ["smash", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and build.whole(o.ref) > 0.15 else []
+		"cheer": return ["dance", "square", town.town_at(at).center + Vector3(4, 0, 12), 0] if not town.town_at(at).is_empty() else []
+		"tribute": return ["tribute", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and town.town(build.list[o.ref].town).get("god", 0) != 0 else []
+		"greet", "heal", "scare", "attack":
+			var p: Dictionary = town.person(o.ref)
+			if p.is_empty():
+				return []
+			return [{"greet": "greet", "heal": "comfort", "scare": "scare", "attack": "fight"}[o.kind], "person", p.pos, o.ref]
+		"guard":
+			var foe := raider(at, 55.0)
+			if foe > 0:
+				return ["fight", "person", town.person(foe).pos, foe]
+			return ["patrol", "place", _near(c, at, 9.0), 0]
+		"patrol": return ["patrol", "place", _near(c, at, 22.0), 0]
+		"plant": return ["plant", "place", _near(c, at, 9.0), 0]
+		"rest": return ["sleep" if c.mind.need.fatigue > 0.35 else "rest", "self", c.pos, 0]
+	return []
+
+
+func _near(c: OmgCreature, at: Vector3, r: float) -> Vector3:
+	var a := c.mind.rng.f() * TAU
+	var d := c.mind.rng.f() * r
+	var ground := Omg.mod("terrain")
+	var p: Vector3 = ground.on(at.x + cos(a) * d, at.z + sin(a) * d)
+	return at if ground.is_wet(p.x, p.z) or not ground.inside(p.x, p.z) else p
+
+
+## Nächster Angreifer eines laufenden Überfalls.
+func raider(at: Vector3, reach: float) -> int:
+	var f := Omg.mod("faith")
+	if f == null or f.foe.get("raid", {}).is_empty():
+		return 0
+	var town := Omg.mod("settlement")
+	var best := 0
+	for id in town.people.ids():
+		var i: PackedInt32Array = town.people.info_i(id)
+		if i[10] == f.foe.raid.from and i[3] == 8:
+			var x: PackedFloat32Array = town.people.info_f(id)
+			var d := Vector2(x[0] - at.x, x[2] - at.z).length()
+			if d < reach:
+				reach = d
+				best = id
+	return best
+
+
+## Eine Tat aus einem Auftrag ist geglückt.
+func finished(c: OmgCreature) -> void:
+	if not c.goal.has("order"):
+		return
+	for o in c.orders:
+		if o.kind == c.goal.order:
+			o.wait = 0
+			o.n += 1
+			if not o.again:
+				c.orders.erase(o)
+			c.mind.feel("joy", 0.05)
+			Omg.events.send("order_done", {"id": c.id, "kind": o.kind, "tone": KINDS[o.kind].tone})
+			return
+
+
+## Einmal je Sekunde: Bleibt ein Auftrag liegen, sagt das Tier, was ihm gerade wichtiger ist.
+func tick(c: OmgCreature) -> void:
+	for o in c.orders:
+		if c.goal.get("order", "") == o.kind and c.phase != "think":
+			o.wait = 0
+			continue
+		o.wait += 1
+		if o.wait == PATIENCE:
+			var why := "need.fatigue" if c.act == "sleep" else "learned"
+			if c.act != "sleep" and c.mind.last.size() > 0 and c.mind.last[0].has("why") and c.mind.last[0].why.size() > 0:
+				var w: Array = c.mind.last[0].why.duplicate()
+				w.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+				why = w[0][0]
+			o.wait = -60
+			Omg.events.send("order_refused", {"id": c.id, "kind": o.kind, "why": why})
+			Omg.events.send("notice", {"key": "life.refused", "args": {"name": c.name, "what": Omg.loc.text("life.order." + o.kind), "why": Omg.loc.text("life.why." + why)}, "tone": ""})
+			return

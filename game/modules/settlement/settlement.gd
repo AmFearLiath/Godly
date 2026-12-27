@@ -709,6 +709,16 @@ func _on_building(id: int) -> void:
 		people.remove_site(id)
 
 
+## Fremde Hilfe auf einer Baustelle, etwa durch eine Kreatur.
+func help_build(id: int, amount: float) -> bool:
+	var b: Object = _build.list.get(id)
+	var left: float = people.site_work(FIXING + id) if b != null and _projects.has(id) else 0.0
+	if left <= 0.0:
+		return false
+	people.set_site(FIXING + id, REPAIR, b.at.origin.x, b.at.origin.z, b.radius + 1.0, 6, maxf(left - amount, 0.0), b.town)
+	return true
+
+
 func _on_finished(id: int) -> void:
 	_projects.erase(id)
 	people.remove_site(FIXING + id)

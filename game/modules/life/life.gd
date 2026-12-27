@@ -15,6 +15,8 @@ const SIGHT := 110.0
 var list: Dictionary = {}
 ## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female}
 var book: Dictionary = {}
+var orders := OmgOrders.new(self)
+var menu: OmgOrderMenu
 var _next := 1
 var _rng := OmgRng.new()
 var _ground: OmgModule
@@ -33,10 +35,20 @@ func setup() -> void:
 	Omg.events.define("creature_reward", {"id": TYPE_INT, "amount": TYPE_FLOAT, "act": TYPE_STRING})
 	Omg.events.define("egg_laid", {"thing": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
 	Omg.events.define("hatched", {"id": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
+	Omg.events.define("order_done", {"id": TYPE_INT, "kind": TYPE_STRING, "tone": TYPE_STRING})
+	Omg.events.define("order_refused", {"id": TYPE_INT, "kind": TYPE_STRING, "why": TYPE_STRING})
 	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
 
 
 func start() -> void:
+	Omg.actions.define("order", func(e: Dictionary, _who: int) -> bool: return orders.give(list[e.creature], e.kind, e.ref, e.at, e.again), {"right": "act", "rate": 4.0, "check": func(e: Dictionary, _who: int) -> bool:
+		return e.get("creature") is int and list.has(e.creature) and e.get("kind") is String and e.get("ref") is int and e.get("again") is bool and e.get("at") is Vector3 and e.at.is_finite() and _ground.inside(e.at.x, e.at.z)})
+	Omg.actions.define("order_clear", func(e: Dictionary, _who: int) -> bool:
+		list[e.creature].orders.clear()
+		return true, {"right": "act", "rate": 4.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("creature") is int and list.has(e.creature)})
+	if not Omg.is_headless():
+		menu = OmgOrderMenu.new()
+		add_child(menu)
 	Omg.actions.define("call", func(e: Dictionary, _who: int) -> bool: return summon(e.at), {"right": "act", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("at") is Vector3 and e.at.is_finite() and _ground.inside(e.at.x, e.at.z)})
 	Omg.events.on("miracle", func(e: Dictionary) -> void:
 		if e.kind == "heal" and _things != null:
@@ -265,12 +277,17 @@ func _court(c: OmgCreature) -> void:
 		lay(OmgGenome.child(ma.genome, pa.genome, _rng), ma.pos + Vector3(2.5, 0, 2.5), {"mother": ma.id, "father": pa.id})
 
 
-## Ruft die nächste Kreatur zur Hand.
-func summon(at: Vector3) -> bool:
+func closest(at: Vector3) -> OmgCreature:
 	var best: OmgCreature
 	for c: OmgCreature in list.values():
 		if best == null or c.pos.distance_to(at) < best.pos.distance_to(at):
 			best = c
+	return best
+
+
+## Ruft die nächste Kreatur zur Hand.
+func summon(at: Vector3) -> bool:
+	var best := closest(at)
 	if best == null or best.phase == "do" and best.act == "sleep" and best.mind.need.fatigue > 0.6:
 		return false
 	_end(best)
@@ -372,6 +389,7 @@ func _options(c: OmgCreature) -> Array:
 	var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT) if Omg.mod("touch") != null else null
 	if hand != null:
 		add.call("follow", "hand", hand.spot)
+	out.append_array(orders.options(c))
 	if c.mind.mood.fear > 0.35:
 		var away := (c.pos - _scare_from(c)).normalized()
 		add.call("flee", "danger", _ground.on(c.pos.x + away.x * 45.0, c.pos.z + away.z * 45.0))
@@ -403,6 +421,8 @@ func sim_tick(dt: float) -> void:
 		_step(list[id], dt)
 	if Omg.tick % 10 == 2:
 		_brood()
+		for id in list:
+			orders.tick(list[id])
 
 
 func _step(c: OmgCreature, dt: float) -> void:
@@ -494,7 +514,7 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 	if d < _reach(c, size):
 		c.phase = "do"
 		c.left = float(OmgMind.acts[c.act].time)
-		if c.act == "bring_wood" and c.load_ != null:
+		if c.act in ["bring_wood", "bring_stone"] and c.load_ != null:
 			_deliver(c)
 		return
 	var dir := to / d
@@ -595,21 +615,45 @@ func _effect(c: OmgCreature, size: float) -> void:
 			if t != null:
 				t.sleeping = false
 				t.linear_velocity = (Vector3(-sin(c.yaw), 0.9, -cos(c.yaw)) * 9.0).rotated(Vector3.UP, c.mind.rng.between(-0.6, 0.6))
-		"bring_wood":
-			if c.load_ == null:
+		"build":
+			ok = _town.help_build(int(c.goal.ref), 3.0 * c.heft())
+		"douse":
+			_build.douse(at, 4.0, 0.6)
+		"comfort":
+			_town.people.heal(at.x, at.z, 5.0, 0.4)
+		"plant":
+			ok = not _ground.is_wet(at.x, at.z) and _build.near(at, 2.0).is_empty()
+			if ok:
+				_flora.plant(["oak", "birch", "blossom", "pine"][c.mind.rng.below(4)], at, c.mind.rng.between(0.8, 1.2), 0.3, c.mind.rng.f() * TAU)
+		"fight":
+			ok = _town.people.impact(at.x, at.z, 1.4, 0.7).size() > 0
+		"tribute":
+			var b: Object = _build.list.get(int(c.goal.ref))
+			ok = b != null
+			if ok:
+				var got: float = minf(_town.people.stock(b.town)[0], 22.0 * c.heft())
+				_town.people.add_stock(b.town, 0, -got)
+				_town.people.add_stock(0, 0, got)
+				Omg.events.send("notice", {"key": "life.tribute", "args": {"name": c.name, "n": int(got)}, "tone": ""})
+		"bring_wood", "bring_stone":
+			if not c.goal.has("home"):
 				c.load_ = _flora.uproot(c.goal.ref)
 				var store: Object = _build.list.get(_town.town_at(c.pos).get("store", 0))
 				if c.load_ == null or store == null:
 					return _end(c)
 				c.load_.gravity_scale = 0.0
 				c.load_.held = true
-				c.goal = {"act": "bring_wood", "kind": "tree", "pos": store.at.origin + store.at.basis.z * 5.0, "ref": 0}
+				var from := c.goal
+				c.goal = {"act": c.act, "kind": "tree", "pos": store.at.origin + store.at.basis.z * 5.0, "ref": 0, "home": true}
+				if from.has("order"):
+					c.goal.order = from.order
 				c.phase = "carry"
 				c.best = 1e9
 				c.stuck = 0.0
 				return
 	if ok:
 		c.mind.finished(c.act, c.goal.kind, c.pos)
+		orders.finished(c)
 		if a.has("deed") and _town != null:
 			_town.deed(a.deed[0], at, 45.0, a.deed[1], a.deed[2], a.deed[3])
 		did.emit(c, c.act)
@@ -678,7 +722,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed", "orders"]
 
 
 func sync_extra() -> bool:

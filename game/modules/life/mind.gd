@@ -111,7 +111,10 @@ func decide(options: Array) -> Dictionary:
 				again -= 0.16 * exp(-(clock - r[0]) / 45.0)
 		if again < -0.02:
 			why.append(["again", again])
-		o.total = sum + l + c + s + g + d + again
+		var ask: float = o.get("bonus", 0.0)
+		if ask != 0.0:
+			why.append(["order", ask])
+		o.total = sum + l + c + s + g + d + again + ask
 		o.why = why
 		last.append(o)
 	last.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.total > y.total)

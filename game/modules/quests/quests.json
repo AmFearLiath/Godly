@@ -5,6 +5,7 @@
 		"ends": {"good": {"check": ["child_home"], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 60, "deed": "rescue"}}, "bad": {"check": ["child_gone"], "outro": [["bad", "laugh"], ["good", "facepalm"]], "reward": {"power": 20, "deed": "throw"}}}},
 	"pet": {"needs": ["offer"], "after": 40, "side": true, "intro": [["good", "talk"], ["bad", "torch"]], "steps": [{"mark": "creature"}],
 		"ends": {"good": {"event": "deed", "where": {"kind": "creature_good"}, "n": 6, "outro": [["good", "cheer"]], "reward": {"power": 30}}, "bad": {"event": "deed", "where": {"kind": "creature_bad"}, "n": 6, "outro": [["bad", "cheer"]], "reward": {"power": 30}}}},
+	"tasks": {"needs": ["pet"], "after": 20, "side": true, "intro": [["good", "point"], ["bad", "laugh"]], "steps": [{"event": "order_done", "n": 3, "mark": "creature"}], "outro": [["good", "cheer"]], "reward": {"power": 40}},
 	"fire": {"needs": ["child"], "after": 45, "side": true, "start": "set_fire", "intro": [["good", "shock"], ["bad", "torch"]], "steps": [{"mark": "house"}],
 		"ends": {"good": {"check": ["fire_out"], "outro": [["good", "cheer"]], "reward": {"power": 40, "deed": "rescue"}}, "bad": {"check": ["house_lost"], "outro": [["bad", "laugh"]], "reward": {}}}},
 	"homes": {"needs": ["stone"], "after": 30, "side": true, "intro": [["good", "point"]], "steps": [{"event": "planned", "n": 2, "mark": "center:0"}, {"event": "building_done", "n": 1, "mark": "center:0"}], "outro": [["bad", "talk"]], "reward": {"power": 40}},

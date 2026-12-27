@@ -330,5 +330,168 @@
 		"kinds": [
 			"place"
 		]
+	},
+	"bring_stone": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.12,
+		"time": 2,
+		"pose": "toss",
+		"kinds": [
+			"tree"
+		],
+		"moral": 0.45,
+		"deed": [
+			"creature_good",
+			0.6,
+			0.7,
+			0.6
+		],
+		"trait": {
+			"affection": 0.12
+		}
+	},
+	"build": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.12,
+		"time": 5,
+		"pose": "dig",
+		"kinds": [
+			"house"
+		],
+		"moral": 0.5,
+		"deed": [
+			"creature_good",
+			0.7,
+			0.7,
+			0.6
+		],
+		"trait": {
+			"affection": 0.12
+		}
+	},
+	"douse": {
+		"needs": {},
+		"base": -0.05,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"house"
+		],
+		"moral": 0.6,
+		"deed": [
+			"creature_good",
+			0.8,
+			0.9,
+			0.8
+		],
+		"trait": {
+			"courage": 0.25
+		}
+	},
+	"comfort": {
+		"needs": {
+			"lonely": -0.4
+		},
+		"base": -0.08,
+		"time": 4,
+		"pose": "nuzzle",
+		"kinds": [
+			"person"
+		],
+		"moral": 0.6,
+		"deed": [
+			"creature_good",
+			0.7,
+			0.6,
+			0.6
+		],
+		"trait": {
+			"affection": 0.25
+		}
+	},
+	"plant": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.12,
+		"time": 4,
+		"pose": "dig",
+		"kinds": [
+			"place"
+		],
+		"moral": 0.35,
+		"deed": [
+			"creature_good",
+			0.4,
+			0.4,
+			0.4
+		],
+		"trait": {
+			"affection": 0.1
+		}
+	},
+	"patrol": {
+		"needs": {
+			"bored": -0.15
+		},
+		"base": -0.1,
+		"time": 3,
+		"pose": "look",
+		"kinds": [
+			"place"
+		],
+		"trait": {
+			"courage": 0.15
+		}
+	},
+	"fight": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.2,
+		"time": 1.4,
+		"pose": "swipe",
+		"kinds": [
+			"person"
+		],
+		"moral": -0.1,
+		"deed": [
+			"creature_bad",
+			-0.3,
+			0.8,
+			0.8
+		],
+		"trait": {
+			"aggression": 0.25,
+			"courage": 0.25
+		},
+		"mood": {
+			"anger": 0.6
+		}
+	},
+	"tribute": {
+		"needs": {
+			"bored": -0.2
+		},
+		"base": -0.3,
+		"time": 4,
+		"pose": "roar",
+		"kinds": [
+			"house"
+		],
+		"moral": -0.5,
+		"deed": [
+			"creature_bad",
+			-0.6,
+			0.8,
+			0.9
+		],
+		"trait": {
+			"aggression": 0.2
+		}
 	}
 }

@@ -237,3 +237,64 @@ func test_grown_creature_fits_the_world() -> void:
 	eq(c.shell.get_child_count(), 2, "Rumpf und Kopf sind greifbar")
 	near(c.shape.radius, 0.76 * c.size(), 0.1 * c.size(), "Hülle wächst mit")
 	Omg.end_world()
+
+
+## Aufträge sind Wünsche: Ein satter Freund hilft, ein hungriger Fremder nicht.
+func test_orders_are_weighed_not_obeyed() -> void:
+	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var flora := Omg.mod("flora")
+	var c: OmgCreature = life.list.values()[0]
+	var got := []
+	Omg.events.on("order_done", func(e: Dictionary) -> void: got.append(e.kind))
+	var say := []
+	Omg.events.on("order_refused", func(e: Dictionary) -> void: say.append(e.why))
+	var rocks: PackedInt32Array = flora.around(c.pos, 130.0, "stone")
+	ok(rocks.size() > 0, "Steine in der Nähe: %d" % rocks.size())
+	c.mind.mood.bond = 1.0
+	for n in c.mind.need:
+		c.mind.need[n] = 0.05
+	var stone: float = Omg.mod("settlement").people.stock(0)[2]
+	ok(Omg.actions.request("order", {"creature": c.id, "kind": "stone", "ref": -1, "at": flora.pos[rocks[0]], "again": false}), "Auftrag angenommen")
+	for i in 20:
+		if got.size() > 0:
+			break
+		simulate(6.0)
+	eq(got, ["stone"], "der Freund bringt Stein")
+	ok(c.mind.value("bring_stone", "tree") > 0.0, "und lernt, dass es sich lohnt")
+	ok(Omg.mod("settlement").people.stock(0)[2] > stone - 3.0, "er liegt im Lager")
+	ok(c.orders.is_empty(), "erledigt ist erledigt")
+	c.mind.mood.bond = 0.0
+	c.mind.mood.anger = 1.0
+	c.mind.need.hunger = 0.98
+	var strong: float = life.orders.pull(c, "patrol", "place")
+	ok(strong < 0.1, "zornig und fremd: kaum Zug, %.2f" % strong)
+	Omg.actions.request("order", {"creature": c.id, "kind": "field", "ref": 0, "at": Omg.mod("settlement").fields[0].at, "again": false})
+	for i in 14:
+		c.mind.need.hunger = 0.98
+		c.mind.mood.anger = 1.0
+		simulate(5.0)
+		if say.size() > 0 or got.size() > 1:
+			break
+	ok(say.size() > 0 and got.size() == 1, "es erklärt, warum nicht: %s" % str(say))
+	Omg.end_world()
+
+
+func test_every_order_finds_a_target() -> void:
+	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var town := Omg.mod("settlement")
+	var build := Omg.mod("structures")
+	var c: OmgCreature = life.list.values()[0]
+	var home: int = town.towns[0].homes[0]
+	build.ignite(home, 0.5)
+	town._projects[home] = 10.0
+	var at: Vector3 = town.towns[0].center
+	var who: int = town.people.ids()[0]
+	var bush: Vector3 = Omg.mod("flora").pos[Omg.mod("flora").around(at, 400.0, "food")[0]]
+	for k in OmgOrders.KINDS:
+		var ref: int = {"build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who}.get(k, -1)
+		var a: Array = life.orders._aim(c, {"kind": k, "ref": ref, "at": town.towns[0].quarry if k == "stone" else (bush if k == "eat" else at)})
+		ok(a.size() == 4 and OmgMind.acts.has(a[0]) and a[2].is_finite(), "%s: %s" % [k, str(a)])
+		ok(Omg.loc.text("life.order." + k) != "life.order." + k and Omg.loc.text("life.act." + a[0]) != "life.act." + a[0], "%s hat Texte" % k)
+	Omg.end_world()

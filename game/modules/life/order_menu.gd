@@ -1,0 +1,79 @@
+class_name OmgOrderMenu
+extends CanvasLayer
+## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
+## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
+
+var _box: PanelContainer
+var _list: VBoxContainer
+var _open := false
+
+
+func _ready() -> void:
+	layer = 6
+	_box = PanelContainer.new()
+	_box.theme = OmgStyle.get_theme()
+	_box.theme_type_variation = "Card"
+	_box.visible = false
+	add_child(_box)
+	_list = VBoxContainer.new()
+	_box.add_child(_list)
+
+
+func open(target: Dictionary, at: Vector2) -> void:
+	close()
+	var life := Omg.mod("life")
+	if life.list.is_empty():
+		return
+	var kinds: Array[String] = life.orders.choices(target)
+	var c: OmgCreature = life.closest(target.at) if target.get("type", "") != "creature" else life.list.get(target.id)
+	if c == null or kinds.is_empty():
+		return
+	var head := OmgStyle.label("", "Strong")
+	head.text = OmgLoc.t("life.orders.head", {"name": c.name})
+	_list.add_child(head)
+	for k in kinds:
+		_list.add_child(_button("life.order." + k, func() -> void:
+			Omg.actions.request("order", {"creature": c.id, "kind": k, "ref": int(target.get("id", 0)), "at": target.at, "again": Input.is_key_pressed(KEY_SHIFT)})
+			close()))
+	if c.orders.size() > 0:
+		_list.add_child(_button("life.orders.clear", func() -> void:
+			Omg.actions.request("order_clear", {"creature": c.id})
+			close()))
+	_list.add_child(OmgStyle.label("life.orders.hint", "Small"))
+	_box.visible = true
+	_open = true
+	_box.reset_size()
+	var view := get_viewport().get_visible_rect().size
+	_box.position = Vector2(clampf(at.x + 18.0, 8.0, view.x - _box.size.x - 8.0), clampf(at.y - _box.size.y * 0.5, 8.0, view.y - _box.size.y - 8.0))
+
+
+func _button(key: String, fn: Callable) -> Button:
+	var b := OmgStyle.button(key, fn)
+	b.focus_mode = Control.FOCUS_NONE
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return b
+
+
+func close() -> void:
+	_open = false
+	_box.visible = false
+	for n in _list.get_children():
+		n.queue_free()
+		_list.remove_child(n)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	var hand := Omg.mod("hand")
+	if hand == null or not hand.enabled or Omg.world.is_empty():
+		if _open:
+			close()
+		return
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T:
+		if _open:
+			close()
+		else:
+			open(hand.target, hand._mouse)
+		get_viewport().set_input_as_handled()
+	elif _open and (e.is_action_pressed("ui_cancel") or e is InputEventMouseButton and e.pressed):
+		close()
+		get_viewport().set_input_as_handled()

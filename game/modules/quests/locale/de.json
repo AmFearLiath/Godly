@@ -73,5 +73,10 @@
 	"quests.raven.outro.good.1": "Rabenfels jubelt! Sie haben freiwillig gewechselt, ganz ohne Beulen!",
 	"quests.raven.outro.good.2": "Gewonnen mit Freundlichkeit. Erzähl das bloß niemandem.",
 	"quests.raven.outro.bad.1": "Die ganze Insel zittert vor dir. Mir kommen die Tränen, so schön ist das.",
-	"quests.raven.outro.bad.2": "Wir haben gewonnen. Warum fühlt es sich nicht so an?"
+	"quests.raven.outro.bad.2": "Wir haben gewonnen. Warum fühlt es sich nicht so an?",
+	"quests.tasks.title": "Kannst du mal eben?",
+	"quests.tasks.step.1": "Zeig mit der Hand auf etwas, drück T und gib deinem Tier drei Aufträge.",
+	"quests.tasks.intro.1": "Du kannst dein Tier um etwas bitten! Zeig hin und drück T. Je lieber es dich hat, desto eher hilft es.",
+	"quests.tasks.intro.2": "Und wenn es nicht will, sagt es dir sogar, warum. Unverschämt.",
+	"quests.tasks.outro.1": "Es hört auf dich! Meistens!"
 }

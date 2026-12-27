@@ -73,5 +73,10 @@
 	"quests.raven.outro.good.1": "Rabenfels is cheering! They switched by choice, without a single bruise!",
 	"quests.raven.outro.good.2": "Won with kindness. Do not tell anyone.",
 	"quests.raven.outro.bad.1": "The whole island trembles before you. It is so beautiful I could cry.",
-	"quests.raven.outro.bad.2": "We won. Why does it not feel like it?"
+	"quests.raven.outro.bad.2": "We won. Why does it not feel like it?",
+	"quests.tasks.title": "Could you just?",
+	"quests.tasks.step.1": "Point at something, press T and give your creature three tasks.",
+	"quests.tasks.intro.1": "You can ask your creature for things! Point and press T. The fonder it is of you, the sooner it will help.",
+	"quests.tasks.intro.2": "And if it does not want to, it will even tell you why. Outrageous.",
+	"quests.tasks.outro.1": "It listens to you! Mostly!"
 }

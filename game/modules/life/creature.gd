@@ -28,6 +28,7 @@ var load_: OmgThing
 var node: OmgPuppet
 var shell: AnimatableBody3D
 var shape: CapsuleShape3D
+var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
@@ -60,7 +61,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -73,6 +74,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	for k in ["id", "name", "female", "mother", "father", "pos", "yaw", "age", "health"]:
 		c.set(k, d[k])
 	c.wooed = d.get("wooed", 0)
+	c.orders = d.get("orders", [])
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	return c
