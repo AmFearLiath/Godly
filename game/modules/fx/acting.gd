@@ -1,0 +1,226 @@
+extends RefCounted
+## Lokale Mimik und Gesten des Wolfsbären. Liest die laufende Tat und arbeitet
+## in Körpermaßen, damit Jungtier und Riese die gleichen Kontaktpunkte haben.
+var act := ""
+var tired := .0
+var glow := Vector4.ZERO
+var wet := .0
+var ash := .0
+var ice := .0
+var calm := false
+var focus := Vector3.INF
+var shift := Vector3.ZERO
+var roll := .0
+var tilt := .0
+var yaw := .0
+var nod := .0
+var twist := .0
+var ear := .0
+var tail := .0
+var jaw := .0
+var tongue := .0
+var lid := .0
+var grin := .0
+var wince := .0
+var fierce := .0
+var surprise := .0
+var compressed := .0
+var paw := [Vector3.ZERO,Vector3.ZERO]
+var _touch := 0.
+var _pet := 0.
+var _press := Vector2.ZERO
+var _hit := 10.
+var _force := .0
+var _side := 1.
+var _notice := 10.
+var _aim := Vector3.INF
+var _refuse := .0
+var _proud := .0
+var _clock := .0
+var _action := .0
+var _learn := ""
+var _left := 0.
+var _joy := .0
+var _air := .0
+var _snow := .0
+var _rain := .0
+var _last_act := ""
+var _offset := [Vector3.ZERO,Vector3.ZERO]
+const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fire":Vector3(1.,.139,.012),"storm":Vector3(.51,.21,1.)}
+
+
+func sample(c: OmgCreature) -> void:
+	act = c.act if c.phase=="do" else ""
+	_left = c.left
+	if act=="practice": _learn = Omg.mod("life").magic.topic(c)
+	tired = smoothstep(.47,1.,c.mind.need.fatigue)
+	_joy = c.mind.mood.joy
+	var sky := Omg.mod("sky")
+	if sky:
+		_snow = 1.-smoothstep(.0,.75,absf(sky.season-3.))
+		_rain = sky.rain
+
+
+func contact(side: float, along: float, speed: float) -> void:
+	_press = Vector2(side,along)
+	_touch = maxf(_touch,.34+.53*speed)
+
+
+func praise(amount: float) -> void:
+	_touch = clampf(_touch+amount*.005,.44,1.)
+
+
+func recoil(force: float, side: float, delay: float) -> void:
+	_hit = -delay
+	_force = force
+	_side = side
+	_touch = .0
+	_notice = 10.
+
+
+func listen(at: Vector3) -> void:
+	_notice = 0.
+	_aim = at
+
+
+func answer(done: bool) -> void:
+	if done: _proud = 1.
+	else: _refuse = 1.
+
+
+func advance(dt: float, airborne: float, pace: float) -> void:
+	calm = Omg.config.get_value("access/reduced_motion")
+	var motion := .31 if calm else 1.
+	_hit += dt
+	_notice += dt
+	_clock += dt
+	_air = lerpf(_air,airborne,1.-exp(-dt*11.))
+	_pet = lerpf(_pet,_touch,1.-exp(-dt*(12. if _touch>_pet else 6.)))
+	_touch = maxf(.0,_touch-dt*1.78)
+	_proud = maxf(.0,_proud-dt*.54)
+	_refuse = maxf(.0,_refuse-dt*.69)
+	_action = _action+dt if act==_last_act else 0.
+	_last_act = act
+	var tap := smoothstep(.0,.078,_hit)*(1.-smoothstep(.104,.44,_hit))*(.54+.46*_force)
+	var shy := smoothstep(.09,.32,_hit)*(1.-smoothstep(.38,1.54,_hit))
+	var hear := smoothstep(.0,.135,_notice)*(1.-smoothstep(.81,1.62,_notice))
+	var yes := sin(clampf((_notice-.22)/.54,0.,1.)*TAU)
+	var purr := _pet*(.52+.48*sin(6.6*_clock))
+	var warm := maxf(_pet,_proud)
+	var hanging := _air*(.8+.2*sin(_clock*4.))
+	focus = _aim if hear>.07 else Vector3.INF
+	shift = Vector3(tap*_side*.191,-.24*tap-.127*shy+.061*purr,.124*tap)
+	tilt = .32*warm-.224*tap-.357*shy+.132*hear-.21*tired-.16*_refuse
+	yaw = -.66*_side*tap+.24*_side*shy-.26*_press.x*_pet+.24*_refuse*sin(_clock*13.)
+	twist = -.23*_side*tap+.13*hear+.26*_pet*(_press.x+.32)+.1*_air
+	nod = -.23*yes*hear+.072*purr+.124*hanging
+	roll = -.15*_side*tap+.071*_pet*_press.x+.083*_air*sin(_clock*3.4)
+	ear = .68*hear-.42*_pet-.94*tap-.72*shy-.34*tired-.71*_air
+	tail = .54*warm*sin(_clock*11.)-.48*(tap+shy)+.09*hear
+	grin = maxf(warm,smoothstep(.57,1.,_joy))
+	wince = maxf(maxf(tap,shy),_refuse)
+	surprise = maxf(hanging,hear*(1.-smoothstep(.26,.65,_notice)))
+	lid = maxf(maxf(.43*tired,.97*tap),_pet*(.63+.59*purr))+.18*shy
+	fierce = .0
+	jaw = .25*warm+.37*surprise+.17*purr+.09*shy
+	tongue = purr*.66
+	compressed = _pet
+	var power := 0.
+	var element := ""
+	var a := _action*lerpf(1.,pace,.44)
+	var beat := a*TAU
+	var rise := smoothstep(0.,.28,_action)
+	_offset[0] = Vector3.ZERO
+	_offset[1] = Vector3.ZERO
+	match act:
+		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person":
+			var bite := .5+.5*cos(beat*1.32)
+			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
+			var high := .21 if act=="eat_bush" else -.165 if act=="eat_field" else 0.
+			tilt += rise*(high+.48*gulp-.178*bite)
+			nod += rise*.086*sin(beat*1.32)
+			yaw += rise*.132*cos(beat*.48)
+			jaw += .4*bite*rise
+			lid += .4*gulp
+			tongue += .38*bite
+		"drink":
+			var lap := .5+.5*sin(beat*2.35)
+			tilt -= (.187+.057*lap)*rise
+			shift.y -= .146*rise
+			jaw += .14+.23*lap
+			tongue = .24+.76*lap
+			lid = maxf(lid,.36+.128*sin(beat*.51))
+		"sleep":
+			shift.y += .032*sin(beat*.215)
+			tilt += .23*rise
+			twist -= .39*rise
+			yaw += .72*rise
+			jaw = .04+.04*sin(beat*.215)
+			ear -= .47
+		"dance","show":
+			var step := beat*(1.07 if act=="show" else .89)
+			roll += .22*sin(step)*rise
+			twist -= .235*sin(step+.56)*rise
+			shift += Vector3(.182*sin(step),.179*absf(sin(step)),0)*rise
+			for i in 2:
+				var lift := maxf(.0,sin(step+PI*i))
+				_offset[i] = Vector3(lerpf(-.22,.22,i),.54,-.48)*lift
+			grin = 1.
+			tongue = .42+.21*cos(step)
+			lid += .26*maxf(0.,cos(step*2.))
+		"fight","smash":
+			var swing := clampf(a/(.715 if act=="fight" else 1.),0.,2.)
+			for i in 2:
+				var t := clampf(swing-i,0.,1.)
+				var pull := smoothstep(.0,.41,t)*(1.-smoothstep(.48,.8,t))
+				var thrust := smoothstep(.36,.6,t)*(1.-smoothstep(.61,.97,t))
+				var side := 1. if i==0 else -1.
+				_offset[i] = Vector3(side*(.33*thrust-.18*pull),1.01*pull,-.96*thrust+.18*pull)
+				roll += side*(.242*pull-.21*thrust)
+				shift.z += .14*pull-.23*thrust
+				yaw += side*.24*thrust
+			fierce = 1.
+		"build","plant","help_field":
+			var speed := 1.29 if act=="build" else .64 if act=="plant" else 1.
+			for i in 2:
+				var t := fposmod(a*speed+.5*i,1.)
+				var lift := smoothstep(.02,.31,t)*(1.-smoothstep(.36,.48,t))
+				var dig := smoothstep(.16,.48,t)*(1.-smoothstep(.52,.92,t))
+				_offset[i] = Vector3(0,lift*(.74 if act=="build" else .47),-dig*.59)
+				nod += .13*lift-.112*dig
+				shift.y += lift*.058
+		"douse":
+			tilt -= .61*rise
+			shift.z -= .19*rise
+			yaw += .31*sin(beat*.6)*rise
+			element = "water"
+		"comfort","greet","court":
+			twist += .26*cos(beat*.41)*rise
+			tilt -= .25*(1.-cos(beat*.58))*rise
+			shift.z -= .19*rise
+			lid += .39*rise
+			grin = .61
+			if act=="comfort": _offset[0] = Vector3(.11,.33,-.47)*sin(PI*clampf(a/4.,0.,1.))
+		"practice","spell_water","spell_nature","spell_fire","spell_storm":
+			element = act.trim_prefix("spell_")
+			if act=="practice": element = _learn if COLORS.has(_learn) else "water"
+			var charge := smoothstep(.0,.82,_action)*(1.-smoothstep(.0,.39,.39-_left))
+			shift.y -= .22*charge
+			tilt -= .42*charge
+			nod += .17*sin(beat*2.)*charge
+			ear -= .5*charge
+			_offset[0] = Vector3(.0,.35,-.28)*charge
+			_offset[1] = Vector3(.0,.35,-.28)*charge
+	if COLORS.has(element): power = rise*(.75+.25*(1.-smoothstep(.0,.8,_left)))
+	var col: Vector3 = COLORS.get(element,Vector3.ZERO)
+	glow = glow.lerp(Vector4(col.x,col.y,col.z,power),1.-exp(-dt*10.))
+	wet = move_toward(wet,maxf(_rain*(1.-_snow),power if element=="water" else .0),dt*(.52 if _rain>.0 or element=="water" else .064))
+	ash = move_toward(ash,power if element=="fire" else .0,dt*(.64 if element=="fire" else .045+wet*.52))
+	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
+	for i in 2: paw[i] = (paw[i] as Vector3).lerp(_offset[i]*motion,1.-exp(-dt*19.))
+	shift *= motion
+	roll *= motion
+	twist *= motion
+	nod *= motion
+	yaw *= motion
+	if calm: tail *= .19

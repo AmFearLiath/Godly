@@ -887,6 +887,7 @@ func _process(_delta: float) -> void:
 			continue
 		_show_at(c, clampf(Omg._acc * Omg.SIM_HZ, 0.0, 1.0))
 		var n := c.node
+		n.acting.sample(c)
 		n.size = c.size()
 		n.speed = c.speed
 		n.air = c.air
