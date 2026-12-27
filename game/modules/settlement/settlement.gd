@@ -935,8 +935,16 @@ func save_state() -> Dictionary:
 func load_state(s: Dictionary) -> void:
 	people.set_ways((s.ways as PackedByteArray).decompress(256 * 256 * 2, FileAccess.COMPRESSION_ZSTD))
 	people.load(s.people)
-	_trodden = s.trodden
+	# Ältere Stände kennen manche Angaben noch nicht; dann gelten die der frisch angelegten Dörfer.
+	_trodden = s.get("trodden", _trodden)
+	var fresh: Dictionary = {}
+	for t in towns:
+		fresh[t.id] = t
 	towns.assign(s.towns)
+	for t in towns:
+		for k in fresh.get(t.id, {}):
+			if not t.has(k):
+				t[k] = fresh[t.id][k]
 	fields.assign(s.fields)
 	_projects = s.projects
 	_site_no = s.sites

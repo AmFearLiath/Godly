@@ -61,11 +61,11 @@ func _open() -> void:
 	env.environment.background_color = Color(0, 0, 0, 0)
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.75, 0.82, 0.95)
-	env.environment.ambient_light_energy = 0.8
+	env.environment.ambient_light_energy = 1.25
 	_view.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, 40, 0)
-	sun.light_energy = 1.7
+	sun.light_energy = 2.4
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	_view.add_child(sun)
 	_cam = Camera3D.new()

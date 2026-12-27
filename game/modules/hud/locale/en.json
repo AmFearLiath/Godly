@@ -1,5 +1,7 @@
 {
 	"hud.name": "Game interface",
+	"hud.map": "Toggle island map (M)",
+	"hud.map.fly": "Click the map to fly there.",
 	"hud.stat.people": "Villagers",
 	"hud.stat.food": "Food in store",
 	"hud.stat.wood": "Wood in store",

@@ -1,7 +1,7 @@
 class_name OmgPlanBar
 extends VBoxContainer
 ## Bauleiste: eine Reihe Gebäude je Gruppe, darunter die Gruppen. Gesperrtes bleibt sichtbar
-## und sagt beim Zeigen, was noch fehlt. Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
+## und sagt beim Zeigen, was noch fehlt.
 
 const GROUPS := ["home", "faith", "craft", "life", "guard", "beast"]
 var tip: Callable                       ## zeigt einen Hinweis: tip(Knopf, Text), leerer Text blendet aus
@@ -59,6 +59,7 @@ func _tile(k: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
 	b.set_meta("kind", k)
+	b.theme_type_variation = "Tile"
 	var pic := TextureRect.new()
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
@@ -93,7 +94,7 @@ func _lack(k: String) -> Array:
 func _check() -> void:
 	for k in tiles:
 		if tiles[k].is_visible_in_tree():
-			tiles[k].get_child(0).modulate = Color.WHITE if _lack(k).is_empty() else Color(0.25, 0.25, 0.3, 0.55)
+			tiles[k].get_child(0).modulate = Color.WHITE if _lack(k).is_empty() else Color(0.12, 0.15, 0.22, 0.6)
 
 
 func _process(_delta: float) -> void:

@@ -11,7 +11,7 @@ var _open := false
 func _ready() -> void:
 	layer = 6
 	_box = PanelContainer.new()
-	_box.theme = OmgStyle.get_theme()
+	_box.theme = preload("res://modules/hud/ornament.gd").skin()
 	_box.theme_type_variation = "Card"
 	_box.visible = false
 	add_child(_box)

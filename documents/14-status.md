@@ -26,7 +26,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-001 | teilweise | Grundgefühl spielbar; bisher ein Spieler |
 | G-002 | umgesetzt | Greifen, Tragen, Werfen, Pflanzen, Streicheln, Schlagen; Tests `world`, `shared` |
 | G-003 | umgesetzt | Kamera von Bodennähe bis Inselblick; nur mit Maus und Tastatur, kein Gamepad |
-| G-004 | teilweise | vier Stufen gemessen; die Bildqualität liegt noch unter dem Zielbild |
+| G-004 | teilweise | vier Stufen gemessen; die Bildqualität nähert sich dem Zielbild, erreicht es aber noch nicht |
 | G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; Test `life` |
@@ -50,7 +50,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-025 | teilweise | Genom, Gesinnung, Berater; Welt, Wunder, Quests, Kultur fehlen |
 | G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner; Kreaturen lassen sich nicht hochheben |
 | G-027 bis G-031 | offen | Optionen |
-| G-032 | umgesetzt | 3D-Logo, neu gebaut nach der Vorlage |
+| G-032 | umgesetzt | neues Siegel, Intro und Titelbühne, siehe [Präsentation](presentation/README.md) |
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
@@ -74,16 +74,16 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen springen |
 | Kreatur | 3+ | nachvollziehbares Verhalten, einfache Wegsuche, nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 3− | Kreatur, Felsen, Wurzelballen und Häuser nach den Vorlagen überarbeitet; es fehlen Bauten in der Tiefe, Tiere, Stimmung im Licht und Menschen, die der Nähe standhalten, siehe [19](19-art-bible.md) |
-| Berater und Intro | 3 | Ausdruck gut, ohne Stimmen fehlt viel Wirkung |
-| Oberfläche | 3+ | klar und lesbar, kein Gamepad |
+| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; es fehlen Bauten in der Tiefe, Wildtiere und dichtere Gassen, siehe [19](19-art-bible.md) |
+| Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
+| Oberfläche | 2− | eigenständige Gestaltung mit Wappen, Inselkarte und gefassten Wundern; kein Gamepad, Texte noch nicht mit Spielern erprobt |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
 | Spielspaß, Balance, Einstieg | keine | keine Spieltests mit Menschen |
 
 ## Bekannte Schwächen
 
 - Das Heilwunder ist zu unauffällig, Regenstreifen direkt vor der Kamera zu dick, Felder wirken kahl.
-- Bewohner wechseln ohne Übergang zwischen Bewegungen. Aus der Nähe sind Gesichter in manchem Licht rot und Hälse schwarz.
+- Bewohner wechseln ohne Übergang zwischen Bewegungen. 
 - Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,1 bis 0,2 % ihrer Wege).
 - Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
@@ -91,6 +91,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu vier Sekunden später.
 - Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
+- Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
 - Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.
 - Serverliste und Suche im lokalen Netz fehlen; beitreten geht nur über die Adresse.

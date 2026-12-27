@@ -20,6 +20,8 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-14 | Welten entstehen in C++ aus Startwert, Einstellungen und Generatorversion; gespeichert wird nur diese Angabe samt Änderungen | kleine Spielstände, gleiche Insel bei allen Mitspielern | jede Änderung am Generator braucht eine neue Versionsnummer |
 | E-15 | Regeln liest das Spiel über `Omg.rule(key, ersatz)`, geändert werden sie nur durch die Handlung `rule` | Einstellungen gelten sofort und im Netz für alle | jede Regel muss im Katalog `settings.json` stehen |
 | E-16 | Stätten sind Daten (`works.json`) mit Bedarf, Zuschlägen und Nutzungen | neue Gebäude ohne neuen Code | besondere Wirkungen brauchen weiter eine Funktion |
+| E-17 | Im Hauptmenü läuft keine Spielwelt mehr, sondern eine eigene Titelbühne | schneller Start, frei gestaltbar | die Insel ist im Menü nicht zu sehen |
+| E-18 | Bei Wundern behalten Bewohner ihre Aufgabe und halten nur einzeln kurz inne | das Dorf wirkt lebendig, Arbeit geht weiter | weniger auffällige Reaktion der Menge |
 
 ## Widersprüche in den Vorgaben
 

@@ -6,10 +6,21 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D bones : filter_nearest, repeat_disable;
 uniform sampler2D cloth_n : filter_linear_mipmap, repeat_enable;
 uniform vec4 clips[16];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
-uniform int detail = 2;               // 2 vier Knochen mit Zwischenbild, 1 zwei Knochen, 0 ein Knochen
-varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
+uniform int detail = 2;               // 2 mit Zwischenbild, 1 ohne Zwischenbild, 0 nur Hauptknochen
+uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
+uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
+uniform int figure;
+varying flat int cloth;
+
+varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
 mat4 bone(int b, int row) { vec4 x = texelFetch(bones, ivec2(b * 3, row), 0), y = texelFetch(bones, ivec2(b * 3 + 1, row), 0), z = texelFetch(bones, ivec2(b * 3 + 2, row), 0); return mat4(vec4(x.x, y.x, z.x, 0.0), vec4(x.y, y.y, z.y, 0.0), vec4(x.z, y.z, z.z, 0.0), vec4(x.w, y.w, z.w, 1.0)); }
-mat4 pose(ivec4 b, vec4 w, int row) { if (detail == 0) return bone(b.x, row); mat4 m = bone(b.x, row) * w.x + bone(b.y, row) * w.y; if (detail == 1) return m / max(w.x + w.y, 0.01); return m + bone(b.z, row) * w.z + bone(b.w, row) * w.w; }
+// Die Schnitte binden jeden Punkt an höchstens zwei Knochen.
+mat4 pose(ivec4 b, vec4 w, int row) {
+	mat4 first = bone(b.x,row);
+	if (detail==0 || w.y<=0.) return first;
+	return first*(1.-w.y)+bone(b.y,row)*w.y;
+}
 vec3 ramp(vec3 a, vec3 b, vec3 c, vec3 d, float t) { t = fract(t) * 4.0; return t < 1.0 ? a : t < 2.0 ? b : t < 3.0 ? c : d; }
 // clips.w > 0: Schrittbewegung, INSTANCE_CUSTOM.y ist die Phase aus der zurückgelegten Strecke. Sonst läuft sie nach der Uhr.
 mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
@@ -19,19 +30,136 @@ mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
 void vertex() {
 	int code = int(INSTANCE_CUSTOM.x + 0.001); float left = fract(INSTANCE_CUSTOM.x + 0.001); float look = INSTANCE_CUSTOM.z; ivec4 pb = ivec4(CUSTOM0 * 255.0 + 0.5); vec4 pw = CUSTOM1;
 	mat4 m = play(clips[code & 15], pb, pw, look, INSTANCE_CUSTOM.y); if (detail == 2 && left > 0.02) { float k = left * left * (3.0 - 2.0 * left); m = m * (1.0 - k) + play(clips[(code >> 4) & 15], pb, pw, look, INSTANCE_CUSTOM.y) * k; }
-	lp = VERTEX; VERTEX = (m * vec4(VERTEX, 1.0)).xyz; NORMAL = normalize(mat3(m) * NORMAL);
+	lp = VERTEX;
 	int reg = int(COLOR.a * 16.0); int job = int(INSTANCE_CUSTOM.w); float old = fract(INSTANCE_CUSTOM.w) > 0.4 ? 1.0 : 0.0; float r1 = fract(look * 17.31), r2 = fract(look * 41.77), r3 = fract(look * 97.13);
-	vec3 col = COLOR.rgb; rough = 0.85; back = vec3(0.0); vec2 sp = spread((MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz);
-	if (reg == 0) { col *= mix(vec3(1.16, 1.12, 1.08), vec3(0.42, 0.34, 0.30), pow(r1, 1.4)); rough = 0.55; back = vec3(0.30, 0.07, 0.04) * 0.4; }
-	else if (reg <= 3) { vec3 h = ramp(vec3(0.055, 0.032, 0.020), vec3(0.020, 0.015, 0.013), vec3(0.30, 0.165, 0.060), vec3(0.20, 0.055, 0.018), r2 + r1 * 0.3); h = mix(h, vec3(0.52, 0.51, 0.50), old); col *= h * 1.6; rough = 0.6; if (reg == 1 && r3 > 0.55 || reg == 2 && r3 <= 0.55 || reg == 3 && r2 > 0.45 + old * 0.4) VERTEX = vec3(0.0, 0.0, 0.0); }
-	else if (reg == 4) {
-		vec3 d = ramp(vec3(0.36, 0.13, 0.075), vec3(0.10, 0.18, 0.28), vec3(0.33, 0.25, 0.10), vec3(0.13, 0.22, 0.11), r3);
-		if (job == 1) d = mix(vec3(0.42, 0.33, 0.17), vec3(0.24, 0.30, 0.13), r3); else if (job == 2) d = mix(vec3(0.14, 0.20, 0.10), vec3(0.24, 0.14, 0.07), r3); else if (job == 3) d = mix(vec3(0.28, 0.27, 0.26), vec3(0.20, 0.22, 0.26), r3); else if (job == 4) d = mix(vec3(0.45, 0.24, 0.08), vec3(0.30, 0.18, 0.10), r3); else if (job == 5) d = mix(mix(vec3(0.60, 0.57, 0.50), vec3(0.74, 0.62, 0.34), sp.x), vec3(0.16, 0.02, 0.02), sp.y); else if (job == 6) d = mix(vec3(0.17, 0.12, 0.28), vec3(0.09, 0.24, 0.26), r3); else if (job == 8) d = mix(vec3(0.42, 0.07, 0.05), vec3(0.22, 0.05, 0.06), r3); else if (job == 7) d = ramp(vec3(0.55, 0.20, 0.10), vec3(0.14, 0.32, 0.42), vec3(0.58, 0.42, 0.11), vec3(0.24, 0.38, 0.14), r3);
-		col *= d * 1.25;
+	cloth = reg;
+	// Umhang und Fibel für Priester und Wachen, innerhalb derselben Instanz.
+	if ((reg==13 || reg==2) && job!=5 && job!=8) VERTEX=vec3(0.,1.34,.0);
+	float stout = smoothstep(.16,.88,r1);
+	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
+	if(pb.x==6) {
+		// Augenlider und Iris schließen gemeinsam. Die Haarwurzeln folgen der Kopfform.
+		if(reg==9){
+			float blink = smoothstep(.001,.017,abs(fract(TIME*.265+look)-.5));
+			VERTEX.y = 1.68+(VERTEX.y-1.68)*blink;
+		}
+		// Unterschiedliche Scheitel, Lockenlänge, Bartfülle und Mimik.
+		if(reg==1 || (figure==1 && (reg==4 || reg==7))){
+			if (r3>.59) { VERTEX.x = -VERTEX.x; NORMAL.x = -NORMAL.x; }
+			if (lp.y>1.744 && job!=1) {
+				float fringe = smoothstep(1.744,1.874,lp.y);
+				VERTEX.y += (.055*r1-.023)*fringe;
+				VERTEX.x += (r2-.5)*.11*fringe;
+			}
+		}
+		if (reg==3) VERTEX.y-=(.122*old+.041*r3)*smoothstep(.0,.185,1.576-lp.y);
+		if (reg==8 && lp.y<1.611){
+			float laugh = .5+.5*sin(TIME*1.41+look*64.);
+			VERTEX.y += (.018*old+.012*r3-.004)*smoothstep(.0,.08,abs(lp.x));
+			VERTEX.y -= .011*laugh*smoothstep(.0,.038,1.592-lp.y);
+		}
+		float girth = figure==2 ? 1.153 : figure==0 ? 1.076 : 1.;
+		VERTEX.xz *= girth*(.935+.15*r2);
+		VERTEX.y = 1.671+(VERTEX.y-1.671)*(.955+.10*r3);
+		if(figure==2) VERTEX.y+=.037;
+		if (reg==3 && r2>.48+old*.49) VERTEX = vec3(0.,1.67,.04);
+		if (reg==15 && old<.5 && job!=6) VERTEX = vec3(0.,1.67,.04);
+		if (reg==11 && job!=1) VERTEX = vec3(0.,1.67,.04);
 	}
-	else if (reg == 5) { vec3 d = ramp(vec3(0.62, 0.56, 0.44), vec3(0.30, 0.22, 0.14), vec3(0.42, 0.36, 0.27), vec3(0.22, 0.24, 0.27), r2); if (job == 5) d = mix(vec3(0.66, 0.48, 0.16), vec3(0.40, 0.05, 0.03), sp.y); col *= d * 1.25; }
-	else if (reg == 7) rough = 0.4; else if (reg == 9) rough = 0.12;
-	if (sp.y > 0.0 && reg >= 4) col *= mix(vec3(1.0), vec3(0.55, 0.42, 0.42), sp.y);
-	tone = col * cloud_shade((MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz);
+	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
+	NORMAL = normalize(mat3(m)*NORMAL);
+	float arm = float((pb.x>=7 && pb.x<=10) || (pb.x>=15 && pb.x<=18));
+	VERTEX.xz *= 1.04+torso*(.04+stout*.31);
+	VERTEX.x *= 1.+arm*(.064+.118*stout);
+
+	VERTEX.y -= (.066+.132*stout)*smoothstep(.15,1.17,VERTEX.y);
+	if ((code & 15)==1 || (code & 15)==2) {
+		float stride = INSTANCE_CUSTOM.y*6.2831853;
+		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
+		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);
+	}
+	vec3 col = COLOR.rgb;
+	rough = .8;
+	back = vec3(0.);
+	vec2 pos = MODEL_MATRIX[3].xz;
+	vec2 sp = spread(pos);
+	if(reg==0) {
+		col *= mix(vec3(1.12,1.05,1.),vec3(.39,.30,.27),pow(r1,1.65));
+		rough = .6;
+		back = vec3(.075,.019,.012);
+	} else if (reg==1 || reg==3) {
+		vec3 h = ramp(vec3(.115,.039,.014),vec3(.055,.028,.019),vec3(.276,.113,.034),vec3(.34,.075,.016),r2+.29*r1);
+		col *= mix(h,vec3(.49,.408,.31),old)*1.08;
+		rough = .56;
+	} else if (reg==4 || reg==12 || reg==13 || reg==14) {
+		vec3 dye = ramp(vec3(.149,.031,.023),vec3(.037,.074,.127),vec3(.092,.034,.075),vec3(.047,.072,.036),r3);
+		if(job==2) dye = mix(vec3(.104,.048,.019),vec3(.149,.038,.024),r1);
+		if(job==3) dye = mix(vec3(.037,.061,.092),vec3(.087,.068,.084),r1);
+		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
+		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
+		if(job==8) dye = vec3(.24,.027,.014);
+		if(job==6) dye = mix(vec3(.086,.042,.12),vec3(.054,.125,.11),r2);
+		if(reg==13) col *= dye*.79;
+		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||r3>.69));
+		else col *= dye*1.6;
+	} else if (reg==5) col *= mix(vec3(.69,.66,.57),vec3(1.04,.99,.94),r3);
+	else if (reg==7 || reg==2) rough=.34;
+	else if (reg==9) rough=.22;
+	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.61,.39,.33),sp.y);
+	tone = col*cloud_shade(pos);
+	local_ao = 1.;
+	if (lp.y<1.53 && abs(lp.x)<.31) {
+		local_ao -= .38*smoothstep(1.33,1.475,lp.y);
+		local_ao -= .3*exp(-abs(lp.y-.975)*18.);
+	}
 }
-void fragment() { vec3 n = texture(cloth_n, lp.xy * 1.9 + lp.zy * 0.7).rgb; ALBEDO = tone * mix(0.86, 1.10, n.b); ROUGHNESS = rough; SPECULAR = 0.3; BACKLIGHT = back; if (!FRONT_FACING) NORMAL = -NORMAL; }
+void fragment() {
+	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
+	float rim = pow(1.-clamp(dot(n,VIEW),0.,1.),3.);
+	vec2 uv = UV;
+	vec3 col = tone;
+	if (detail>0 && (cloth==4||cloth==5||cloth==6||cloth==10||cloth==11||cloth==12||cloth==13||cloth==14)){
+		// Leinwand, gewachstes Leder und die gewebte Rautenborte.
+		bool is_hide = cloth==6 || cloth==14;
+		vec3 pattern = is_hide ? texture(hide_a,uv*2.1).rgb : texture(weave,uv*2.65).rgb;
+		vec3 thread = texture(cloth_n,uv*3.1).rgb;
+		float grain = dot(pattern,vec3(.44,.42,.14));
+		float mottling = texture(omg_noise,uv*1.71).g;
+		float wash = texture(omg_noise,uv*.71).r;
+		float speck = texture(omg_noise,uv*12.).b;
+		col *= clamp(.19+grain*1.57,.39,1.48)*(.55+.65*mottling)*(.56+.62*wash)*(.58+.84*speck);
+		col *= .6+.44*smoothstep(.0,.08,abs(lp.y-.992));
+		col = mix(col,vec3(.24,.119,.044),smoothstep(.76,.9,speck)*.24);
+		n = normalize(n+vec3((thread.xy-.5)*.89,0.));
+		bool belt = cloth==6 && abs(lp.y-1.026)<.05 && abs(lp.x)<.26;
+		if(cloth==13 || cloth==12 || cloth==10 || cloth==14 || cloth==4 || belt) {
+			float hem = cloth==13 ? 1.339 : belt ? 1.025 : cloth==12 ? .317 : cloth==10 ? .486 : cloth==14 ? .664 : .708;
+			float row = cloth==13 ? .626 : belt ? .874 : cloth==10 ? .383 : cloth==14 ? .626 : .126;
+			float local = (lp.y-hem)*(belt?10.9:12.4);
+			float alpha = 1.-smoothstep(.44,.49,abs(local));
+			vec3 stitch = texture(ribbon,vec2(UV.x*2.45,row-local*.244)).rgb;
+			col = mix(col,stitch*(.45+.70*mottling),alpha*.96);
+		}
+	}
+	if(cloth==1 || cloth==3){
+		float streak = texture(omg_noise,UV*vec2(.82,.063)).b;
+		float fine = texture(omg_noise,UV*vec2(2.42,.105)).g;
+		col *= (.21+1.28*streak)*(.28+fine*1.45);
+		col *= mix(.64,1.02,smoothstep(.04,.45,UV.y));
+		n = normalize(n+vec3((fine-.5)*.38,0.,0.));
+		col += (.016+col*.25)*rim;
+	}
+	if(cloth==0 && detail==2){
+		float grain = texture(omg_noise,uv*2.7).b;
+		col *= .88+.25*grain;
+		col = mix(col,vec3(.96,.43,.20),.11*rim);
+	}
+	ALBEDO = col;
+	AO = local_ao;
+	AO_LIGHT_AFFECT = .48;
+	ROUGHNESS = rough;
+	SPECULAR = .27;
+	METALLIC = (cloth==7 || cloth==2) ? .64 : 0.;
+	BACKLIGHT = back;
+	NORMAL = n;
+}

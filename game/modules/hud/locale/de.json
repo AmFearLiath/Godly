@@ -1,5 +1,7 @@
 {
 	"hud.name": "Spieloberfläche",
+	"hud.map": "Inselkarte ein- und ausblenden (M)",
+	"hud.map.fly": "Klicke auf die Karte, um dorthin zu fliegen.",
 	"hud.stat.people": "Bewohner",
 	"hud.stat.food": "Nahrung im Lager",
 	"hud.stat.wood": "Holz im Lager",

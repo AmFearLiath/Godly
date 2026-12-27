@@ -13,6 +13,8 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Instrumentenklänge der Musik (`game/assets/music`) | Versilian Community Sample Library, eigene Kompositionen | CC0 / eigen |
 | Bauteile, Pflanzen, Dekor (`game/assets/models`), Musik, 59 von 76 Geräuschen | aus dem eigenen Projekt „Titanenruh“ übernommen | eigen |
 | 36 Modelle für Stätten und Dorfplatz (`game/assets/models/decor`), Steinbruch und Vorräte | eigens erzeugt mit `art/staetten.py` und `art/vorrat.py` | eigen |
+| Titellandschaft (`game/modules/shell/valley.png`), Eichenholz, Kalkputz und Borten (`game/assets/tex/old_oak.png`, `limewash.png`, `brocade.png`) | mit dem Bildgenerator von OpenAI aus eigenen Texten erzeugt, Wortlaut in [imagegen.md](documents/presentation/imagegen.md) und [materialien.md](documents/presentation/materialien.md) | **KI-erzeugt**; vor einem Verkauf Nutzungsrechte prüfen und beim Händler angeben |
+| Siegel und Logo (`seal.glb`, `sigil.svg`), Titelbühne, Oberfläche, Gesichter und Kleidung der Bewohner | eigens erzeugt, Quelltexte in `art/seal.py` und den Modulen | eigen |
 | Texturen, Hand, Kreatur, Berater, 3D-Logo, Insel | eigens erzeugt, Quelltexte in `art/` | eigen |
 | `native/gdextension_interface.h` | Godot Engine | MIT |
 

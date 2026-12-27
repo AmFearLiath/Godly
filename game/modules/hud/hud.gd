@@ -1,6 +1,8 @@
 extends OmgModule
 ## Spieloberfläche: wenige, klare Anzeigen am Rand; die Welt bleibt frei.
 
+const Art = preload("res://modules/hud/ornament.gd")
+
 var layer: CanvasLayer
 var root: Control
 var shown := false:
@@ -11,6 +13,7 @@ var shown := false:
 var _stats: Dictionary = {}
 var _dial: OmgDial
 var _miracles: Dictionary = {}
+var _atlas: Control
 var _card: PanelContainer
 var _card_box: VBoxContainer
 var _bubble: PanelContainer
@@ -24,6 +27,7 @@ var _band_text: Label
 var _band_left := 0.0
 var _plan_row: OmgPlanBar
 var _plan_button: Button
+var _land_button: Button
 var _end: PanelContainer
 var _clock: Label
 var _tip: PanelContainer
@@ -55,7 +59,7 @@ func world_begin(_p: Dictionary) -> void:
 	layer.layer = 5
 	add_child(layer)
 	root = Control.new()
-	root.theme = OmgStyle.get_theme()
+	root.theme = Art.skin()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.visible = shown
@@ -64,7 +68,7 @@ func world_begin(_p: Dictionary) -> void:
 	plates.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plates.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(plates)
-	_build_stats()
+	plates.reserved = _build_stats()
 	_build_miracles()
 	_build_card()
 	_build_bubble()
@@ -104,6 +108,8 @@ func world_end() -> void:
 	_stats.clear()
 	_band_left = 0.0
 	_end = null
+	_atlas = null
+	_land_button = null
 	layer.queue_free()
 	layer = null
 	root = null
@@ -116,16 +122,42 @@ func _row(gap := 8) -> HBoxContainer:
 	return h
 
 
-func _build_stats() -> void:
+func _build_stats() -> Control:
 	var p := PanelContainer.new()
 	p.theme_type_variation = "Card"
 	p.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 18)
 	root.add_child(p)
+	Art.inlay(p)
+	var strip := _row(12)
+	p.add_child(strip)
+	var crest := TextureRect.new()
+	crest.texture = preload("res://modules/shell/sigil.svg")
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.custom_minimum_size = Vector2(57,57)
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(crest)
+	if Omg.mod("terrain") and Omg.mod("camera"):
+		_atlas = preload("res://modules/hud/atlas.gd").new()
+		_atlas.size = Vector2(254,254)
+		_atlas.position = Vector2(18,114)
+		_atlas.hide()
+		root.add_child(_atlas)
+		crest.mouse_filter = Control.MOUSE_FILTER_STOP
+		crest.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		OmgLoc.bind(crest,"tooltip_text","hud.map")
+		crest.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+				crest.accept_event()
+				_toggle_map())
+		crest.mouse_entered.connect(func() -> void: crest.modulate = Color(1.35,1.35,1.35))
+		crest.mouse_exited.connect(func() -> void: crest.modulate = Color.WHITE)
 	var v := VBoxContainer.new()
-	p.add_child(v)
+	strip.add_child(v)
 	var top := _row(14)
 	v.add_child(top)
 	var name_ := OmgStyle.label("", "Strong")
+	name_.add_theme_font_size_override("font_size",21)
 	_stats.name = name_
 	top.add_child(name_)
 	_clock = OmgStyle.label("", "Small")
@@ -138,8 +170,9 @@ func _build_stats() -> void:
 		var h := _row(6)
 		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		OmgLoc.bind(h, "tooltip_text", "hud.stat." + s)
-		h.add_child(OmgGlyph.make(s, 22, Omg.look.color("accent")))
+		h.add_child(OmgGlyph.make(s, 25, Art.hue(s)))
 		var l := OmgStyle.label("", "Strong")
+		l.add_theme_color_override("font_color",Color("fff7de"))
 		l.custom_minimum_size.x = 38
 		h.add_child(l)
 		_stats[s] = l
@@ -148,6 +181,20 @@ func _build_stats() -> void:
 	_dial.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
 	OmgLoc.bind(_dial, "tooltip_text", "hud.dial")
 	root.add_child(_dial)
+	return p
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if shown and _atlas and e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M:
+		if Omg.mod("camera").enabled:
+			get_viewport().set_input_as_handled()
+			_toggle_map()
+
+
+func _toggle_map() -> void:
+	_atlas.size = Vector2.ONE*clampf(root.size.y*.32,158.,254.)
+	_atlas.visible = not _atlas.visible
+	_card.visible = false
 
 
 func _build_miracles() -> void:
@@ -163,25 +210,29 @@ func _build_miracles() -> void:
 	for k in m.info:
 		i += 1
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(74, 74)
+		b.custom_minimum_size = Vector2(82, 82)
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
 		b.pressed.connect(func() -> void: m.arm(k))
 		b.mouse_entered.connect(func() -> void: _hint(k))
 		b.mouse_exited.connect(func() -> void: _tip.visible = false)
-		var g := OmgGlyph.make(k, 38, Color(str(m.info[k].tint)).darkened(0.18))
-		g.position = Vector2(18, 13)
-		g.size = Vector2(38, 38)
+		Art.socket(b,k)
+		var g := OmgGlyph.make(k, 44, Art.hue(k))
+		g.position = Vector2(19, 12)
+		g.size = Vector2(44, 44)
 		b.add_child(g)
 		var key := OmgStyle.label("", "Small")
 		key.text = str(i)
-		key.position = Vector2(8, 3)
+		key.position = Vector2(0, 1)
+		key.size = Vector2(20,20)
+		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key.add_theme_color_override("font_color",Color("ffdb90"))
 		b.add_child(key)
 		var cost := OmgStyle.label("", "Small")
 		cost.text = str(int(m.cost(k)))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		cost.offset_top = -21
-		cost.offset_bottom = -2
+		cost.offset_top = -20
+		cost.offset_bottom = 0
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(cost)
 		row.add_child(b)
@@ -203,19 +254,20 @@ func _build_plans(row: HBoxContainer) -> void:
 	var m := Omg.mod("plans")
 	if m == null:
 		return
-	var tile := func(glyph: String, tint: Color) -> Button:
+	var tile := func(glyph: String, _tint: Color) -> Button:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(64, 64)
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
-		var g := OmgGlyph.make(glyph, 36, tint)
+		Art.socket(b,glyph)
+		var g := OmgGlyph.make(glyph, 36, Art.hue(glyph))
 		g.position = Vector2(14, 14)
 		g.size = Vector2(36, 36)
 		b.add_child(g)
 		return b
 	_plan_button = tile.call("build", Omg.look.color("accent"))
-	_plan_button.custom_minimum_size = Vector2(74, 74)
-	_plan_button.get_child(0).position = Vector2(19, 19)
+	_plan_button.custom_minimum_size = Vector2(82, 82)
+	_plan_button.get_child(0).position = Vector2(23, 23)
 	OmgLoc.bind(_plan_button, "tooltip_text", "hud.build")
 	_plan_button.pressed.connect(func() -> void: open_plans(not _plan_row.visible))
 	row.add_child(_plan_button)
@@ -227,22 +279,26 @@ func _build_plans(row: HBoxContainer) -> void:
 	_plan_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
 	_plan_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_plan_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_plan_row.offset_top = -204
-	_plan_row.offset_bottom = -100
+	_plan_row.offset_top = -216
+	_plan_row.offset_bottom = -116
 	_plan_row.visible = false
 	root.add_child(_plan_row)
 	_plan_row.show_group("home")
 	if Omg.mod("land") != null and Omg.mod("land").bar != null:
-		var b: Button = OmgStyle.button("land.open", func() -> void: Omg.mod("land").bar.open(not Omg.mod("land").bar.is_open()))
-		b.focus_mode = Control.FOCUS_NONE
-		OmgLoc.bind(b, "tooltip_text", "land.open_tip")
-		row.add_child(b)
+		_land_button = tile.call("land", Color.WHITE)
+		_land_button.custom_minimum_size = Vector2(82, 82)
+		_land_button.get_child(0).position = Vector2(23, 23)
+		OmgLoc.bind(_land_button, "tooltip_text", "land.open_tip")
+		_land_button.pressed.connect(func() -> void: Omg.mod("land").bar.open(not Omg.mod("land").bar.is_open()))
+		row.add_child(_land_button)
 
 
 func open_plans(on: bool) -> void:
 	if _plan_row == null:
 		return
 	_plan_row.visible = on
+	if on and not Omg.config.get_value("access/reduced_motion"):
+		_plan_row.create_tween().tween_property(_plan_row,"modulate:a",1.,.16).from(.0)
 	if not on:
 		_tip.visible = false
 		Omg.mod("plans").drop()
@@ -258,7 +314,7 @@ func _build_band() -> void:
 	v.add_theme_constant_override("separation", 2)
 	_band.add_child(v)
 	var n := OmgStyle.label("faith.rival", "Strong")
-	n.add_theme_color_override("font_color", Color(0.85, 0.2, 0.12))
+	n.add_theme_color_override("font_color", Color("ff996e"))
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(n)
 	_band_text = OmgStyle.label("")
@@ -315,6 +371,7 @@ func _show_tip(b: Button, text: String) -> void:
 	_tip.visible = true
 	_tip.reset_size()
 	_tip.position = b.global_position + Vector2(b.size.x / 2 - _tip.size.x / 2, -_tip.size.y - 10)
+	_tip.position.x = clampf(_tip.position.x,8.,root.size.x-_tip.size.x-8.)
 
 
 func _build_card() -> void:
@@ -345,10 +402,12 @@ func _build_bubble() -> void:
 	_bubble_text.add_theme_font_size_override("font_size", 19)
 	v.add_child(_bubble_text)
 	root.add_child(_bubble)
+	Art.inlay(_bubble)
 
 
 func _say(who: String, text: String, _seconds: float) -> void:
 	_speaker = who
+	_bubble_name.add_theme_color_override("font_color",Color("8be9ff") if who=="good" else Color("ff996e"))
 	_bubble_name.text = OmgLoc.t("advisors." + who)
 	_bubble_text.text = text
 	_bubble_text.custom_minimum_size.x = clampf(text.length() * 9.0, 150.0, 400.0)
@@ -368,12 +427,14 @@ func note(text: String, tone := "") -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = minf(text.length() * 9.0 + 10.0, 330.0)
 	if tone != "":
-		l.add_theme_color_override("font_color", Omg.look.color(tone))
+		l.add_theme_color_override("font_color", Omg.look.color(tone).lightened(.48))
 	p.add_child(l)
 	_notes.add_child(p)
 	while _notes.get_child_count() > 5:
 		_notes.get_child(0).free()
 	var t := p.create_tween()
+	if not Omg.config.get_value("access/reduced_motion"):
+		t.tween_property(p,"modulate:a",1.,.22).from(0.)
 	t.tween_interval(5.0)
 	t.tween_property(p, "modulate:a", 0.0, 0.7)
 	t.tween_callback(p.queue_free)
@@ -391,6 +452,8 @@ func _process(delta: float) -> void:
 		_band.position = Vector2((root.size.x - _band.size.x) / 2, 22)
 	if _plan_row != null:
 		_plan_button.set_pressed_no_signal(_plan_row.visible)
+		if _land_button != null:
+			_land_button.set_pressed_no_signal(Omg.mod("land").bar.is_open())
 	var m := Omg.mod("miracles")
 	if m != null:
 		_dial.power = m.power
@@ -435,6 +498,8 @@ func _place_bubble() -> void:
 ## Infokarte zum Ziel unter der Hand. Sie erscheint erst nach kurzem Verweilen und bleibt
 ## einen Moment stehen, damit sie beim Überfahren nicht flackert.
 func _show_target() -> void:
+	if _atlas and _atlas.visible:
+		return
 	var hand := Omg.mod("hand")
 	if hand == null:
 		return

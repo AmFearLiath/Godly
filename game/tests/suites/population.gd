@@ -224,3 +224,27 @@ func test_benchmark() -> void:
 		note("%d Bewohner: %.2f ms je Schritt (10 je Sekunde), Bilddaten %.2f ms für %d Figuren" % [n, ms, (Time.get_ticks_usec() - t2) / 1000.0, buf.size() / 16])
 		if n == 10000:
 			ok(ms < 12.0, "10000 Bewohner unter 12 ms je Schritt")
+
+
+## Spielstände aus der Zeit vor dem kurzen Innehalten sind je Bewohner 16 Bytes kürzer und müssen sich weiter laden lassen.
+func test_earlier_saves_still_load() -> void:
+	var p := _world(5)
+	_village(p, 60)
+	_run(p, 200)
+	var now: PackedByteArray = p.save()
+	var size := now.decode_s32(8)
+	var count := now.decode_s32(20)
+	var head := now.size() - count * size - now.decode_s32(24) * now.decode_s32(12) - now.decode_s32(28) * now.decode_s32(16) - now.decode_s32(32) * 4
+	var old := now.slice(0, head)
+	old.encode_s32(8, size - 16)
+	for i in count:
+		old.append_array(now.slice(head + i * size, head + (i + 1) * size - 16))
+	old.append_array(now.slice(head + count * size))
+	var q := _world(9)
+	eq(q.load(old), 1, "alter Stand lässt sich laden")
+	eq(q.count(), p.count(), "alle Bewohner da")
+	var id: int = p.ids()[7]
+	eq(q.info_f(id), p.info_f(id), "gleiche Werte")
+	_run(q, 60)
+	ok(q.count() > 0, "und das Leben geht weiter")
+	eq(_world(3).load(old.slice(0, old.size() - 5)), 0, "beschädigte Stände werden abgelehnt")

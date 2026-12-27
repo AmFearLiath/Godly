@@ -1,56 +1,61 @@
 class_name OmgDial
 extends Control
-## Zeigt Gesinnung und Glaubenskraft in einem Rund: außen die drei Seiten, innen die Kraft.
-
+## Der Rand zeigt die drei Gesinnungen. Der Shader füllt das Glas, nur
+## Änderungen der Zahl oder der Segmente erfordern neue Zeichenbefehle.
+const Gold = preload("res://modules/shell/regalia.gd")
 var power := 0.0
 var shown := 0.0
 var limit := 300.0
+var _liquid := ShaderMaterial.new()
+var _last := Vector3.ZERO
+var _font := preload("res://assets/fonts/Inter-schwer.ttf")
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(104, 104)
+	custom_minimum_size = Vector2(104,104)
+	var glass := ColorRect.new()
+	glass.mouse_filter = MOUSE_FILTER_IGNORE
+	glass.position = Vector2(15,15)
+	glass.size = Vector2(74,74)
+	glass.show_behind_parent = true
+	_liquid.shader = preload("res://shaders/faith_glass.gdshader")
+	glass.material = _liquid
+	add_child(glass)
 
 
 func _process(delta: float) -> void:
-	shown = lerpf(shown, power, 1.0 - exp(-delta * 6.0))
-	queue_redraw()
+	var calm: bool = Omg.config.get_value("access/reduced_motion")
+	var before := int(shown)
+	shown = power if calm else lerpf(shown,power,1.-exp(-delta*6.))
+	if absf(power-shown)<.02:
+		shown = power
+	_liquid.set_shader_parameter("still",calm)
+	_liquid.set_shader_parameter("level",clampf(shown/maxf(1.,limit),0.,1.))
+	if not _last.is_equal_approx(Omg.look.weights) or int(shown)!=before:
+		_last = Omg.look.weights
+		_liquid.set_shader_parameter("hue",Omg.look.color("glow").lerp(Gold.CYAN,_last.y*.55))
+		queue_redraw()
 
 
 func _draw() -> void:
-	var c := size * 0.5
-	var r := minf(size.x, size.y) * 0.5 - 4.0
-	var w: Vector3 = Omg.look.weights
-	draw_circle(c, r, Color(Omg.look.color("panel"), 0.94))
-	var from := -PI / 2
-	for part in [[w.x, Color("#f2c45c")], [w.y, Color("#6f9fb4")], [w.z, Color("#d8432b")]]:
-		if part[0] > 0.004:
-			draw_arc(c, r - 4.0, from, from + TAU * part[0], 48, part[1], 8.0, true)
-			from += TAU * part[0]
-	draw_arc(c, r, 0, TAU, 64, Omg.look.color("metal"), 2.0, true)
-	# Kraft als Füllstand einer Kugel
-	var q := r - 13.0
-	draw_circle(c, q, Color(Omg.look.color("panel_deep").darkened(0.45), 1.0))
-	var level := clampf(shown / limit, 0.0, 1.0)
-	var top := c.y + q - level * q * 2.0
-	var pts := PackedVector2Array()
-	var t := Time.get_ticks_msec() * 0.002
-	for i in 25:
-		var x := -q + q * 2.0 * i / 24.0
-		var y := top + sin(x * 0.12 + t) * 2.2 * sin(level * PI)
-		var edge := sqrt(maxf(q * q - x * x, 0.0))
-		pts.append(c + Vector2(x, clampf(y - c.y, -edge, edge)))
-	for i in 25:
-		var x := q - q * 2.0 * i / 24.0
-		pts.append(c + Vector2(x, sqrt(maxf(q * q - x * x, 0.0))))
-	if level > 0.01:
-		var glow: Color = Omg.look.color("glow")
-		for i in 24:
-			var quad := PackedVector2Array([pts[i], pts[i + 1], pts[48 - i], pts[49 - i]])
-			if quad[0].distance_to(quad[3]) + quad[1].distance_to(quad[2]) > 0.6 and not Geometry2D.triangulate_polygon(quad).is_empty():
-				draw_colored_polygon(quad, glow)
-	draw_arc(c + Vector2(-q * 0.12, -q * 0.12), q * 0.72, PI * 1.05, PI * 1.45, 12, Color(1, 1, 1, 0.35), 3.0, true)
-	var font: Font = load("res://assets/fonts/Inter-schwer.ttf")
+	var c := size*.5
+	draw_arc(c,44.,0.,TAU,80,Color("111326"),17.,true)
+	draw_arc(c,50.,0.,TAU,80,Color("ad743c"),3.,true)
+	draw_arc(c,49.,PI,TAU,48,Color("fff1b7"),2.,true)
+	draw_arc(c,37.,0.,TAU,72,Gold.GOLD,2.,true)
+	var start := -PI*.5
+	for part in [[_last.x,Gold.GOLD],[_last.y,Gold.CYAN],[_last.z,Color("ff5932")]]:
+		var end: float = start+TAU*part[0]
+		if end-start>.01:
+			draw_arc(c,42.8,start,end,64,part[1],5.,true)
+		start = end
+	for i in 16:
+		var dir := Vector2.from_angle(i*TAU/16.)
+		draw_line(c+dir*39.,c+dir*47.,Color("171525"),1.8,true)
+		if i%4==0:
+			Gold._diamond(self,c+dir*48.,6,8,Gold.GOLD)
+			Gold._diamond(self,c+dir*48.,3,5,Gold.IVORY)
 	var text := str(int(shown))
-	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, 24)
-	draw_string_outline(font, c + Vector2(-ts.x / 2, 8.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color(0, 0, 0, 0.65))
-	draw_string(font, c + Vector2(-ts.x / 2, 8.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+	var pos := c+Vector2(-_font.get_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,-1,25).x*.5,9)
+	draw_string_outline(_font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,25,6,Color("090d20e0"))
+	draw_string(_font,pos,text,HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color.WHITE)

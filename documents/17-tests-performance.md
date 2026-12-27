@@ -6,7 +6,7 @@
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
 | `sh tools/test.sh` | 13 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
-| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete | 23 Prüfungen, 0 Fehler |
+| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 23 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
 | `sh tools/leistung.sh` | Bildzeiten je Qualitätsstufe | Tabelle unten |
@@ -14,8 +14,8 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 304 |
-| population | Alltag, Familien, Legenden, 30 Tage Überleben, Last | 7 | 26 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 306 |
+| population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände | 9 | 34 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Zerstörung, Reparatur, Kosten | 14 | 85 |
 | life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur | 15 | 80 |
 | divine | Glaube, Wunder, Gesinnung | 9 | 20 |
@@ -37,14 +37,16 @@ RTX 3060 Laptop (6 GB), i7-12700H, 32 GB, Godot 4.8, 1080p, ohne Bildsynchronisa
 
 | Ansicht | niedrig | mittel | hoch (Standard) | sehr hoch |
 |---|---|---|---|---|
-| Dorf aus 85 m | 96 | 74 | 60 | 47 |
-| Dorf aus 28 m | 98 | 79 | 57 | 51 |
-| Lichtung aus 70 m | 128 | 113 | 82 | 71 |
-| Ausgewachsene Kreatur aus 16 m | 90 | 77 | 65 | 61 |
-| Gewitter über dem Dorf | 105 | 81 | 67 | 53 |
-| Grafikspeicher | 445 MB | 489 MB | 642 MB | 991 MB |
+| Dorf aus 85 m | 102 | 79 | 64 | 49 |
+| Dorf aus 28 m | 98 | 75 | 69 | 51 |
+| Lichtung aus 70 m | 138 | 122 | 111 | 76 |
+| Ausgewachsene Kreatur aus 16 m | 93 | 78 | 74 | 50 |
+| Gewitter über dem Dorf | 111 | 76 | 76 | 53 |
+| Grafikspeicher | 448 MB | 493 MB | 536 MB | 996 MB |
 
-Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist an vier von fünf Orten erfüllt, mitten im Dorf mit 57 Bildern knapp verfehlt.
+Gemessen nach der Übernahme der neuen Präsentation. Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist an allen fünf Orten erfüllt, in der Dorfübersicht mit 64 Bildern knapp. „Hoch“ glättet Kanten jetzt nur noch mit FXAA; dünne Kanten können dort flimmern.
+
+`sh tools/leistung.sh wunder=1` misst das längste Bild nach jedem Wunder: 17 bis 22 ms bei einem Mittel von 17 bis 19 ms, einmalig 45 ms beim ersten Regen.
 
 Ein Lauf zählt nur, wenn kein zweites Godot rechnet: Nebenlast hat Werte schon auf die Hälfte gedrückt.
 

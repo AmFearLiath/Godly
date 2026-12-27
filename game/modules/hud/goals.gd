@@ -24,6 +24,7 @@ func refresh() -> void:
 func _make(g: Dictionary) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = "Goal"
+	preload("res://modules/hud/ornament.gd").inlay(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.x = 312
 	b.pressed.connect(func() -> void:
@@ -39,11 +40,13 @@ func _make(g: Dictionary) -> Button:
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
-	top.add_child(OmgGlyph.make("star" if not g.side else "leaf", 18, Omg.look.color("accent")))
+	top.add_child(OmgGlyph.make("star" if not g.side else "leaf", 22, Color("f6c465")))
 	var t := OmgStyle.label("", "Strong")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
-	top.add_child(OmgStyle.label("", "Strong"))
+	var counter := OmgStyle.label("", "Strong")
+	counter.add_theme_color_override("font_color",Color("98eaff"))
+	top.add_child(counter)
 	var l := OmgStyle.label("", "Small")
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 288

@@ -6,6 +6,7 @@ const CELL := 12.0
 
 var _cells: Array = []
 var _mats: Array[ShaderMaterial] = []
+var _bounds: Dictionary[Vector2i, AABB] = {}
 var _last := Vector2i(9999, 9999)
 
 
@@ -13,6 +14,10 @@ func build(quality: int) -> void:
 	for c in get_children():
 		c.queue_free()
 	_cells.clear()
+	_bounds.clear()
+	var ground := Omg.mod("terrain")
+	if not ground.changed.is_connected(_changed):
+		ground.changed.connect(_changed)
 	_mats.clear()
 	_last = Vector2i(9999, 9999)
 	if quality <= 0:
@@ -23,7 +28,7 @@ func build(quality: int) -> void:
 	var bloom := _material(true, rad)
 	var near := _group(_blade(3), count, 0.62, 0.25)
 	var far := _group(_blade(1), count / 2, 0.66, 0.42)
-	var flowers := _group(_flower(), [0, 26, 52, 80][quality], 0.92, 0.28)
+	var flowers := _group(_flower(), [0, 36, 76, 110][quality], 1.14, 0.32)
 	var rubble := _group(_stones(), [0, 16, 36, 52][quality], 0.50, 0.70)
 	var fronds := _group(_frond(), [0, 10, 24, 34][quality], 1.25, 0.40)
 	var stony := _clutter("rubble", rad)
@@ -32,11 +37,11 @@ func build(quality: int) -> void:
 		for x in range(-rad, rad + 1):
 			var d := Vector2(x, z).length()
 			if d <= rad + 0.5:
-				_cells.append([_node(near if d <= 2 else far, grass), Vector2i(x, z)])
+				_cells.append([_node(near if d <= 2 else far, grass), Vector2i(x, z), rad * CELL])
 				if d < rad * 0.75:
-					_cells.append([_node(flowers, bloom), Vector2i(x, z)])
-					_cells.append([_node(rubble, stony), Vector2i(x, z)])
-					_cells.append([_node(fronds, leafy), Vector2i(x, z)])
+					_cells.append([_node(flowers, bloom), Vector2i(x, z), rad * CELL])
+					_cells.append([_node(rubble, stony), Vector2i(x, z), rad * CELL * .75])
+					_cells.append([_node(fronds, leafy), Vector2i(x, z), rad * CELL * .75])
 
 
 func view(cam: Vector3) -> void:
@@ -47,9 +52,44 @@ func view(cam: Vector3) -> void:
 	if c == _last:
 		return
 	_last = c
+	var next: Dictionary[Vector2i, AABB] = {}
 	for e in _cells:
 		var p: Vector2i = e[1] + c
-		e[0].position = Vector3(p.x * CELL, 0, p.y * CELL)
+		if not next.has(p):
+			next[p] = _bounds[p] if _bounds.has(p) else _box(p)
+		var node: MultiMeshInstance3D = e[0]
+		node.position = Vector3(p.x * CELL, 0, p.y * CELL)
+		node.custom_aabb = next[p]
+		# Mitte der Box plus halbe Diagonale umfasst auch die äußersten Halme.
+		node.visibility_range_end = e[2] + node.custom_aabb.size.length()*.5
+	_bounds = next
+
+
+func _changed(area: Rect2) -> void:
+	var padded := area.grow(8.+float(Omg.mod("terrain").cell))
+	for p in _bounds.keys():
+		if padded.has_point(Vector2(p)*CELL):
+			_bounds.erase(p)
+			_last = Vector2i(9999,9999)
+
+
+## Die Höhe wird erst im Shader gesetzt. Alle Stützstellen der Kachel berücksichtigen,
+## inklusive Rand für bilineare Abtastung. Alte Kacheln werden bei jedem Wechsel verworfen.
+func _box(p: Vector2i) -> AABB:
+	var ground := Omg.mod("terrain")
+	var n: int = ground.n
+	var data: PackedFloat32Array = ground.heights
+	var corner: Vector2 = Vector2(p)*CELL + Vector2.ONE*ground.half
+	var a := Vector2i(((corner-Vector2.ONE*6.)/ground.cell).floor()).clampi(0,n-1)
+	var b := Vector2i(((corner+Vector2.ONE*6.)/ground.cell).ceil()).clampi(0,n-1)
+	var low := INF
+	var high := -INF
+	for z in range(a.y,b.y+1):
+		for x in range(a.x,b.x+1):
+			var h := data[z*n+x]
+			low = minf(low,h)
+			high = maxf(high,h)
+	return AABB(Vector3(-9,low-3,-9),Vector3(18,high-low+8,18))
 
 
 func _node(group: MultiMesh, mat: Material) -> MultiMeshInstance3D:

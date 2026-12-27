@@ -14,7 +14,7 @@ void sky() {
 			vec3 cc = mix(dc, lc, lit) + lc * pow(sd, 10.0) * (1.0 - c * 0.7) * 0.9 * day; cc = mix(cc, cc * vec3(0.42, 0.45, 0.50), storm * 0.8); cc = mix(cc, mix(vec3(0.10, 0.035, 0.035), vec3(0.95, 0.30, 0.12), lit * lit) * mix(0.35, 1.0, day), omg_infernal * 0.78); cc = mix(cc, cc * vec3(1.10, 1.03, 0.92), omg_divine); o = vec4(cc, c * smoothstep(0.015, 0.17, d.y) * 0.94); }
 		COLOR = o.rgb; ALPHA = o.a;
 	} else {
-		vec3 zen = mix(vec3(0.010, 0.018, 0.055), vec3(0.035, 0.180, 0.62), day), hor = mix(vec3(0.045, 0.075, 0.16), vec3(0.40, 0.68, 0.95), day); zen = mix(zen, vec3(0.12, 0.15, 0.38), dusk * 0.7); hor = mix(hor, vec3(1.0, 0.48, 0.24), dusk * (0.35 + 0.65 * pow(clamp(dot(normalize(d.xz + 0.0001), normalize(sun.xz + 0.0001)) * 0.5 + 0.5, 0.0, 1.0), 2.0)));
+		vec3 zen = mix(vec3(0.010, 0.018, 0.055), vec3(0.035, 0.180, 0.62), day), hor = mix(vec3(0.045, 0.075, 0.16), vec3(0.30, 0.60, 0.99), day); zen = mix(zen, vec3(0.12, 0.15, 0.38), dusk * 0.7); hor = mix(hor, vec3(1.0, 0.48, 0.24), dusk * (0.35 + 0.65 * pow(clamp(dot(normalize(d.xz + 0.0001), normalize(sun.xz + 0.0001)) * 0.5 + 0.5, 0.0, 1.0), 2.0)));
 		vec3 c = mix(hor, zen, pow(h, 0.42)); c = mix(c, hor * 0.85, smoothstep(0.0, -0.25, d.y));
 		c += (mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.45, 0.18), dusk)) * (pow(sd, 6.0) * 0.16 + pow(sd, 90.0) * 0.5) * max(day, dusk); c += vec3(1.0, 0.9, 0.7) * smoothstep(0.99955, 0.99975, sd) * 14.0 * max(day, dusk * 0.6);
 		float nt = 1.0 - day * 0.97;
@@ -25,6 +25,29 @@ void sky() {
 			if (d.y > 0.05) { float a = 0.0; vec2 au = d.xz / (d.y + 0.35); for (int i = 0; i < 4; i++) { float fi = float(i); vec2 p = au * (1.0 + fi * 0.07); float w = texture(omg_noise, p * vec2(0.05, 0.16) + TIME * 0.0022).r; a += smoothstep(0.075, 0.0, abs(w - 0.5)) * (1.0 - fi * 0.22); } c += mix(vec3(0.05, 0.62, 0.42), vec3(0.42, 0.18, 0.72), smoothstep(0.1, 0.7, d.y)) * a * 0.17 * nt * smoothstep(0.05, 0.3, d.y) * (1.0 - omg_infernal * 0.8); }
 		}
 		c = mix(c, mix(vec3(0.52, 0.17, 0.09), vec3(0.11, 0.035, 0.045), pow(h, 0.45)) * mix(0.30, 1.0, day) + vec3(1.0, 0.35, 0.10) * pow(sd, 12.0) * 0.5 * day, omg_infernal * 0.75); c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(0.72, 0.78, 0.86), storm * 0.55);
-		vec4 q = QUARTER_RES_COLOR; COLOR = mix(c, q.rgb, q.a);
+		vec4 q = QUARTER_RES_COLOR; c = mix(c, q.rgb, q.a);
+		// Zwei gestaffelte Bergketten am Horizont mit Schneekämmen und Dunst im Tal.
+		if (d.y < .38 && d.y > -.14) {
+			vec2 axis = normalize(d.xz);
+			// Winkelperiodische Silhouetten. Die Rücken liegen hinter der echten Insel.
+			float a = atan(axis.y,axis.x);
+			vec3 rock = texture(omg_noise,axis*1.22 + d.y*.46).rgb;
+			vec3 grain = texture(omg_noise,axis*5.1 + d.y*1.87).rgb;
+			float fold = .067*abs(sin(a*8.+.5*sin(a*13.)))+.029*abs(sin(a*22.+1.2));
+			float crag = (rock.r-.5)*.088+(grain.g-.5)*.027;
+			float peak = .202+.052*sin(a*6.+1.8)+.026*cos(a*15.)-fold+crag;
+			float front = .096+.036*cos(a*5.)+.014*sin(a*19.)-.019*abs(cos(a*35.))+crag*.38;
+			float ledge = .51+.24*sin(a*34.+d.y*12.)+(.55-rock.r)*1.1+.23*cos(a*87.-d.y*17.);
+			float sunlit = smoothstep(.36,.82,ledge);
+			float snow = smoothstep(.182,.216,d.y+(.52-rock.g)*.125+sunlit*.021) * (1.-omg_infernal);
+			vec3 mountain = mix(vec3(.122,.239,.407),vec3(.33,.442,.592),sunlit);
+			mountain = mix(mountain,vec3(.79,.852,.96)*(.7+.43*sunlit),snow)*(.81+.38*grain.g);
+			vec3 foothill = mix(vec3(.044,.109,.188),vec3(.115,.21,.23),rock.g);
+			mountain = mix(mountain,foothill,1.-smoothstep(front,front+.001,d.y));
+			mountain = mix(mountain,vec3(.25,.055,.04),omg_infernal*.82);
+			mountain *= mix(vec3(.13,.16,.28),mix(vec3(1.),vec3(1.,.57,.45),dusk),day);
+			c = mix(c,mountain,(1.-smoothstep(max(peak,front),max(peak,front)+.002,d.y))*smoothstep(-.14,.12,d.y)*(.82-.54*storm));
+		}
+		COLOR = c;
 	}
 }
