@@ -1,0 +1,52 @@
+# GODLY — Arbeitstitel
+
+> **Projektstatus:** Vorproduktion / Game Design. **Godly ist ausschließlich ein vorläufiger Repository- und Projektname.** Der endgültige Spielname wird später gemeinsam festgelegt.
+
+Ein eigenständiges, humorvolles, visuell herausragendes 3D-Götterspiel im Geist von **Black & White 2**, kombiniert mit tiefgreifender genetischer Lebenssimulation, Lernverhalten und Kreaturenzucht, inspiriert von **Creatures 2**.
+
+## Vision
+
+Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfahrenen Kreatur, wenigen Gläubigen und einer lebendigen Welt. Er kann Menschen direkt beeinflussen, Wunder wirken, Städte gründen, Kriege führen, eigene Kreaturen erziehen, züchten und weiterentwickeln. Individuelle Geschichten entstehen aus dem Zusammenspiel von Biologie, KI, Bevölkerung, Physik und Spielerentscheidungen. Die Welt soll auch ohne Spielerbefehle glaubwürdig leben.
+
+**Drei gleichberechtigte Säulen:** God Simulation · Artificial Life · Living Civilization. Keine darf zum bloßen Minispiel degradiert werden.
+
+## Zentrale Produktversprechen
+
+- Die unmittelbar greifbare, intuitive Spielbarkeit und die göttliche Hand sind das Herzstück. Kein Menü-dominiertes Strategiespiel.
+- Ein lebendiges, charaktervolles Wesen als emotionaler Spielpartner, mit Genom, Körper, Bedürfnissen, Erfahrung, Lernen und Weitergabe von Eigenschaften.
+- Eine autonome, nachvollziehbare Bevölkerung, die Erinnerungen, Beziehungen, Kultur und Geschichten entwickelt.
+- Erstklassige realistische Fantasygrafik, hochwertige Animationen, eindrucksvolle Effekte und dennoch skalierbare Grafik.
+- Humor vor allem durch glaubwürdige, emergente Situationen, mit situativen Beraterdialogen.
+- Solo und Multiplayer von Anfang an konzeptionell und technisch vorgesehen.
+- Modularität, Framework-first, vollständige Lokalisierbarkeit, leistungsfähige Editoren und eigene Dedicated Server.
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [00 – Produktvision](documents/00-vision.md) | Identität, Erfahrung, Prinzipien, Zielgruppen, Inspirationsgrenzen |
+| [01 – Gameplay & Steuerung](documents/01-gameplay.md) | Göttliche Hand, Spielschleifen, Kamera, Interaktionen |
+| [02 – Kreaturen & Genetik](documents/02-creatures.md) | Organismus, Gehirn, Erziehung, Zucht, Mutationen |
+| [03 – Bevölkerung & Zivilisation](documents/03-civilization.md) | Bürger, Gesellschaft, Wirtschaft, Stadtbau, Religion |
+| [04 – Welt & Wunder](documents/04-world-miracles.md) | Ökosystem, Terrain, Wetter, Zauber, Physik |
+| [05 – Konflikte & Fortschritt](documents/05-progression-conflict.md) | Kampagne, Forschung, Kriege, Moral, Diplomatie |
+| [06 – Multiplayer](documents/06-multiplayer.md) | Server, Koop, PvP, Pantheon, Kreaturenzucht |
+| [07 – Präsentation](documents/07-presentation.md) | Grafik, Audio, Humor, Berater, UX, Accessibility |
+| [08 – Architektur](documents/08-architecture.md) | Framework, Systeme, Server, Daten, Performance |
+| [09 – Developer Tools](documents/09-tooling.md) | Editoren, SDK, API, Lokalisierung, Dokumentation |
+| [10 – Roadmap & Qualität](documents/10-roadmap.md) | Meilensteine, Tests, Risiken, Abnahmekriterien |
+| [11 – Namensfindung](documents/11-naming.md) | Arbeitstitel und Namensideen |
+| [12 – Anforderungskatalog](documents/12-requirements.md) | Priorität und Verbindlichkeit aller Anforderungen |
+| [13 – KI & Ethik](documents/13-ai-ethics.md) | Nachvollziehbare KI, Persistenz, Datenschutz, Spielerschutz |
+
+## Arbeitsregeln
+
+1. **Framework first:** Vor einer neuen Spielmechanik zuerst nötige Framework-Funktionalität, API, SDK, Dokumentation und Tests entwickeln bzw. aktualisieren.
+2. **Kein bloßes Vorzeigen:** UI, Mechaniken und Editoren müssen real und vollständig funktionieren; Demos oder Platzhalter sind als solche zu kennzeichnen.
+3. **Zentrale, kontinuierlich gepflegte Dokumentation:** Entscheidungen, Anforderungen und Implementierungen dokumentieren; keine stillschweigenden Kürzungen.
+4. **Multilingual von Anfang an:** Alle sichtbaren Texte und Dialoge werden über übersetzbare Ressourcen verwaltet.
+5. **Editoren und Admin-/Developer-Oberflächen** werden parallel zu den Systemen gepflegt; bei Überladung Layout neu gestalten statt zusätzliche Bedienelemente anzuhäufen.
+6. **Entscheidungen transparent:** Verbindliche Produktziele von optionalen Ideen, technischen Kandidaten und offenen Fragen unterscheiden.
+7. **Eigenständige IP:** Inspirationsquellen sind funktionale Referenzen, keine Erlaubnis zur Übernahme geschützter Inhalte, Figuren, Grafiken, Musik oder konkreter Implementierungen.
+
+**Stand:** 27. Dezember 2026. **Umfang:** vollständiger initialer Konzeptstand, keine Zusage, dass alle Mechaniken bereits implementiert sind.
