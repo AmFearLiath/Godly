@@ -1,0 +1,39 @@
+# 18 · Entwicklungsplan
+
+Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn Framework, Werkzeug, Texte, Doku und Test dazu stehen.
+
+## Als Nächstes
+
+| Rang | Aufgabe | Fertig, wenn |
+|---|---|---|
+| 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
+| 2 | Bildqualität an die Vorlagen heranführen: sieben Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Größe und Fell der Kreatur | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
+| 3 | Kreatur vertiefen: Zucht im Spiel, zweite Art, Hochheben, bessere Wegsuche | zwei Kreaturen bekommen im Spielablauf ein Junges |
+| 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
+| 5 | Wunder kombinieren (Regen löscht Feuer ist da; Sturm und Feuer, Heilung und Wald fehlen) und Wundereditor | drei Kombinationen mit Test |
+| 6 | Zweites Dorf mit fremdem Gott: Glaube gewinnen, Handel, Streit | ein Dorf wechselt durch Taten den Glauben |
+| 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
+| 8 | Linux-Server wirklich ausführen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
+| 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |
+| 10 | Jahreszeiten und Wildtiere | |
+| 11 | Gamepad, Farbmodi, Steuerungsprofile | |
+
+## Entscheidungen des Projektgründers
+
+- Sollen die Berater Stimmen bekommen, und wenn ja, woher?
+- Lizenz des Spiels und Prüfung von Name und Marke.
+- Zahl der Arten, Sterblichkeit der Kreatur, Länge der Kampagne (G-034 bis G-036).
+
+## Risiken
+
+| Risiko | Gegenmittel |
+|---|---|
+| Umfang wächst schneller als die Qualität | Rangfolge oben einhalten, Lücken in Kapitel 14 führen |
+| Unterschiedliche Rechenergebnisse auf Windows und Linux | Berichtigung fängt sie ab; Häufigkeit muss gemessen werden |
+| Zeichenaufrufe bei Städten | Bauteile ferner Häuser zusammenfassen |
+| Wenig freier Speicherplatz auf dem Entwicklungsrechner | keine großen Rohdaten im Repository, Bilder nach Prüfung löschen |
+| Projektpfad enthält ein Ausrufezeichen | in Skripten Pfade immer in Anführungszeichen, keine verzögerte Variablenauflösung |
+
+## Rechner und Werkzeuge
+
+Windows 11, i7-12700H, RTX 3060 Laptop, 32 GB. Godot 4.8, Blender 4.2, Visual Studio 2022, Python 3.10, Zig 0.17.1 für Linux. Nativer Teil: `native/bauen.cmd` (Windows), `native/bauen.sh` (Linux).

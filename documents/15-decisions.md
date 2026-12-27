@@ -1,0 +1,28 @@
+# 15 · Architekturentscheidungen
+
+Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alte nicht löschen.
+
+| Nr. | Entscheidung | Grund | Preis |
+|---|---|---|---|
+| E-01 | Kleiner Kern `Omg`, alles andere sind Module mit `module.json` | Mods und eigene Teile nutzen denselben Weg | mehr Verträge zwischen Modulen |
+| E-02 | Fester Simulationstakt von 10 je Sekunde, Bild und Physik unabhängig | wiederholbar, netzfähig, billig | weiche Darstellung braucht Zwischenbilder |
+| E-03 | Bewohner in C++ mit flachen Daten, alles übrige in GDScript | 10.000 Agenten möglich | eigener Bau je Betriebssystem |
+| E-04 | Bewohner entscheiden über bewertete Absichten, letzte Bewertung bleibt gespeichert | jede Handlung lässt sich erklären | keine langen Pläne |
+| E-05 | Kreaturen lernen über Zusammenhang aus Handlung, Ziel und Ort mit Lob, Strafe und Zusehen | nachvollziehbar statt Blackbox | keine offenen neuronalen Netze |
+| E-06 | Gebäude bestehen aus Bauteilen mit Tragwerk | echte Zerstörung, Reparatur und Stilwandel aus einer Quelle | mehr Zeichenaufrufe |
+| E-07 | Eine Quelle für Erscheinung: `Omg.look` mischt göttlich, irdisch, höllisch | Welt, Hand und Oberfläche wandeln sich gemeinsam | jede Farbe muss dreifach festgelegt sein |
+| E-08 | Alle Eingriffe laufen über `Omg.actions` | ein Prüfpunkt für Rechte, Häufigkeit und Plausibilität | keine direkten Abkürzungen im Spielcode |
+| E-09 | Netz: Server verschickt Handlungen je Takt, alle rechnen mit, Prüfsummen je Modul, gezielte Berichtigung | 10 bis 16 kB/s je Spieler trotz großer Welt | Module müssen wiederholbar rechnen; Beitritt überträgt rund 1,2 MB |
+| E-10 | Physik entscheidet nur der Server, Aufprälle gehen als Handlung an alle | Physik ist nicht wiederholbar | Lasten auf Clients folgen leicht verzögert |
+| E-11 | Im Netz rechnet jeder alle Bewohner gleich genau | sonst hinge das Ergebnis von der Kamera ab | mehr Rechenzeit bei sehr großen Welten |
+| E-12 | Texte nur über Schlüssel, Test sucht feste Texte im Code | vollständige Mehrsprachigkeit | jeder Text braucht zwei Einträge |
+| E-13 | Modelle und Texturen als Python- und Blender-Programme in `art/` | reproduzierbar, klein, eigene Rechte | keine Handarbeit eines Künstlers |
+
+## Widersprüche in den Vorgaben
+
+| Thema | Widerspruch | Umgang |
+|---|---|---|
+| Sprachausgabe | Das Konzept fordert Stimmen für die Berater. In früheren Projekten wurden künstliche Stimmen und eigene Aufnahmen abgelehnt. | Untertitel und Lippenbewegung vorhanden, Zeilen sind einzeln benannt und können Tonspuren bekommen. **Entscheidung offen.** |
+| Grafiktechnik | Kapitel 04 nennt Lumen und Nanite aus der Unreal Engine, gewählt ist Godot. | Ziel ist die Wirkung, nicht die Technik; umgesetzt mit Godot-Mitteln |
+| AAA-Anspruch | Umfang und Budget eines großen Studios stehen einem kleinen Projekt gegenüber. | wenige Inhalte vertiefen, Lücken offen benennen |
+| Moral | „Gut und Böse“ und zugleich „keine binäre Moral“ | sechs Achsen, daraus gemischte Erscheinung |

@@ -1,6 +1,6 @@
 # OH MY GODS!
 
-> **Offizieller Spieltitel:** Oh My Gods! · **Repository:** AmFearLiath/OhMyGods · **Projektstatus:** Vorproduktion / Game Design. **Godly** war der frühere Arbeitstitel.
+> **Offizieller Spieltitel:** Oh My Gods! · **Repository:** AmFearLiath/OhMyGods · **Projektstatus:** spielbarer Entwicklungsstand 0.1.0 (Zweig `entwicklung`), siehe [Stand der Umsetzung](documents/14-status.md). **Godly** war der frühere Arbeitstitel.
 
 Ein eigenständiges, humorvolles, visuell herausragendes 3D-Götterspiel im Geist von **Black & White 2**, kombiniert mit tiefgreifender genetischer Lebenssimulation, Lernverhalten und Kreaturenzucht, inspiriert von **Creatures 2**.
 
@@ -24,6 +24,15 @@ Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfa
 - Solo und Multiplayer von Anfang an konzeptionell und technisch vorgesehen.
 - Modularität, Framework-first, vollständige Lokalisierbarkeit, leistungsfähige Editoren und eigene Dedicated Server.
 
+## Spielen und Entwickeln
+
+Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei.
+
+- **Spielen:** `spielen.cmd`. Liegt Godot woanders, vorher `set GODOT=<Pfad>` setzen.
+- **Eigener Server:** `server.cmd port=27420 pass=geheim`
+- **Bedienung:** Linke Maustaste greift und wirft, auf freiem Boden zieht sie die Welt. Rechte Maustaste dreht, das Mausrad zoomt. Tasten 1 bis 6 wählen Wunder, Leertaste hält an, F läuft schneller, F10 öffnet die Entwicklerwerkzeuge.
+- **Prüfen:** `sh tools/pruefen.sh`, `sh tools/test.sh`, `sh tools/netztest.sh`
+
 ## Dokumentation
 
 | Dokument | Inhalt |
@@ -42,6 +51,13 @@ Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfa
 | [11 – Namensfindung](documents/11-naming.md) | Arbeitstitel und Namensideen |
 | [12 – Anforderungskatalog](documents/12-requirements.md) | Priorität und Verbindlichkeit aller Anforderungen |
 | [13 – KI & Ethik](documents/13-ai-ethics.md) | Nachvollziehbare KI, Persistenz, Datenschutz, Spielerschutz |
+| [14 – Stand der Umsetzung](documents/14-status.md) | Was läuft, was fehlt, Bewertung, bekannte Schwächen |
+| [15 – Entscheidungen](documents/15-decisions.md) | Architekturentscheidungen und Widersprüche |
+| [16 – SDK](documents/16-sdk.md) | Module schreiben, Schnittstellen, Werkzeuge, eigener Server |
+| [17 – Tests & Leistung](documents/17-tests-performance.md) | Testreihen und Messwerte |
+| [18 – Entwicklungsplan](documents/18-plan.md) | Nächste Aufgaben, offene Entscheidungen, Risiken |
+| [19 – Gestaltungsregeln](documents/19-art-bible.md) | Zielbild und Abstand dazu |
+| [Lizenzen](LIZENZEN.md) | Herkunft aller fremden Bestandteile |
 
 ## Arbeitsregeln
 
@@ -53,7 +69,7 @@ Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfa
 6. **Entscheidungen transparent:** Verbindliche Produktziele von optionalen Ideen, technischen Kandidaten und offenen Fragen unterscheiden.
 7. **Eigenständige IP:** Inspirationsquellen sind funktionale Referenzen, keine Erlaubnis zur Übernahme geschützter Inhalte, Figuren, Grafiken, Musik oder konkreter Implementierungen.
 
-**Stand:** 27. Dezember 2026. **Umfang:** vollständiger initialer Konzeptstand, keine Zusage, dass alle Mechaniken bereits implementiert sind.
+**Stand:** 27. Dezember 2026. **Umfang:** Die Kapitel 00 bis 13 beschreiben das Ziel, nicht den Stand. Was umgesetzt und geprüft ist, steht in Kapitel 14.
 
 ## Verbindliche Ergänzung – 27.12.2026
 Die gesamte Anwendung einschließlich aller Tools ist immer multilingual. Die göttliche Hand kann grundsätzlich sämtliche physischen Weltobjekte greifen, bewegen, werfen und zerstören; Bäume können ausgerissen, umgepflanzt oder zu Material verarbeitet werden, Steine bewegt oder verwertet werden. Einschläge können Gebäude beschädigen und zerstören. Die gesamte UI und Welt verändern ihr Aussehen dynamisch entsprechend der guten, bösen oder gemischten Spielweise. Details in den Gameplay-, Welt-, Präsentations- und Anforderungskapiteln.

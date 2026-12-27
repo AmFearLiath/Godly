@@ -373,6 +373,9 @@ func _river() -> void:
 	var idx := PackedInt32Array()
 	var run := 0.0
 	var rows := 0
+	var boil := 0.0
+	var feet: Array = []            # Fußpunkte der Wasserfälle: [Ort, Breite]
+	var last := 0.0
 	for i in widths.size() - 1:
 		var a := curve.get_point_position(i)
 		var b := curve.get_point_position(i + 1)
@@ -387,12 +390,16 @@ func _river() -> void:
 			var side := Vector3(-flat.z, 0, flat.x)
 			var fall := smoothstep(0.06, 0.75, -dir.y)
 			var w := lerpf(widths[i], widths[i + 1], t) * 1.16
+			boil = maxf(fall, boil - a.distance_to(b) / steps / 16.0)
+			if last > 0.5 and fall <= 0.5:
+				feet.append([p + flat * 6.0, w])
+			last = fall
 			for c in 9:
 				var u := c / 4.0 - 1.0
 				v.append(p + side * w * u + (Vector3.UP * 0.5 + flat * 2.6) * (1.0 - u * u * 0.5) * fall)
 				normals.append(side.cross(dir).normalized() * (1.0 if side.cross(dir).y > 0 else -1.0))
 				uv.append(Vector2(u, run))
-				col.append(Color(fall, 0, 0))
+				col.append(Color(fall, boil, 0))
 			run += a.distance_to(b) / steps
 			rows += 1
 	for r in rows - 1:
@@ -404,6 +411,56 @@ func _river() -> void:
 	m.material_override = _water(true)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(m)
+	for f in feet:
+		root.add_child(_spray(f[0], f[1]))
+
+
+## Gischtwolke am Fuß eines Wasserfalls.
+func _spray(at: Vector3, w: float) -> GPUParticles3D:
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0.9))
+	ramp.set_color(1, Color(1, 1, 1, 0))
+	var dot := GradientTexture2D.new()
+	dot.gradient = ramp
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.02)
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.albedo_texture = dot
+	mat.vertex_color_use_as_albedo = true
+	mat.proximity_fade_enabled = true
+	mat.proximity_fade_distance = 2.0
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.30), Color(1, 1, 1, 0)])
+	var tone := GradientTexture1D.new()
+	tone.gradient = fade
+	var how := ParticleProcessMaterial.new()
+	how.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	how.emission_box_extents = Vector3(w, 0.4, 2.0)
+	how.direction = Vector3.UP
+	how.spread = 55.0
+	how.initial_velocity_min = 1.0
+	how.initial_velocity_max = 4.0
+	how.gravity = Vector3(0, -0.5, 0)
+	how.scale_min = 2.5
+	how.scale_max = 7.0
+	how.color_ramp = tone
+	var p := GPUParticles3D.new()
+	p.amount = 60
+	p.lifetime = 3.2
+	p.preprocess = 3.0
+	p.process_material = how
+	p.draw_pass_1 = quad
+	p.position = at + Vector3.UP * 1.0
+	p.visibility_range_end = 420.0
+	p.visibility_aabb = AABB(Vector3(-20, -4, -20), Vector3(40, 24, 40))
+	return p
 
 
 # ---------------------------------------------------------------- Laufend

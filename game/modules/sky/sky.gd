@@ -41,6 +41,7 @@ func setup() -> void:
 	Omg.shader_global("omg_cloud", 0.4)
 	Omg.events.define("weather", {"kind": TYPE_STRING})
 	Omg.config.define("graphics/quality", 2, {"min": 0, "max": 3, "group": "graphics", "label": "sky.option.quality"})
+	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and env != null and _root != null: quality(int(v)))
 	Omg.config.define("graphics/brightness", 1.0, {"min": 0.6, "max": 1.6, "group": "graphics", "label": "sky.option.brightness"})
 
 
@@ -141,6 +142,11 @@ func _build() -> void:
 
 ## Grafikstufe 0 (sparsam) bis 3 (sehr hoch).
 func quality(q: int) -> void:
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], q < 2)
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_blend_splits = q > 1
+	get_viewport().mesh_lod_threshold = [1.3, 1.1, 1.0, 0.7][q]
 	env.ssao_enabled = q > 0
 	env.ssao_radius = 1.8
 	env.ssao_intensity = 2.2
