@@ -7,7 +7,8 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Godot Engine 4.8 | godotengine.org, Text unten | MIT |
 | Jolt Physics | in Godot enthalten, Jorrit Rouwe | MIT |
 | Schrift Inter (`game/assets/fonts`) | The Inter Project Authors, Text unten | SIL OFL 1.1 |
-| Bewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
+| Grundbewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
+| Dorfleben – neue Arbeits- und Tragebewegungen, Werkzeuge, Lasten, Saat, Feuer, Wasser und Beleuchtung | work_pose.gd ergänzt die genannten CC0-Grundbewegungen rechnerisch. Neue Geometrie, Bewegungsregie und Shader aus eigenem, KI-unterstützt erstelltem Code. Die Bilder zur zweiten Runde und die Bewegungsprobe stammen direkt aus Godot. | eigen |
 | Kopfform der Bewohner | auf Grundlage von „Marble Bust 01“, Poly Haven, stark überarbeitet | CC0 |
 | Teil der Geräusche (`game/assets/sfx`) | rubberduck auf OpenGameArt, dazu eigene Klangsynthese | CC0 / eigen |
 | Instrumentenklänge der Musik (`game/assets/music`) | Versilian Community Sample Library, eigene Kompositionen | CC0 / eigen |

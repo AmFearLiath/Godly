@@ -11,6 +11,7 @@ uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
+uniform bool calm=false;
 varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
@@ -27,11 +28,54 @@ mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
 	float f = fract((c.w > 0.5 ? 0.0 : TIME * (0.92 + look * 0.16) / c.z) + phase) * c.y; int a = int(f); mat4 m = pose(pb, pw, int(c.x) + a);
 	if (detail == 2) { int n = a + 1 >= int(c.y) ? 0 : a + 1; m = m * (1.0 - fract(f)) + pose(pb, pw, int(c.x) + n) * fract(f); } return m;
 }
+// Tragen bleibt auch während der kurzen Pause am Lager sichtbar. Der Sprung
+// der Kinder und das Zappeln in der Hand besitzen verschiedene Plätze.
+int movement(int code,int job){
+	if(code==3 && job==2) return 28;
+	if(code==5) return 29;
+	return code&31;
+}
+int implement(int code, int job, int load){
+	if(load>0 && (code==0 || code==1 || code==11 || (code>=21 && code<=23))) return 4+load;
+	if(code==16 && job==1) return 1;
+	if(code==17 && job==3) return 2;
+	if(code==18 || code==29) return 3;
+	if(code==20 && job==8) return 4;
+	if(code==24) return 8;
+	if(code==25) return 9;
+	if(code==28) return 10;
+	return 0;
+}
 void vertex() {
-	int code = int(INSTANCE_CUSTOM.x + 0.001); float left = fract(INSTANCE_CUSTOM.x + 0.001); float look = (floor(fract(INSTANCE_CUSTOM.z) * 256.0) + 0.5) / 256.0; int load = int(INSTANCE_CUSTOM.z), before = int(INSTANCE_CUSTOM.w) >> 4; ivec4 pb = ivec4(CUSTOM0 * 255.0 + 0.5); vec4 pw = CUSTOM1;
-	mat4 m = play(clips[code & 31], pb, pw, look, INSTANCE_CUSTOM.y); if (detail == 2 && left > 0.02) { float k = left * left * (3.0 - 2.0 * left); m = m * (1.0 - k) + play(clips[before & 31], pb, pw, look, INSTANCE_CUSTOM.y) * k; }
-	lp = VERTEX;
-	int reg = int(COLOR.a * 16.0); int job = int(INSTANCE_CUSTOM.w) & 15; float old = fract(INSTANCE_CUSTOM.w) > 0.4 ? 1.0 : 0.0; float r1 = fract(look * 17.31), r2 = fract(look * 41.77), r3 = fract(look * 97.13);
+	int job = int(INSTANCE_CUSTOM.w)&15;
+	int code = movement(int(INSTANCE_CUSTOM.x+.001),job);
+	float left = fract(INSTANCE_CUSTOM.x+.001);
+	float look = (floor(fract(INSTANCE_CUSTOM.z)*256.)+.5)/256.;
+	int load = int(INSTANCE_CUSTOM.z);
+	int before = movement(int(INSTANCE_CUSTOM.w)>>4,job);
+	ivec4 pb = ivec4(CUSTOM0*255.+.5);
+	vec4 pw = CUSTOM1;
+	int gear=implement(code,job,load);
+	bool seed=pb.z>=11 && gear==1 && !calm;
+	if (pb.z!=0 && pb.z!=gear && !seed){
+		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
+		VERTEX=vec3(0.,1.,0.);
+	} else {
+	bool upper = (pb.x>=2 && pb.x<=10) || (pb.x>=15 && pb.x<=18) || pb.x==23;
+	int act = (gear>=5 && gear<=7 && upper) ? 16+gear : code;
+	float phase = act==code?INSTANCE_CUSTOM.y:.28;
+	mat4 m;
+	if(calm && code==27) m=pose(pb,pw,int(clips[27].x));
+	else m=play(clips[act],pb,pw,look,phase);
+	if(detail>0 && left>.01 && before!=code && pb.z==0){
+		float k=left*left*left*(10.+left*(-15.+6.*left));
+		if(gear!=0 && upper) k*=smoothstep(.72,1.,left);
+		m = m*(1.-k)+play(clips[before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
+	}
+	lp=VERTEX;
+	int reg=int(COLOR.a*16.);
+	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
+	float r1=fract(look*17.31),r2=fract(look*41.77),r3=fract(look*97.13);
 	cloth = reg;
 	// Umhang und Fibel für Priester und Wachen, innerhalb derselben Instanz.
 	if ((reg==13 || reg==2) && job!=5 && job!=8) VERTEX=vec3(0.,1.34,.0);
@@ -66,14 +110,41 @@ void vertex() {
 		if (reg==15 && old<.5 && job!=6) VERTEX = vec3(0.,1.67,.04);
 		if (reg==11 && job!=1) VERTEX = vec3(0.,1.67,.04);
 	}
+	if((pb.x==10 || pb.x==18) && gear!=0){
+		// Finger schließen sich um Stiel oder Rand.
+		float curl=smoothstep(.86,.949,abs(lp.x));
+		VERTEX.x-=sign(lp.x)*.044*curl;
+		VERTEX.y-=.046*curl;
+	}
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
 	NORMAL = normalize(mat3(m)*NORMAL);
 	float arm = float((pb.x>=7 && pb.x<=10) || (pb.x>=15 && pb.x<=18));
+	if(pb.x==23) {
+		torso=0.;
+		arm=1.;
+	}
 	VERTEX.xz *= 1.04+torso*(.04+stout*.31);
 	VERTEX.x *= 1.+arm*(.064+.118*stout);
 
 	VERTEX.y -= (.066+.132*stout)*smoothstep(.15,1.17,VERTEX.y);
-	if ((code & 31)==1 || (code & 31)==2) {
+	// Altersbedingte Haltung folgt dem Brustkorb, nicht den Füßen.
+	if(upper && (old>.5 || figure==2)){
+		float angle=(old>.5?.228:-.078)*smoothstep(.77,1.29,VERTEX.y);
+		float ca=cos(angle),sa=sin(angle);
+		mat2 tilt=mat2(vec2(ca,sa),vec2(-sa,ca));
+		VERTEX.yz=tilt*(VERTEX.yz-vec2(.91,0.))+vec2(.91,0.);
+		NORMAL.yz=tilt*NORMAL.yz;
+		if(figure==2 && !calm) VERTEX.x+=.025*sin(INSTANCE_CUSTOM.y*6.283+look*11.)*smoothstep(.8,1.64,lp.y);
+	}
+	if(seed){
+		float id=float(pb.z-11);
+		float t=(fract(TIME*(.92+look*.16)/clips[16].z+phase)-.837)*12.6-id*.021;
+		vec3 shot=vec3(.445,1.081,.44)+vec3(.51-id*.121,.5,.32+fract(id*.37)*.92)*t;
+		shot.y-=1.62*t*t;
+		VERTEX=(t<0. || t>1.)?vec3(0.):lp+shot;
+	}
+	if(pb.z!=0) VERTEX=mix(m[3].xyz,VERTEX,smoothstep(.0,.32,1.-left));
+	if(!calm && (code==1 || code==2 || code==26)) {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
 		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
 		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);
@@ -108,9 +179,10 @@ void vertex() {
 	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.61,.39,.33),sp.y);
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
-	if (lp.y<1.53 && abs(lp.x)<.31) {
+	if (pb.z==0 && lp.y<1.53 && abs(lp.x)<.31) {
 		local_ao -= .38*smoothstep(1.33,1.475,lp.y);
 		local_ao -= .3*exp(-abs(lp.y-.975)*18.);
+	}
 	}
 }
 void fragment() {

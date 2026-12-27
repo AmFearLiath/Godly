@@ -16,6 +16,12 @@ static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
 
 
+static func _calm(key: String, on: Variant) -> void:
+	if key=="access/reduced_motion":
+		for m in _mats:
+			m.set_shader_parameter("calm",bool(on))
+
+
 static func material(detail: int, who := 0) -> ShaderMaterial:
 	if _mats.is_empty():
 		var info: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json"))
@@ -37,6 +43,8 @@ static func material(detail: int, who := 0) -> ShaderMaterial:
 			m.set_shader_parameter("clips", clips)
 			m.set_shader_parameter("detail", d)
 			_mats.append(m)
+		_calm("access/reduced_motion",Omg.config.get_value("access/reduced_motion"))
+		Omg.config.changed.connect(_calm)
 	return _mats[detail+3*who]
 
 
@@ -81,6 +89,9 @@ static func single(who: int, data: Color, size := 1.0) -> MultiMeshInstance3D:
 	var n := _node(who, 0)
 	n.multimesh.instance_count = 1
 	n.multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO))
+	# Nur die Einzelfigur hängt am Finger. Im Dorf bleibt Platz 13 der Sprung.
+	if int(data.r)==13:
+		data.r = 27.
 	n.multimesh.set_instance_custom_data(0, data)
 	return n
 

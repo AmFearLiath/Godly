@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("village"):
+		await _village(town,cam,sky)
+		await menu.quit()
+		return
 	if Omg.args.has("omens"):
 		var at: Vector3 = ground.on(town.x+22.,town.z+14.)
 		cam.jump(at,37.,.48,.46)
@@ -280,3 +284,73 @@ func _check_ranges(town: Vector3) -> bool:
 				return false
 	print("Detailstufen geprüft, ",count," sichtbare Bewohner an ",heights.size()," Kamerahöhen")
 	return count>0
+
+## Gleicher Spielstart und dieselben Blickachsen für Licht- und Handwerksproben.
+func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
+	var ground := Omg.mod("terrain")
+	var crowd := Omg.mod("settlement")
+	var hud := Omg.mod("hud")
+	var guide := Omg.mod("advisors")
+	cam.jump(town,31.,.4,.53)
+	if not Omg.args.has("work"):
+		for h in [9.,19.,21.]:
+			sky.hour = h
+			await _photo("square"+str(int(h)),.53)
+	guide.set_process(false)
+	for actor in guide.figures.values():
+		actor.hide()
+	hud.shown = false
+	cam.set_process(false)
+	sky.hour = 9.
+	if not Omg.args.has("work"):
+		for kind in ["plaza","campfire","brazier"]:
+			for b in Omg.mod("structures").list.values():
+				if b.kind!=kind or b.town!=0 and kind=="plaza":
+					continue
+				var close: bool = kind!="plaza"
+				sky.hour = 19.2 if close else 9.5
+				cam.node.global_position = b.at*(Vector3(.48,2.15,1.25) if close else Vector3(2.7,3.8,7.88))
+				cam.node.look_at(b.at*Vector3(0,.92 if kind=="brazier" else .45 if close else 1.53,0))
+				await _photo(kind,.64)
+				break
+		return
+	sky.hour = 9.5
+	crowd.crowd.hide()
+	var spot: Vector3 = ground.on(town.x,town.z+4.)
+	cam.node.global_position = spot+Vector3(.21,1.52,4.67)
+	cam.node.look_at(spot+Vector3.UP*1.14)
+	var moves := OmgCrowd.moves()
+	for id in OmgCrowd.WISHES:
+		assert(moves[1][id]==id)
+		assert((moves[0][id]>.5)==(id in [21,22,23,26]))
+	for row in [[16,17,18],[19,20,24],[21,22,23],[25,26,13],[3,5,1]]:
+		var group := Node3D.new()
+		add_child(group)
+		for j in row.size():
+			var clip: int = row[j]
+			var job: float = {16:1,17:3,18:6,19:5,20:8,21:1,22:2,23:3,24:1,25:8,26:7,13:4,3:2,5:4,1:5.5}[clip]
+			var who := 2 if clip==26 else 1 if clip in [16,18,21,24,5] else 0
+			var cargo := clip-20 if clip in [21,22,23] else 0
+			var a := OmgCrowd.single(who,Color(clip,.16+j*.3,cargo+[.161,.347,.727][j],job),.72 if who==2 else 1.)
+			group.add_child(a)
+			a.position = ground.on(spot.x+(j-1)*1.654,spot.z)
+			a.rotation.y = [-.21,.23,-.4][j]
+		if Omg.args.has("movie"):
+			print("Einstellung ",row[0]," ab ",Engine.get_frames_drawn())
+			for i in (178 if row[0]==16 else 103):
+				var t := float(i)/25.
+				var stride := 1.192 if row[0]==21 else 2.779
+				for j in row.size():
+					if row[j] in [1,21,22,23,26]:
+						var actor: MultiMeshInstance3D = group.get_child(j)
+						var data := actor.multimesh.get_instance_custom_data(0)
+						data.g = fposmod(t*1.31/stride+j*.3,1.)
+						actor.multimesh.set_instance_custom_data(0,data)
+				cam.node.global_position = spot+Vector3(.52*sin(.82*t),1.52,4.8-.35*sin(t*.71))
+				cam.node.look_at(spot+Vector3.UP*1.14)
+				await get_tree().process_frame
+			group.queue_free()
+			continue
+		for k in 3:
+			await _photo("work%d_%d" % [row[0],k],.31)
+		group.queue_free()

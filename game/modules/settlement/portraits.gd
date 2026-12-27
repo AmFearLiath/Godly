@@ -22,6 +22,7 @@ var _weights := PackedFloat32Array()
 var _tris := PackedInt32Array()
 var _lod := 0
 var _bone := HEAD
+var _prop := 0
 var _man := false
 var _child := false
 var _origin := Vector3.ZERO
@@ -45,6 +46,7 @@ func build(path: String, who: int, lod: int) -> ArrayMesh:
 	_origin = Vector3.ZERO
 	_suit()
 	_limbs()
+	_equipment()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
 	a[Mesh.ARRAY_VERTEX] = _v
@@ -64,7 +66,7 @@ func _put(p: Vector3, n: Vector3, c: Color, region: int, bone := -1, second := 0
 	_n.append(n.normalized())
 	_uv.append(Vector2(p.x+p.z*.49,p.y))
 	_col.append(Color(c,(float(region)+.5)/16.))
-	_ids.append_array(PackedByteArray([_bone if bone<0 else bone,second,0,0]))
+	_ids.append_array(PackedByteArray([_bone if bone<0 else bone,second,_prop,0]))
 	_weights.append_array(PackedFloat32Array([1.-blend,blend,0.,0.]))
 
 
@@ -498,3 +500,125 @@ func _limbs() -> void:
 			_oval(Vector3(0,.124,.076),Vector3(.104,.053,.041),HIDE*.58,6)
 			_oval(Vector3(s*.081,.128,.081),Vector3(.021,.018,.024),BRASS,7)
 		_origin = Vector3.ZERO
+
+## Griffkoordinaten relativ zum 24. Gelenk. Der dritte Bytekanal in CUSTOM0
+## wählt das Gerät. Alle Varianten teilen Indexpuffer, Material und Instanz.
+const OAK := Color(.237,.093,.028)
+const HONEY := Color(.516,.239,.052)
+const IRON := Color(.162,.207,.26)
+const EDGE := Color(.548,.61,.618)
+
+
+func _shaft(a: Vector3, b: Vector3, width: float, depth: float, tint: Color, region := 8, tip := 1., sides := 7) -> void:
+	var axis := (b-a).normalized()
+	var x := axis.cross(Vector3.BACK if absf(axis.z)<.88 else Vector3.UP).normalized()
+	var z := x.cross(axis)
+	var n := maxi(4,sides>>_lod)
+	var start := _v.size()
+	for j in 2:
+		for i in n:
+			var angle := TAU*(i+.5)/n
+			var dx := cos(angle)
+			var dz := sin(angle)
+			var normal := x*dx+z*dz
+			var r := (x*dx*width+z*dz*depth)*(1. if j==0 else tip)
+			_put((a if j==0 else b)+r,normal,tint*(.94+.08*dx+.046*dz),region)
+	_join(start+n,n)
+	for k in range(1,n-1):
+		_tris.append_array(PackedInt32Array([start,start+k,start+k+1,start+n,start+n+k+1,start+n+k]))
+
+
+func _equipment() -> void:
+	_bone = 23
+	for job in [1,2,3,4,9,10]:
+		_prop = job
+		var length_: float = {1:.94,2:.823,3:.402,4:1.203,9:.824,10:.71}[job]
+		var y := Vector3.UP*length_
+		if job==9:
+			_shaft(Vector3.DOWN*.17,Vector3.UP*.13,.038,.038,HIDE)
+			_shaft(Vector3(0,.098,-.144),Vector3(0,.098,.144),.039,.039,BRASS,7)
+			_shaft(Vector3.UP*.123,y,.036,.087,EDGE,7,.035,5)
+			continue
+		_shaft(Vector3.DOWN*(.98 if job==4 else .18 if job==3 else .34),y,.032,.032,OAK,8,.95,9)
+		if _lod<2:
+			_shaft(Vector3.DOWN*.15,Vector3.UP*.071,.036,.036,HIDE)
+			_shaft(y-Vector3.UP*.114,y,.042,.042,BRASS,7)
+		match job:
+			1: # breite Feldhacke
+				_shaft(y-Vector3.BACK*.06,y+Vector3.BACK*.218,.062,.047,IRON,7,1.83)
+				if _lod==0:
+					_shaft(y+Vector3.BACK*.21,y+Vector3.BACK*.248,.118,.074,EDGE,7,.93)
+			2: # geschmiedete, beidseitig gebogene Spitzhacke
+				for sign_ in [-1,1]:
+					_shaft(y,y+Vector3(0,-.116,sign_*.361),.086,.072,IRON,7,.035)
+				if _lod<2:
+					_oval(y,Vector3(.09,.072,.077),EDGE,7,0.,8)
+			3:
+				_shaft(y+Vector3.FORWARD*.133,y+Vector3.BACK*.146,.121,.11,IRON,7,1.,4)
+				if _lod<2:
+					_shaft(y+Vector3.BACK*.14,y+Vector3.BACK*.169,.119,.108,EDGE,7,1.,4)
+					_shaft(y+Vector3.FORWARD*.083,y+Vector3.FORWARD*.062,.126,.118,BRASS,7,1.,4)
+			4:
+				_shaft(y,y+Vector3.UP*.363,.096,.043,EDGE,7,.01)
+				if _lod<2:
+					_shaft(y-Vector3.UP*.08,y,.055,.055,BRASS,7)
+					_shaft(y-Vector3.UP*.203,y-Vector3.UP*.088,.045,.045,Color(.42,.039,.013))
+			10:
+				_shaft(y+Vector3.FORWARD*.088,y+Vector3.BACK*.193,.078,.091,IRON,7,1.28)
+				_shaft(y+Vector3.BACK*.183,y+Vector3.BACK*.253,.079,.119,EDGE,7,1.31)
+	_prop = 5
+	_container(true)
+	_prop = 6
+	# Vierkantbalken mit hellen Stirnseiten und geschnürtem Ende.
+	_shaft(Vector3.FORWARD*1.14,Vector3.BACK*1.02,.148,.148,OAK,8,1.,4)
+	if _lod<2:
+		for j in [-1.137,1.02]:
+			_shaft(Vector3.BACK*j,Vector3.BACK*(j+.008),.143,.143,HONEY,8,1.,4)
+		for j in [-.84,-.795,.82,.862]:
+			_shaft(Vector3.BACK*j,Vector3.BACK*(j+.028),.161,.161,LINEN,8,1.,4)
+	_prop = 7
+	# Unregelmäßiger Bruchstein mit heller Bruchkante.
+	var start := _v.size()
+	_oval(Vector3.ZERO,Vector3(.279,.186,.194),Color(.218,.194,.17),8,.13,11)
+	for j in range(start,_v.size()):
+		var p := _v[j]
+		var fault := p.y+.42*p.x+.18*p.z
+		_v[j] *= clampf(1.11+.088*sin(17.*p.x+8.*p.z),.96,1.18)
+		_v[j].y = clampf(_v[j].y,-.138,.158+p.x*.15)
+		_col[j] = Color(_col[j]*(1.68 if absf(fault-.05)<.029 else 1.18 if fault>.0 else .86),_col[j].a)
+	_prop = 8
+	_container(false)
+	if _lod==0:
+		# Die Körner fliegen in derselben Instanz wie die Feldhacke.
+		for i in 8:
+			_prop = 11+i
+			_oval(Vector3.ZERO,Vector3(.013,.016,.012),Color(.96,.54,.083),8,.12,5)
+	_prop = 0
+
+
+func _container(food: bool) -> void:
+	var width := .255 if food else .167
+	var top := .044 if food else -.189
+	var body := HONEY if food else OAK
+	_shaft(Vector3.UP*(top-.265),Vector3.UP*top,width*.83,.143,body,8,1.19,13)
+	if _lod!=2:
+		for i in (6 if food and _lod==0 else 2):
+			var depth := i*.047 if food and _lod==0 else i*.203
+			_shaft(Vector3.UP*(top-depth-.012),Vector3.UP*(top-depth+.015),width*(1.04-.62*depth),.175-.092*depth,BRASS if food else IRON,8 if food else 7,1.,14)
+		if _lod==0:
+			for i in 12:
+				var a := i*TAU/12.
+				var p := Vector3(width*cos(a),0,.171*sin(a))
+				_shaft(p*.846+Vector3.UP*(top-.257),p+Vector3.UP*top,.012,.014,OAK if food else SHADE)
+	if food:
+		for j in (6 if _lod==0 else 3):
+			var a := TAU*j/5.
+			var at := Vector3(.149*cos(a),.066,.093*sin(a)) if j<5 else Vector3(0,.131,0)
+			_oval(at,Vector3(.08,.071,.074),[Color(.56,.036,.009),Color(.326,.42,.033),Color(.896,.263,.014)][j%3],8,.21,9)
+			if _lod==0:
+				_shaft(at+Vector3.UP*.058,at+Vector3(.013,.109,.008),.009,.008,HIDE)
+	else:
+		for side in [-1,1]:
+			_shaft(Vector3(side*width,top,0),Vector3.ZERO,.018,.018,IRON,7)
+		if _lod<2:
+			_oval(Vector3.UP*top,Vector3(.143,.012,.143),Color(.048,.293,.386),7,0.,14)

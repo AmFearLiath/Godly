@@ -2,7 +2,10 @@ extends SceneTree
 ## Backt Bewohnerfiguren: Netze mit Knochendaten in CUSTOM und eine Bewegungstextur.
 ## Aufruf: sh tools/bewohner.sh   (liest art/out/crowd_*.glb und eine AnimationLibrary)
 
-const CLIPS := ["idle-subtle", "walk-relaxed", "jog", "chop-tree", "farm-harvest", "hammering", "pray", "idle-talking", "consume", "cheer-two-arms", "sit-ground-crying", "walk", "sleeping", "jump-air", "dance-simple", "greeting"]
+const CLIPS := ["idle-subtle", "walk-relaxed", "jog", "chop-tree", "farm-harvest", "hammering", "pray", "idle-talking", "consume", "cheer-two-arms", "sit-ground-crying", "walk", "sleeping", "jump-air", "dance-simple", "greeting",
+	"work-farmer","work-mason","work-crafter","work-priest","work-guard",
+	"carry-food","carry-wood","carry-stone","draw-water","strike","panic-run",
+	"held-wriggle","axe-swing","build-hammer"]
 const FPS := 20.0
 
 
@@ -13,6 +16,12 @@ func _init() -> void:
 
 func _bake() -> void:
 	var a := OS.get_cmdline_user_args()
+	# Die ersten 16 Bewegungen liegen im Projekt. Für Änderungen an den
+	# Handgriffen genügt daher -- extend, ohne externe Animationsbibliothek.
+	if a.size()==1 and a[0]=="extend":
+		var pic: Texture2D = load("res://assets/crowd/bones.res")
+		_export(pic.get_image(),JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json")))
+		return
 	var lib: AnimationLibrary = ResourceLoader.load(a[1])
 	var rows: Array[PackedVector4Array] = []
 	var info: Array = []
@@ -28,7 +37,7 @@ func _bake() -> void:
 			var mi: MeshInstance3D = scene.find_child("%s_%d" % [who, lod], true, false)
 			_mesh(mi, skel, used, "res://assets/crowd/%s_%d.res" % [who, lod])
 		if who == "man":
-			for c in CLIPS:
+			for c in CLIPS.slice(0,16):
 				var an := lib.get_animation(c)
 				var n := maxi(2, roundi(an.length * FPS))
 				info.append([rows.size(), n, an.length, c, _stride(skel, an)])
@@ -40,9 +49,25 @@ func _bake() -> void:
 		for x in rows[y].size():
 			var v := rows[y][x]
 			img.set_pixel(x, y, Color(v.x, v.y, v.z, v.w))
-	ResourceSaver.save(ImageTexture.create_from_image(img), "res://assets/crowd/bones.res", ResourceSaver.FLAG_COMPRESS)
-	FileAccess.open("res://assets/crowd/clips.json", FileAccess.WRITE).store_string(JSON.stringify(info))
-	print("Bewegungen: %d Zeilen, %d Knochen" % [rows.size(), NAMES.size()])
+	_export(img,info)
+
+
+func _export(img: Image, info: Array) -> void:
+	var out := preload("res://tools/work_pose.gd").bake(img,info,CLIPS,FPS)
+	for y in out.get_height():
+		for x in out.get_width():
+			var v := out.get_pixel(x,y)
+			if not Vector4(v.r,v.g,v.b,v.a).is_finite():
+				push_error("Ungültiges Gelenk in Zeile "+str(y))
+				quit(2)
+				return
+	var err := ResourceSaver.save(ImageTexture.create_from_image(out),"res://assets/crowd/bones.res",ResourceSaver.FLAG_COMPRESS)
+	if err!=OK:
+		quit(err)
+		return
+	var file := FileAccess.open("res://assets/crowd/clips.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(info))
+	print("%d Bewegungen, %d Zeilen, %d Gelenke" % [info.size(),out.get_height(),out.get_width()/3])
 	quit()
 
 
