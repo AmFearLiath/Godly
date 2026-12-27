@@ -2,11 +2,11 @@
 
 **Spielbare Fassung vom 27. Dezember 2026** · Godot 4.8 · Branch `feature/presentation-framework` · Basis `26c1ee7`.
 
-[Menü in Godot](menu.jpg) · [Introablauf](intro.jpg) · [Prüfbericht](tests.md) · [Werkstatt](studio.jpg) · [Bildquelle](imagegen.md)
+[Spielwelt, Bewohner, HUD und Leistung](dorf.md) · [Menü in Godot](menu.jpg) · [Introablauf](intro.jpg) · [Prüfbericht](tests.md) · [Werkstatt](studio.jpg) · [Bildquelle](imagegen.md)
 
 ## Ausprobieren
 
-Im Präsentations-Worktree startet `titel.cmd` das Intro. Die Vorschau trennt Spielstände und Einstellungen über `OMG_DATA` in `proben/titel`. Mit `titel.cmd menu` direkt ins Menü, mit `titel.cmd studio` in die Titelwerkstatt, mit `titel.cmd export` zur Logofamilie. Godot lässt sich über die bestehende Variable `GODOT` auswählen. Beim ersten Start nach einem frischen Checkout die Importe abwarten. Der normale Spielstart über `spielen.cmd` verwendet weiterhin das reguläre Profil.
+Im Präsentations-Worktree startet `titel.cmd` das Intro. Die Vorschau trennt Spielstände und Einstellungen über `OMG_DATA` in `proben/titel`. Mit `titel.cmd dorf` direkt in eine Partie unter `proben/dorf`, mit `titel.cmd menu` direkt ins Menü, mit `titel.cmd studio` in die Titelwerkstatt, mit `titel.cmd export` zur Logofamilie. Godot lässt sich über die bestehende Variable `GODOT` auswählen. Beim ersten Start nach einem frischen Checkout die Importe abwarten. Der normale Spielstart über `spielen.cmd` verwendet weiterhin das reguläre Profil.
 
 Die Hand taucht erst zur Intervention auf. Die Titelansicht hält das gesamte Siegel frei. Die Kamera geht für den Streich näher an die linke Seite und öffnet beim Rückzug den Blick auf das Tal. Ein Tastendruck, Klick oder Controllerknopf überspringt die Szene. Die Einstellung „Intro beim Start zeigen“ gilt für den normalen Start. „Intro ansehen“ wiederholt sie.
 
