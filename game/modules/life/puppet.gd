@@ -37,7 +37,7 @@ var carry := Vector3.ZERO               ## Maulspitze in der Welt
 
 var _p := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
 var _rest: Dictionary = {}
-var _feet: Array = []                   ## je Bein: Weltpunkt, Startpunkt, schwingt
+var _feet: Array = []                   ## je Bein: Weltpunkt, Startpunkt, schwingt, Nachstellphase
 var _phase := 0.0
 var _t := 0.0
 var _head := Vector2.ZERO
@@ -59,7 +59,7 @@ func setup(genome: OmgGenome) -> void:
 	body.add_fell("res://assets/bodies/kreatur_fell.res")
 	for l in LEGS:
 		_rest[l] = [body.rest(l + "1"), body.rest(l + "2"), body.rest(l + "3")]
-		_feet.append([Vector3.ZERO, Vector3.ZERO, false])
+		_feet.append([Vector3.ZERO, Vector3.ZERO, false, 0.0])
 	dress(genome)
 	detail(30.0)
 
@@ -169,10 +169,13 @@ func _gait(delta: float) -> void:
 			if f[0].distance_to(home) > 0.22 * size and not f[2]:
 				f[2] = true
 				f[1] = f[0]
-				f.resize(4)
 				f[3] = 0.0
 			if f[2]:
-				f[3] = minf((f[3] if f.size() > 3 and f[3] != null else 0.0) + delta * 4.0 * _tempo, 1.0)
+				# Hält die Kreatur mitten im Schritt an, setzt sie dort weich auf.
+				if f[3] < 0.0:
+					f[1] = f[0]
+					f[3] = 0.0
+				f[3] = minf(f[3] + delta * 4.0 * _tempo, 1.0)
 				f[0] = f[1].lerp(home, f[3]) + Vector3.UP * sin(f[3] * PI) * 0.16 * size
 				if f[3] >= 1.0:
 					f[2] = false
@@ -187,6 +190,7 @@ func _gait(delta: float) -> void:
 			if not f[2]:
 				f[2] = true
 				f[1] = f[0]
+			f[3] = -1.0
 			var u := (ph - duty) / (1.0 - duty)
 			f[0] = f[1].lerp(home, smoothstep(0.0, 1.0, u)) + Vector3.UP * sin(u * PI) * lerpf(0.24, 0.5, run) * size
 	if pose == "swipe" or pose == "dig":
