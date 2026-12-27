@@ -3,7 +3,7 @@
 ## Phasen
 **P0 – Design Foundation:** Vision, Spielpfeiler, Constraints, Architekturentscheidungsprotokolle, Risikoregister, Terminologie, Art-Bible und Namensfindung. Anforderungen in testbare Akzeptanzkriterien zerlegen.
 
-**P1 – Technical Proof:** Enginevergleich; fließender Kamera-Zoom, greifbare Hand, realistisches Dorf, erste animierte Kreatur, KI-Entscheidungsdebugger, Performanceprofil auf Zielhardware.
+**P1 – Technical Proof:** Godot-Qualitätsnachweis gemäß Architekturkapitel (200 Bewohner, Fellkreatur, Vegetation, Wasser, Wetter, Wurfphysik, Zerstörung, Gesinnung, Multiplayer und 10k+ abstrakte Agenten); fließender Kamera-Zoom, greifbare Hand, realistisches Dorf, erste animierte Kreatur, KI-Entscheidungsdebugger, Performanceprofil auf Zielhardware.
 
 **P2 – Vertical Slice:** Ein kleines Dorf mit autonomem Alltag, eine erziehbare Kreatur mit genetisch unterschiedlichen Exemplaren, Belohnung/Beobachtung, 2–3 Wunder, erster humorvoller Systemmoment, Save/Load, einfache Konfliktsituation, hochwertige Präsentation.
 
