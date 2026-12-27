@@ -45,7 +45,7 @@ func _make(g: Dictionary) -> Button:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	var counter := OmgStyle.label("", "Strong")
-	counter.add_theme_color_override("font_color",Color("98eaff"))
+
 	top.add_child(counter)
 	var l := OmgStyle.label("", "Small")
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

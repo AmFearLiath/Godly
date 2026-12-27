@@ -54,7 +54,7 @@ func _draw() -> void:
 	var dir := Vector2(-sin(cam.yaw),-cos(cam.yaw))
 	draw_arc(center,11.,0.,TAU,32,Color.WHITE,1.8,true)
 	draw_colored_polygon(PackedVector2Array([center+dir*11.+dir.orthogonal()*4.,center+dir*17.,center+dir*11.-dir.orthogonal()*4.]),Color.WHITE)
-	draw_rect(Rect2(Vector2.ZERO,size),Gold.GOLD,false,3.)
+	draw_rect(Rect2(Vector2.ZERO,size),Omg.look.color("metal_edge"),false,4.)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -39,9 +39,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var c := size*.5
-	draw_arc(c,44.,0.,TAU,80,Color("111326"),17.,true)
-	draw_arc(c,50.,0.,TAU,80,Color("ad743c"),3.,true)
-	draw_arc(c,49.,PI,TAU,48,Color("fff1b7"),2.,true)
+	var l := Omg.look
+	var metal := l.color("metal_edge")
+	for i in 18:
+		var dir := Vector2.from_angle(i*TAU/18.)
+		var rise := 5.*l.weights.x+12.*l.weights.z
+		var tangent := dir.orthogonal()*4.
+		draw_polygon(PackedVector2Array([c+dir*46.-tangent,c+dir*(50.+rise)+tangent*l.weights.x,c+dir*46.+tangent]),PackedColorArray([metal,l.color("jewel"),l.color("mount")]))
+	draw_arc(c,44.,0.,TAU,80,l.color("seal"),17.,true)
+	draw_arc(c,50.,0.,TAU,80,metal,3.,true)
+	draw_arc(c,49.,PI,TAU,48,l.color("jewel"),2.,true)
 	draw_arc(c,37.,0.,TAU,72,Gold.GOLD,2.,true)
 	var start := -PI*.5
 	for part in [[_last.x,Gold.GOLD],[_last.y,Gold.CYAN],[_last.z,Color("ff5932")]]:

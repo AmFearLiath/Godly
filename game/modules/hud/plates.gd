@@ -2,6 +2,7 @@ class_name OmgPlates
 extends Control
 ## Schilder über den Dörfern (Name, wem es glaubt) und Pfeile am Rand zu den Zielen.
 
+const Patina = preload("res://modules/hud/patina.gd")
 const GOLD := Color(1.0, 0.80, 0.36)
 const RED := Color(0.93, 0.27, 0.18)
 var reserved: Control
@@ -34,15 +35,15 @@ func _draw() -> void:
 		if reserved and reserved.get_rect().grow(5.).intersects(r):
 			r.position.y = reserved.get_rect().end.y+6.
 		var box := StyleBoxFlat.new()
-		box.set_corner_radius_all(10)
-		box.bg_color = Color(0.08, 0.09, 0.10, 0.72 * fade)
+		box.set_corner_radius_all(mini(17,roundi(Omg.look.value("curve"))))
+		box.bg_color = Color(get_theme_stylebox("panel","Card").bg_color, fade)
 		box.border_color = Color({0: GOLD, 1: RED}.get(t.god, Color(0.7, 0.72, 0.74)), fade)
 		box.set_border_width_all(2)
 		draw_style_box(box, r)
-		draw_string(font, r.position + Vector2(0, 20), t.name, HORIZONTAL_ALIGNMENT_CENTER, wide, 17, Color(1, 1, 1, fade))
+		draw_string(font, r.position + Vector2(0, 20), t.name, HORIZONTAL_ALIGNMENT_CENTER, wide, 17, Color(Patina.ink(), fade))
 		var g: Array = faith.grip[t.id]
 		var bar := Rect2(r.position + Vector2(12, 28), Vector2(wide - 24, 5))
-		draw_rect(bar, Color(1, 1, 1, 0.16 * fade))
+		draw_rect(bar.grow(1.), Color(Omg.look.color("rim_shadow"),fade))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * g[0], 5)), Color(GOLD, fade))
 		draw_rect(Rect2(bar.position + Vector2(bar.size.x * (1.0 - g[1] * (1.0 - g[0])), 0), Vector2(bar.size.x * g[1] * (1.0 - g[0]), 5)), Color(RED, fade))
 	var q := Omg.mod("quests")

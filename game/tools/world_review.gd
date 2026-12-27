@@ -27,6 +27,44 @@ func _ready() -> void:
 	cam.jump(town,23.,-2.2,.27)
 	hud.open_plans(true)
 	await _photo("build")
+	if Omg.args.has("align"):
+		const Palette = preload("res://modules/hud/patina.gd")
+		var worst := 21.
+		for i in range(-50,51):
+			var tilt := i/50.
+			Omg.look.aim(maxf(tilt,0.),maxf(-tilt,0.),true)
+			for k in ["page","panel","normal","pressed","hover","disabled","field"]:
+				worst = minf(worst,Palette.contrast(Palette.ink(),Palette._styles[k].bg_color))
+		print("Kontrast über 101 Mischungen ",worst)
+		if worst<4.5:
+			get_tree().quit(4)
+			return
+		var alignment := Omg.mod("alignment")
+		Omg.config.set_value("access/text",1.4)
+		for a in [1.,.5,0.,-.5,-1.]:
+			alignment.set_look(a,true)
+			await _photo("tone"+str(int(a*10)),.47)
+			print("Bauleiste ",hud._plan_row.get_global_rect()," Bildschirm ",hud.root.size)
+		sky.hour = 22.
+		await _photo("dark",.29)
+		hud.open_plans(false)
+		var bar: OmgLandBar = Omg.mod("land").bar
+		bar.open(true)
+		await _photo("earth",.3)
+		bar.open(false)
+		var orders: OmgOrderMenu = Omg.mod("life").menu
+		orders.open({"type":"ground","id":0,"at":town},hud.root.size*.5)
+		await _photo("orders",.31)
+		orders.close()
+		menu.pause()
+		await _photo("pause",.32)
+		menu._open_page("settings")
+		await _photo("settings",.32)
+		menu._close_page()
+		menu.resume()
+		sky.hour = 9.
+		alignment.set_look(0.,true)
+		Omg.config.set_value("access/text",1.)
 	hud.open_plans(false)
 	cam.jump(town,50.,.48,.47)
 	magic.arm("heal")
@@ -84,8 +122,8 @@ func _ready() -> void:
 			var first: MultiMeshInstance3D = flocks[0]
 			var chicken := first.global_position+first.multimesh.get_instance_transform(0).origin
 			chicken.y = ground.height(chicken.x,chicken.z)
-			cam.node.global_position = chicken+Vector3(.1,1.05,3.8)
-			cam.node.look_at(chicken+Vector3.UP*.66)
+			cam.node.global_position = chicken+Vector3(.1,.72,2.38)
+			cam.node.look_at(chicken+Vector3.UP*.32)
 			await _photo("peck",.45)
 			first.startle(chicken)
 			await _photo("chicken",.41)
@@ -126,6 +164,26 @@ func _ready() -> void:
 			actor.position = spot+Vector3((i-2.5)*1.06,0.,0.)
 			actor.position.y = ground.height(actor.position.x,actor.position.z)
 		await _photo("actors")
+		if not flocks.is_empty():
+			var test := MultiMeshInstance3D.new()
+			var mm: MultiMesh = flocks[0].multimesh
+			test.multimesh = mm.duplicate()
+			test.multimesh.visible_instance_count = mini(3,mm.instance_count)
+			test.set_instance_shader_parameter("scare",1.)
+			add_child(test)
+			for k in test.multimesh.visible_instance_count:
+				var xf := mm.get_instance_transform(k)
+				xf.origin = spot+Vector3((k-1)*.753,0,.694)
+				xf.origin.y = ground.height(xf.origin.x,xf.origin.z)
+				xf.basis = Basis(Vector3.UP,(k-1)*.8).scaled(xf.basis.get_scale())
+				test.multimesh.set_instance_transform(k,xf)
+			cam.node.global_position = spot+Vector3(.34,.95,3.717)
+			cam.node.look_at(spot+Vector3.UP*.8)
+			await _photo("size_check",.17)
+			cam.node.global_position = spot+Vector3(.19,.35,1.976)
+			cam.node.look_at(spot+Vector3(0,.224,.68))
+			await _photo("flock",.27)
+			test.queue_free()
 		for i in [1,3,4]:
 			var focus := spot+Vector3((i-2.5)*1.06,0,0)
 			focus.y = ground.height(focus.x,focus.z)+1.29

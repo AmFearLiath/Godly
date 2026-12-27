@@ -2,6 +2,7 @@ class_name OmgLandBar
 extends CanvasLayer
 ## Werkzeugleiste der Landformung (L) und Pinselring auf dem Boden.
 
+const Art = preload("res://modules/hud/ornament.gd")
 var land: OmgModule
 var _box: PanelContainer
 var _tools: Dictionary = {}
@@ -18,10 +19,11 @@ var _quote := 0.0
 func _ready() -> void:
 	layer = 5
 	_box = PanelContainer.new()
-	_box.theme = preload("res://modules/hud/ornament.gd").skin()
+	_box.theme = Art.skin()
 	_box.theme_type_variation = "Card"
 	_box.visible = false
 	add_child(_box)
+	Art.inlay(_box)
 	var all := VBoxContainer.new()
 	_box.add_child(all)
 	var row := HBoxContainer.new()
@@ -72,14 +74,14 @@ func _slider(to: Control, lo: float, hi: float, fn: Callable) -> HSlider:
 
 
 func is_open() -> bool:
-	return _box.visible
+	return Art.showing(_box)
 
 
 func open(on: bool) -> void:
 	if on and not land.allowed():
 		Omg.events.send("notice", {"key": "land.fault.off", "args": {}, "tone": "bad"})
 		return
-	_box.visible = on
+	Art.fold(_box,on)
 	if on:
 		var hud := Omg.mod("hud")
 		if hud != null:
@@ -90,10 +92,10 @@ func open(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	var hand := Omg.mod("hand")
-	if _box.visible and (hand == null or not hand.enabled or Omg.world.is_empty()):
+	if is_open() and (hand == null or not hand.enabled or Omg.world.is_empty()):
 		open(false)
-	_ring.visible = _box.visible and land.tool != ""
-	if not _box.visible:
+	_ring.visible = is_open() and land.tool != ""
+	if not is_open():
 		return
 	_box.reset_size()
 	var view := get_viewport().get_visible_rect().size
