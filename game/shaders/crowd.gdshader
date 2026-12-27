@@ -37,7 +37,7 @@ int movement(int code,int job){
 	return code&31;
 }
 int implement(int code, int job, int load){
-	if(load>0 && (code==0 || code==1 || code==11 || (code>=21 && code<=23))) return 4+load;
+	if(load>0 && (code==0 || code==1 || code==2 || code==11 || (code>=21 && code<=23))) return 4+load;
 	if(code==16 && job==1) return 1;
 	if(code==17 && job==3) return 2;
 	if(code==18 || code==29) return 3;
@@ -66,7 +66,9 @@ void vertex() {
 	} else {
 	bool upper = (pb.x>=2 && pb.x<=10) || (pb.x>=15 && pb.x<=18) || pb.x==23;
 	int act = (gear>=5 && gear<=7 && upper) ? 16+gear : code;
-	float phase = act==code?INSTANCE_CUSTOM.y:.28;
+	// Bei den fliehenden Wegelagerern bleibt die Beute am Oberkörper,
+	// die Beine laufen mit ihrer längeren Schrittweite weiter.
+	float phase = act!=code && code==0?.28:INSTANCE_CUSTOM.y;
 	mat4 m;
 	if(calm && code==27) m=pose(pb,pw,int(clips[27].x));
 	else m=play(clips[act],pb,pw,look,phase);
@@ -147,7 +149,7 @@ void vertex() {
 		VERTEX=(t<0. || t>1.)?vec3(0.):lp+shot;
 	}
 	if(pb.z!=0) VERTEX=mix(m[3].xyz,VERTEX,smoothstep(.0,.32,1.-left));
-	if(!calm && (code==1 || code==2 || code==26)) {
+	if(!calm && load==0 && (code==1 || code==2 || code==26)) {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
 		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
 		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);

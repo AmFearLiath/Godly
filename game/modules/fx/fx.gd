@@ -31,6 +31,7 @@ var _music: Array[AudioStreamPlayer] = []
 var _track := ""
 var _loops: Dictionary = {}
 var _fires: Array = []
+var _plinths := {}
 var _names: Dictionary = {}
 var _last: Dictionary = {}
 var _time := 0.0
@@ -292,6 +293,7 @@ func world_end() -> void:
 	_cache.clear()
 	_voices.clear()
 	_fires.clear()
+	_plinths.clear()
 	_loops.clear()
 	_seals = null
 	_root.queue_free()
@@ -560,6 +562,35 @@ func _water(p: Vector3) -> float:
 
 
 ## Verteilt die Flammenknoten auf die nächsten Brände.
+## Tempelstufen können über dem Gelände liegen. Nur die Zeichnung der
+## Schale und ihr Licht anheben. Ziel, Physik und Fundamente bleiben gleich.
+func _bowl(build: OmgModule, b: Object) -> Vector3:
+	var part: Object = b.pieces[0]
+	if not part.draw: return b.at.origin
+	var saved: Array = _plinths.get(b.id,[])
+	if not saved.is_empty() and saved[0]==part.draw and saved[1]==build.list.size() and (saved[2]==null or saved[2].whole):
+		return saved[3]
+	var point: Vector3 = b.at.origin
+	var base: Object
+	for id in build.near(point,1.):
+		var other: Object = build.list[id]
+		if not other.done or other.kind!="temple": continue
+		for p in other.pieces:
+			if not p.whole or not p.type.ends_with("_found"): continue
+			var local: Vector3 = p.xf.affine_inverse()*point
+			var box: AABB = build.box(p.type)
+			if not Rect2(box.position.x,box.position.z,box.size.x,box.size.z).grow(.06).has_point(Vector2(local.x,local.z)): continue
+			var top: float = p.xf.origin.y+box.end.y
+			if top>point.y:
+				point.y = top
+				base = p
+	var xf: Transform3D = part.xf
+	xf.origin = point
+	build.draw.set_xform(part.draw,xf)
+	_plinths[b.id] = [part.draw,build.list.size(),base,point]
+	return point
+
+
 func _update_fires(eye: Vector3) -> void:
 	var spots: Array = []
 	var flora := Omg.mod("flora")
@@ -578,8 +609,9 @@ func _update_fires(eye: Vector3) -> void:
 			elif b.kind in ["brazier", "campfire"] and b.done:
 				# Das sichtbare Feuer sitzt direkt auf den Kohlen des Modells.
 				# Nur in der Nähe braucht es ein kleines Licht.
-				if b.at.origin.distance_squared_to(eye)<42.*42.:
-					spots.append([b.at.origin+Vector3.UP*(1.09 if b.kind=="brazier" else .45),.28])
+				var at: Vector3 = _bowl(build,b) if b.kind=="brazier" else b.at.origin
+				if at.distance_squared_to(eye)<42.*42.:
+					spots.append([at+Vector3.UP*(1.09 if b.kind=="brazier" else .45),.28])
 	var things := Omg.mod("things")
 	if things != null:
 		for t in things.list:

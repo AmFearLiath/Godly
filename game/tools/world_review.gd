@@ -320,6 +320,7 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 		return
 	if not Omg.args.has("work") and not Omg.args.has("trip"):
 		for kind in ["plaza","campfire","brazier"]:
+			var variant := 0
 			for b in Omg.mod("structures").list.values():
 				if b.kind!=kind or b.town!=0 and kind=="plaza":
 					continue
@@ -327,7 +328,16 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 				sky.hour = 19.2 if close else 9.5
 				cam.node.global_position = b.at*(Vector3(.48,2.15,1.25) if close else Vector3(2.7,3.8,7.88))
 				cam.node.look_at(b.at*Vector3(0,.92 if kind=="brazier" else .45 if close else 1.53,0))
-				await _photo(kind,.64)
+				if kind=="brazier":
+					var bowl: Vector3 = Omg.mod("fx")._bowl(Omg.mod("structures"),b)
+					cam.node.global_position = bowl+Vector3(1.16,2.1,2.42)
+					cam.node.look_at(bowl+Vector3.UP*.84)
+					print("Schalenhöhe über dem Gelände ",bowl.y-b.at.origin.y)
+					await _photo(kind+str(variant),.53)
+					variant += 1
+					if variant<2: continue
+				else:
+					await _photo(kind,.64)
 				break
 		return
 	sky.hour = 9.5
