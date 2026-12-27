@@ -5,6 +5,11 @@ extends Node
 ## spitzen=1 ergänzt den Aufruf, die Ressourcenbilanz und den Zeitpunkt des langsamsten Bildes.
 
 
+var _before_draw := 0
+var _after_draw := 0
+var _physics := 0
+
+
 func _ready() -> void:
 	var a: Dictionary = Omg.args
 	Omg.args["menu"] = "1"
@@ -72,6 +77,10 @@ func _miracles() -> void:
 	var trace := Omg.args.has("spitzen")
 	var skin := [0,0]
 	if trace:
+		RenderingServer.frame_pre_draw.connect(func() -> void: _before_draw = Time.get_ticks_usec())
+		RenderingServer.frame_post_draw.connect(func() -> void: _after_draw = Time.get_ticks_usec())
+		get_tree().physics_frame.connect(func() -> void:
+			if _physics==0: _physics = Time.get_ticks_usec())
 		Omg.look.changed.connect(func() -> void:
 			skin[0] = Engine.get_process_frames()
 			skin[1] += 1)
@@ -100,6 +109,7 @@ func _miracles() -> void:
 			var t0 := last
 			var call_ms := (last-start)*.001
 			var after := 0
+			_physics = 0
 			var tick := Omg.tick
 			while last - t0 < 1800000:
 				await get_tree().process_frame
@@ -110,7 +120,12 @@ func _miracles() -> void:
 					if tick!=Omg.tick:
 						for id in Omg.sim_cost:
 							if Omg.sim_cost[id]>1000: costly[id] = Omg.sim_cost[id]
-					print("Spitze ",k," ",times[-1]," ms bei ",Omg.tick,", Module über 1000 µs ",costly)
+					var draw := clampi(_before_draw,last,now)
+					var done := clampi(_after_draw,draw,now)
+					var physics := clampi(_physics if _physics>0 else now,done,now)
+					var stages := Vector4(draw-last,done-draw,physics-done,now-physics)*.001
+					print("Spitze ",k," ",times[-1]," ms bei ",Omg.tick,", vor Rendern / Rendern / bis Physik / ab Physik (ms) ",stages,", Module über 1000 µs ",costly)
+				_physics = 0
 				tick = Omg.tick
 				if trace and times[-1]>longest:
 					longest = times[-1]

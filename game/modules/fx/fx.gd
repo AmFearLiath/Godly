@@ -34,6 +34,8 @@ var _loops: Dictionary = {}
 var _fires: Array = []
 var _plinths := {}
 var _names: Dictionary = {}
+var _sounds: Dictionary = {}
+var _sound_rng := RandomNumberGenerator.new()
 var _last: Dictionary = {}
 var _time := 0.0
 var _steps := 0.0
@@ -228,7 +230,7 @@ func world_begin(_p: Dictionary) -> void:
 	for l in ["amb_day", "amb_night", "amb_water", "rain_loop"]:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Ambient"
-		p.stream = load("res://assets/sfx/%s.ogg" % l)
+		p.stream = _sound(l)
 		p.stream.loop = true
 		p.volume_db = -60.0
 		_root.add_child(p)
@@ -261,6 +263,11 @@ func _warm(world: Node3D) -> void:
 		return
 	var rain := preload("res://modules/fx/downpour.gd").new(3.)
 	var flash := preload("res://modules/fx/bolt.gd").new()
+	# Kleine Ogg-Dateien auch nach dem Ende einer Stimme im Speicher halten.
+	# Besonders die Einschläge sollen keine Datei im Physiktakt laden.
+	for group in _names.values():
+		for sound in group:
+			if not _sounds.has(sound): _sound(sound)
 	_seals.prepare_signs()
 	var seal := MeshInstance3D.new()
 	seal.mesh = _seals._mesh
@@ -340,15 +347,26 @@ func _ready_for(key: String, gap: float) -> bool:
 
 # ---------------------------------------------------------------- Klang
 
+func _sound(file: String) -> AudioStream:
+	if not _sounds.has(file):
+		_sounds[file] = load("res://assets/sfx/%s.ogg" % file)
+	return _sounds[file]
+
+
+func _sample(kind: String) -> AudioStream:
+	var names: Array = _names[kind]
+	return _sound(names[_sound_rng.randi_range(0,names.size()-1)])
+
+
 ## Klang am Ort. `kind` ohne Nummer wählt eine zufällige Aufnahme.
 func play(kind: String, at: Vector3, pitch := 1.0, gain := 0.0) -> void:
 	if _voices.is_empty() or not _names.has(kind) or not _ready_for("s" + kind, 0.05):
 		return
 	var v: AudioStreamPlayer3D = _voices.pop_front()
 	_voices.append(v)
-	v.stream = load("res://assets/sfx/%s.ogg" % _names[kind].pick_random())
+	v.stream = _sample(kind)
 	v.position = at
-	v.pitch_scale = clampf(pitch * randf_range(0.93, 1.07), 0.3, 3.0)
+	v.pitch_scale = clampf(pitch * _sound_rng.randf_range(0.93, 1.07), 0.3, 3.0)
 	v.volume_db = gain
 	v.play()
 
@@ -359,7 +377,7 @@ func ui(kind: String, gain := -6.0) -> void:
 		return
 	var v: AudioStreamPlayer = _flat.pop_front()
 	_flat.append(v)
-	v.stream = load("res://assets/sfx/%s.ogg" % _names[kind].pick_random())
+	v.stream = _sample(kind)
 	v.volume_db = gain
 	v.play()
 
