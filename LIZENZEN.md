@@ -9,6 +9,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Schrift Inter (`game/assets/fonts`) | The Inter Project Authors, Text unten | SIL OFL 1.1 |
 | Grundbewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
 | Hirsch, Reh, Wolf, Kuh, Schaf, Hund und Katze mit Bewegungen | Für dieses Spiel mit KI-Unterstützung modelliert und animiert. Eigene Geometrie, Farben und Gelenkbahnen aus art/fauna.py, Bewegungstexturen aus tools/fauna_bake.gd und Bildproben aus Godot. Keine fremden Modelle oder Animationsdaten. | eigen |
+| Zwölf Kopfbilder der Begebenheiten in game/assets/ui/tales | KI-generierte Illustrationen mit OpenAI ImageGen zu den zwölf Dorfgeschichten dieses Projekts. Jeweils von 2048 × 768 auf 1024 × 384 verkleinert. Keine externen Bildvorlagen. | eigen |
 | Werkzeuge, geknotete Tücher und Licht bei böser Gesinnung | Eigene Änderungen an prozeduralen Modellen, Materialien und Licht mit KI-Unterstützung. Vergleichsbilder der dritten Runde aus Godot. | eigen |
 | Jahreszeiten – Laub, Blüten, Wiesen, Schneedecken, Kragen, Atem, Pollen, Glühwürmchen und Flocken | Bestehende Spielmodelle und Materialien, prozedurale Shader und Geometrie mit KI-Unterstützung programmiert. Vergleichsbilder direkt aus der Spielkamera in Godot 4.8. | eigen |
 | Ortssiegel, Randpfeile, Kartenpuls und Lichtsäule | Eigene prozedurale Zeichnungen und Shader mit KI-Unterstützung auf der Basis von markers.gd, atlas.gd und beacon.gdshader. Bildproben aus Godot mit gestellten Meldungen. | eigen |
