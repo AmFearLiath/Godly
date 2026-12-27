@@ -1,0 +1,8 @@
+{
+	"core.command.unknown": "There is no command called “{name}”.",
+	"core.language.de": "Deutsch",
+	"core.language.en": "English",
+	"core.save.done": "World saved.",
+	"core.save.failed": "The world could not be saved. Is there space left on the drive?",
+	"core.load.failed": "This save is damaged, and its backup could not be read either."
+}

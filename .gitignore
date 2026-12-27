@@ -1,0 +1,12 @@
+# Godot
+game/.godot/
+*.translation
+# Eigene Zwischenstände
+proben/
+ausgabe/
+art/out/
+native/obj/
+__pycache__/
+# Lokale Vorlagen des Projektgründers (nicht ungefragt veröffentlichen)
+/start.md
+/_examples/

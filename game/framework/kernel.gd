@@ -1,0 +1,116 @@
+extends Node
+## Kern des Frameworks (Autoload `Omg`).
+##
+## Hält die Dienste, lädt die Module in Abhängigkeitsreihenfolge und treibt die
+## Simulation mit festem Takt an. Spielmechaniken gehören ausschließlich in Module.
+
+const API_VERSION := "0.1.0"
+## Simulationsschritte pro Sekunde, unabhängig von Bild- und Physikrate.
+const SIM_HZ := 10
+
+signal world_started
+signal world_ended
+
+var log := OmgLog.new()
+var events := OmgEvents.new()
+var config := OmgConfig.new()
+var loc := OmgLoc.new()
+var modules := OmgModules.new()
+var saves := OmgSaves.new()
+var look := OmgAppearance.new()
+var tools := OmgTools.new()
+var rights := OmgRights.new()
+
+## Parameter der laufenden Welt; leer, solange keine Welt läuft.
+var world: Dictionary = {}
+var tick: int = 0
+## Spielgeschwindigkeit im Solospiel; 0 hält die Simulation an.
+var speed: float = 1.0
+## Letzte Laufzeit je Modul in Mikrosekunden (für Profiler und Budgets).
+var sim_cost: Dictionary = {}
+## Startparameter der Form name=wert hinter `--`.
+var args: Dictionary = {}
+
+var _acc := 0.0
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var p := a.split("=", true, 1)
+		args[p[0].trim_prefix("--")] = p[1] if p.size() > 1 else "1"
+	process_priority = -100
+	config.setup(data_dir())
+	loc.setup(self)
+	look.setup(self)
+	saves.setup(self)
+	loc.add_folder("res://framework/locale")
+	modules.boot(self)
+	loc.set_language(str(args.get("lang", config.get_value("core/language", loc.system_language()))))
+
+
+## Ordner für Einstellungen und Spielstände. `OMG_DATA` lenkt ihn für Prüfungen um.
+func data_dir() -> String:
+	var env := OS.get_environment("OMG_DATA")
+	var dir := env if env != "" else OS.get_user_data_dir()
+	DirAccess.make_dir_recursive_absolute(dir)
+	return dir
+
+
+func is_headless() -> bool:
+	return DisplayServer.get_name() == "headless"
+
+
+## Kurzform für den Zugriff auf ein Modul; null, wenn es fehlt oder inaktiv ist.
+func mod(id: String) -> OmgModule:
+	return modules.instance(id)
+
+
+## Startet eine Welt. `params` landet vollständig im Spielstand.
+func begin_world(params: Dictionary) -> void:
+	if not world.is_empty():
+		end_world()
+	world = params.duplicate(true)
+	if not world.has("seed"):
+		world.seed = randi()
+	tick = 0
+	_acc = 0.0
+	for m in modules.ordered():
+		m.world_begin(world)
+	for m in modules.ordered():
+		m.world_ready()
+	world_started.emit()
+	log.info("kernel", "Welt gestartet, Startwert %s" % world.seed)
+
+
+func end_world() -> void:
+	var list := modules.ordered()
+	list.reverse()
+	for m in list:
+		m.world_end()
+	world = {}
+	world_ended.emit()
+
+
+func _process(delta: float) -> void:
+	look.advance(delta)
+	if world.is_empty() or speed <= 0.0:
+		return
+	_acc += delta * speed
+	var step := 1.0 / SIM_HZ
+	# Höchstens vier Schritte je Bild: lieber langsamer laufen als einfrieren.
+	var left := 4
+	while _acc >= step and left > 0:
+		_acc -= step
+		left -= 1
+		sim_step(step)
+	if left == 0:
+		_acc = minf(_acc, step)
+
+
+## Ein Simulationsschritt über alle Module; auch von Tests direkt aufrufbar.
+func sim_step(dt: float = 1.0 / SIM_HZ) -> void:
+	tick += 1
+	for m in modules.ticking():
+		var t := Time.get_ticks_usec()
+		m.sim_tick(dt)
+		sim_cost[m.id()] = Time.get_ticks_usec() - t

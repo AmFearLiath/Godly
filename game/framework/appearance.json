@@ -1,0 +1,14 @@
+{
+	"divine": {
+		"glow": "#ffc861", "metal": "#f0c25e", "panel": "#fbf4e2", "panel_deep": "#e9d9b4", "ink": "#3b2c14", "ink_soft": "#76613a", "accent": "#2f8fc4", "good": "#3f8f3a", "bad": "#b8402e",
+		"sun": "#fff0d2", "fog": "#cfe4f5", "corner": 26, "border": 2.0, "sat": 1.12, "contrast": 1.0, "wobble": 0.35
+	},
+	"mortal": {
+		"glow": "#6cb8ff", "metal": "#c9a869", "panel": "#efe6d3", "panel_deep": "#d3c4a3", "ink": "#2e2619", "ink_soft": "#665a41", "accent": "#4d7f8c", "good": "#4b7f38", "bad": "#a8452f",
+		"sun": "#fff4e2", "fog": "#c6d6e2", "corner": 14, "border": 2.0, "sat": 1.02, "contrast": 1.02, "wobble": 0.2
+	},
+	"infernal": {
+		"glow": "#ff4a2a", "metal": "#a4573a", "panel": "#2a1a1c", "panel_deep": "#170d10", "ink": "#f6dfcf", "ink_soft": "#c39a88", "accent": "#e2552d", "good": "#9dbb58", "bad": "#ff6a48",
+		"sun": "#ffc9a4", "fog": "#7a5560", "corner": 3, "border": 2.0, "sat": 1.0, "contrast": 1.1, "wobble": 0.05
+	}
+}
