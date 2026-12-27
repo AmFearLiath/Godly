@@ -14,8 +14,8 @@ func _ready() -> void:
 	_mesh.top_radius = 1.0
 	_mesh.bottom_radius = 1.0
 	_mesh.height = HIGH
-	_mesh.radial_segments = 20
-	_mesh.rings = 1
+	_mesh.radial_segments = 12
+	_mesh.rings = 0
 	_mesh.cap_top = false
 	_mesh.cap_bottom = false
 	_mat = ShaderMaterial.new()
@@ -27,9 +27,10 @@ func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
+	if alerts.list.is_empty() and _lights.is_empty(): return
 	_mat.set_shader_parameter("still", 1.0 if Omg.config.get_value("access/reduced_motion") else 0.0)
 	for id in _lights.keys():
-		if not alerts.list.has(id) or not alerts.on():
+		if not alerts.on() or not alerts.list.has(id) or alerts.list[id].level < 1:
 			_lights[id].queue_free()
 			_lights.erase(id)
 	for id in alerts.list if alerts.on() else {}:
@@ -47,7 +48,7 @@ func _process(_delta: float) -> void:
 		var n: MeshInstance3D = _lights[id]
 		n.position = n.position.lerp(a.pos + Vector3.UP * HIGH * 0.5, 0.2)
 		var far := cam.global_position.distance_to(a.pos)
-		var wide := clampf(far * 0.011, 1.2, 7.0)
+		var wide := clampf(far * 0.018, 1.4, 8.0)
 		n.scale = Vector3(wide, 1.0, wide)
 		n.visible = far > 45.0
 		var tint: Color = {"bad": Color("ff5a35"), "good": Color("8fe07a")}.get(a.tone, Color("ffc85a"))

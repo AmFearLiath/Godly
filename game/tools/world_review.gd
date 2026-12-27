@@ -16,6 +16,31 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("marks"):
+		var news := Omg.mod("alerts")
+		news.set_process(false)
+		news.list = {}
+		var site: Vector3 = ground.on(town.x+7.,town.z+7.)
+		for m in [["fire","fireball",site,2],["gang","sword",town+Vector3(310,0,-10),3]]:
+			news.list[m[0]] = {"id":m[0],"sign":m[1],"text":"alerts."+m[0],"args":{"town":Omg.mod("settlement").towns[0].name},"level":m[3],"born":news.clock,"tone":"bad","pos":m[2]}
+		sky.hour = 9.5
+		sky.set_weather("clear",true)
+		cam.jump(town,85.,.46,.63)
+		await _photo("marks",1.3)
+		hud._toggle_map()
+		sky.hour = 22.
+		print(Omg.tools.run("alignment -1"))
+		sky.set_weather("rain",true)
+		cam.jump(town,172.,.46,.63)
+		await _photo("dark",5.2)
+		print(Omg.tools.run("season 3"))
+		print(Omg.tools.run("alignment 1"))
+		sky.hour = 12.
+		Omg.config.set_value("access/reduced_motion",true)
+		cam.jump(town,44.,.35,.4)
+		await _photo("frost",4.9)
+		await menu.quit()
+		return
 	if Omg.args.has("seasons"):
 		hud.shown = false
 		var guide := Omg.mod("advisors")

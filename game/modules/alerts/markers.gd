@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Zeichen über den Orten und am Bildrand. Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
+## Siegel über dem Ort und am Bildrand. Der Kern zeigt den Anlass, der Rahmen die Gesinnung.
 ## Marken über einem nahen Ort lassen die Maus durch, damit man dort weiter zielen und greifen kann.
 
 const Patina := preload("res://modules/hud/patina.gd")
@@ -62,19 +62,30 @@ func _place(m: Mark, a: Dictionary, cam: Camera3D, taken: Array[Vector2]) -> voi
 		p = c + dir * minf(half.x / maxf(absf(dir.x), 0.01), half.y / maxf(absf(dir.y), 0.01))
 		p = _clear(p)
 		m.dir = dir
-		# Mehrere Pfeile am selben Rand rücken auseinander.
-		for i in 6:
+		# Vom ersten freien Platz aus abwechselnd nach beiden Seiten suchen.
+		var anchor := p
+		var axis := Vector2.DOWN if absf(p.x - c.x) > half.x * 0.78 else Vector2.RIGHT
+		for i in 12:
 			if not taken.any(func(q: Vector2) -> bool: return q.distance_to(p) < SIZE + 6.0):
 				break
-			p.y += SIZE + 8.0 if p.y < c.y else -SIZE - 8.0
+			var shift := (SIZE + 10.0) * (1 + floorf(i * 0.5)) * (1.0 if i % 2 == 0 else -1.0)
+			p = _clear((anchor + axis * shift).clamp(room.position, room.end))
 		taken.append(p)
 	m.far = far
 	m.show_(a, p, alerts.clock - a.born < OmgAlerts.FRESH)
 
 
-## Nicht unter die Spalte mit Aufgaben und Meldungen legen.
+## Neben den Köpfen Platz für die Sprechblasen lassen, ebenso für Karte und Aufgaben.
 func _clear(p: Vector2) -> Vector2:
 	var hud := Omg.mod("hud")
+	var guide := Omg.mod("advisors")
+	var left := p.x < _root.size.x * 0.5
+	if guide and guide.figures.has("good") and guide.figures.good.visible:
+		if p.x < _root.size.x * 0.22 or p.x > _root.size.x * 0.78:
+			p.y = minf(p.y, _root.size.y * 0.425)
+	if left and hud and hud._atlas and hud._atlas.visible:
+		var map_rect: Rect2 = hud._atlas.get_global_rect().grow(SIZE * 0.68)
+		if map_rect.has_point(p): p.x = map_rect.end.x
 	if hud != null and hud.side != null:
 		var r: Rect2 = hud.side.get_global_rect().grow(SIZE * 0.6)
 		if r.has_point(p):
@@ -108,6 +119,7 @@ class Mark extends Button:
 		_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_text)
 		_label = OmgStyle.label("", "Small")
+		_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_text.add_child(_label)
 
 	func show_(a: Dictionary, p: Vector2, fresh: bool) -> void:
@@ -118,8 +130,9 @@ class Mark extends Button:
 		position = (p - Vector2.ONE * SIZE * 0.5 * small).round()
 		mouse_filter = Control.MOUSE_FILTER_STOP if away or a.has("open") or far > NEAR and level > 0 else Control.MOUSE_FILTER_IGNORE
 		modulate.a = 1.0 if away or far > NEAR or level == 0 else 0.8
-		_icon.kind = a.sign
-		_icon.tint = Color.WHITE
+		if _icon.kind != a.sign:
+			_icon.kind = a.sign
+			_icon.queue_redraw()
 		_label.text = OmgLoc.t(a.text, a.args) + ("  ·  N" if level >= OmgAlerts.BELL and away else "")
 		_text.visible = is_hovered() or fresh and level > 0
 		if _text.visible:
@@ -128,18 +141,43 @@ class Mark extends Button:
 			var x := SIZE + 8.0 if p.x < room.x * 0.5 else -_text.size.x - 8.0
 			if not away:
 				x = (SIZE - _text.size.x) * 0.5
-			_text.position = Vector2(x, (SIZE - _text.size.y) * 0.5 if away else -_text.size.y - 6.0)
+			var y := (SIZE - _text.size.y) * 0.5 if away else -_text.size.y - 6.0
+			var pad := Vector2.ONE * 6.0
+			var origin := position + Vector2(x, y) * small
+			_text.position = (origin.clamp(pad, room - pad - _text.size * small) - position) / small
 		queue_redraw()
 
 	func _draw() -> void:
 		var c := Vector2.ONE * SIZE * 0.5
-		var ring: Color = {"bad": Color("f0563c"), "good": Color("8fe07a")}.get(tone, Color("ffcd5c"))
-		var calm: bool = Omg.config.get_value("access/reduced_motion")
-		var beat := 0.0 if calm or level < OmgAlerts.BELL else 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.009 if level > 2 else 0.005))
-		if beat > 0.0:
-			draw_circle(c, 23.0 + beat * 6.0, Color(ring, 0.30 * (1.0 - beat * 0.6)), true, -1.0, true)
+		var l := Omg.look
+		var metal := l.color("metal_edge").lerp(Color("ffd377"), 0.28)
+		var gold := metal.lightened(0.52)
+		var base := Color("111225")
+		var ring := Color("ff6745") if tone == "bad" else Color("98ee91") if tone == "good" else Color("ffcf68")
+		var pulse: bool = level >= OmgAlerts.BELL and not Omg.config.get_value("access/reduced_motion")
+		if pulse:
+			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.005 if level > 2 else 0.003))
+			draw_arc(c, 24.0 + beat * 6.0, 0.0, TAU, 48, Color(ring, 0.42 - beat * 0.32), 2.0, true)
 		var way := dir if away else Vector2.DOWN
 		var side := way.orthogonal()
-		draw_colored_polygon(PackedVector2Array([c + way * 36.0, c + way * 14.0 + side * 15.0, c + way * 14.0 - side * 15.0]), ring)
-		draw_circle(c, 21.0, Omg.look.color("rim_shadow"), true, -1.0, true)
-		draw_arc(c, 20.0, 0.0, TAU, 40, ring, 3.0, true)
+		var reach := 41.0 if away else 34.0
+		# Gefasste Pfeilspitze mit heller und schattiger Facette.
+		draw_colored_polygon(PackedVector2Array([c + way * (reach + 2.5), c + way * 12.0 + side * 16.0, c + way * 12.0 - side * 16.0]), base)
+		for sign_ in [-1.0, 1.0]:
+			var wing: Vector2 = side * sign_
+			var shade := gold if sign_ < 0.0 else metal
+			draw_colored_polygon(PackedVector2Array([c + way * reach, c + way * 12.0 + wing * 14.0, c + way * 16.0]), shade)
+			draw_colored_polygon(PackedVector2Array([c + way * (reach - 5.0), c + way * 18.0 + wing * 6.0, c + way * 18.0]), ring if sign_ < 0.0 else ring.darkened(0.27))
+		draw_circle(c + Vector2.DOWN, 23.8, Color("0c0715d9"), true, -1.0, true)
+		# Kleine Blätter oder lange Spitzen. Der Warnfarbton bleibt frei davon.
+		for i in 8:
+			var u := Vector2.from_angle(i * TAU / 8.0)
+			if u.dot(way) > 0.8: continue
+			var span := u.orthogonal() * (2.7 + 1.9 * l.weights.x)
+			var tip := c + u * (24.5 + 2.0 * l.weights.x + 5.0 * l.weights.z)
+			draw_polygon(PackedVector2Array([c + u * 19.0 - span, tip + span * l.weights.x, c + u * 19.0 + span]), PackedColorArray([metal, gold, l.color("mount")]))
+		draw_circle(c, 21.8, base.lerp(ring, 0.14 if is_hovered() else 0.045), true, -1.0, true)
+		draw_arc(c, 21.0, 0.0, TAU, 48, metal, 2.2, true)
+		draw_arc(c, 21.0, PI, TAU, 24, gold, 1.6, true)
+		draw_arc(c, 17.5, 0.0, TAU, 48, ring, 2.5 if level >= OmgAlerts.BELL else 1.5, true)
+		draw_arc(c, 15.0, PI * 1.04, PI * 1.57, 14, Color("fff3d280"), 1.0, true)

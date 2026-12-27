@@ -85,11 +85,12 @@ func _draw() -> void:
 		for a in news.view():
 			if a.level<1: continue
 			var p := _at(a.pos)
-			var tint := Color("f46547") if a.tone=="bad" else Gold.GOLD
-			var beat := .5 if Omg.config.get_value("access/reduced_motion") else fposmod(news.clock*.8,1.)
-			draw_arc(p,5.+beat*9.,0.,TAU,24,Color(tint,1.-beat),2.,true)
-			draw_circle(p,4.5,Gold.NIGHT)
-			draw_circle(p,3.,tint)
+			var tint := Color("ff8352") if a.tone=="bad" else Color("a6f295") if a.tone=="good" else Gold.GOLD
+			var beat := .5 if Omg.config.get_value("access/reduced_motion") else .5-.5*cos(news.clock*2.7)
+			draw_arc(p,7.+beat*4.5,0.,TAU,32,Color(Gold.NIGHT,.76),3.,true)
+			draw_arc(p,7.+beat*4.5,0.,TAU,32,Color(tint,.96-beat*.45),1.6,true)
+			Gold._diamond(self,p,5.,6.,Gold.NIGHT)
+			Gold._diamond(self,p,3.,4.,tint)
 	if _map:
 		for scout in _map.scouts:
 			var here: Vector2 = _map.spot(scout,scout.at)
