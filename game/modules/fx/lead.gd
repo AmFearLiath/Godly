@@ -137,6 +137,11 @@ func _make_band(style: int) -> void:
 		var a := TAU*i/16.
 		clasp.append(Vector3(0,.804+.117*cos(a),.666+.131*sin(a)))
 	_tube(clasp,.039,GOLD)
+	var hook := PackedVector3Array()
+	for i in 15:
+		var a := i*TAU/14.
+		hook.append(Vector3(0,-.73+.109*cos(a),-.724+.123*sin(a)))
+	_tube(hook,.034,GOLD)
 	_lines.surface_end()
 	_drawing = false
 	_lines = moving
@@ -147,7 +152,10 @@ func collar(neck: Transform3D, palm: Vector3, size: float, open: float, tension 
 	if style!=_style: _make_band(style)
 	_band.transform = neck
 	_band.show()
-	var start := neck*Vector3(0,.921,.666)
+	# Bei tiefem Zug vor dem Tier läuft die Schnur durch den Brustring.
+	var local := neck.affine_inverse()*palm
+	var lower := local.z<-.87 and local.y<.53
+	var start := neck*(Vector3(0,-.73,-.847) if lower else Vector3(0,.921,.666))
 	var end := start.lerp(palm,open)
 	var length_ := end.distance_to(start)
 	if length_<size*.06: return

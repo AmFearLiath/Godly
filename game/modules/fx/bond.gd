@@ -114,6 +114,13 @@ func _follow() -> void:
 	var c: OmgCreature = _life.leash.of(Omg.actions.me)
 	var now := c.id if c!=null else 0
 	if now==leading: return
+	var old: OmgCreature = _life.list.get(leading)
+	if now==0 and old and old.lead.get("tied",false) and _hand.root:
+		_start_transition()
+		_id = old.id
+		_aim = old.lead.at
+		_mode = "tie"
+		_age = 0.
 	leading = now
 	if now==0: return
 	_start_transition()
@@ -146,6 +153,7 @@ func _process(delta: float) -> void:
 	if _mode=="pet" and _hand._touch!=_id: _mode = ""
 	if _mode=="slap" and _age>.96: _mode = ""
 	if _mode=="point" and _age>1.17: _mode = ""
+	if _mode=="tie" and _age>1.12: _mode = ""
 	var pet: OmgCreature = _life.list.get(leading)
 	if leading!=0 and (pet==null or pet.node==null):
 		if _lines: _lines.hide()
@@ -160,6 +168,8 @@ func _process(delta: float) -> void:
 			_swat(c)
 		"point":
 			_direct(c)
+		"tie":
+			_fix(c)
 		_:
 			if carried!=null and carried.node!=null:
 				_carry(carried)
@@ -289,7 +299,10 @@ func _hold(c: OmgCreature) -> void:
 	var view: Basis = _hand._cam.node.global_basis
 	var s: float = minf(_hand._size,1.29*c.node.size)
 	var grip: Vector3 = _hand.root.global_position
-	if not _calm: grip = (here+view.x*1.04*s+Vector3.UP*.68*s).lerp(grip,smoothstep(.13,.61,_lead_age))
+	var clear := here+view.x*1.04*s+Vector3.UP*.68*s
+	if _calm:
+		if grip.distance_to(here)<s*2.35: grip = clear
+	else: grip = clear.lerp(grip,smoothstep(.13,.61,_lead_age))
 	if not _calm:
 		grip += (here-grip).normalized()*c.node.acting.tension*.26*s
 	var frame := Basis(Vector3.UP,_hand._cam._yaw+.91)*Basis(Vector3.RIGHT,-.45)*Basis(Vector3.BACK,-.42)
@@ -297,13 +310,32 @@ func _hold(c: OmgCreature) -> void:
 	_pose = "grab" if _lead_age>.14 else "open"
 
 
-func _direct(_c: OmgCreature) -> void:
+func _fix(c: OmgCreature) -> void:
+	var cam: Basis = _hand._cam.node.global_basis
+	var tall := .64+.39*c.node.size
+	var s: float = minf(_hand._size,1.3*tall)
+	var lift := 1. if _calm else smoothstep(.2,.72,_age)
+	var push := .0 if _calm else 1.-smoothstep(.0,.225,_age)
+	var palm := _aim+Vector3.UP*tall*(1.12+.96*push)+cam.x*s*lift*1.38
+	palm += (cam.y*(.77*lift+.23*sin(lift*PI))+cam.z*.21)*s
+	var frame := Basis(Vector3.UP,_hand._cam._yaw+.9)*Basis(Vector3.RIGHT,-.49+.32*lift)
+	_place = Transform3D(frame.scaled(Vector3.ONE*s),palm+frame*Vector3(.1,.31,.76)*s)
+	_pose = "grab" if _age<.24 else "open"
+
+
+func _direct(c: OmgCreature) -> void:
 	var view: Basis = _hand._cam.node.global_basis
 	var s: float = _hand._size
 	var point := .0 if _calm else smoothstep(.04,.24,_age)-smoothstep(.31,.77,_age)
 	if not _calm and _tone=="bad":
 		point = 1.26*(smoothstep(.09,.19,_age)-smoothstep(.24,.51,_age))
 	var position_ := _aim+(view.x*(1.16-.37*point)+Vector3.UP*(2.15-.47*point)+view.z*.55)*s
+	# Bei nahen Aufträgen von der freien Seite aus zeigen.
+	var center := _joint(c,"head").origin
+	var side := signf((_aim-center).dot(view.x))
+	if side==0.: side = 1.
+	if (position_-center).slide(view.z).length()<c.node.size*1.53:
+		position_ += view.x*(side*1.7*c.node.size-(position_-center).dot(view.x))+view.z*.47*s
 	var frame := Basis.looking_at((_aim-position_).normalized(),view.y)
 	_place = Transform3D(frame.scaled(Vector3.ONE*s),position_+frame.x*.39*s)
 	_pose = "point" if _age>.088 else "open"
