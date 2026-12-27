@@ -60,7 +60,7 @@ func off(c: OmgCreature) -> bool:
 
 ## So weit reicht die Leine.
 func room(c: OmgCreature) -> float:
-	return POST + 4.0 * c.size() if c.lead.tied else HAND + 2.6 * c.size()
+	return POST + 4.0 * c.size() if c.lead.tied else HAND + 3.0 * c.size()
 
 
 ## Was in Reichweite der Leine liegt.
@@ -89,7 +89,9 @@ func step(c: OmgCreature, dt: float) -> void:
 	if c.phase == "do" and c.act == "sleep" and c.mind.need.fatigue > 0.6:
 		return
 	var mine: bool = c.act == "come" and c.goal.get("lead", false)
-	if _flat(c.pos, c.lead.at) <= room(c) * (0.75 if mine else 1.0):
+	# Wer nichts vorhat, folgt der Hand sofort; wer beschäftigt ist, erst am Ende der Leine.
+	var idle: bool = not c.lead.tied and (mine or c.phase == "think")
+	if _flat(c.pos, c.lead.at) <= (1.0 + 3.0 * c.size() if idle else room(c)):
 		if mine and c.phase == "do":
 			c.left = minf(c.left, 1.2)
 		return
