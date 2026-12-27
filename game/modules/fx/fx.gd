@@ -23,6 +23,7 @@ var _root: Node3D
 var _seals: OmgSeals
 var _hens: Array[MultiMeshInstance3D] = []
 var _cache: Dictionary = {}
+var _surfaces := {}
 var _dot: Texture2D
 var _puff: Texture2D
 var _voices: Array[AudioStreamPlayer3D] = []
@@ -102,6 +103,8 @@ func start() -> void:
 				burst("leaves", e.pos + Vector3.UP * 3.0, 1.3))
 		ev.on("hand_throw", func(e: Dictionary) -> void: play("whoosh", e.pos, clampf(1.3 - e.speed * 0.008, 0.6, 1.3)))
 	if Omg.mod("life") != null:
+		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false))
+		ev.on("order_done",func(e: Dictionary) -> void: _answer(e.id,true))
 		ev.on("creature_act", func(e: Dictionary) -> void:
 			if e.act in ["scare", "smash"]:
 				play("roar", e.pos, 0.8, 6.0)
@@ -110,11 +113,20 @@ func start() -> void:
 		ev.on("creature_reward", func(e: Dictionary) -> void:
 			var c: OmgCreature = Omg.mod("life").list.get(e.id)
 			if c != null and e.amount < 0.0:
-				play("hurt", c.pos, 0.7)
-				play("slam", c.pos, 1.2)
+				var world := _root
+				get_tree().create_timer(preload("res://modules/fx/bond.gd").IMPACT).timeout.connect(func() -> void:
+					if is_instance_valid(world) and world==_root:
+						play("hurt", c.pos, .7)
+						play("slam", c.pos, 1.2))
 			elif c != null and _ready_for("purr", 0.9):
 				play("growl", c.pos, 1.7)
 				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
+
+
+func _answer(id: int, done: bool) -> void:
+	var c: OmgCreature = Omg.mod("life").list.get(id)
+	if c!=null and c.node!=null:
+		c.node.acting.answer(done)
 
 
 func _shaped(e: Dictionary) -> void:
@@ -249,23 +261,34 @@ func _warm(world: Node3D) -> void:
 		return
 	var rain := preload("res://modules/fx/downpour.gd").new(3.)
 	var flash := preload("res://modules/fx/bolt.gd").new()
+	_seals.prepare_signs()
+	var seal := MeshInstance3D.new()
+	seal.mesh = _seals._mesh
+	seal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	seal.set_instance_shader_parameter("age",1.)
+	var at: Vector3 = Omg.mod("terrain").place("village")
 	rain.set_instance_shader_parameter("opacity",0.)
 	flash.set_instance_shader_parameter("pulse",0.)
 	# Ein Einsturz löst in einem Takt viele Treffer aus. Emitter und Materialien
 	# schon beim Laden anlegen, statt sie im ersten Treffer zu erzeugen.
-	for kind in ["dust","rubble","chips","splinters","spark","magic","heal","smoke","blast"]:
+	for kind in BURSTS:
 		var pool: Array = []
-		for i in (5 if kind in ["dust","rubble","chips","splinters"] else 2):
+		for i in (5 if kind in ["dust","rubble","chips","splinters","spark","magic","smoke"] else 2):
 			var emitter := _particles(kind)
 			world.add_child(emitter)
 			pool.append(emitter)
+			# Ein ruhender Emitter belegt noch keine Pipeline. Pro Material
+			# einmal transparent zeichnen und anschließend normal wiederverwenden.
+			if i==0 and kind in ["chips","dust","magic","heal"]:
+				emitter.position = at+Vector3.UP*2.
+				emitter.process_material.color = Color.TRANSPARENT
+				emitter.restart()
 		_cache[kind] = pool
 	var fibers := MultiMeshInstance3D.new()
 	fibers.multimesh = _seals._swarm
 	fibers.set_instance_shader_parameter("age",0.)
 	fibers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var at: Vector3 = Omg.mod("terrain").place("village")
-	for probe in [rain,flash,fibers]:
+	for probe in [rain,flash,fibers,seal]:
 		probe.position = at
 		world.add_child(probe)
 	await RenderingServer.frame_post_draw
@@ -273,6 +296,7 @@ func _warm(world: Node3D) -> void:
 		rain.queue_free()
 		flash.queue_free()
 		fibers.queue_free()
+		seal.queue_free()
 
 
 func _market(world: Node3D) -> void:
@@ -291,6 +315,7 @@ func _market(world: Node3D) -> void:
 func world_end() -> void:
 	_hens.clear()
 	_cache.clear()
+	_surfaces.clear()
 	_voices.clear()
 	_fires.clear()
 	_plinths.clear()
@@ -431,7 +456,11 @@ func _particles(kind: String) -> GPUParticles3D:
 	q.size = Vector2.ONE * b[3]
 	if kind in ["splinters", "chips"]:
 		q.size = Vector2(b[3] * (2.6 if kind == "splinters" else 1.0), b[3])
-	q.material = _material(b[7], kind in ["splinters", "chips"])
+	var solid := kind in ["splinters","chips"]
+	var key := 2 if solid else int(b[7])
+	if not _surfaces.has(key):
+		_surfaces[key] = _material(b[7],solid)
+	q.material = _surfaces[key]
 	p.draw_pass_1 = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p

@@ -10,6 +10,19 @@ instance uniform vec4 belly : source_color, instance_index(1) = vec4(0.72, 0.68,
 instance uniform vec4 stripe : source_color, instance_index(2) = vec4(0.075, 0.058, 0.052, 1.0);    // Rückenstreif und Mähne
 instance uniform vec4 gene : instance_index(3) = vec4(1.0, 1.0, 0.5, 0.0);                           // Felllänge, Dichte, Musterung, Glanz
 instance uniform vec4 state : instance_index(4) = vec4(0.0, 0.0, 0.0, 0.0);                          // Leuchten, Nässe, Schmutz, Frieren
+// Aktiv nur an der Kreatur. Die beiden Berater teilen dieselbe Materialkette.
+instance uniform vec4 spell : instance_index(9) = vec4(0.);
+instance uniform vec2 breeze : instance_index(10) = vec2(0.);
+float brushed(vec3 p){
+	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6)));
+}
+vec3 element_light(vec3 p,float grain){
+	if(spell.w<=.001) return vec3(0.);
+	float fore=1.-smoothstep(-.77,-.32,p.z);
+	float mask=fore*(1.-smoothstep(.22,.6,p.y))+smoothstep(1.86,2.19,-p.z)*(1.-smoothstep(2.02,2.24,p.y));
+	float arc=.5+.5*sin(p.z*8.+p.y*6.-TIME*6.+grain*3.);
+	return spell.rgb*spell.w*(mask*(.12+arc*grain*1.35)+.33*pow(arc,5.)*fore);
+}
 // z: Farbkanäle des Netzes (Verdeckung, Bauchton, Muster, Zeichenfläche), n: weiches Rauschen
 vec3 coat_color(vec4 z, vec4 n) {
 	float k = z.b * mix(0.35, 1.25, gene.z) * smoothstep(0.15, 0.75, n.r + z.b * 0.45);
@@ -18,7 +31,8 @@ vec3 coat_color(vec4 z, vec4 n) {
 }
 // Witterung und Gesinnung; tip: 0 Wurzel, 1 Spitze
 vec3 coat_state(vec3 c, float tip, float y, vec4 n) {
-	c = mix(c, c * 0.45, state.y); c = mix(c, vec3(0.15, 0.105, 0.065) * (0.6 + tip), state.z * smoothstep(0.35, 0.7, n.r + 0.5 - y * 0.35));
+	c = mix(c, c * 0.56, state.y); c = mix(c, vec3(.039,.027,.025)*(.7+tip), state.z*smoothstep(.22,.74,n.r+.5-y*.17));
+	c = mix(c, vec3(.79,.86,1.)*(.67+.42*tip),state.w*smoothstep(.5,.91,n.r+tip*.3)*smoothstep(.33,2.51,y));
 	c = mix(c, c * vec3(1.10, 1.07, 0.98) + 0.012, omg_divine); return mix(c, c * vec3(0.74, 0.55, 0.53), omg_infernal * 0.75);
 }
 // Leuchtzeichnung: x Kern, y Hof
@@ -29,5 +43,6 @@ vec2 coat_mark(vec3 p, float area) {
 }
 vec3 coat_glow(vec2 m, float strand) {
 	float beat = 0.86 + 0.14 * sin(TIME * 1.3); float power = (0.75 + state.x * 1.5) * mix(1.0, 1.5, max(omg_night, omg_infernal)) * beat; vec3 g = pow(omg_glow.rgb, vec3(2.3));
+	g=mix(g,spell.rgb*1.6,spell.w);
 	return (g * m.y * 0.26 * strand + g * m.x * mix(0.5, 2.3, strand)) * power;
 }

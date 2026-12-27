@@ -12,6 +12,7 @@ const REACH := 6000.0
 var root: Node3D
 var body: OmgBody
 var pose: OmgHandPose
+var bond: Node3D
 var skin: ShaderMaterial
 var enabled := false
 ## Ziel unter dem Zeiger: type (ground, plant, building, person, thing, creature ...), id, at, ref
@@ -74,13 +75,31 @@ func world_begin(_p: Dictionary) -> void:
 	_light.light_energy = 0.0
 	_light.position = Vector3(0, -0.5, -0.8)
 	root.add_child(_light)
+	if Omg.mod("life"):
+		bond = preload("res://modules/fx/bond.gd").new()
+		add_child(bond)
 
 
 func world_end() -> void:
 	target = {}
 	enabled = false
+	if bond:
+		bond.queue_free()
+		bond = null
+	_release_touch()
+	_drag = Vector3.INF
+	_slapped = 0.
 	root.queue_free()
 	root = null
+
+
+## Auch über einem Knopf loslassen können. Dort erreicht die Freigabe
+## die unbehandelte Eingabe der Welt sonst nicht mehr.
+func _input(e: InputEvent) -> void:
+	if _touch!=0 and e is InputEventMouseButton and not e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		_mouse = e.position
+		_release()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -90,7 +109,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		_mouse = e.position
 		if _drag != Vector3.INF:
 			_cam.drag(_drag, _mouse)
-		elif _down and target.get("type", "") == "creature" and held == null:
+		elif _touch!=0 and _down and not capture.is_valid():
 			_stroke += e.relative.length()
 	elif e is InputEventMouseButton:
 		_mouse = e.position
@@ -123,9 +142,18 @@ func _press() -> void:
 			_drag = spot
 
 
-func _release() -> void:
+func _release_touch() -> void:
 	_down = false
 	_touch = 0
+	_petted = 0.
+	_stroke = 0.
+
+
+func _release() -> void:
+	if _touch!=0 and (_stroke>0. or _petted>0.):
+		_pet_due = 0.
+		_rub(get_process_delta_time())
+	_release_touch()
 	_drag = Vector3.INF
 	if capture.is_valid():
 		capture.call("release", spot)
@@ -244,11 +272,12 @@ func _process(delta: float) -> void:
 	_fade = move_toward(_fade, 1.0 if show else 0.0, delta * 3.0)
 	root.visible = _fade > 0.01
 	if not show:
+		if _touch!=0: _release_touch()
 		return
 	var fresh := look_under(_mouse)
 	if _touch > 0 and Omg.mod("life").list.has(_touch):
 		var c: OmgCreature = Omg.mod("life").list[_touch]
-		if fresh.type != "creature":
+		if fresh.type != "creature" or fresh.id!=_touch:
 			fresh = {"type": "creature", "id": _touch, "at": c.pos + Vector3.UP * 1.9 * c.size()}
 	if fresh.type != target.get("type") or fresh.id != target.get("id") or fresh.get("ref") != target.get("ref"):
 		target = fresh
@@ -265,20 +294,8 @@ func _process(delta: float) -> void:
 		capture.call("move", spot)
 	# Langsam streicheln lobt, ein schneller Hieb straft.
 	_slapped = maxf(_slapped - delta, 0.0)
-	if _down and target.type == "creature" and _stroke > 0.0:
-		var fast := _stroke / maxf(delta, 0.004)
-		if fast > 2600.0 and _slapped <= 0.0:
-			_slapped = 0.7
-			Omg.actions.request("slap", {"id": target.id, "power": clampf(fast / 7000.0, 0.3, 1.0)})
-		elif fast < 1600.0 and _slapped <= 0.0:
-			_petted += _stroke
-		_stroke = 0.0
-	# Gebündelt melden; das schont im Netz die Leitung.
-	_pet_due -= delta
-	if _petted > 0.0 and _pet_due <= 0.0 and target.type == "creature":
-		_pet_due = 0.1
-		Omg.actions.request("stroke", {"id": target.id, "amount": _petted})
-		_petted = 0.0
+	if _touch!=0 and _down and not capture.is_valid() and Omg.mod("life").list.has(_touch):
+		_rub(delta)
 	# Am unteren Bildrand liegt der Boden dicht vor der Kamera; dort muss die Hand kleiner sein, sonst verdeckt sie alles.
 	var away: float = _cam.node.global_position.distance_to(spot)
 	_size = lerpf(_size, clampf(minf(_cam.dist, away) * 0.078, 0.4, 95.0), 1.0 - exp(-delta * 10.0))
@@ -311,6 +328,24 @@ func _process(delta: float) -> void:
 	_light.omni_range = _size * 5.0
 	_light.light_energy = (0.25 + power * 1.6) * (0.35 + _sky_night() * 1.2)
 	Omg.shader_global("omg_hand", Vector4(spot.x, _pos.y - _size, spot.z, clampf(_size, 0.8, 9.0)) if lift < 2.0 else Vector4(0, -999, 0, 0.1))
+
+
+func _rub(delta: float) -> void:
+	if _stroke > 0.0:
+		var fast := _stroke / maxf(delta, .00833)
+		if fast > 2600.0 and _slapped <= 0.0:
+			_slapped = 0.7
+			_petted = 0.0
+			Omg.actions.request("slap", {"id": _touch, "power": clampf(fast / 7000.0, 0.3, 1.0)})
+		elif fast < 1600.0 and _slapped <= 0.0:
+			_petted += _stroke
+		_stroke = 0.0
+	# Gebündelt melden; das schont im Netz die Leitung.
+	_pet_due -= delta
+	if _petted > 0.0 and _pet_due <= 0.0:
+		_pet_due = 0.1
+		Omg.actions.request("stroke", {"id": _touch, "amount": _petted})
+		_petted = 0.0
 
 
 func _sky_night() -> float:

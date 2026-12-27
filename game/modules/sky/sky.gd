@@ -200,10 +200,10 @@ func apply(delta: float) -> void:
 	_sky.set_shader_parameter("storm", storm)
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
-		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.744, 0.53), dusk) * Omg.look.color("sun")
+		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.744, 0.53), dusk) * Omg.look.color("sun").lerp(Color(1.,.925,.889),w.z*.74)
 		sun.light_energy = 2.85 * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
-		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(0.95, 0.55, 0.50), w.z * 0.6)
+		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(.77,.68,.85), w.z * .7)
 		sun.light_energy = 0.88 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
 	# Schattenweite folgt der Kamerahöhe, damit nah scharf und fern vorhanden ist.
 	var cam := get_viewport().get_camera_3d()
@@ -224,19 +224,23 @@ func apply(delta: float) -> void:
 	if storm > 0.85 and randf() < delta * 0.12:
 		flash()
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
+	# Kaltes Streulicht im Schatten lässt Kupfer, Holz und Glut unterscheidbar.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if w.z>.01 else Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.-.61*w.z
+	env.ambient_light_color = Color(.46,.51,.635)
 	env.ambient_light_energy = lerpf(3.2, 0.82, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
-	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")
+	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
 	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.18)
-	fog = fog.lerp(Color(0.42, 0.18, 0.13) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
+	fog = fog.lerp(Color(.374,.319,.381) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
 	env.fog_light_color = fog
 	env.fog_light_energy = lerpf(0.75, 0.85, light)
 	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
 	env.fog_height = 3.0
 	env.fog_height_density = (0.0008 + 0.00032 * dusk) * clampf(90.0 / up, 0.0, 1.0)
-	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.0014
-	env.volumetric_fog_albedo = Color(0.95, 0.95, 1).lerp(Color(0.9, 0.55, 0.42), w.z)
+	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.00106
+	env.volumetric_fog_albedo = Color(0.95, 0.95, 1).lerp(Color(.66,.56,.63), w.z)
 	sun.light_volumetric_fog_energy = lerpf(1.0, .78, dusk)
 	season = _year()
 	Omg.shader_global("omg_season", season)

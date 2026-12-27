@@ -300,9 +300,17 @@ func _hood() -> void:
 	# Das Tuch lässt die Nase und beide Augen frei.
 	_loft([[-.206,.089,.092,.047,HEAD],[-.166,.164,.164,.022,HEAD],
 		[-.111,.176,.177,.022,HEAD],[-.076,.164,.174,.017,HEAD],
-		[-.06,.165,.161,.015,HEAD]],Color(.153,.015,.007),10,.034)
+		[-.06,.165,.161,.015,HEAD]],Color(.022,.038,.045),10,.028)
 	for side in [-1.,1.]:
-		_curve(Vector3(.164*side,-.052,.049),Vector3(.099*side,-.075,.169),Vector3(.027*side,-.099,.203),Vector3(-.023*side,-.154,.192),.013,Color(.214,.027,.014),10)
+		_curve(Vector3(.164*side,-.052,.049),Vector3(.099*side,-.075,.169),Vector3(.027*side,-.099,.203),Vector3(-.023*side,-.154,.192),.013,Color(.071,.087,.084),10)
+	# Knotentuch mit zwei losen Enden vor dem linken Ohr.
+	var knot := Vector3(-.188,-.096,.103)
+	_oval(knot,Vector3(.05,.042,.044),Color(.071,.077,.064),10,-.42)
+	for side in [-1.,1.]:
+		_curve(knot,knot+Vector3(-.043,side*.038,.02),knot+Vector3(-.102,side*.05,.03),knot+Vector3(-.127,-.065+side*.048,.008),.032,Color(.039,.057,.073),10,true,.45)
+	for j in 5:
+		var mid := Vector3(.039*(j-2),-.116+.015*absf(j-2),.205-.008*absf(j-2))
+		_shaft(mid-Vector3(.008,.009,0.),mid+Vector3(.008,.009,0.),.004,.003,LINEN)
 
 
 func _outlaw() -> void:
@@ -336,7 +344,7 @@ func _outlaw() -> void:
 	_shaft(p+d*.686,p+d*.692,.061,.061,OAK)
 	for off in [.233,.41,.602]:
 		var radius := .062 if off<.3 else .099
-		_shaft(p+d*off,p+d*(off+.043),radius,radius,SHADE if off<.3 else IRON*.265,6,.96,10)
+		_shaft(p+d*off,p+d*(off+.043),radius,radius,SHADE if off<.3 else IRON*.81,6,.96,10)
 	for i in 5:
 		_oval(p+d*.521+Vector3(cos(i*TAU/5.),sin(i*TAU/5.),0.)*.1,Vector3.ONE*.033,BRASS,7,0.,7)
 	_prop = 5
@@ -590,8 +598,8 @@ func _limbs() -> void:
 ## wählt das Gerät. Alle Varianten teilen Indexpuffer, Material und Instanz.
 const OAK := Color(.237,.093,.028)
 const HONEY := Color(.516,.239,.052)
-const IRON := Color(.162,.207,.26)
-const EDGE := Color(.548,.61,.618)
+const IRON := Color(.057,.049,.043)
+const EDGE := Color(.225,.216,.188)
 
 
 func _shaft(a: Vector3, b: Vector3, width: float, depth: float, tint: Color, region := 8, tip := 1., sides := 7) -> void:
@@ -669,7 +677,9 @@ func _equipment() -> void:
 				for sign_ in [-1,1]:
 					_shaft(y,y+Vector3(0,-.116,sign_*.361),.086,.072,IRON,7,.035)
 				if _lod<2:
-					_oval(y,Vector3(.09,.072,.077),EDGE,7,0.,8)
+					_oval(y,Vector3(.09,.072,.077),IRON,7,0.,8)
+					for side in [-1.,1.]:
+						_shaft(y+Vector3(0,-.091,side*.285),y+Vector3(0,-.12,side*.372),.022,.025,EDGE,7,.065)
 			3:
 				_shaft(y+Vector3.FORWARD*.133,y+Vector3.BACK*.146,.121,.11,IRON,7,1.,4)
 				if _lod<2:

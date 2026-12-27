@@ -21,6 +21,7 @@ const POSES := {
 	"cower": [0.62, 0.35, -0.4, 0.05, -0.7, -0.9, 0.2],
 }
 
+var acting := preload("res://modules/fx/acting.gd").new()
 var body: OmgBody
 var size := 1.0
 var speed := 0.0                        ## Vorwärtstempo in m/s
@@ -51,6 +52,7 @@ var _tempo := 1.0                       ## große Körper bewegen sich träger
 var _gaze := Vector2.ZERO
 var _dart := Vector2.ZERO               ## kleine Blicksprünge
 var _dart_in := 0.0
+var _expression := RandomNumberGenerator.new()
 
 
 func setup(genome: OmgGenome) -> void:
@@ -118,6 +120,7 @@ func _process(delta: float) -> void:
 	# Froude-Regel: vierfache Größe, halbes Tempo aller Schwingungen.
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
 	_t += delta * lerpf(1.0, _tempo, 0.7)
+	acting.advance(delta,smoothstep(.04,.75,air/maxf(.1,size)),_tempo)
 	var want: Array = POSES[pose]
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
@@ -142,6 +145,7 @@ func _gait(delta: float) -> void:
 		for i in 4:
 			var r: Vector3 = _rest[LEGS[i]][2]
 			var s := sin(_t * (3.0 + kick * 9.0) + [0.0, 2.6, 3.4, 5.6][i])
+			if acting.calm: s *= .16
 			var to := global_transform * Vector3(r.x * 0.86, -0.05 + maxf(s, 0.0) * 0.45 * kick, r.z + s * 0.4 * kick)
 			_feet[i][0] = _feet[i][0].lerp(to, 1.0 - exp(-delta * 16.0)) if _feet[i][0].distance_to(to) < 3.0 * size else to
 			_feet[i][2] = false
@@ -193,13 +197,6 @@ func _gait(delta: float) -> void:
 			f[3] = -1.0
 			var u := (ph - duty) / (1.0 - duty)
 			f[0] = f[1].lerp(home, smoothstep(0.0, 1.0, u)) + Vector3.UP * sin(u * PI) * lerpf(0.24, 0.5, run) * size
-	if pose == "swipe" or pose == "dig":
-		var s := sin(_t * (9.0 if pose == "dig" else 6.0))
-		for i in [1, 3]:
-			var q := s if i == 1 else -s
-			if q > 0.0 or pose == "dig":
-				var home := _home(i, size * 0.7)
-				_feet[i][0] = home + Vector3.UP * maxf(q, 0.0) * size * (0.5 if pose == "dig" else 1.5) - global_basis.z.normalized() * size * (0.5 * q)
 
 
 func _torso(delta: float) -> void:
@@ -208,15 +205,16 @@ func _torso(delta: float) -> void:
 	var run := smoothstep(5.0, 8.0, rel)
 	var beat := _phase * TAU
 	var bob := sin(beat * 2.0) * 0.035 * smoothstep(0.2, 2.0, rel) * (1.0 - run) + sin(beat) * 0.14 * run
-	if pose == "dance":
+	if pose == "dance" and not acting.calm:
 		bob += sin(_t * 9.0) * 0.12
 	var breathe := sin(_t * (1.3 if pose == "lie" else 2.2 + fear * 3.0)) * 0.012
-	var front := _p[0]
-	var hind := _p[1]
+	var front := _p[0]+.14*acting.wince-.054*acting.grin+.117*Omg.look.weights.z
+	var hind := _p[1]-.06*Omg.look.weights.x
 	var pitch := (hind - front) / 1.75 + sin(beat + 1.2) * 0.13 * run
-	var roll := sin(beat) * 0.035 * smoothstep(0.2, 2.0, rel) + (sin(_t * 4.5) * 0.16 if pose == "dance" else 0.0)
+	var roll := sin(beat) * 0.035 * smoothstep(0.2, 2.0, rel) + (sin(_t * 4.5) * 0.16 if pose == "dance" and not acting.calm else 0.0)
+	roll += acting.roll
 	_bend = lerpf(_bend, clampf(turning * 0.35, -0.5, 0.5), 1.0 - exp(-delta * 5.0))
-	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + Vector3(0, -hind * 0.92 + bob + breathe, 0))
+	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + acting.shift + Vector3(0, -hind * 0.92 + bob + breathe, 0))
 	body.turn("hip", Quaternion.from_euler(Vector3(pitch, -_bend * 0.35, roll)))
 	body.turn("spine", Quaternion.from_euler(Vector3(-sin(beat + 2.0) * 0.18 * run, _bend * 0.5, -roll * 0.6)))
 	body.turn("chest", Quaternion.from_euler(Vector3(-pitch * 0.25 + breathe * 2.0, _bend * 0.5, -roll * 0.6)))
@@ -225,32 +223,42 @@ func _torso(delta: float) -> void:
 func _head_and_tail(delta: float) -> void:
 	var yaw := 0.0
 	var tilt: float = _p[2]
-	if look_at_ != Vector3.INF and pose != "lie":
-		var l := global_transform.affine_inverse() * look_at_ - Vector3(0, 2.1, -1.2)
+	var gaze := acting.focus if acting.focus.is_finite() else look_at_
+	if air>.06*size:
+		tilt = -.27 if kick<.5 else -.49
+		yaw = .25*sin(_t*2.7) if not acting.calm else .0
+	elif gaze != Vector3.INF and pose!="lie" and acting.compressed<.14:
+		var l := global_transform.affine_inverse() * gaze - Vector3(0, 2.1, -1.2)
 		yaw = clampf(atan2(-l.x, -l.z), -1.25, 1.25)
 		tilt = clampf(tilt * 0.55 + atan2(l.y, Vector2(l.x, l.z).length()) * 0.75, -1.1, 0.95)
-	if pose == "eat":
+	if pose == "eat" and acting.act!="drink":
 		tilt += sin(_t * 7.0) * 0.06
-	if pose == "toss":
+	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone"]:
 		tilt += maxf(sin(_t * 4.0), 0.0) * 1.1
-	if pose == "nuzzle":
+	if pose == "nuzzle" and not acting.calm:
 		yaw += sin(_t * 3.0) * 0.25
-	_head = _head.lerp(Vector2(yaw, tilt), 1.0 - exp(-delta * 6.0))
+	yaw = lerpf(yaw,0.,acting.compressed)+acting.yaw
+	tilt = clampf(lerpf(tilt,.0,acting.compressed)+acting.tilt,-1.23,.99)
+	_head = _head.lerp(Vector2(yaw, tilt), 1.0 - exp(-delta * (7.+13.*acting.wince)))
 	var nod := sin(_phase * TAU * 2.0 + 0.6) * 0.04 * smoothstep(0.2, 2.0, _rel())
+	nod += acting.nod*.34
 	body.turn("neck", Quaternion.from_euler(Vector3(_head.y * 0.55 + nod, _head.x * 0.42, 0)))
-	body.turn("head", Quaternion.from_euler(Vector3(_head.y * 0.45 - nod, _head.x * 0.5, sin(_t * 0.7) * 0.03 + (0.22 * sin(_t * 1.4) if pose == "look" else 0.0))))
+	body.turn("head", Quaternion.from_euler(Vector3(_head.y * 0.45 - nod + acting.nod, _head.x * 0.5, acting.twist + sin(_t * 0.7) * 0.03 + (0.22 * sin(_t * 1.4) if pose == "look" else 0.0))))
 	# Schweif als gedämpfte Feder, bei Freude wedelnd.
 	var goal := Vector2(sin(_t * (4.0 + joy * 8.0)) * (0.10 + maxf(joy, 0.0) * 0.55) - turning * 0.4, _p[4] * 0.55 + joy * 0.2 - fear * 0.6)
+	goal.x += acting.tail
+	goal.y -= acting.wince*.51
 	_tail_v += ((goal - _tail) * 60.0 - _tail_v * 8.0) * delta
 	_tail += _tail_v * delta
 	for i in 3:
 		body.turn("tail%d" % (i + 1), Quaternion.from_euler(Vector3(-_tail.y * (0.5 + i * 0.15), _tail.x * (0.6 + i * 0.35), 0)))
 	_look(delta, yaw - _head.x, tilt - _head.y)
-	var ear: float = _p[5] - fear * 0.7 - anger * 0.6
+	var ear: float = acting.ear + _p[5] - fear * 0.7 - anger * 0.6
 	for s in [["ear_r", 1.0], ["ear_l", -1.0]]:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
-		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 + flick))))
+		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
+	jaw = clampf(jaw+acting.jaw,.0,1.01)
 	body.turn("jaw", Quaternion(Vector3.RIGHT, -jaw * 0.62))
 	carry = global_transform * (body.skeleton.get_bone_global_pose(body.bone.head) * Vector3(0, -0.12, -0.95))
 
@@ -259,8 +267,8 @@ func _head_and_tail(delta: float) -> void:
 func _look(delta: float, yaw: float, tilt: float) -> void:
 	_dart_in -= delta
 	if _dart_in <= 0.0:
-		_dart_in = randf_range(0.5, 2.6)
-		_dart = Vector2(randf_range(-0.16, 0.16), randf_range(-0.07, 0.07)) * (1.0 + fear)
+		_dart_in = _expression.randf_range(0.5, 2.6)
+		_dart = Vector2(_expression.randf_range(-0.16, 0.16), _expression.randf_range(-0.07, 0.07)) * (1.0 + fear)
 	_gaze = _gaze.lerp(Vector2(clampf(yaw * 0.9 + _dart.x, -0.34, 0.34), clampf(tilt * 0.6 + _dart.y, -0.20, 0.16)), 1.0 - exp(-delta * 16.0))
 	for e in ["eye_l", "eye_r"]:
 		body.turn(e, Quaternion.from_euler(Vector3(_gaze.y, _gaze.x, 0)))
@@ -274,6 +282,8 @@ func _leg(i: int) -> void:
 	var up: Transform3D = sk.get_bone_global_pose(sk.get_bone_parent(body.bone[n + "1"]))
 	var s: Vector3 = up * (r[0] - sk.get_bone_global_rest(sk.get_bone_parent(body.bone[n + "1"])).origin)
 	var foot: Vector3 = global_transform.affine_inverse() * _feet[i][0]
+	if i%2==1:
+		foot += acting.paw[i/2]
 	if pose == "lie":
 		foot = foot.lerp(Vector3(r[2].x * 1.35, foot.y, r[2].z + (-0.55 if i % 2 else -0.35)), _p[0] * 0.95)
 	var t: Vector3 = foot + Vector3(0, r[2].y, 0.08)
@@ -293,7 +303,7 @@ func _leg(i: int) -> void:
 	body.turn(n + "1", parent.inverse() * q1)
 	body.turn(n + "2", q1.inverse() * q2)
 	var lift := clampf((_feet[i][0].y - ground.call(_feet[i][0].x, _feet[i][0].z)) / maxf(size, 0.1), 0.0, 1.0)
-	body.turn(n + "3", q2.inverse() * Quaternion(Vector3.RIGHT, -lift * 1.3))
+	body.turn(n + "3", q2.inverse() * Quaternion(Vector3.RIGHT, -clampf(lift*1.3+(acting.paw[i/2].y*.66 if i%2==1 else 0.),0.,1.3)))
 
 
 static func _frame(along: Vector3, side: Vector3) -> Quaternion:
@@ -305,11 +315,20 @@ static func _frame(along: Vector3, side: Vector3) -> Quaternion:
 func _face(delta: float) -> void:
 	_blink -= delta
 	if _blink < -0.14:
-		_blink = randf_range(1.6, 5.5)
+		_blink = _expression.randf_range(1.6, 5.5)
 	var lid := maxf(_p[6], 1.0 - absf(_blink + 0.07) / 0.07 if _blink < 0.0 else 0.0)
 	var v := body
+	lid = maxf(lid,acting.lid)-.18*acting.surprise
 	v.shape(0, clampf(lid - fear * 0.2, -0.2, 1.0))
-	v.shape(1, clampf(joy * 1.2, 0.0, 1.1))
-	v.shape(2, clampf(-joy * 0.8 + fear * 0.7, 0.0, 1.1))
-	v.shape(3, clampf(maxf(anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0), 0.0, 1.1))
-	v.paint("pupil", clampf(0.34 + fear * 0.3 + joy * 0.1, 0.2, 0.75))
+	v.shape(1, clampf(maxf(acting.grin,joy*1.2)*(1.-acting.wince), 0.0, 1.1))
+	v.shape(2, clampf(acting.wince-joy * 0.8 + fear * 0.7, 0.0, 1.1))
+	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0), 0.0, 1.1))
+	v.paint("pupil", clampf(.36+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))
+
+	v.paint("state",Vector4(acting.grin+acting.glow.w,acting.wet,acting.ash,acting.ice))
+	v.paint("spell",acting.glow)
+	v.paint("breeze",Vector2(acting.compressed,.0 if acting.calm else smoothstep(.2,2.,air/maxf(.1,size))))
+	var head := v.skeleton.get_bone_global_pose(v.bone.head).basis
+	var tongue := v.skeleton.get_bone_global_pose(v.bone.jaw).basis
+	v.paint("crown",Vector4(head.y.x,head.y.y,head.y.z,1.))
+	v.paint("tongue_dir",tongue*Vector3(0.,-.13,-.285)*acting.tongue)

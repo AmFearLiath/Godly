@@ -85,7 +85,7 @@ void vertex() {
 	}
 	lp=VERTEX;
 	float r1=fract(look*17.31),r3=fract(look*97.13);
-	cloth = (pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
+	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(pb.x==6) {
@@ -180,7 +180,7 @@ void vertex() {
 	} else if (reg==5) col *= mix(vec3(.69,.66,.57),vec3(1.04,.99,.94),r3);
 	else if (reg==7 || reg==2) rough=.34;
 	else if (reg==9) rough=.22;
-	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.61,.39,.33),sp.y);
+	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.76,.67,.59),sp.y);
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
 	if (pb.z==0 && lp.y<1.53 && abs(lp.x)<.31) {
@@ -230,13 +230,19 @@ void fragment() {
 		col *= .88+.25*grain;
 		col = mix(col,vec3(.96,.43,.20),.11*rim);
 	}
+	if(cloth==17){
+		// Schmiedehaut mit vereinzelten blanken Scharten, kaum Himmelsreflex.
+		float cut=texture(omg_noise,vec2(lp.y*11.,lp.z*5.+lp.x*7.)).g;
+		col*=.69+.55*cut;
+		col+=vec3(.094,.083,.061)*smoothstep(.72,.86,cut);
+	}
 	if(cloth==16) EMISSION=vec3(3.9,1.49,.32)*smoothstep(.16,.67,omg_night);
 	ALBEDO = col;
 	AO = local_ao;
 	AO_LIGHT_AFFECT = .48;
-	ROUGHNESS = rough;
+	ROUGHNESS = cloth==17?.65:rough;
 	SPECULAR = .27;
-	METALLIC = (cloth==7 || cloth==2) ? .64 : 0.;
+	METALLIC = cloth==17?.22:(cloth==7 || cloth==2) ? .64 : 0.;
 	BACKLIGHT = back;
 	NORMAL = n;
 }
