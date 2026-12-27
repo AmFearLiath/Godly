@@ -46,3 +46,14 @@ Für jede MUSS-Anforderung müssen später funktionale Tests, dokumentierte Spie
 
 ## Änderungsverfahren
 Neue Ideen im passenden Kapitel aufnehmen, hier referenzieren und ihren Status kennzeichnen. Verbindlichkeit nur durch bewusste Produktentscheidung ändern; keine stillschweigende Entfernung, Kürzung oder Prioritätsverschiebung.
+
+## Verbindliche Ergänzungen (27.12.2026)
+| ID | Status | Anforderung |
+|---|---|---|
+| G-037 | MUSS | Alle physischen Weltobjekte greifen, bewegen, werfen und zerstören können; keine willkürlich unzerstörbaren Objekte im Solo |
+| G-038 | MUSS | Bäume ausreißen, umpflanzen oder zu Ressourcen verarbeiten; Steine bewegen, werfen und verwerten |
+| G-039 | MUSS | Physikalische Einschläge beschädigen oder zerstören Gebäude; interaktive Trümmer und konsistente Weltfolgen |
+| G-040 | MUSS | Gesamte UI und Weltästhetik dynamisch an gute, böse und gemischte Spielweise anpassen |
+| G-041 | MUSS | Immer vollständige Lokalisierbarkeit aller Spiel-, Admin-, Editor-, Plugin- und Entwickleroberflächen sowie dynamischer Texte; keine neuen Funktionen ohne Lokalisierungsintegration |
+
+Diese Anforderungen präzisieren G-002, G-014, G-017, G-020 und G-026. Universelle Zerstörbarkeit und Wurfinteraktion sind verbindlich, nicht bloß SOLL. Multiplayer-Rechte bleiben gültig. Konkrete Implementierung, Leistungsgrenzen und Materialmodelle sind im technischen Prototyp zu validieren.
