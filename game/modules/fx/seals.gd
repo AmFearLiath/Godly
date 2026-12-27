@@ -34,6 +34,8 @@ func _ready() -> void:
 	_swarm.instance_count = 84
 	for i in _swarm.instance_count:
 		_swarm.set_instance_transform(i,Transform3D.IDENTITY)
+	# Auch überlagerte Siegel einer Wunderkette belegen fertige Plätze.
+	for i in LIMIT: _slot()
 	set_process(false)
 
 
@@ -43,6 +45,7 @@ func _slot() -> void:
 	var rays := MultiMeshInstance3D.new()
 	rays.multimesh = _swarm
 	for node in [m,rays]:
+		node.hide()
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(node)
@@ -52,12 +55,12 @@ func _slot() -> void:
 	_speed.append(0.)
 
 
-## Einmal beim ersten eigenen Wunder die Zeichen der Werkstatt zeichnen.
+## Schon beim Laden die Zeichen der Werkstatt zeichnen.
 ## Alle sechs Siegel teilen sich diese Alpha-Masken. Das Hilfsfenster ruht danach.
 var _signs: SubViewport
 
 
-func _prepare_signs() -> void:
+func prepare_signs() -> void:
 	if _signs!=null: return
 	_signs = SubViewport.new()
 	_signs.size = Vector2i(512,512)
@@ -87,15 +90,13 @@ func combo(e: Dictionary) -> void:
 
 
 func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1) -> void:
-	if _next==_pool.size():
-		_slot()
 	var calm: bool = Omg.config.get_value("access/reduced_motion")
 	var tint := color.srgb_to_linear()
 	var seal := _pool[_next]
 	seal.position = at
 	seal.rotation.y = 0.
 	if icon>=0:
-		_prepare_signs()
+		prepare_signs()
 		var camera := get_viewport().get_camera_3d()
 		if camera!=null:
 			seal.rotation.y = camera.global_rotation.y

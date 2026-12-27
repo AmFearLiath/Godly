@@ -2,6 +2,7 @@ extends Node
 ## Leistungsmessung im laufenden Spiel: jede Qualitätsstufe an mehreren Orten.
 ## Aufruf: sh tools/leistung.sh [stufen=0,1,2,3] [orte=village:85,creature:16,storm:85,...] ; schreibt eine Tabelle.
 ## Mit wunder=1 misst sie stattdessen das längste Bild nach jedem Wunder, beim ersten und beim zweiten Mal.
+## spitzen=1 ergänzt den Aufruf, die Ressourcenbilanz und den Zeitpunkt des langsamsten Bildes.
 
 
 func _ready() -> void:
@@ -66,6 +67,13 @@ func _ready() -> void:
 
 
 func _miracles() -> void:
+	var trace := Omg.args.has("spitzen")
+	var skin := [0,0]
+	if trace:
+		Omg.look.changed.connect(func() -> void:
+			skin[0] = Engine.get_process_frames()
+			skin[1] += 1)
+	var rid := get_viewport().get_viewport_rid()
 	var town := Omg.mod("settlement")
 	var at: Vector3 = Omg.mod("terrain").place("village")
 	Omg.mod("camera").jump(at, 60.0, 0.6)
@@ -74,6 +82,12 @@ func _miracles() -> void:
 	for turn in 2:
 		for k in ["", "heal", "rain", "food", "forest", "fireball", "lightning"]:
 			var before := _busy_people(town)
+			var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) if trace else 0
+			var objects := int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) if trace else 0
+			var pipes := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) if trace else 0
+			var longest := .0
+			var detail := ""
+			var start := Time.get_ticks_usec()
 			Omg.mod("miracles").power = 300.0
 			if k == "fireball":
 				Omg.mod("miracles").strike(at + Vector3(38, 0, 20), 30.0, 5.0)
@@ -82,14 +96,30 @@ func _miracles() -> void:
 			var times: Array[float] = []
 			var last := Time.get_ticks_usec()
 			var t0 := last
+			var call_ms := (last-start)*.001
 			var after := 0
+			var tick := Omg.tick
 			while last - t0 < 1800000:
 				await get_tree().process_frame
 				var now := Time.get_ticks_usec()
 				times.append((now - last) / 1000.0)
+				if trace and times[-1]>25.:
+					var costly := {}
+					if tick!=Omg.tick:
+						for id in Omg.sim_cost:
+							if Omg.sim_cost[id]>1000: costly[id] = Omg.sim_cost[id]
+					print("Spitze ",k," ",times[-1]," ms bei ",Omg.tick,", Module über 1000 µs ",costly)
+				tick = Omg.tick
+				if trace and times[-1]>longest:
+					longest = times[-1]
+					detail = "Bild %d nach %.0f ms, GPU %.1f ms, Render-CPU %.1f ms, Physik %.1f ms, Knoten %+d, Ressourcen %+d, Pipelines %+d" % [times.size(),(now-t0)*.001,RenderingServer.viewport_get_measured_render_time_gpu(rid),RenderingServer.viewport_get_measured_render_time_cpu(rid),Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.,int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))-nodes,int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))-objects,int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))-pipes]
+					detail += ", Gesinnung vor %d Bildern (%d)" % [Engine.get_process_frames()-skin[0],skin[1]]
 				last = now
 				if after == 0 and now - t0 > 1200000:
 					after = _busy_people(town)
+			if trace:
+				var compiled := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))-pipes
+				print("Messung %s, Aufruf %.2f ms, %s, neue Pipelines gesamt %d" % [k,call_ms,detail,compiled])
 			print("| %s | %d | %.1f | %.1f | %d | %d |" % [k if k != "" else "nichts", turn + 1, (last - t0) / 1000.0 / times.size(), times.max(), before, after])
 
 
