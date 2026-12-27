@@ -26,9 +26,10 @@ func _press(on: bool) -> void:
 	else: _hand._input(e)
 
 
-func _key(k: Key) -> void:
+func _key(k: Key, shift := false) -> void:
 	var e := InputEventKey.new()
 	e.keycode = k
+	e.shift_pressed = shift
 	e.pressed = true
 	_life.menu._unhandled_input(e)
 
@@ -86,6 +87,9 @@ func _ready() -> void:
 	_c.speed = 0.
 	_view(Vector3(3.96,3.54,-6.8),Vector3(0,1.71,-.81))
 	Omg.mod("discovery").reveal(_here,120.)
+	if Omg.args.has("tone"):
+		print(Omg.tools.run("alignment "+str(Omg.args.tone)))
+		await _wait(5.)
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
@@ -102,7 +106,7 @@ func _ready() -> void:
 	elif Omg.args.has("acts"):
 		_hand.enabled = false
 		Omg.speed = 0.
-		var selected := ["eat_gift","drink","sleep","dance","fight","comfort","build","plant","douse","spell_fire","spell_nature","spell_storm","spell_water"]
+		var selected := ["chase","eat_gift","drink","sleep","dance","fight","comfort","build","plant","douse","spell_fire","spell_nature","spell_storm","spell_water"]
 		for act in (OmgMind.acts.keys() if Omg.args.has("all") else selected):
 			_c.act = act
 			_c.phase = "do"
@@ -165,14 +169,25 @@ func _gestures() -> void:
 		_life.menu.close()
 	_key(KEY_K)
 	await _wait(.25,"collar")
-	_view(Vector3(5.,5.3,-10.9),Vector3(-1.,1.26,-.95))
-	var to := _here+Vector3(-4.4,0,-2.8)*_c.size()
+	_view(Vector3(4.2,5.1,-11.2),Vector3(-2.2,1.26,-1.7))
+	var to := _here+Vector3(-6.43,0,-3.39)*_c.size()
 	_move(_cam.node.unproject_position(to))
 	await _wait(.51,"held")
 	await _wait(.8,"lead")
 	print("Ziel ",_hand.spot," Hover ",get_viewport().gui_get_hovered_control()," Zeit ",_hand.bond._lead_age)
 	if _hand.bond.leading!=_c.id or _c.pos.distance_to(_here)<.1: push_error("Führen fehlgeschlagen")
 	print("Leine ",_hand.bond.leading,", Tat ",_c.act,", Strecke ",_c.pos.distance_to(_here))
+	if Omg.args.has("post"):
+		_key(KEY_K,true)
+		await _wait(.14,"stake_in")
+		await _wait(.6,"tied")
+		if not _c.lead.get("tied",false): push_error("Anbinden fehlgeschlagen")
+		Omg.actions.request("leash_off",{"id":_c.id})
+		await _wait(.12,"stake_out")
+		await _wait(.54,"free")
+		if not _c.lead.is_empty() or not _life.tethers._ropes.is_empty(): push_error("Pflock blieb stehen")
+		_hand.bond.toggle(_c.id)
+		await _wait(.72)
 	_life.menu.open({"at":to,"type":"ground","id":0},_previous)
 	for button in _life.menu._list.get_children():
 		if button is Button and button.text==OmgLoc.t("life.order.guard"):

@@ -119,7 +119,7 @@ func _follow() -> void:
 	_start_transition()
 	_mode = ""
 	_lead_age = 0.
-	if c.node!=null: c.node.acting.listen(_hand.root.global_position)
+	if c.node!=null and _hand.root: c.node.acting.listen(_hand.root.global_position)
 
 
 func _process(delta: float) -> void:
@@ -147,6 +147,9 @@ func _process(delta: float) -> void:
 	if _mode=="slap" and _age>.96: _mode = ""
 	if _mode=="point" and _age>1.17: _mode = ""
 	var pet: OmgCreature = _life.list.get(leading)
+	if leading!=0 and (pet==null or pet.node==null):
+		if _lines: _lines.hide()
+		return
 	if leading!=0: _lead_age += delta
 	elif _lines and _mode!="point" and _lines.visible: _lines.hide()
 	var active := true
@@ -192,7 +195,10 @@ func _process(delta: float) -> void:
 		if leading!=0:
 			var neck := _joint(pet,"neck")
 			var palm: Vector3 = _hand.body.global_transform*Vector3(-.14,-.38,-.47)
-			_lines.collar(neck,palm,pet.node.size,smoothstep(.15,.43,_lead_age))
+			_lines.collar(neck,palm,pet.node.size,smoothstep(.15,.43,_lead_age),pet.node.acting.tension)
+			# Handhaltung für die Mitspieler. Der Griffpunkt der Simulation bleibt unverändert.
+			var h: Object = Omg.mod("touch").hands.get(Omg.actions.me)
+			if h: h.look = [_hand.body.global_transform,_pose]
 		if _mode=="point":
 			var radius := clampf(_hand._cam.dist*.047,1.05,9.)
 			_lines.point(_aim,radius,_age,Lines.GEM)
@@ -284,6 +290,8 @@ func _hold(c: OmgCreature) -> void:
 	var s: float = minf(_hand._size,1.29*c.node.size)
 	var grip: Vector3 = _hand.root.global_position
 	if not _calm: grip = (here+view.x*1.04*s+Vector3.UP*.68*s).lerp(grip,smoothstep(.13,.61,_lead_age))
+	if not _calm:
+		grip += (here-grip).normalized()*c.node.acting.tension*.26*s
 	var frame := Basis(Vector3.UP,_hand._cam._yaw+.91)*Basis(Vector3.RIGHT,-.45)*Basis(Vector3.BACK,-.42)
 	_place = Transform3D(frame.scaled(Vector3.ONE*s),grip)
 	_pose = "grab" if _lead_age>.14 else "open"

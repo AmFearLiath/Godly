@@ -32,7 +32,7 @@
 	"hud.character.bad": "Character: cruel",
 	"hud.character.open": "Character: still open",
 	"hud.because": "Reason: {why}",
-	"hud.train": "Hold left and stroke slowly or swipe quickly.\nK  Leash or release\nT  Order at target",
+	"hud.train": "Hold left and stroke slowly or swipe quickly.\nK  Leash or release\nShift + K  Tie here\nT  Order at target",
 	"hud.amount": "Amount: {n}",
 	"hud.stock_hint": "Grab to take some along",
 	"hud.build": "Build (B)",

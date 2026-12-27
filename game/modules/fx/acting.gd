@@ -27,6 +27,10 @@ var surprise := .0
 var compressed := .0
 var quiet := .0
 var hackles := .0
+var tension := .0
+var _pull := .0
+var _resist := .0
+var _pursuit := false
 var _why := ""
 var _shake := .0
 var paw := [Vector3.ZERO,Vector3.ZERO]
@@ -56,6 +60,14 @@ const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fi
 func sample(c: OmgCreature) -> void:
 	act = c.act if c.phase=="do" else ""
 	_left = c.left
+	_pursuit = c.act=="chase" and c.phase=="go"
+	_pull = .0
+	if not c.lead.is_empty():
+		var d: Vector3 = c.lead.at-c.pos
+		var distance := Vector2(d.x,d.z).length()
+		var room: float = Omg.mod("life").leash.room(c)
+		_pull = smoothstep(.62,1.08,distance/room)
+		_resist = clampf(.32+c.mind.mood.anger-c.mind.mood.bond*.6,.08,1.)
 	if act=="practice": _learn = Omg.mod("life").magic.topic(c)
 	tired = smoothstep(.47,1.,c.mind.need.fatigue)
 	_joy = c.mind.mood.joy
@@ -106,7 +118,8 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	_refuse = maxf(.0,_refuse-dt*.69)
 	if _last_act=="chase" and act!="chase": _shake = 1.
 	_shake = maxf(.0,_shake-dt*1.27)
-	hackles = move_toward(hackles,1. if act=="chase" else .0,dt*4.)
+	hackles = move_toward(hackles,1. if act=="chase" or _pursuit else .0,dt*4.)
+	tension = lerpf(tension,_pull,1.-exp(-dt*11.))
 	_action = _action+dt if act==_last_act else 0.
 	_last_act = act
 	var tap := smoothstep(.0,.078,_hit)*(1.-smoothstep(.104,.44,_hit))*(.54+.46*_force)
@@ -295,6 +308,20 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			ear -= .5*charge
 			_offset[0] = Vector3(.0,.35,-.28)*charge
 			_offset[1] = Vector3(.0,.35,-.28)*charge
+	if _pursuit:
+		fierce = .77
+		ear -= .47
+		tilt -= .18
+		shift.z -= .11
+	if tension>.01 and act!="sleep":
+		var brace := tension*_resist
+		var tug := brace*(.63+.37*sin(_clock*7.))
+		shift += Vector3(.0,-.17*brace,.21*tug)
+		ear -= .69*brace
+		tilt -= .27*tug
+		twist += .16*tug
+		lid += .26*tug
+		tail += .14*tension*(1.-_resist)*sin(_clock*8.)
 	if COLORS.has(element): power = rise*(.75+.25*(1.-smoothstep(.0,.8,_left)))
 	var col: Vector3 = COLORS.get(element,Vector3.ZERO)
 	glow = glow.lerp(Vector4(col.x,col.y,col.z,power),1.-exp(-dt*10.))

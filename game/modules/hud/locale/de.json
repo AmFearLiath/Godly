@@ -32,7 +32,7 @@
 	"hud.character.bad": "Charakter: grausam",
 	"hud.character.open": "Charakter: noch offen",
 	"hud.because": "Grund: {why}",
-	"hud.train": "Links halten und langsam streicheln oder schnell wischen.\nK  An- und ableinen\nT  Auftrag am Ziel",
+	"hud.train": "Links halten und langsam streicheln oder schnell wischen.\nK  An- und ableinen\nUmschalt + K  Hier anbinden\nT  Auftrag am Ziel",
 	"hud.amount": "Menge: {n}",
 	"hud.stock_hint": "Greifen, um etwas mitzunehmen",
 	"hud.build": "Bauen (B)",

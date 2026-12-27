@@ -9,6 +9,7 @@ const EDGES := 6
 var _lines := ImmediateMesh.new()
 var _mat := StandardMaterial3D.new()
 var _band: MeshInstance3D
+var _style := 9
 var _drawing := false
 var _ground: OmgModule
 var _clock := .0
@@ -78,10 +79,27 @@ func _tube(path: PackedVector3Array, radius: float, dye: Color, braid := false) 
 		last = ring
 
 
-func _make_band() -> void:
-	_band = MeshInstance3D.new()
-	_band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_band)
+func _jewel(center: Vector3, along: Vector3, width: float, color: Color) -> void:
+	var axis := along.normalized()
+	var u := axis.cross(Vector3.UP if absf(axis.y)<.8 else Vector3.RIGHT).normalized()*width
+	var v := axis.cross(u)
+	for i in 6:
+		var a := i*TAU/6.
+		var p := u*cos(a)+v*sin(a)
+		var q := u*cos(a+TAU/6.)+v*sin(a+TAU/6.)
+		for tip in [center+along,center-along*.53]:
+			var n := (p+q+axis*width*(.43 if tip==center+along else -.43)).normalized()
+			_corner(center+p,n,color)
+			_corner(center+q,n,color)
+			_corner(tip,n,color)
+
+
+func _make_band(style: int) -> void:
+	_style = style
+	if not _band:
+		_band = MeshInstance3D.new()
+		_band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_band)
 	var moving := _lines
 	_lines = ImmediateMesh.new()
 	_band.mesh = _lines
@@ -89,11 +107,31 @@ func _make_band() -> void:
 	for i in 25:
 		var a := i*TAU/24.
 		loop.append(Vector3(.699*sin(a),.695*cos(a),.676*cos(a)))
-	_tube(loop,.071,HIDE)
+	_tube(loop,.071,GOLD if style>0 else HIDE if style==0 else Color(.034,.024,.029))
+	if style:
+		for i in range(1,24,2):
+			var center := loop[i]
+			var u := (loop[i+1]-loop[i-1]).normalized()
+			var n := center.normalized()
+			var v := n.cross(u).normalized()
+			if style>0:
+				center += n*.079
+				for j in 5:
+					var petal := (u*cos(j*TAU/5.)+v*sin(j*TAU/5.))*.053
+					_jewel(center+petal,n*.042,.045,Color(.99,.757,.651) if i%4==1 else Color(.884,.32,.41))
+				_jewel(center+n*.046,n*.047,.045,GOLD)
+			else:
+				_jewel(center+n*.077,n*.173,.068,Color(.31,.185,.126))
+				var link := PackedVector3Array()
+				var next := loop[i+1]
+				for j in 11:
+					var a := j*TAU/10.
+					link.append(next*1.082+u*.124*cos(a)+v*.057*sin(a))
+				_tube(link,.022,Color(.249,.238,.243))
 	for e in [-1.,1.]:
 		var edge := PackedVector3Array()
 		for p in loop: edge.append(p+Vector3(0,.045,-.045)*e)
-		_tube(edge,.018,GOLD)
+		_tube(edge,.018,Color(.55,.123,.018) if style<0 else GOLD)
 	var clasp := PackedVector3Array()
 	for i in 17:
 		var a := TAU*i/16.
@@ -104,8 +142,9 @@ func _make_band() -> void:
 	_lines = moving
 
 
-func collar(neck: Transform3D, palm: Vector3, size: float, open: float) -> void:
-	if not _band: _make_band()
+func collar(neck: Transform3D, palm: Vector3, size: float, open: float, tension := .0) -> void:
+	var style := 1 if Omg.look.weights.x>.45 else -1 if Omg.look.weights.z>.45 else 0
+	if style!=_style: _make_band(style)
 	_band.transform = neck
 	_band.show()
 	var start := neck*Vector3(0,.921,.666)
@@ -113,6 +152,7 @@ func collar(neck: Transform3D, palm: Vector3, size: float, open: float) -> void:
 	var length_ := end.distance_to(start)
 	if length_<size*.06: return
 	var slack := minf(length_*.23,size*1.38)/(1.+length_/(size*9.))
+	slack *= 1.-.91*tension
 	var cord := PackedVector3Array()
 	var cross_ := (end-start).cross(Vector3.UP).normalized()
 	var sections := clampi(ceili(length_/size*2.7),14,44)
@@ -124,7 +164,23 @@ func collar(neck: Transform3D, palm: Vector3, size: float, open: float) -> void:
 		if i>0 and i<sections:
 			p.y = maxf(p.y,_ground.height(p.x,p.z)+.1*size)
 		cord.append(p)
-	_tube(cord,clampf(length_*.004,.049*size,.099*size),Color(.069,.205,.211),true)
+	var dye := Color(.133,.026,.015) if style<0 else Color(.069,.205,.211)
+	_tube(cord,clampf(length_*.004,.049*size,.099*size),dye,true)
+
+
+## Als starres Stück einmal je angebundener Kreatur aufgebaut.
+func stake() -> void:
+	begin(.0,true)
+	_tube(PackedVector3Array([Vector3.DOWN*.18,Vector3.UP*.94]),.119,Color(.223,.081,.027))
+	for h in [.09,.73,.886]:
+		_tube(PackedVector3Array([Vector3.UP*h,Vector3.UP*(h+.056)]),.137,GOLD)
+	_jewel(Vector3.UP*.972,Vector3.UP*.178,.144,GEM)
+	var ring := PackedVector3Array()
+	for i in 21:
+		var a := i*TAU/20.
+		ring.append(Vector3(0,.64+.154*cos(a),.21+.154*sin(a)))
+	_tube(ring,.039,GOLD)
+	finish()
 
 
 func point(at: Vector3, radius: float, age: float, dye: Color) -> void:
