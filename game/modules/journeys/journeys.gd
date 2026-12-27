@@ -27,7 +27,8 @@ var _town: OmgModule
 var _build: OmgModule
 var _carts: Dictionary = {}             ## Fahrt -> [Knoten, Händler, Händler]
 var _long: Dictionary = {}              ## Fahrt -> Weglänge
-var _ship: MeshInstance3D
+const Ferry := preload("res://modules/fx/ferry.gd")
+var _ship: Ferry
 
 
 func setup() -> void:
@@ -395,7 +396,7 @@ func _show_ship() -> void:
 			_ship = null
 		return
 	if _ship == null:
-		_ship = MeshInstance3D.new()
+		_ship = Ferry.new()
 		_ship.mesh = _build.mesh("decor_boat")
 		_ship.scale = Vector3.ONE * 1.4
 		add_child(_ship)
@@ -408,8 +409,8 @@ func _show_ship() -> void:
 	var d: Vector3 = (v.in_ - v.out).normalized()
 	var s := Time.get_ticks_msec() * 0.001
 	var turn := smoothstep(0.0, 0.08, k) * PI if v.back else 0.0
-	_ship.position = (v.out as Vector3).lerp(v.in_, k if not v.back else 1.0 - k) + Vector3.UP * (sin(s * 1.1) * 0.12 + 0.05)
-	_ship.basis = (Basis.looking_at(-d).rotated(Vector3.UP, turn) * Basis.from_euler(Vector3(sin(s * 0.9) * 0.035, 0, sin(s * 1.3) * 0.05))).scaled(Vector3.ONE * 1.4)
+	_ship.position = (v.out as Vector3).lerp(v.in_, k if not v.back else 1.0 - k)
+	_ship.crossing(Basis.looking_at(-d).rotated(Vector3.UP, turn),v.back,k,v.wait==0,s)
 
 
 func _stand(t: Dictionary, at: float) -> Vector3:
