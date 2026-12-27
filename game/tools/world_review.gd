@@ -16,6 +16,13 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("tones"):
+		cam.jump(town,40.,.4,.7)
+		await _photo("neutral")
+		print(Omg.tools.run("alignment -1"))
+		await _photo("evil",6.)
+		await menu.quit()
+		return
 	if Omg.args.has("village"):
 		await _village(town,cam,sky)
 		await menu.quit()

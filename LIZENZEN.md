@@ -8,6 +8,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Jolt Physics | in Godot enthalten, Jorrit Rouwe | MIT |
 | Schrift Inter (`game/assets/fonts`) | The Inter Project Authors, Text unten | SIL OFL 1.1 |
 | Grundbewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
+| Werkzeuge, geknotete Tücher und Licht bei böser Gesinnung | Eigene Änderungen an prozeduralen Modellen, Materialien und Licht mit KI-Unterstützung. Vergleichsbilder der dritten Runde aus Godot. | eigen |
 | Kreatur und Hand – Streichen, Klaps, Leine, Halsband, Zielzeichen, Mimik, Körpergesten, Fellzustände und Zauberlicht | Eigene prozedurale Animation und Geometrie auf den vorhandenen Körpern, mit KI-Unterstützung programmiert in bond.gd, lead.gd, acting.gd, puppet.gd und den zugehörigen Shadern. Bildproben und Film der dritten Runde direkt aus Godot mit vorhandenem Spielton. | eigen |
 | Dorfleben – Ähren, Wäsche, Holzgerüst, Balkenstapel, Schornsteinrauch und Schadensdarstellung | Eigene prozedurale Netze, Partikel und Shader aus KI-unterstützt erstelltem Code in homestead.gd, grain.gdshader, laundry.gdshader und village.gdshader. | eigen |
 | Platz- und Schöpfbrunnen, Marktstand, Schmiede, Backofen, Mühlenrad mit Segeln, Altar und Monument | Eigene Blender-Modelle und Ergänzungen der bisherigen Projektmodelle mit art/werkstatt.py und art/staetten.py. Eigener Shader für Marmor, Gold und Glut. Modelle und Shader wurden mit KI-Unterstützung programmiert. | eigen |
