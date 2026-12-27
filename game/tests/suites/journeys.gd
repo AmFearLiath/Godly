@@ -6,7 +6,7 @@ var _j: OmgJourneys
 
 
 func before() -> void:
-	Omg.begin_world({"seed": 5, "people": 60, "hour": 9.0, "rival": false, "rules": {"self_build": false, "births": 0.0}})
+	Omg.begin_world({"seed": 5, "people": 60, "hour": 9.0, "rival": false, "rules": {"self_build": false, "births": 0.0, "fog": false}})
 	_town = Omg.mod("settlement")
 	_j = Omg.mod("journeys")
 

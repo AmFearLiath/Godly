@@ -56,7 +56,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-040 | umgesetzt | |
 | G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
-| G-044 | teilweise | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; keine verdeckte Karte |
+| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
@@ -89,7 +89,10 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
 - Mit 738 sichtbaren Bewohnern sinkt „hoch“ auf 56 Bilder/s.
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
-- Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu vier Sekunden später.
+- Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
+- Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild und zeigen am Horizont leichte Streifen.
+- Kundschafter sind unterwegs unverwundbar; Gefahren auf dem Weg fehlen.
+- Siedler aus Übersee stehen plötzlich am Hafen, ein Boot ist nicht zu sehen.
 - Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
 - Die Spieloberfläche folgt der Gesinnung derzeit kaum, ihre Farben sind fest; der Wandel ist beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).

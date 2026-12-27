@@ -50,6 +50,8 @@ Die Oberfläche soll deutlich besser werden und sichtbar zeigen, was für ein Go
 
 **Händlerkarren** fahren zwischen Dörfern (`modules/journeys`, Bild in `_make`): Zugtier, wechselnde Ladung, drehende Räder. Für Siedler, die per Boot kommen, fehlt das Boot.
 
+**Wolken über unbekanntem Land** (`shaders/veil.gdshader`): weichere Ränder, plastischere Ballen, ein schöner Moment beim Aufreißen. Sie kosten auf „hoch“ schon 0,7 bis 3 ms je Bild und dürfen nicht teurer werden. Dazu passend die Wolken auf der Inselkarte (`shaders/atlas.gdshader`).
+
 **Neu im Spiel, noch ohne Bild.** Zwei Wunder am selben Ort verbinden sich. Das Ereignis `combo {kind, pos, radius}` meldet `storm` (Unwetter mit mehreren Blitzen), `firestorm` (Funkenregen), `steam` (Dampfwolke), `jungle` (Urwald), `harvest` (goldener Segensregen), `banquet` (gedeckte Tafel) und `grove` (leuchtender Heilhain).
 
 ## 3 · Animationen der Bewohner

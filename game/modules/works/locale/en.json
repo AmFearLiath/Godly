@@ -88,7 +88,7 @@
 	"structures.kind.festival": "Festival Ground",
 	"works.about.festival": "Call a feast: food in exchange for lasting good cheer.",
 	"structures.kind.watchtower": "Watchtower",
-	"works.about.watchtower": "Warns of raids and reduces the damage.",
+	"works.about.watchtower": "Warns of raids, reduces the damage and sends out scouts.",
 	"structures.kind.barracks": "Barracks",
 	"works.about.barracks": "Six guards stand against attackers.",
 	"structures.kind.wall": "Wall",

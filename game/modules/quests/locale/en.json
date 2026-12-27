@@ -83,5 +83,11 @@
 	"quests.land.step.1": "Press L to shape the land and change the ground three times: level a hill or dig a pond.",
 	"quests.land.intro.1": "Know what gods are really good at? Moving mountains! Press L to start.",
 	"quests.land.intro.2": "Not the ones with people on them, please. Oh, who am I kidding.",
-	"quests.land.outro.1": "The land surveyor has resigned."
+	"quests.land.outro.1": "The land surveyor has resigned.",
+	"quests.scout.title": "Behind the clouds",
+	"quests.scout.step.1": "Open the map with M and send out a scout.",
+	"quests.scout.step.2": "Wait until the scout returns.",
+	"quests.scout.intro.1": "What lies under those clouds? Open the map with M and send someone to look.",
+	"quests.scout.intro.2": "Send someone nobody will miss.",
+	"quests.scout.outro.1": "Back again! And the map has grown."
 }

@@ -1,0 +1,1 @@
+{"id": "discovery", "version": "0.1.0", "script": "discovery.gd", "provides": ["discovery"], "requires": {"settlement": "^0.1", "structures": "^0.1", "terrain": "^0.1"}, "optional": {"works": "^0.1", "life": "^0.1", "quests": "^0.1", "journeys": "^0.1", "camera": "^0.1", "sky": "^0.1"}, "side": "both", "ticks": true}

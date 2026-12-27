@@ -22,6 +22,8 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-16 | Stätten sind Daten (`works.json`) mit Bedarf, Zuschlägen und Nutzungen | neue Gebäude ohne neuen Code | besondere Wirkungen brauchen weiter eine Funktion |
 | E-17 | Im Hauptmenü läuft keine Spielwelt mehr, sondern eine eigene Titelbühne | schneller Start, frei gestaltbar | die Insel ist im Menü nicht zu sehen |
 | E-18 | Bei Wundern behalten Bewohner ihre Aufgabe und halten nur einzeln kurz inne | das Dorf wirkt lebendig, Arbeit geht weiter | weniger auffällige Reaktion der Menge |
+| E-19 | Verdeckte Karte als Gitter aus 128 × 128 Zellen, gezeichnet als eine Wolkenschicht vor der Kamera | ein Bild verdeckt alles, ohne dass jedes Modul davon wissen muss; im Netz wenige Byte | kostet Bildzeit, solange Land verdeckt ist |
+| E-20 | Händler und Kundschafter laufen auf berechneten Wegen außerhalb der Bewohnersimulation; der Kundschafter ist ein echter Bewohner und fehlt so lange im Dorf | lange Wege belasten den Takt nicht, Speichern und Netz bleiben einfach | unterwegs reagieren sie kaum auf ihre Umgebung |
 
 ## Widersprüche in den Vorgaben
 

@@ -11,7 +11,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | 3 | Kreatur vertiefen: zweite Art und Hochheben; Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | zwei Arten leben nebeneinander |
 | 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
 | 5 | Wundereditor; sieben Verbindungen aus zwei Wundern sind da | ein neues Wunder entsteht ohne Programmieren |
-| 6 | Verdeckte Karte und Kundschafter; Umzüge, Boote und Handel sind da | die Insel wird Stück für Stück entdeckt |
+| 6 | Entdeckungen lohnender machen: Funde, Gefahren für Kundschafter, sichtbares Boot; verdeckte Karte, Kundschafter, Umzüge und Handel sind da | jede Erkundung erzählt etwas |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |

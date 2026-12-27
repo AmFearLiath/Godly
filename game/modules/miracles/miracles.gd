@@ -42,7 +42,7 @@ func start() -> void:
 	var ok := func(e: Dictionary, _who: int) -> bool:
 		var g := Omg.mod("terrain")
 		return e.get("kind") is String and info.has(e.kind) and e.get("at") is Vector3 and e.at.is_finite() and g.inside(e.at.x, e.at.z)
-	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
+	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and _clear(e.at) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
 	Omg.actions.define("conjure", _conjure, {"right": "miracle", "rate": 2.0, "check": ok})
 
 
@@ -141,6 +141,15 @@ func _touch(phase: String, at: Vector3) -> void:
 		Omg.actions.request("cast", {"kind": k, "at": at})
 		if power < cost(k):
 			disarm()
+
+
+## Unter den Wolken der verdeckten Karte wirkt kein Wunder.
+func _clear(at: Vector3) -> bool:
+	var map := Omg.mod("discovery")
+	if map == null or map.knows(at):
+		return true
+	Omg.events.send("notice", {"key": "discovery.unseen", "args": {}, "tone": "bad"})
+	return false
 
 
 ## Wirkt ein Wunder. Falsch, wenn die Kraft nicht reicht. `god` ist 0 für den Spieler, 1 für den Rivalen.

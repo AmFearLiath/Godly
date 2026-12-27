@@ -1,0 +1,12 @@
+{
+	"discovery.name": "Verdeckte Karte",
+	"discovery.send": "Kundschafter senden ({n})",
+	"discovery.pick": "Ziel auf der Karte wählen",
+	"discovery.send.tip": "Schickt einen Bewohner ins Unbekannte. Jeder Wachturm erlaubt einen weiteren, höchstens drei.",
+	"discovery.sent": "{name} bricht ins Unbekannte auf.",
+	"discovery.back": "{name} ist zurück. {n} % der Insel sind bekannt.",
+	"discovery.town": "Dein Volk hat das Dorf {town} entdeckt.",
+	"discovery.none_free": "Gerade kann kein Kundschafter aufbrechen.",
+	"discovery.no_way": "Dorthin führt kein Weg.",
+	"discovery.unseen": "Dieses Land kennt dein Volk noch nicht. Schick einen Kundschafter (M)."
+}

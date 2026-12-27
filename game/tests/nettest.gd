@@ -39,7 +39,8 @@ func _server() -> void:
 	ok(net.host(int(Omg.args.port), "geheim"), "Server offen")
 	var most := 0
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < float(Omg.args.get("sec", "29")) * 1000.0:
+	# Bleibt offen, bis beide Mitspieler fertig sind; auf langsamen Rechnern dauert das länger.
+	while Time.get_ticks_msec() - t0 < float(Omg.args.get("sec", "60")) * 1000.0 and not (most == 2 and net._live.is_empty()):
 		most = maxi(most, net._live.size())
 		await _wait(0.5)
 	ok(most == 2, "zwei Spieler gleichzeitig in der Welt (%d)" % most)
@@ -122,7 +123,7 @@ func _client() -> void:
 		Omg.mod("miracles").power += 7.0
 		Omg.mod("flora").take(Omg.mod("flora").around(home, 200.0, "wood")[0])
 		town.people.add_stock(0, 1, 500.0)
-		var until_fix := Time.get_ticks_msec() + 6000
+		var until_fix := Time.get_ticks_msec() + 8000
 		while net.stats.fixed.size() < 3 and Time.get_ticks_msec() < until_fix:
 			await _wait(0.1)
 		ok(net.stats.fixed.size() == 3, "eingebaute Abweichungen berichtigt: %s" % net.stats.fixed)

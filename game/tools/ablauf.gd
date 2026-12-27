@@ -152,6 +152,16 @@ func _ready() -> void:
 					break
 				await get_tree().create_timer(0.3).timeout
 				continue
+			"scout":
+				# scout:<ort>[:<anteil>] schickt einen Kundschafter und stellt ihn auf die Strecke; Ziel: kundschafter
+				var map := Omg.mod("discovery")
+				map.send(_find(p[1]))
+				for i in int(float(p[2]) * map._length(map.scouts[0]) / 20.0) if p.size() > 2 else 0:
+					map.scouts[0].at = i * 20.0
+					var w: Vector2 = map.spot(map.scouts[0], i * 20.0)
+					map.reveal(Vector3(w.x, 0, w.y), map.SIGHT.scout)
+				await get_tree().create_timer(0.5).timeout
+				continue
 			"cart":
 				# cart:<meter> schickt einen Karren vom ersten zum zweiten Dorf und stellt ihn auf die Strecke; Ziel: karren
 				var j := Omg.mod("journeys")
@@ -624,6 +634,10 @@ func _find(what: String) -> Vector3:
 		return town.town(int(what.substr(4))).center
 	if what == "ueberfall":
 		return Omg.mod("structures").list[Omg.mod("faith").foe.raid.house].at.origin
+	if what == "kundschafter":
+		var m := Omg.mod("discovery")
+		var w: Vector2 = m.spot(m.scouts[0], m.scouts[0].at)
+		return Omg.mod("terrain").on(w.x, w.y)
 	if what == "karren":
 		var t: Dictionary = Omg.mod("journeys").trips[0]
 		return Omg.mod("journeys")._stand(t, t.at)

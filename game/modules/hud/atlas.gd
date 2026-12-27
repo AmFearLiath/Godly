@@ -4,6 +4,8 @@ extends Control
 const Gold = preload("res://modules/shell/regalia.gd")
 var _extent := 0.
 var _wait := 0.
+var _send: Button
+var _map: OmgModule
 
 
 func _ready() -> void:
@@ -19,11 +21,25 @@ func _ready() -> void:
 	OmgLoc.bind(self,"tooltip_text","hud.map.fly")
 	mouse_default_cursor_shape = CURSOR_CROSS
 	clip_contents = true
+	_map = Omg.mod("discovery")
+	if _map:
+		_send = Button.new()
+		_send.toggle_mode = true
+		_send.focus_mode = Control.FOCUS_NONE
+		_send.add_theme_font_size_override("font_size",15)
+		_send.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,6)
+		_send.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		OmgLoc.bind(_send,"tooltip_text","discovery.send.tip")
+		add_child(_send)
 
 
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _send:
+		_send.visible = not _map._open
+		_send.disabled = _map.spare()<=0
+		_send.text = Omg.loc.text("discovery.pick" if _send.button_pressed else "discovery.send",{"n":_map.spare()})
 	_wait -= dt
 	if _wait<=0.:
 		queue_redraw()
@@ -41,6 +57,8 @@ func _draw() -> void:
 	var town := Omg.mod("settlement")
 	if town:
 		for t in town.towns:
+			if _map and not _map.knows(t.center):
+				continue
 			var p := _at(t.center)
 			draw_circle(p,8.,Gold.NIGHT)
 			Gold._diamond(self,p,6.,7.,Gold.GOLD if t.god==0 else Color("f46547") if t.god==1 else Gold.IVORY)
@@ -55,6 +73,11 @@ func _draw() -> void:
 		for trip in roads.trips:
 			var here: Vector2 = roads.spot(trip,trip.at)
 			draw_circle(_at(Vector3(here.x,0.,here.y)),2.2,Gold.IVORY)
+	if _map:
+		for scout in _map.scouts:
+			var here: Vector2 = _map.spot(scout,scout.at)
+			draw_circle(_at(Vector3(here.x,0.,here.y)),4.,Gold.NIGHT)
+			draw_circle(_at(Vector3(here.x,0.,here.y)),2.6,Color("8fe07a"))
 	var center := _at(cam.focus)
 	var dir := Vector2(-sin(cam.yaw),-cos(cam.yaw))
 	draw_arc(center,11.,0.,TAU,32,Color.WHITE,1.8,true)
@@ -68,4 +91,8 @@ func _gui_input(event: InputEvent) -> void:
 		var cam := Omg.mod("camera")
 		if cam and cam.enabled:
 			var pos: Vector2 = (event.position/size*2.-Vector2.ONE)*_extent
+			if _send and _send.visible and _send.button_pressed:
+				_send.button_pressed = false
+				Omg.actions.request("scout",{"at":Omg.mod("terrain").on(pos.x,pos.y)})
+				return
 			cam.fly(Omg.mod("terrain").on(pos.x,pos.y),clampf(cam.dist,55.,210.),1.05)

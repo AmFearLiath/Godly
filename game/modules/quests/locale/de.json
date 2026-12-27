@@ -83,5 +83,11 @@
 	"quests.land.step.1": "Öffne mit L die Landformung und verändere dreimal den Boden, etwa einen Hügel ebnen oder einen Teich anlegen.",
 	"quests.land.intro.1": "Weißt du, was Götter richtig gut können? Berge versetzen! Mit L geht es los.",
 	"quests.land.intro.2": "Bitte nicht die mit Leuten drauf. Ach, was sage ich.",
-	"quests.land.outro.1": "Der Landvermesser hat gekündigt."
+	"quests.land.outro.1": "Der Landvermesser hat gekündigt.",
+	"quests.scout.title": "Hinter den Wolken",
+	"quests.scout.step.1": "Öffne mit M die Karte und schick einen Kundschafter los.",
+	"quests.scout.step.2": "Warte, bis der Kundschafter zurück ist.",
+	"quests.scout.intro.1": "Was liegt wohl unter den Wolken? Öffne mit M die Karte und schick jemanden nachsehen.",
+	"quests.scout.intro.2": "Schick wen, den keiner vermisst.",
+	"quests.scout.outro.1": "Zurück! Und die Karte ist gewachsen."
 }

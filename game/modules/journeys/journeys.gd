@@ -101,7 +101,7 @@ func _migrate() -> void:
 		if a > high and room(t) >= 3:
 			high = a
 			to = t
-	if from.is_empty() or to.is_empty() or from.id == to.id or high - low < PULL:
+	if from.is_empty() or to.is_empty() or from.id == to.id or high - low < PULL or not _met(from, to):
 		return
 	move(from, to)
 
@@ -148,6 +148,12 @@ func _boats() -> void:
 
 # ---------------------------------------------------------------- Handel
 
+## Wissen zwei Dörfer voneinander? Für das eigene Volk gilt, was es entdeckt hat.
+func _met(a: Dictionary, b: Dictionary) -> bool:
+	var map := Omg.mod("discovery")
+	return map == null or a.god != 0 and b.god != 0 or map.knows(a.center) and map.knows(b.center)
+
+
 ## Vorrat einer Ware gemessen am Bedarf: 1 heißt genug.
 func ease_(t: Dictionary, res: int) -> float:
 	return _town.people.stock(t.id)[res] / (maxf(_town.people.summary(t.id)[0], 1.0) * PLENTY[res])
@@ -159,7 +165,7 @@ func deal(t: Dictionary) -> Array:
 	var gain := 0.35
 	for o in _town.towns:
 		# Zwischen verfeindeten Göttern fährt kein Karren.
-		if o.id == t.id or t.god + o.god == 1 and t.god >= 0 and o.god >= 0:
+		if o.id == t.id or t.god + o.god == 1 and t.god >= 0 and o.god >= 0 or not _met(t, o):
 			continue
 		for give in 3:
 			for get_ in 3:

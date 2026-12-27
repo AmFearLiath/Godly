@@ -90,5 +90,7 @@
 	"worlds.self_build": "People build on their own",
 	"worlds.self_build.tip": "Whether people put up workshops once there is enough in the store",
 	"worlds.migration": "Migration between villages",
-	"worlds.migration.tip": "Whether families move to where life is better and settlers arrive by sea"
+	"worlds.migration.tip": "Whether families move to where life is better and settlers arrive by sea",
+	"worlds.fog": "Hidden map",
+	"worlds.fog.tip": "Whether unknown land lies under clouds until someone explores it"
 }

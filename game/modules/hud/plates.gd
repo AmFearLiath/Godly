@@ -21,6 +21,8 @@ func _draw() -> void:
 	var font := get_theme_font("font", "Strong")
 	var faith := Omg.mod("faith")
 	for t in town.towns:
+		if Omg.mod("discovery") != null and not Omg.mod("discovery").knows(t.center):
+			continue
 		var at: Vector3 = t.center + Vector3.UP * 24.0
 		var d := cam.global_position.distance_to(at)
 		if d < 95.0 or cam.is_position_behind(at):

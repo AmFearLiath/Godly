@@ -14,7 +14,7 @@ signal players_changed
 
 const PROTOCOL := 1
 const PORT := 27420
-const CHECK_EVERY := 4                  ## Takte zwischen zwei Prüfsummen
+const CHECK_EVERY := 3                  ## Takte zwischen zwei Prüfsummen; eine Runde über alle Module dauert etwa fünf Sekunden
 const HAND_HZ := 20.0
 const WISH_LIMIT := 4096                ## Bytes je Client-Paket
 const COLORS := [Color("#6fd3ff"), Color("#ffb648"), Color("#b58cff"), Color("#7be08a"), Color("#ff7d9c"), Color("#f2f2a0")]

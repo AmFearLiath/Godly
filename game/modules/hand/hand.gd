@@ -193,6 +193,9 @@ func look_under(screen: Vector2) -> Dictionary:
 		var id: int = town.people.pick(g.x, g.z, clampf(_cam.dist * 0.018, 0.9, 5.0))
 		if id > 0 and from.distance_to(g) <= reach + 2.5:
 			best = {"type": "person", "id": id, "at": town.person(id).pos}
+	var map := Omg.mod("discovery")
+	if map != null and not best.type in ["ground", "creature"] and not map.knows(best.at):
+		return {"type": "ground", "id": 0, "at": g}
 	return best
 
 
