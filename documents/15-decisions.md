@@ -17,12 +17,15 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-11 | Im Netz rechnet jeder alle Bewohner gleich genau | sonst hinge das Ergebnis von der Kamera ab | mehr Rechenzeit bei sehr großen Welten |
 | E-12 | Texte nur über Schlüssel, Test sucht feste Texte im Code | vollständige Mehrsprachigkeit | jeder Text braucht zwei Einträge |
 | E-13 | Modelle und Texturen als Python- und Blender-Programme in `art/` | reproduzierbar, klein, eigene Rechte | keine Handarbeit eines Künstlers |
+| E-14 | Welten entstehen in C++ aus Startwert, Einstellungen und Generatorversion; gespeichert wird nur diese Angabe samt Änderungen | kleine Spielstände, gleiche Insel bei allen Mitspielern | jede Änderung am Generator braucht eine neue Versionsnummer |
+| E-15 | Regeln liest das Spiel über `Omg.rule(key, ersatz)`, geändert werden sie nur durch die Handlung `rule` | Einstellungen gelten sofort und im Netz für alle | jede Regel muss im Katalog `settings.json` stehen |
+| E-16 | Stätten sind Daten (`works.json`) mit Bedarf, Zuschlägen und Nutzungen | neue Gebäude ohne neuen Code | besondere Wirkungen brauchen weiter eine Funktion |
 
 ## Widersprüche in den Vorgaben
 
 | Thema | Widerspruch | Umgang |
 |---|---|---|
-| Sprachausgabe | Das Konzept fordert Stimmen für die Berater. In früheren Projekten wurden künstliche Stimmen und eigene Aufnahmen abgelehnt. | Untertitel und Lippenbewegung vorhanden, Zeilen sind einzeln benannt und können Tonspuren bekommen. **Entscheidung offen.** |
+| Sprachausgabe | Das Konzept fordert Stimmen für die Berater. In früheren Projekten wurden künstliche Stimmen und eigene Aufnahmen abgelehnt. | Untertitel und Lippenbewegung vorhanden, Zeilen sind einzeln benannt und können Tonspuren bekommen. **Entschieden am 27.12.2026:** Stimmen nur mit wirklich guten Aufnahmen, nichts Künstliches. |
 | Grafiktechnik | Kapitel 04 nennt Lumen und Nanite aus der Unreal Engine, gewählt ist Godot. | Ziel ist die Wirkung, nicht die Technik; umgesetzt mit Godot-Mitteln |
 | AAA-Anspruch | Umfang und Budget eines großen Studios stehen einem kleinen Projekt gegenüber. | wenige Inhalte vertiefen, Lücken offen benennen |
 | Moral | „Gut und Böse“ und zugleich „keine binäre Moral“ | sechs Achsen, daraus gemischte Erscheinung |

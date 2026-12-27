@@ -2,13 +2,13 @@
 
 Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
 
-**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar, aber nicht abgenommen: Kein Mensch außer dem Entwicklungsprozess hat das Spiel bisher gespielt. Kampagne, Konflikte, weitere Völker und Kreaturenarten fehlen vollständig.
+**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Kampagne, weitere Völker und Kreaturenarten fehlen vollständig.
 
 ## Technischer Nachweis (Kapitel 08)
 
 | Nachweis | Ergebnis |
 |---|---|
-| Dorf mit 200 Bewohnern | erfüllt, rund 190 eigenständige Bewohner, 72 bis 78 Bilder/s in 1080p auf „hoch“ |
+| Dorf mit 200 Bewohnern | erfüllt, dazu zwei weitere Dörfer mit zusammen rund 100 Bewohnern, Bildraten in Kapitel 17 |
 | Animierte Fellkreatur | erfüllt, prozeduraler Gang, langes Fell, genetisch bestimmtes Aussehen, wächst auf Hausgröße |
 | Tausende Pflanzen | erfüllt, jede einzeln greifbar und brennbar |
 | Fluss und Wasserfall | erfüllt: Fluss, See, Meer, 36 m hoher Wasserfall mit Gischt |
@@ -23,37 +23,45 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 
 | ID | Stand | Beleg und Lücke |
 |---|---|---|
-| G-001 | teilweise | Grundgefühl spielbar; nicht von Menschen erprobt |
+| G-001 | teilweise | Grundgefühl spielbar; bisher ein Spieler |
 | G-002 | umgesetzt | Greifen, Tragen, Werfen, Pflanzen, Streicheln, Schlagen; Tests `world`, `shared` |
 | G-003 | umgesetzt | Kamera von Bodennähe bis Inselblick; nur mit Maus und Tastatur, kein Gamepad |
 | G-004 | teilweise | vier Stufen gemessen; die Bildqualität liegt noch unter dem Zielbild |
-| G-005 | teilweise | Sandbox spielbar, Kampagne fehlt |
+| G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; Test `life` |
-| G-008 | teilweise | Vererbung und Mutation geprüft; Zucht nur über Werkzeuge, nicht im Spielablauf |
+| G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf, nur eine Art |
 | G-009 | umgesetzt | Kreatur und Bewohner, Tests `life`, `population` |
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
 | G-011 | umgesetzt | Beruf, Familie, Freundschaft, Erinnerung, Gerüchte, Legenden |
-| G-012 | teilweise | Bauen, Vorräte, Tempel, Reparatur; nur ein Dorf, keine Verwaltung |
-| G-013 | teilweise | sechs Wunder mit Weltwirkung; Kombinationen fehlen |
+| G-012 | teilweise | drei Dörfer, Bauplätze, 39 Stätten und Werkstätten, Selbstausbau; keine Verwaltung, kein Handel zwischen Dörfern |
+| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten; Kombinationen fehlen |
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 433 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 859 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
-| G-021 | offen | |
+| G-021 | teilweise | ein gegnerischer Gott mit eigener Kraft, Wundern und Überfällen, Test `faith`; keine Diplomatie, keine Heere |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
-| G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; keine Sprachausgabe |
+| G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
 | G-024 | offen | |
 | G-025 | teilweise | Genom, Gesinnung, Berater; Welt, Wunder, Quests, Kultur fehlen |
-| G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Bauteile, Bewohner; Kreaturen lassen sich nicht hochheben |
+| G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner; Kreaturen lassen sich nicht hochheben |
 | G-027 bis G-031 | offen | Optionen |
 | G-032 | umgesetzt | 3D-Logo, neu gebaut nach der Vorlage |
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
+| G-042 | teilweise | 39 Bauten mit Bedarf, Aufgabe und Wirkung, Test `works`; es fehlen Genomheiligtum, Kreaturenakademie, eigene Heilstätte für Kreaturen und Wunderarena, die Arena dient Vorführungen |
+| G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
+| G-044 | teilweise | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes oder Furcht; keine Zuwanderung, keine verdeckte Karte |
+| G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
+| G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
+| G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
+| G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
+| G-049 | umgesetzt | Voreinstellungen, Regeln auch während der Partie, Austausch als kurzer Code |
 
 ## Qualitätsbewertung
 
@@ -63,7 +71,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 |---|---|---|
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
 | Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
-| Bewohner | 2− | glaubwürdiger Alltag, Übergänge zwischen Bewegungen springen |
+| Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen springen |
 | Kreatur | 3+ | nachvollziehbares Verhalten, einfache Wegsuche, nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
 | Grafik | 3− | Kreatur, Felsen, Wurzelballen und Häuser nach den Vorlagen überarbeitet; es fehlen Bauten in der Tiefe, Tiere, Stimmung im Licht und Menschen, die der Nähe standhalten, siehe [19](19-art-bible.md) |
@@ -76,10 +84,13 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 
 - Das Heilwunder ist zu unauffällig, Regenstreifen direkt vor der Kamera zu dick, Felder wirken kahl.
 - Bewohner wechseln ohne Übergang zwischen Bewegungen. Aus der Nähe sind Gesichter in manchem Licht rot und Hälse schwarz.
-- Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,4 % ihrer Wege).
+- Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,1 bis 0,2 % ihrer Wege).
 - Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
 - Mit 738 sichtbaren Bewohnern sinkt „hoch“ auf 56 Bilder/s.
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu vier Sekunden später.
+- Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
+- Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
+- Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.
 - Serverliste und Suche im lokalen Netz fehlen; beitreten geht nur über die Adresse.

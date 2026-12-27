@@ -12,6 +12,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Teil der Geräusche (`game/assets/sfx`) | rubberduck auf OpenGameArt, dazu eigene Klangsynthese | CC0 / eigen |
 | Instrumentenklänge der Musik (`game/assets/music`) | Versilian Community Sample Library, eigene Kompositionen | CC0 / eigen |
 | Bauteile, Pflanzen, Dekor (`game/assets/models`), Musik, 59 von 76 Geräuschen | aus dem eigenen Projekt „Titanenruh“ übernommen | eigen |
+| 36 Modelle für Stätten und Dorfplatz (`game/assets/models/decor`), Steinbruch und Vorräte | eigens erzeugt mit `art/staetten.py` und `art/vorrat.py` | eigen |
 | Texturen, Hand, Kreatur, Berater, 3D-Logo, Insel | eigens erzeugt, Quelltexte in `art/` | eigen |
 | `native/gdextension_interface.h` | Godot Engine | MIT |
 

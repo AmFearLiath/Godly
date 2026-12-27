@@ -30,7 +30,7 @@ Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei
 
 - **Spielen:** `spielen.cmd`. Liegt Godot woanders, vorher `set GODOT=<Pfad>` setzen.
 - **Eigener Server:** `server.cmd port=27420 pass=geheim`
-- **Bedienung:** Linke Maustaste greift und wirft, auf freiem Boden zieht sie die Welt. Rechte Maustaste dreht, das Mausrad zoomt. Tasten 1 bis 6 wählen Wunder, Leertaste hält an, F läuft schneller, F10 öffnet die Entwicklerwerkzeuge.
+- **Bedienung:** Linke Maustaste greift und wirft, auf freiem Boden zieht sie die Welt. Rechte Maustaste dreht, das Mausrad zoomt. Tasten 1 bis 6 wählen Wunder, der Hammer öffnet die Bauleiste, „Land“ die Landformung, Leertaste hält an, F läuft schneller, F10 öffnet die Entwicklerwerkzeuge.
 - **Prüfen:** `sh tools/pruefen.sh`, `sh tools/test.sh`, `sh tools/netztest.sh`
 
 ## Dokumentation
@@ -51,6 +51,7 @@ Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei
 | [11 – Namensfindung](documents/11-naming.md) | Arbeitstitel und Namensideen |
 | [12 – Anforderungskatalog](documents/12-requirements.md) | Priorität und Verbindlichkeit aller Anforderungen |
 | [13 – KI & Ethik](documents/13-ai-ethics.md) | Nachvollziehbare KI, Persistenz, Datenschutz, Spielerschutz |
+| [14 – Erweiterte Spielmechanik](documents/14-gameplay-expansion.md) | Stätten, Zerstörung, Fortschritt, Kreaturenaufgaben, Seed-Welten |
 | [14 – Stand der Umsetzung](documents/14-status.md) | Was läuft, was fehlt, Bewertung, bekannte Schwächen |
 | [15 – Entscheidungen](documents/15-decisions.md) | Architekturentscheidungen und Widersprüche |
 | [16 – SDK](documents/16-sdk.md) | Module schreiben, Schnittstellen, Werkzeuge, eigener Server |

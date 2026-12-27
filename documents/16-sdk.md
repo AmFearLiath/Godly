@@ -65,8 +65,27 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | miracles | `cast(art, ort)`, `power`; neue Wunder in `miracles.json` und `_strike` |
 | alignment | `judge(tat)`, `lean()` |
 | advisors | `remark(thema)`; Zeilen in `lines.json`, Texte `advisors.say.<thema>.<n>` |
+| faith | `push(dorf, gott, menge)`, Eindruck je Tat in `faith.json`, Ereignisse beim Wechsel eines Dorfs |
+| quests | Aufgaben, Bedingungen und Belohnungen in `quests.json`, `mark(id)` für den Wegweiser |
+| plans | `cost(bau)`, `fault(bau, ort, drehung)` nennt den Hinderungsgrund, `place`, `arm` |
+| land | `shape(werkzeug, von, nach, radius, stärke, neu, spieler)`, `quote(ort)`, `undo(spieler)` |
+| worlds | `params(wahl)`, `to_code`, `from_code`, `set_rule(regel, wert)`; Katalog in `settings.json`, Voreinstellungen in `presets.json` |
+| works | `define(art, angaben)`, `missing(art, dorf)`, `has(dorf, art)`, `uses(id)`, `use(id, wie)`, `boost(ort)` |
 | touch | `held(spieler)`, `take`, `nearest` |
 | net | `host(port, passwort)`, `join(adresse, port, passwort, name)`, Signale `joined`, `refused`, `lost` |
+
+## Eigene Stätte in fünf Zeilen
+
+```
+"teahouse": {"group": "life", "form": "house", "w": 4, "d": 3, "work": 30, "style": "timber", "role": "square", "cap": 8,
+             "needs": {"people": 40, "has": ["well"]}, "gifts": {"social": 0.1, "cheer": 0.03}}
+```
+
+Der Eintrag gehört in `works.json` oder an `Omg.mod("works").define(...)`, dazu die Texte `structures.kind.teahouse` und `works.about.teahouse`. Bauleiste, Vorschaubild, Bedarf, Bauablauf, Besuch durch Bewohner und Zuschläge folgen daraus von selbst.
+
+## Regeln einer Welt
+
+`Omg.rule("births", 1.0)` liest eine Regel. Neue Regeln kommen mit `"rule": true` in `worlds/settings.json`; sie erscheinen dann unter „Neue Welt“ und lassen sich in der Konsole mit `rule births 1.5` ändern. Ein Server startet mit `seed=…` oder `world=OMG1-…`.
 
 ## Entwicklerwerkzeuge
 

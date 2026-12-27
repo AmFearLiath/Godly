@@ -8,19 +8,19 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 |---|---|---|
 | 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken, Terrassen und Bauten im Hintergrund; Kreatur, Felsen, Wurzelballen und Häuser sind überarbeitet | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
-| 3 | Kreatur vertiefen: Zucht im Spiel, zweite Art, Hochheben, bessere Wegsuche | zwei Kreaturen bekommen im Spielablauf ein Junges |
+| 3 | Kreatur vertiefen: zweite Art, Hochheben, bessere Wegsuche, Genomheiligtum und Akademie | zwei Arten leben nebeneinander |
 | 4 | Weiche Übergänge der Bewohner, Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte | Bildvergleich vorher und nachher |
 | 5 | Wunder kombinieren (Regen löscht Feuer ist da; Sturm und Feuer, Heilung und Wald fehlen) und Wundereditor | drei Kombinationen mit Test |
-| 6 | Zweites Dorf mit fremdem Gott: Glaube gewinnen, Handel, Streit | ein Dorf wechselt durch Taten den Glauben |
+| 6 | Zuwanderung, Handel zwischen Dörfern, verdeckte Karte und Kundschafter | ein Dorf wächst durch Zuzug |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
-| 8 | Linux-Server wirklich ausführen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
+| 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |
-| 10 | Jahreszeiten und Wildtiere | |
+| 10 | Erzeugte Inseln: Ruinen, Brücken, Ereignisorte, Flussbetten, Jahreszeiten und Wildtiere | |
 | 11 | Gamepad, Farbmodi, Steuerungsprofile | |
 
 ## Entscheidungen des Projektgründers
 
-- Sollen die Berater Stimmen bekommen, und wenn ja, woher?
+- Woher sollen gute Sprecher für die Berater kommen?
 - Lizenz des Spiels und Prüfung von Name und Marke.
 - Zahl der Arten, Sterblichkeit der Kreatur, Länge der Kampagne (G-034 bis G-036).
 
