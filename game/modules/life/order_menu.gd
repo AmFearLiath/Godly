@@ -15,6 +15,7 @@ func _ready() -> void:
 	_box.theme_type_variation = "Card"
 	_box.visible = false
 	add_child(_box)
+	_box.add_to_group("omg_skin")
 	preload("res://modules/hud/ornament.gd").inlay(_box)
 	_list = VBoxContainer.new()
 	_box.add_child(_list)

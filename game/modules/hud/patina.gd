@@ -3,6 +3,7 @@ extends RefCounted
 ## Trefferflächen sind bei jeder Gesinnung gleich.
 static var _skin: Theme
 static var _styles := {}
+static var _badges := {}
 
 
 static func contrast(a: Color, b: Color) -> float:
@@ -17,9 +18,6 @@ static func paper() -> Color:
 
 static func ink() -> Color:
 	var ground := paper()
-	var text := Omg.look.color("ink")
-	if contrast(ground,text)>=6.:
-		return text
 	var dark := Omg.look.color("dark_text")
 	var bright := Omg.look.color("light_text")
 	return dark if contrast(ground,dark)>contrast(ground,bright) else bright
@@ -64,6 +62,18 @@ static func skin() -> Theme:
 			if kind=="Goal" and slot=="normal":
 				slot = "panel"
 			_skin.set_stylebox(key,kind,_styles[slot])
+	# Alle Rubriken und Aufträge teilen fünf Rahmen. Lokale StyleBox-Overrides
+	# würden beim Umfärben für jede Eigenschaft den Button neu vermessen.
+	_skin.set_type_variation("Badge","Button")
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		var slot := StyleBoxFlat.new()
+		slot.content_margin_left = 38
+		slot.content_margin_right = 13
+		slot.content_margin_top = 8
+		slot.content_margin_bottom = 8
+		_badges[state] = slot
+		_skin.set_stylebox(state,"Badge",slot)
+	_skin.set_stylebox("hover_pressed","Badge",_badges.pressed)
 	_skin.set_type_variation("Tile","Button")
 	_skin.set_stylebox("hover","PopupMenu",_styles.hover)
 	for kind in ["ItemList","LineEdit"]:
@@ -110,7 +120,23 @@ static func refresh() -> void:
 			"bar": tint = l.color("seal")
 			"fill": tint = light
 		b.bg_color = tint if bar or slot=="focus" else readable(tint,text)
+		if _badges.has(slot):
+			var badge: StyleBoxFlat = _badges[slot]
+			badge.set_block_signals(true)
+			badge.bg_color = b.bg_color
+			badge.border_color = b.border_color
+			badge.set_border_width_all(b.border_width_top)
+			badge.set_corner_radius_all(b.corner_radius_top_left)
+			badge.set_block_signals(false)
 		b.set_block_signals(false)
+	# Die Maße bleiben gleich. Solange dieselbe Tinte lesbar ist, genügt
+	# Neuzeichnen. Ein Theme-Wechsel berechnet auch alle verdeckten Listen neu.
+	if _skin.get_color("font_color","Label").is_equal_approx(text):
+		_skin.set_block_signals(false)
+		for view in Omg.get_tree().get_nodes_in_group("omg_skin"):
+			if view.is_visible_in_tree():
+				view.propagate_call("queue_redraw")
+		return
 	for kind in ["Label","Small","Title","Strong","Button","LineEdit","CheckButton","OptionButton","PopupMenu","ItemList","TabBar","TabContainer","SpinBox","Goal"]:
 		for key in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_hover_pressed_color","font_hovered_color","font_disabled_color","font_unselected_color","font_selected_color","font_placeholder_color","caret_color"]:
 			_skin.set_color(key,kind,text)

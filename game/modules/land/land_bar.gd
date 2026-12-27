@@ -23,6 +23,7 @@ func _ready() -> void:
 	_box.theme_type_variation = "Card"
 	_box.visible = false
 	add_child(_box)
+	_box.add_to_group("omg_skin")
 	Art.inlay(_box)
 	var all := VBoxContainer.new()
 	_box.add_child(all)

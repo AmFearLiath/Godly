@@ -115,28 +115,9 @@ static func badge(b: Button, key: String) -> void:
 	b.add_child(icon)
 	b.add_theme_constant_override("h_separation",0)
 	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# Das Symbol sitzt in der linken Innenkante, außerhalb des Textsatzes.
-	var names := ["normal","hover","pressed","hover_pressed","focus","disabled"]
-	for style in names:
-		var slot := StyleBoxFlat.new()
-		slot.content_margin_left = 38
-		slot.content_margin_right = 13
-		slot.content_margin_top = 8
-		slot.content_margin_bottom = 8
-		b.add_theme_stylebox_override(style,slot)
-	var recolor := func() -> void:
-		icon.tint = Patina.ink()
-		for state in names:
-			var src: StyleBoxFlat = skin().get_stylebox(state,"Button")
-			var dst: StyleBoxFlat = b.get_theme_stylebox(state)
-			dst.bg_color = src.bg_color
-			dst.border_color = src.border_color
-			dst.set_border_width_all(src.border_width_top)
-			dst.set_corner_radius_all(src.corner_radius_top_left)
-	recolor.call()
-	b.theme_changed.connect(icon.queue_redraw)
-	Omg.look.changed.connect(recolor)
-	b.tree_exiting.connect(func() -> void: Omg.look.changed.disconnect(recolor))
+	b.theme_type_variation = "Badge"
+	icon.follow_ink = true
+	Omg.look.changed.connect(icon.queue_redraw)
 
 
 static func plans(bar: OmgPlanBar) -> void:

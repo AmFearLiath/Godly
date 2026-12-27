@@ -95,12 +95,12 @@ static func _plate(b: Control, kind: String, playing: bool) -> void:
 			_diamond(b,at-Vector2(d*13,0),6,h*.18,hot)
 			for i in 3:
 				b.draw_line(at+Vector2(d*24,h*.5-7-i),at+Vector2(d*(w*.5),h*.5-7-i),Color(hot,.65/(i+1)),2.)
-	var text_width := button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_CENTER,-1,button.get_theme_font_size("font")).x
+	var text_width := button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_CENTER,-1,button.get_theme_font_size("font_size")).x
 	var room := (w-text_width)*.5
 	if room<48.:
 		return
-	var icon := Vector2(minf(h*.91,room*.56+5.),h*.5)
-	b.draw_set_transform(icon,0,Vector2.ONE*minf(h/56.,(room-icon.x-4.)/14.))
+	var icon := Vector2(minf(h*.91,room*.51+4.),h*.5)
+	b.draw_set_transform(icon,0,Vector2.ONE*minf(h/56.,(room-icon.x-8.)/16.))
 	_insignia(b,kind,shine)
 	b.draw_set_transform(Vector2.ZERO)
 
@@ -144,6 +144,7 @@ static func panel(p: PanelContainer) -> void:
 	p.theme = Patina.skin()
 	p.theme_type_variation = "Sheet"
 	Patina.frame(p)
+	p.add_to_group("omg_skin")
 
 
 ## Schlussstein der Menüachse. Liegt außerhalb der Trefferflächen.

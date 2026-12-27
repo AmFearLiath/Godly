@@ -3,6 +3,7 @@ extends Control
 ## Gezeichnete Zeichen der Oberfläche, scharf in jeder Größe und in der Farbe der Gesinnung.
 
 var kind := ""
+var follow_ink := false
 var tint := Color.WHITE:
 	set(v):
 		tint = v
@@ -22,7 +23,7 @@ func _draw() -> void:
 	var s := minf(size.x, size.y)
 	var o := size * 0.5
 	var p := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * s * 0.5
-	var c := tint
+	var c := get_theme_color("font_color","Button") if follow_ink else tint
 	var w := maxf(s * 0.075, 1.5)
 	var poly := func(pts: Array, col: Color) -> void:
 		draw_colored_polygon(PackedVector2Array(pts.map(func(v: Array) -> Vector2: return p.call(v[0], v[1]))), col)

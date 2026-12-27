@@ -95,6 +95,7 @@ func world_begin(_p: Dictionary) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.visible = shown
 	layer.add_child(root)
+	root.add_to_group("omg_skin")
 	var plates := OmgPlates.new()
 	plates.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plates.mouse_filter = Control.MOUSE_FILTER_IGNORE
