@@ -114,6 +114,11 @@ func decide(options: Array) -> Dictionary:
 		var ask: float = o.get("bonus", 0.0)
 		if ask != 0.0:
 			why.append(["order", ask])
+		# Anlass aus der Umgebung, etwa eine Wunde oder ein Brand: [Grund, Gewicht]
+		var push: Array = o.get("push", [])
+		if not push.is_empty():
+			why.append(push)
+			ask += float(push[1])
 		o.total = sum + l + c + s + g + d + again + ask
 		o.why = why
 		last.append(o)
@@ -156,11 +161,12 @@ func finished(act: String, kind: String, pos: Vector3, share := 1.0) -> void:
 
 
 ## Lob (+) oder Strafe (-) vom Gott, wirkt auf das eben Getane; Älteres verblasst.
-func reward(amount: float, pos: Vector3) -> void:
+## `depth` sagt, wie tief die Lehre sitzt; nahe der Kreaturenschule lernt es sich leichter.
+func reward(amount: float, pos: Vector3, depth := 1.0) -> void:
 	for r in recent:
 		var credit := exp(-(clock - r[0]) / 9.0)
 		if credit > 0.05:
-			_teach(r[1], r[2], signf(amount), absf(amount) * credit * 0.55)
+			_teach(r[1], r[2], signf(amount), absf(amount) * credit * 0.55 * depth)
 	if amount > 0.0:
 		feel("joy", amount * 0.5)
 		feel("bond", amount * 0.10 * (0.5 + genes.affection))

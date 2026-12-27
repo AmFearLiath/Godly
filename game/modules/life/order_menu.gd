@@ -26,8 +26,8 @@ func open(target: Dictionary, at: Vector2) -> void:
 	var kinds: Array[String] = []
 	var c: OmgCreature = null
 	if not life.list.is_empty():
-		kinds = life.orders.choices(target)
 		c = life.closest(target.at) if target.get("type", "") != "creature" else life.list.get(target.id)
+		kinds = life.orders.choices(target, c)
 	if c == null or kinds.is_empty():
 		if _list.get_child_count() > 0:
 			_show(at)
@@ -56,10 +56,13 @@ func _uses(target: Dictionary) -> void:
 		if _list.get_child_count() == 0:
 			_list.add_child(OmgStyle.label("structures.kind." + str(Omg.mod("structures").list[target.id].kind), "Strong"))
 		var b := _button("works.use." + u, func() -> void:
-			Omg.actions.request("work_use", {"id": int(target.id), "use": u})
+			if u == "read":
+				Omg.mod("life").card.open(target.at)
+			else:
+				Omg.actions.request("work_use", {"id": int(target.id), "use": u})
 			close())
 		OmgLoc.bind(b, "tooltip_text", "works.use.%s.tip" % u)
-		b.disabled = u != "ask" and works.wait(target.id) > 0
+		b.disabled = not u in ["ask", "read"] and not u.begins_with("bless_") and works.wait(target.id) > 0
 		_list.add_child(b)
 
 

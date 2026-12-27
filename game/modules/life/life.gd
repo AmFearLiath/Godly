@@ -12,13 +12,26 @@ const ADULT := 1.0
 const DAY := 480.0
 const SIGHT := 110.0
 ## Bauten der Kreatur: Wirkung, Tat, Zielart, Abstand vor der Mitte
-const PLACES := [["den", "sleep", "den", 0.5], ["feed", "feed", "trough", 3.4], ["train", "train", "yard", 1.6], ["toys", "play_yard", "toys", 1.0], ["show", "show", "arena", 0.0]]
+const PLACES := [["den", "sleep", "den", 0.5], ["feed", "feed", "trough", 3.4], ["train", "train", "yard", 1.6], ["toys", "play_yard", "toys", 1.0], ["show", "show", "arena", 0.0], ["nurture", "cure", "bath", 0.6], ["teach", "study", "desk", 5.0], ["spell", "practice", "ring", 0.0]]
+## Lehrstoff der Kreaturenschule: [Taten, Richtung, Wirkung auf den Charakter]
+const LESSONS := {
+	"lesson_work": [["bring_wood:tree", "bring_stone:tree", "help_field:field", "build:house", "douse:house"], 1.0, 0.02],
+	"lesson_kind": [["greet:person", "comfort:person", "dance:square", "spell_nature:place"], 1.0, 0.06],
+	"lesson_manners": [["eat_store:store", "eat_field:field", "eat_person:person", "smash:house"], -1.0, 0.03],
+	"lesson_fear": [["scare:person", "smash:house", "tribute:house", "fight:person"], 1.0, -0.06],
+}
+## Segen des Genomheiligtums: Anlagen, die beim nächsten Kind stärker werden
+const BLESSINGS := {"kind": ["affection", "social", "calm"], "strong": ["size", "heavy", "immunity"], "wild": ["aggression", "courage", "horn"], "magic": ["fire", "water", "nature", "storm"]}
+const MOST := 8                         ## so viele Kreaturen trägt eine Insel
 
 var list: Dictionary = {}
 ## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female}
 var book: Dictionary = {}
 var orders := OmgOrders.new(self)
+var magic := OmgMagic.new(self)
 var menu: OmgOrderMenu
+var card: OmgGenomeCard
+var blessing := ""                      ## wartet auf das nächste Ei, siehe BLESSINGS
 var _next := 1
 var _rng := OmgRng.new()
 var _ground: OmgModule
@@ -51,7 +64,15 @@ func start() -> void:
 	if not Omg.is_headless():
 		menu = OmgOrderMenu.new()
 		add_child(menu)
+		card = OmgGenomeCard.new()
+		add_child(card)
 	Omg.actions.define("call", func(e: Dictionary, _who: int) -> bool: return summon(e.at), {"right": "act", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("at") is Vector3 and e.at.is_finite() and _ground.inside(e.at.x, e.at.z)})
+	Omg.tools.add_command("craft", "life.craft_command", func(a: Array) -> String:
+		for c: OmgCreature in list.values():
+			for e in c.craft:
+				c.craft[e] = clampf(float(a[0]) if a.size() > 0 else 1.0, 0.0, 1.0)
+		return "ok")
+	Omg.events.on("miracle", magic.watch)
 	Omg.events.on("miracle", func(e: Dictionary) -> void:
 		if e.kind == "heal" and _things != null:
 			for t in _things.list:
@@ -100,6 +121,7 @@ func world_ready() -> void:
 func world_end() -> void:
 	list.clear()
 	book.clear()
+	blessing = ""
 	_next = 1
 	_root.queue_free()
 	_root = null
@@ -278,9 +300,43 @@ func _court(c: OmgCreature) -> void:
 	var ma := c if c.female else o
 	var pa := o if c.female else c
 	ma.wooed += 1
-	if ma.wooed >= 3 and list.size() < 8:
+	if ma.wooed >= 3 and list.size() < MOST:
 		ma.wooed = -6
-		lay(OmgGenome.child(ma.genome, pa.genome, _rng), ma.pos + Vector3(2.5, 0, 2.5), {"mother": ma.id, "father": pa.id})
+		lay(bless(OmgGenome.child(ma.genome, pa.genome, _rng)), ma.pos + Vector3(2.5, 0, 2.5), {"mother": ma.id, "father": pa.id})
+
+
+## Verbraucht den wartenden Segen: Die passenden Anlagen beider Stränge werden stärker.
+func bless(g: OmgGenome) -> OmgGenome:
+	for n in BLESSINGS.get(blessing, []):
+		var i := OmgGenome.order.find(n)
+		var t: Dictionary = OmgGenome.table[n]
+		for s in 2:
+			g.value[s][i] = clampf(g.value[s][i] + t.sd * 1.3, t.min, t.max)
+	blessing = ""
+	return g
+
+
+## Ei der Ahnen am Genomheiligtum: ein fremdes Tier, das zum jüngsten der Herde passt.
+func call_egg(at: Vector3) -> bool:
+	var eggs: int = _things.list.filter(func(t: Variant) -> bool: return is_instance_valid(t) and t.kind == "egg").size() if _things != null else MOST
+	if list.size() + eggs >= MOST:
+		return false
+	var girls: int = list.values().filter(func(c: OmgCreature) -> bool: return c.female).size()
+	lay(bless(OmgGenome.wild(_rng)), at, {"female": girls * 2 < list.size() or list.is_empty(), "age": 0.4})
+	return true
+
+
+## Ein Einschlag trifft auch Tiere.
+func hurt(at: Vector3, r: float, amount: float) -> void:
+	for c: OmgCreature in list.values():
+		var reach := r + 1.2 * c.made
+		var d := Vector2(c.pos.x - at.x, c.pos.z - at.z).length()
+		if d < reach:
+			c.health = maxf(c.health - amount * (1.0 - d / reach * 0.5), 0.1)
+			c.mind.feel("fear", 0.35 * (1.2 - c.mind.genes.courage))
+			c.mind.feel("anger", 0.3 * c.mind.genes.aggression)
+			if c.act == "sleep":
+				_end(c)
 
 
 func closest(at: Vector3) -> OmgCreature:
@@ -306,7 +362,7 @@ func praise(id: int, amount: float) -> void:
 	var c: OmgCreature = list.get(id)
 	if c == null or absf(amount) < 0.005:
 		return
-	c.mind.reward(amount, c.pos)
+	c.mind.reward(amount, c.pos, 1.6 if Omg.mod("works") != null and Omg.mod("works").spot("teach", c.pos, 80.0) != null else 1.0)
 	if c.phase == "do" and amount < -0.2 and c.act != "sleep":
 		_end(c)
 	Omg.events.send("creature_reward", {"id": id, "amount": amount, "act": c.mind.recent[-1][1] if c.mind.recent.size() > 0 else ""})
@@ -370,9 +426,13 @@ func _options(c: OmgCreature) -> Array:
 	var works := Omg.mod("works")
 	if works != null:
 		for e in PLACES:
-			var b: Object = works.spot(e[0], c.pos, SIGHT * 1.6)
+			if e[1] == "cure" and c.health > 0.85 and c.mind.mood.stress < 0.4:
+				continue
+			var b: Object = works.spot(e[0], c.pos, SIGHT * (3.0 if e[1] == "cure" else 1.6))
 			if b != null:
 				add.call(e[1], e[2], b.at * Vector3(0, 0, e[3]), b.id)
+				if e[1] == "cure":
+					out[-1].push = ["hurt", (1.0 - c.health) * 1.3 + c.mind.mood.stress * 0.4]
 	var love := _mate(c)
 	if love != null:
 		add.call("court", "creature", love.pos, love.id)
@@ -401,6 +461,7 @@ func _options(c: OmgCreature) -> Array:
 	var hand: Object = Omg.mod("touch").nearest(c.pos, SIGHT) if Omg.mod("touch") != null else null
 	if hand != null:
 		add.call("follow", "hand", hand.spot)
+	out.append_array(magic.options(c, here, _build))
 	out.append_array(orders.options(c))
 	if c.mind.mood.fear > 0.35:
 		var away := (c.pos - _scare_from(c)).normalized()
@@ -507,6 +568,7 @@ func _begin(c: OmgCreature, o: Dictionary) -> void:
 	c.phase = "go"
 	c.stuck = 0.0
 	c.best = 1e9
+	c.way = []
 	c.mind.began(o.act, o.kind)
 	chose.emit(c)
 
@@ -517,6 +579,7 @@ func _reach(c: OmgCreature, size: float) -> float:
 		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
 		"hand": return 5.0 * size
 		"creature": return 3.4 * size
+		"place" when c.act.begins_with("spell_"): return 9.0 + 2.6 * size
 		"person", "bush", "tree", "gift", "toy": return 2.3 * size
 	return 1.8 * size + 1.0
 
@@ -546,9 +609,18 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 			_deliver(c)
 		return
 	var dir := to / d
+	while not c.way.is_empty() and Vector2(c.way[0].x - c.pos.x, c.way[0].z - c.pos.z).length() < 0.7 * size + 1.0:
+		c.way.pop_front()
+		c.stuck = 0.0
+		c.best = 1e9
+	if not c.way.is_empty():
+		dir = c.way[0] - c.pos
+		dir.y = 0.0
+		dir = dir.normalized()
 	var ahead := c.pos + dir * 3.0 * size
-	dir = _steer(c, dir, d, size)
-	if _ground.water(ahead.x, ahead.z) - _ground.height(ahead.x, ahead.z) > 1.3 * size:
+	if c.way.is_empty():
+		dir = _steer(c, dir, d, size)
+	if c.way.is_empty() and _ground.water(ahead.x, ahead.z) - _ground.height(ahead.x, ahead.z) > 1.3 * size:
 		dir = dir.rotated(Vector3.UP, 1.3)
 	dir = dir.normalized()
 	var want := atan2(-dir.x, -dir.z)
@@ -570,9 +642,56 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		c.stuck = 0.0
 	else:
 		c.stuck += dt
+		if c.stuck > 2.0 and c.way.is_empty():
+			c.way = _detour(c, size)
+			c.stuck = maxf(c.stuck - 1.0, 0.0) if not c.way.is_empty() else c.stuck
 		if c.stuck > 9.0:
 			c.mind.feel("stress", 0.05)
 			_end(c)
+
+
+## Kommt es geradeaus nicht weiter, sucht es auf einem Raster einen Weg um Häuser und tiefes Wasser.
+## Führt keiner bis zum Ziel, nimmt es den, der am nächsten heranreicht.
+func _detour(c: OmgCreature, size: float) -> Array:
+	const CELLS := 48
+	var goal: Vector3 = c.goal.pos
+	var step := clampf(maxf(size * 0.7, Vector2(goal.x - c.pos.x, goal.z - c.pos.z).length() / (CELLS * 0.55)), 1.4, 4.0)
+	var corner := Vector2((c.pos.x + goal.x) * 0.5, (c.pos.z + goal.z) * 0.5) - Vector2.ONE * step * CELLS * 0.5
+	var from := Vector2i(((Vector2(c.pos.x, c.pos.z) - corner) / step).round())
+	var to := Vector2i(((Vector2(goal.x, goal.z) - corner) / step).round())
+	var all := Rect2i(0, 0, CELLS, CELLS)
+	if not all.has_point(from):
+		return []
+	to = to.clamp(Vector2i.ZERO, Vector2i.ONE * (CELLS - 1))
+	var grid := AStarGrid2D.new()
+	grid.region = all
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for z in CELLS:
+		for x in CELLS:
+			var p := corner + Vector2(x, z) * step
+			if not _ground.inside(p.x, p.y) or _ground.water(p.x, p.y) - _ground.height(p.x, p.y) > 1.2 * size:
+				grid.set_point_solid(Vector2i(x, z))
+	if _build != null:
+		for id in _build.near((c.pos + goal) * 0.5, step * CELLS * 0.75):
+			var b: Object = _build.list[id]
+			if id == int(c.goal.ref) and c.goal.kind != "place" or b.kind == "bridge" or b.top < 1.0:
+				continue
+			var r: float = b.radius * 0.8 + 0.65 * size
+			var mid := (Vector2(b.at.origin.x, b.at.origin.z) - corner) / step
+			for z in range(maxi(floori(mid.y - r / step), 0), mini(ceili(mid.y + r / step), CELLS - 1) + 1):
+				for x in range(maxi(floori(mid.x - r / step), 0), mini(ceili(mid.x + r / step), CELLS - 1) + 1):
+					if Vector2(x, z).distance_to(mid) * step < r:
+						grid.set_point_solid(Vector2i(x, z))
+	grid.set_point_solid(from, false)
+	var out: Array = []
+	var cells: Array[Vector2i] = grid.get_id_path(from, to, true)
+	for i in range(1, cells.size()):
+		# Nur Knicke merken, gerade Stücke brauchen keine Zwischenpunkte.
+		if i == cells.size() - 1 or cells[i] - cells[i - 1] != cells[i + 1] - cells[i]:
+			var p := corner + Vector2(cells[i]) * step
+			out.append(_ground.on(p.x, p.y))
+	return out
 
 
 ## Wählt unter gefächerten Richtungen die günstigste: nah am Ziel, mit Platz für den ganzen Körper.
@@ -582,9 +701,10 @@ func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
 	var here := Vector2(c.pos.x, c.pos.z)
 	var walls: Array = []
 	if _build != null:
+		var mine: bool = c.goal.kind == "house" or PLACES.any(func(e: Array) -> bool: return e[2] == c.goal.kind)
 		for id in _build.near(c.pos, reach + size):
 			var b: Object = _build.list[id]
-			if not (id == c.goal.ref and c.goal.kind in ["house", "den", "trough", "yard", "toys", "arena"] or b.kind == "bridge" or b.top < 1.0):
+			if not (id == c.goal.ref and mine or b.kind == "bridge" or b.top < 1.0):
 				walls.append([Vector2(b.at.origin.x, b.at.origin.z) - here, b.radius * 0.8 + 0.85 * size, 1.0])
 	if _flora != null and size > 1.4:
 		for id in _flora.around(c.pos, reach, "wood"):
@@ -641,6 +761,16 @@ func _effect(c: OmgCreature, size: float) -> void:
 				_town.people.add_stock(b.town, 0, -7.0 * c.heft())
 		"train":
 			c.might = minf(c.might + 0.04 * (1.0 - c.might), 1.0)
+		"cure":
+			c.health = minf(c.health + 0.35, 1.0)
+			c.mind.mood.stress = maxf(c.mind.mood.stress - 0.35, 0.0)
+			c.mind.mood.fear = maxf(c.mind.mood.fear - 0.4, 0.0)
+		"study":
+			_study(c, str(c.goal.get("order", "")))
+		"practice":
+			magic.practise(c)
+		"spell_water", "spell_nature", "spell_fire", "spell_storm":
+			ok = magic.cast(c, c.act.trim_prefix("spell_"), at)
 		"eat_person":
 			ok = _town.people.impact(at.x, at.z, 1.2, 9.0).size() > 0
 		"smash":
@@ -662,6 +792,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 				_flora.plant(["oak", "birch", "blossom", "pine"][c.mind.rng.below(4)], at, c.mind.rng.between(0.8, 1.2), 0.3, c.mind.rng.f() * TAU)
 		"fight":
 			ok = _town.people.impact(at.x, at.z, 1.4, 0.7).size() > 0
+			c.health = maxf(c.health - 0.05 / c.heft(), 0.1)
 		"tribute":
 			var b: Object = _build.list.get(int(c.goal.ref))
 			ok = b != null
@@ -694,6 +825,16 @@ func _effect(c: OmgCreature, size: float) -> void:
 		did.emit(c, c.act)
 		Omg.events.send("creature_act", {"id": c.id, "act": c.act, "pos": c.pos})
 	_end(c)
+
+
+## Unterricht: Ohne Wunsch des Gottes lernt es, was zu seinem Wesen passt.
+func _study(c: OmgCreature, lesson: String) -> void:
+	if not LESSONS.has(lesson):
+		lesson = "lesson_fear" if c.mind.moral < -0.35 else ["lesson_work", "lesson_kind", "lesson_manners"][c.mind.rng.below(3)]
+	var l: Array = LESSONS[lesson]
+	for k: String in l[0]:
+		c.mind._teach(k.get_slice(":", 0), k.get_slice(":", 1), l[1], 0.16)
+	c.mind.moral = clampf(c.mind.moral + l[2], -1.0, 1.0)
 
 
 func _deliver(c: OmgCreature) -> void:
@@ -757,7 +898,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "speed", "pause", "attend", "wooed", "orders", "might"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft"]
 
 
 func sync_extra() -> bool:
@@ -789,12 +930,13 @@ func sync_apply(s: Dictionary) -> void:
 		c.mind.unpack(d.mind)
 		c.load_ = Omg.mod("things").by_id(d.load)
 	book = s.all.book
+	blessing = s.all.blessing
 	_next = s.all.next
 	_rng.state = s.all.rng
 
 
 func save_state() -> Dictionary:
-	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "rng": _rng.state}
+	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
@@ -810,5 +952,6 @@ func load_state(s: Dictionary) -> void:
 			continue
 		_enter(c)
 	book = s.book
+	blessing = s.get("blessing", "")
 	_next = s.next
 	_rng.state = s.rng

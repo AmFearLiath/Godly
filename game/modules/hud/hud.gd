@@ -363,7 +363,11 @@ func _chapter(number: int) -> void:
 
 
 func _hint(k: String) -> void:
-	_show_tip(_miracles[k], "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)])
+	var m := Omg.mod("miracles")
+	var text := "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)]
+	for p: Array in m.partners(k):
+		text += "\n" + OmgLoc.t("miracles.with", {"other": OmgLoc.t("miracles.kind." + p[0]), "what": OmgLoc.t("miracles.combo." + p[1]) if p[1] in m.found else "???"})
+	_show_tip(_miracles[k], text)
 
 
 func _show_tip(b: Button, text: String) -> void:
@@ -623,6 +627,11 @@ func _creature(c: OmgCreature) -> void:
 	_meter("life.why.need.hunger", c.mind.need.hunger, "bad")
 	_meter("life.why.need.fatigue", c.mind.need.fatigue, "bad")
 	_meter("life.why.need.lonely", c.mind.need.lonely, "bad")
+	if c.health < 0.85:
+		_meter("life.why.hurt", 1.0 - c.health, "bad")
+	for e: String in OmgMagic.ELEMENTS:
+		if c.craft[e] > 0.08:
+			_meter("miracles.kind." + OmgMagic.SPELL[e], c.craft[e])
 	_line(OmgLoc.t("hud.character.good" if c.mind.moral > 0.15 else ("hud.character.bad" if c.mind.moral < -0.15 else "hud.character.open")))
 	var why: Array = Omg.mod("life").explain(c.id, 1)
 	if why.size() > 0:

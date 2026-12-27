@@ -280,6 +280,29 @@ func test_orders_are_weighed_not_obeyed() -> void:
 	Omg.end_world()
 
 
+func test_finds_a_way_around_houses() -> void:
+	Omg.begin_world({"seed": 9, "people": 20, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var build := Omg.mod("structures")
+	var c: OmgCreature = life.list.values()[0]
+	var at := Omg.mod("terrain").place("clearing") as Vector3
+	# Eine Sackgasse aus Häusern: geradeaus geht es nicht weiter.
+	for o in [Vector3(-14, 0, 0), Vector3(-6, 0, 0), Vector3(2, 0, 0), Vector3(10, 0, 0), Vector3(-16, 0, 9), Vector3(14, 0, 9)]:
+		build.raise("house", Omg.mod("terrain").on(at.x + o.x, at.z + o.z), 0.0, {"style": "stone", "town": 0})
+	c.pos = Omg.mod("terrain").on(at.x, at.z + 14.0)
+	var goal: Vector3 = Omg.mod("terrain").on(at.x, at.z - 16.0)
+	life._begin(c, {"act": "patrol", "kind": "place", "pos": goal, "ref": 0, "dist": 30.0})
+	var turned := false
+	for i in 60:
+		simulate(1.0)
+		turned = turned or not c.way.is_empty()
+		if c.phase != "go":
+			break
+	ok(turned, "erkennt die Sackgasse")
+	ok(c.pos.distance_to(goal) < 8.0, "und kommt außen herum an: noch %.1f m" % c.pos.distance_to(goal))
+	Omg.end_world()
+
+
 func test_every_order_finds_a_target() -> void:
 	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
 	var life := Omg.mod("life")
@@ -293,10 +316,10 @@ func test_every_order_finds_a_target() -> void:
 	var who: int = town.people.ids()[0]
 	var bush: Vector3 = Omg.mod("flora").pos[Omg.mod("flora").around(at, 400.0, "food")[0]]
 	var own: Dictionary = {}
-	for k in ["training", "feeder", "arena"]:
+	for k in ["training", "feeder", "arena", "beastbath", "beastschool", "spellyard"]:
 		own[k] = build.raise(k, Omg.mod("terrain").on(at.x + 70.0 + own.size() * 30.0, at.z - 60.0), 0.0, {"style": "wood", "town": 0})
 	for k in OmgOrders.KINDS:
-		var ref: int = {"train": own.training, "feed": own.feeder, "show": own.arena, "build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who}.get(k, -1)
+		var ref: int = own.beastschool if k.begins_with("lesson_") else own.spellyard if k.begins_with("learn_") else {"train": own.training, "feed": own.feeder, "show": own.arena, "cure": own.beastbath, "build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who}.get(k, -1)
 		var a: Array = life.orders._aim(c, {"kind": k, "ref": ref, "at": town.towns[0].quarry if k == "stone" else (bush if k == "eat" else at)})
 		ok(a.size() == 4 and OmgMind.acts.has(a[0]) and a[2].is_finite(), "%s: %s" % [k, str(a)])
 		ok(Omg.loc.text("life.order." + k) != "life.order." + k and Omg.loc.text("life.act." + a[0]) != "life.act." + a[0], "%s hat Texte" % k)

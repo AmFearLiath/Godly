@@ -40,6 +40,7 @@ Die Oberfläche soll deutlich besser werden und sichtbar zeigen, was für ein Go
 | Heilung | nur das grüne Siegel | aufsteigende Lichtfäden, sanftes Leuchten um geheilte Menschen und Tiere | `fx/seals.gd` |
 | Nahrung, Wald | nur das Siegel | Körbe und Garben fallen herab; Bäume wachsen sichtbar aus dem Boden, Blüten und Blätter wirbeln | `fx/seals.gd`, `flora` |
 | Einsturz | Staubwölkchen | Staubwand am Boden, rieselnde Steine, splitterndes Holz je Material | `fx.gd` `_on_broke` |
+| Reparatur | Magischer Baustaub | Aufsteigende Staubwölkchen, schwebende Holz- und Steinfragmente, die sich passgenau zusammensetzen, sichtbare Wiederherstellung beschädigter Gebäudeteile, dezente materialabhängige Funken und abschließendes magisches Aufleuchten | `fx.gd` `_on_repaired` |
 | Landformung | keiner | aufreißende Grasnarbe, rollende Erdklumpen, Staub | Ereignis `land_shaped` |
 | Stätten | kleine Funken | Gabe steigt als Licht vom Altar auf, Opfer mit dunkler Glut, Nebel und Augen am Orakel, Lichtsäule der Wunderstätte, Funken in der Schmiede, Mehlstaub an der Mühle | Ereignisse `work_used`, `feast`, `pilgrims` |
 | Glaubenswechsel | keiner | Welle in der Farbe des Gottes läuft durchs Dorf, Banner wechseln | Ereignis `converted` |

@@ -13,5 +13,14 @@
 	"miracles.info.fireball": "Rests in your hand. Throw it to set its target ablaze.",
 	"miracles.info.lightning": "Strikes where you point. Even stronger in rain.",
 	"miracles.too_weak": "Your followers' belief is not strong enough yet.",
-	"miracles.command": "miracle <kind>: casts a miracle at the hand"
+	"miracles.command": "miracle <kind>: casts a miracle at the hand",
+	"miracles.found": "New combination discovered: {what}! It earns you 25 power.",
+	"miracles.with": "Plus {other}: {what}",
+	"miracles.combo.storm": "Tempest",
+	"miracles.combo.firestorm": "Firestorm",
+	"miracles.combo.steam": "Healing steam",
+	"miracles.combo.jungle": "Jungle",
+	"miracles.combo.harvest": "Blessed harvest",
+	"miracles.combo.banquet": "Banquet",
+	"miracles.combo.grove": "Healing grove"
 }

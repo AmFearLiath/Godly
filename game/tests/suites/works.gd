@@ -190,6 +190,73 @@ func test_creature_uses_its_places() -> void:
 	Omg.end_world()
 
 
+func test_creature_heals_learns_and_practises() -> void:
+	_open({"others": false})
+	var life := Omg.mod("life")
+	var c: OmgCreature = life.list.values()[0]
+	for k in [["beastbath", 1], ["beastschool", 3], ["spellyard", 5]]:
+		_put(k[0], k[1])
+	simulate(1.2)
+	var calm := func() -> void:
+		c.mind.mood.bond = 1.0
+		for n in ["hunger", "thirst", "fatigue", "lonely"]:
+			c.mind.need[n] = 0.0
+	var go := func(what: String, kind: String) -> void:
+		var b: Object = works.spot(what, town.towns[0].center, 500.0)
+		c.pos = b.at.origin + Vector3(8, 0, 8)
+		life._end(c)
+		calm.call()
+		life.orders.give(c, kind, b.id, b.at.origin, false)
+		for i in 60:
+			if c.orders.is_empty():
+				break
+			simulate(1.0)
+		ok(c.orders.is_empty(), "%s erledigt" % kind)
+	# Verletzt sucht es das Heilbad von selbst auf.
+	c.pos = works.spot("nurture", c.pos, 500.0).at.origin + Vector3(20, 0, 10)
+	c.health = 0.3
+	calm.call()
+	var acts: Array = life._options(c).map(func(o: Dictionary) -> String: return o.act)
+	ok(acts.has("cure"), "kennt das Heilbad")
+	eq(str(c.mind.decide(life._options(c)).act), "cure", "Wunden gehen vor")
+	go.call("nurture", "cure")
+	ok(c.health > 0.6, "geheilt: %.2f" % c.health)
+	c.mind.learned.erase("comfort:person")
+	c.mind.learned.erase("eat_store:store")
+	go.call("teach", "lesson_kind")
+	ok(c.mind.value("comfort", "person") > 0.05, "lernt trösten")
+	go.call("teach", "lesson_manners")
+	ok(c.mind.value("eat_store", "store") < -0.05, "lernt, das Lager in Ruhe zu lassen")
+	var had: float = c.craft.fire
+	go.call("spell", "learn_fire")
+	ok(c.craft.fire > had + 0.02, "übt Feuer: %.2f" % c.craft.fire)
+	Omg.end_world()
+
+
+func test_genome_sanctum_blesses_and_calls() -> void:
+	_open({"others": false})
+	var life := Omg.mod("life")
+	var id := _put("geneshrine", 1)
+	simulate(1.2)
+	Omg.mod("miracles").power = 250.0
+	ok(works.uses(id).has("read") and works.use(id, "read"), "Erbgut lässt sich lesen")
+	ok(works.use(id, "bless_strong"), "Segen der Stärke")
+	eq(life.blessing, "strong", "wartet")
+	ok(not works.use(id, "bless_strong"), "kein zweites Mal derselbe")
+	var plain := OmgGenome.wild(OmgRng.new(4))
+	var better: OmgGenome = life.bless(OmgGenome.unpack(plain.pack()))
+	ok(better.get_("size") > plain.get_("size") and better.valid(), "größer: %.2f statt %.2f" % [better.get_("size"), plain.get_("size")])
+	eq(life.blessing, "", "Segen verbraucht")
+	near(better.get_("curiosity"), plain.get_("curiosity"), 0.0001, "anderes bleibt")
+	var eggs := func() -> Array: return Omg.mod("things").list.filter(func(t: Variant) -> bool: return is_instance_valid(t) and t.kind == "egg")
+	ok(works.use(id, "egg"), "Ei der Ahnen")
+	eq(eggs.call().size(), 1, "liegt am Heiligtum")
+	ok(eggs.call()[0].data.female != life.list.values()[0].female, "passt zur Herde")
+	ok(not works.use(id, "egg"), "nicht gleich noch eins")
+	near(Omg.mod("miracles").power, 90.0, 2.0, "Kraft bezahlt")
+	Omg.end_world()
+
+
 func test_guards_soften_raids() -> void:
 	_open()
 	_put("watchtower", 1)

@@ -556,5 +556,117 @@
 		"trait": {
 			"playful": 0.2
 		}
+	},
+	"cure": {
+		"needs": {
+			"comfort": -0.3
+		},
+		"base": -0.3,
+		"time": 8,
+		"pose": "sit",
+		"kinds": [
+			"bath"
+		]
+	},
+	"study": {
+		"needs": {
+			"bored": -0.35,
+			"fatigue": 0.05
+		},
+		"base": -0.12,
+		"time": 8,
+		"pose": "look",
+		"kinds": [
+			"desk"
+		],
+		"trait": {
+			"curiosity": 0.3
+		}
+	},
+	"practice": {
+		"needs": {
+			"bored": -0.45,
+			"fatigue": 0.15
+		},
+		"base": -0.1,
+		"time": 6,
+		"pose": "roar",
+		"kinds": [
+			"ring"
+		],
+		"trait": {
+			"curiosity": 0.2,
+			"courage": 0.15
+		}
+	},
+	"spell_water": {
+		"needs": {
+			"bored": -0.2,
+			"fatigue": 0.22
+		},
+		"base": -0.12,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"place"
+		],
+		"moral": 0.5,
+		"trait": {
+			"affection": 0.15
+		}
+	},
+	"spell_nature": {
+		"needs": {
+			"bored": -0.2,
+			"fatigue": 0.22
+		},
+		"base": -0.22,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"place"
+		],
+		"moral": 0.6,
+		"trait": {
+			"affection": 0.25
+		}
+	},
+	"spell_fire": {
+		"needs": {
+			"bored": -0.2,
+			"fatigue": 0.22
+		},
+		"base": -0.3,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"place"
+		],
+		"moral": -0.6,
+		"trait": {
+			"aggression": 0.3
+		},
+		"mood": {
+			"anger": 0.8
+		}
+	},
+	"spell_storm": {
+		"needs": {
+			"bored": -0.2,
+			"fatigue": 0.22
+		},
+		"base": -0.3,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"place"
+		],
+		"moral": -0.6,
+		"trait": {
+			"aggression": 0.3
+		},
+		"mood": {
+			"anger": 0.8
+		}
 	}
 }

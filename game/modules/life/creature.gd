@@ -24,6 +24,7 @@ var stuck := 0.0
 var attend := 0.0                       ## so lange hält es still und genießt die Hand
 var best := 1e9
 var pause := 1.0
+var way: Array = []                     ## Umweg um Hindernisse, nächster Punkt zuerst
 var load_: OmgThing
 var node: OmgPuppet
 var shell: AnimatableBody3D
@@ -31,6 +32,7 @@ var shape: CapsuleShape3D
 var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
 var might := 0.0                        ## geübte Kraft 0..1, wächst auf dem Trainingsplatz
+var craft: Dictionary = OmgMagic.empty()   ## Zauberkunst je Kraft 0..1, siehe OmgMagic
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 const YOUNG := 0.62
@@ -62,7 +64,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -77,6 +79,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.wooed = d.get("wooed", 0)
 	c.orders = d.get("orders", [])
 	c.might = d.get("might", 0.0)
+	c.craft.merge(d.get("craft", {}), true)
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	return c

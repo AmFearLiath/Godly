@@ -271,6 +271,66 @@ def nest(s):
 
 
 @model
+def bath(s):
+    """Heilbad der Kreatur: weites Kräuterbecken, dahinter das wachende Wesen mit der Schale."""
+    r = rng(31); s.lathe((0, 0, 0), [(3.9, 0), (3.85, .14), (3.2, .16)], "cut", 20)
+    s.lathe((0, 0, .1), [(3.1, 0), (3.25, .12), (3.05, .24), (3.05, .74), (3.3, .86), (3.3, 1.04), (2.75, 1.04), (2.6, .5)], "marble", 20); s.lathe((0, 0, .8), [(2.74, 0), (0, .01)], "crystal", 20, (.45, .95, .75))
+    s.lathe((0, 2.75, .7), [(.9, 0), (.8, .5), (.95, .7), (.95, .85), (0, .85)], "cut", 12); beast(s, (0, 2.75, 1.55), .95, "marble"); s.lathe((0, 2.05, 2.1), [(.1, 0), (.36, .14), (.4, .24), (.3, .2), (0, .16)], "brass", 12)
+    for x in (-.25, 0, .25): s.line([(x, 1.75, 2.3), (x * 1.3, 1.5, 2.15), (x * 1.6, 1.3, 1.6), (x * 1.8, 1.2, .85)], .06, "crystal", 6, .09)
+    for k in range(26): a = k * 2.4; q = .4 + 2.2 * ((k * .618) % 1); s.lathe((math.cos(a) * q, math.sin(a) * q - .1, .82), [(.0, 0), (.13, .02), (.0, .05)], "cloth", 6, (GREEN, (.95, .75, .82), (.98, .9, .6))[k % 3])
+    for m in (-1, 1):
+        s.rod((m * 3.9, -1.9, 0), (m * 3.9, -1.9, 1.7), .1, "wood", "wood", 7); s.rod((m * 3.9, .3, 0), (m * 3.9, .3, 1.7), .1, "wood", "wood", 7); s.rod((m * 3.9, -2.1, 1.6), (m * 3.9, .5, 1.6), .08, "wood", "wood", 7)
+        for k, y in enumerate((-1.4, -.4)): s.cloth([[(m * 3.98, y - .42, .55), (m * 3.98, y + .42, .55), (m * 3.92, y + .42, 1.66), (m * 3.92, y - .42, 1.66)]], (CREAM, RED)[k])
+    for x, y, c in ((-2.7, -2.9, GREEN), (2.6, -3.0, OCHRE), (3.2, 2.3, RED)): s.lathe((x, y, 0), [(.36, 0), (.42, .3), (.36, .62), (.3, .62), (0, .5)], "wood", 10); [s.ball((x + math.cos(k * 2.1) * .2, y + math.sin(k * 2.1) * .2, .66), .15, "cloth", 6, 4, c) for k in range(4)]
+
+
+@model
+def lectern(s):
+    """Kreaturenschule: Schiefertafel in Göttergröße, Lesepult und Bücher so groß wie Betten."""
+    r = rng(32)
+    for x in (-2.5, 2.5): s.rod((x, 0, 0), (x, 0, 4.7), .2, "bark", "wood", 9, .17); s.box((x, 0, .12), (.8, .8, .24), "cut", T(x), .06, .04); s.rod((x, .1, 1.4), (x, 1.3, .05), .1, "wood", "wood", 7)
+    s.box((0, 0, 2.75), (4.7, .16, 2.9), "slate", bevel=.03, shade=(.42, .5, .46)); s.box((0, 0, 4.28), (5.4, .34, .26), "wood", bevel=.05, rough=.02); s.box((0, -.12, 1.24), (5.2, .44, .16), "wood", bevel=.04, rough=.02)
+    s.spiral((-1.45, -.1, 3.1), .62, "paper", w=.045); CH = lambda pts, w=.04: s.line([(x, -.1, z) for x, z in pts], w, "paper", 4)
+    CH([(.2, 2.3), (.2, 3.0), (.55, 3.35), (.9, 3.0), (.9, 2.3), (.2, 2.3)]); CH([(1.4, 2.2), (1.4, 2.8)]); [s.ball((1.4 + math.cos(k * 1.26) * .26, -.1, 3.0 + math.sin(k * 1.26) * .26), .15, "paper", 6, 4) for k in range(5)]; CH([(-2.0, 1.75), (2.0, 1.75)], .03)
+    for k, x in enumerate((-.5, -.2, .15)): s.rod((x, -.24, 1.36), (x + .2, -.22, 1.37), .045, "paper", "paper", 6)
+    for k, (w, c) in enumerate(((1.9, RED), (1.7, BLUE), (1.5, GREEN))): q = T(.2 - k * .23); z = .22 + k * .42; s.box((-3.5, -2.0, z), (w, w * .72, .4), "leather", q, .04, shade=c); s.box(Vector((-3.5, -2.0, z)) + q @ Vector((.06, 0, 0)), (w, w * .66, .28), "paper", q, .02)
+    s.lathe((3.3, -1.9, 0), [(.6, 0), (.5, .2), (.22, .34), (.2, 1.3), (.4, 1.5)], "wood", 10)
+    for m in (-1, 1): s.box((3.3 + m * .52, -1.95, 1.72), (1.06, 1.3, .16), "paper", Y(-m * .18) @ X(.25), .02); s.box((3.3 + m * .54, -1.95, 1.64), (1.14, 1.42, .06), "leather", Y(-m * .18) @ X(.25), .02, shade=(.62, .3, .2))
+    for k, (x, y) in enumerate(((-2.0, -2.9), (.2, -3.3), (2.2, -3.1))): s.rod((x, y, 0), (x, y, .42), .42, "bark", "wood", 10, .4)
+    s.ball((.2, -3.3, .58), .16, "cloth", 9, 6, RED, .92)
+
+
+@model
+def spellring(s):
+    """Wunderarena: Übungskreis mit den vier Kräften Feuer, Wasser, Natur und Sturm."""
+    r = rng(33); s.lathe((0, 0, 0), [(5.3, 0), (5.2, .14), (0, .16)], "cut", 32); s.lathe((0, 0, .15), [(3.5, 0), (3.5, .05), (3.2, .05)], "brass", 32); s.spiral((0, 0, .2), 2.9, w=.08, face="z", steps=48, turns=2.6)
+    for p in around(20, 5.0, .14): s.box(p + Vector((0, 0, .1)), (.95, .5, .3), "rock", T(math.atan2(p.y, p.x) + math.pi / 2), .08, .06, shade=light(r), seed=int(p.x * 9 + p.y))
+    P = around(4, 4.35, .14, .5)
+    for k, p in enumerate(P):
+        s.box(p + Vector((0, 0, .3)), (1.5, 1.5, .6), "cut", T(math.pi / 4), .08, .03, shade=light(r), seed=k); s.lathe(p + Vector((0, 0, .6)), [(.5, 0), (.4, .2), (.34, 1.5), (.46, 1.7), (.62, 1.85), (.62, 2.0), (0, 2.0)], "marble", 12)
+        s.lathe(p + Vector((0, 0, 1.2)), [(.4, 0), (.43, .06), (.4, .12)], "brass", 12)
+    a, b, c, d = [p + Vector((0, 0, 2.6)) for p in P]
+    s.lathe(a, [(.3, 0), (.62, .3), (.7, .45), (.5, .4), (0, .3)], "brass", 12); s.lathe(a + Vector((0, 0, .35)), [(.0, 0), (.46, .3), (.36, .75), (.14, 1.15), (0, 1.5)], "ember", 9)
+    s.lathe(b, [(.34, 0), (.42, .1), (.3, .18)], "brass", 12); s.ball(b + Vector((0, 0, .75)), .62, "crystal", 14, 9, (.45, .75, 1)); [s.lathe(b + q, [(0, -.16), (.1, 0), (0, .24)], "crystal", 6, (.6, .85, 1)) for q in around(3, .95, .9)]
+    s.lathe(c, [(.3, 0), (.52, .3), (.56, .42), (0, .4)], "brass", 12); [s.rod(c + Vector((0, 0, .4)), c + q, .05, "bark", sides=5) for q in around(5, .4, 1.1)]; [s.ball(c + q, .34, "cloth", 8, 5, (.36 + .05 * k, .66, .3)) for k, q in enumerate(around(5, .44, 1.2) + [Vector((0, 0, 1.55))])]; [s.ball(c + q, .1, "cloth", 6, 4, (1, .72, .8)) for q in around(6, .7, 1.4, .3)]
+    s.lathe(d, [(.32, 0), (.2, .25), (.1, .4)], "brass", 12); s.rod(d + Vector((0, 0, .3)), d + Vector((0, 0, 1.0)), .07, "metal", sides=7); z = [(-.1, 1.0), (.28, 1.35), (.0, 1.5), (.34, 2.1)]; s.line([d + Vector((x, 0, h)) for x, h in z], .13, "glowing", 5, .05); s.lathe(d + Vector((0, 0, 1.0)), [(.5, 0), (.55, .06), (.5, .12)], "brass", 14)
+
+
+@model
+def helix(s):
+    """Genomheiligtum: zwei verschlungene Stränge aus Messing und Kristall, darin schwebt das Ei."""
+    r = rng(34); s.lathe((0, 0, 0), [(3.4, 0), (3.35, .2), (2.7, .22), (2.65, .44), (2.0, .46), (1.95, .68), (0, .7)], "marble", 24); s.spiral((0, -2.36, .47), .3, w=.05, face="z")
+    n, top, R = 44, 6.2, 1.25; A = [Vector((math.cos(k / n * math.tau * 1.5) * R * (1 - .28 * (k / n) ** 2), math.sin(k / n * math.tau * 1.5) * R * (1 - .28 * (k / n) ** 2), .66 + k / n * top)) for k in range(n + 1)]; B = [Vector((-p.x, -p.y, p.z)) for p in A]
+    s.line(A, .17, "brass", 9, .1); s.line(B, .17, "marble", 9, .1)
+    for k in range(3, n - 1, 3):
+        if abs(A[k].z - 3.4) < .95: continue
+        m = (A[k] + B[k]) / 2; c = ((1, .55, .4), (.5, .8, 1), (.6, 1, .6), (1, .9, .5))[(k // 3) % 4]; s.rod(A[k], m, .075, "crystal", sides=6); s.rod(m, B[k], .075, "crystal", sides=6); s.ball(m, .15, "glowing", 8, 5, c); s.ball(A[k], .23, "brass", 8, 5); s.ball(B[k], .23, "marble", 8, 5)
+    s.lathe((0, 0, 2.72), [(max(math.sin(t / 10 * math.pi), 0) * .52 * (1 + .16 * math.cos(t / 10 * math.pi)), .68 - math.cos(t / 10 * math.pi) * .68) for t in range(11)], "glowing", 14, (1, .86, .62)); s.lathe((0, 0, 2.6), [(.5, 0), (.62, .07), (.5, .14)], "brass", 16)
+    s.ball(A[-1], .2, "ember", 8, 5); s.ball(B[-1], .2, "ember", 8, 5)
+    for k, p in enumerate(around(6, 2.95, .2)): s.lathe(p, [(.24, 0), (.2, .1), (.17, .7), (.28, .82), (.28, .92), (0, .9)], "cut", 8); s.ball(p + Vector((0, 0, 1.14)), .24, "marble" if k % 2 else "brass", 10, 7, light(r), 1.25)
+
+
+@model
 def pier(s):
     r = rng(17)
     for k in range(22): s.box((r.uniform(-.04, .04), -.25 - k * .5, .55 + r.uniform(-.01, .01)), (2.5, .45, .09), "wood", T(r.uniform(-.02, .02)), .02, shade=light(r), seed=k)

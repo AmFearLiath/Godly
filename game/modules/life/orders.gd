@@ -10,6 +10,14 @@ const KINDS := {
 	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
 	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
 	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
+	"cure": {"tone": "neutral"}, "lesson_work": {"tone": "good"}, "lesson_kind": {"tone": "good"}, "lesson_manners": {"tone": "neutral"}, "lesson_fear": {"tone": "bad"},
+	"learn_water": {"tone": "neutral"}, "learn_nature": {"tone": "neutral"}, "learn_fire": {"tone": "neutral"}, "learn_storm": {"tone": "neutral"},
+	"cast_water": {"tone": "good"}, "cast_nature": {"tone": "good"}, "cast_fire": {"tone": "bad"}, "cast_storm": {"tone": "bad"},
+}
+## Aufträge an einer Stätte: Wirkung des Gebäudes -> Aufträge
+const AT_SITE := {
+	"den": ["rest"], "feed": ["feed"], "train": ["train"], "show": ["show"], "nurture": ["cure"],
+	"teach": ["lesson_work", "lesson_kind", "lesson_manners", "lesson_fear"], "spell": ["learn_water", "learn_nature", "learn_fire", "learn_storm"],
 }
 const MOST := 4
 const PATIENCE := 40                    ## so viele Sekunden wartet ein Auftrag, bis das Tier sich erklärt
@@ -22,8 +30,8 @@ func _init(owner: OmgModule) -> void:
 	life = owner
 
 
-## Aufträge, die zu einem Ziel unter der Hand passen.
-func choices(t: Dictionary) -> Array[String]:
+## Aufträge, die zu einem Ziel unter der Hand passen; `c` ergänzt, was dieses Tier zaubern kann.
+func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 	var out: Array[String] = []
 	var town := Omg.mod("settlement")
 	match t.get("type", ""):
@@ -45,9 +53,7 @@ func choices(t: Dictionary) -> Array[String]:
 			if town != null and town.town(b.town).get("store", 0) == t.id and town.town(b.town).god != 0:
 				out.append("tribute")
 			var works := Omg.mod("works")
-			var own: String = {"den": "rest", "feed": "feed", "train": "train", "show": "show"}.get(works.info[b.kind].get("does", "") if works != null and works.info.has(b.kind) and b.done else "", "")
-			if own != "":
-				out.append(own)
+			out.append_array(AT_SITE.get(works.info[b.kind].get("does", "") if works != null and works.info.has(b.kind) and b.done else "", []))
 			out.append_array(["cheer", "guard", "smash"])
 		"creature":
 			out.append("rest")
@@ -57,6 +63,10 @@ func choices(t: Dictionary) -> Array[String]:
 			else:
 				out.append("plant")
 			out.append_array(["patrol", "guard"])
+	if c != null and t.get("type", "") in ["person", "building", "ground"]:
+		for e: String in OmgMagic.ELEMENTS:
+			if life.magic.able(c, e):
+				out.append("cast_" + e)
 	return out
 
 
@@ -131,9 +141,14 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 			return ["patrol", "place", _near(c, at, 9.0), 0]
 		"patrol": return ["patrol", "place", _near(c, at, 22.0), 0]
 		"plant": return ["plant", "place", _near(c, at, 9.0), 0]
-		"train", "feed", "show": return [o.kind, {"train": "yard", "feed": "trough", "show": "arena"}[o.kind], build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and build.whole(o.ref) > 0.4 else []
 		"rest" when build.list.has(o.ref) and build.list[o.ref].kind == "den": return ["sleep", "den", build.list[o.ref].at.origin, o.ref]
+		"cast_water", "cast_nature", "cast_fire", "cast_storm": return ["spell_" + o.kind.trim_prefix("cast_"), "place", at, 0]
 		"rest": return ["sleep" if c.mind.need.fatigue > 0.35 else "rest", "self", c.pos, 0]
+	# Alles Übrige geschieht an einer Stätte.
+	if build.list.has(o.ref) and build.whole(o.ref) > 0.4:
+		for s in life.PLACES:
+			if o.kind in AT_SITE.get(s[0], []):
+				return [s[1], s[2], build.list[o.ref].at * Vector3(0, 0, s[3]), o.ref]
 	return []
 
 

@@ -6,17 +6,30 @@ signal cast_done(kind: String, at: Vector3)
 signal armed(kind: String)
 
 const LIMIT := 300.0
+## Zwei Wunder kurz nacheinander am selben Ort verbinden sich: "a+b" (alphabetisch) -> Verbindung
+const PAIRS := {
+	"lightning+rain": "storm", "fireball+lightning": "firestorm", "fireball+rain": "steam", "forest+rain": "jungle",
+	"food+rain": "harvest", "food+heal": "banquet", "forest+heal": "grove",
+}
+const WINDOW := 180                     ## Takte, in denen sich ein zweites Wunder verbinden kann
+const FOUND := 25.0                     ## Kraft für die erste Entdeckung einer Verbindung
 
 var info: Dictionary = {}
 var power := 120.0
 var kind := ""                          ## gewähltes Wunder in der Hand
 var clouds: Array = []                  ## [Ort, Radius, Rest]
+var recent: Array = []                  ## [Art, Ort, Radius, Takt] der letzten Wunder des Spielers
+var found: Array = []                   ## entdeckte Verbindungen
+var storms: Array = []                  ## [Ort, Radius, Blitze, Takt des nächsten]
+var groves: Array = []                  ## [Ort, Radius, Takt bis]
+var _rng := OmgRng.new()
 var _fall: Dictionary = {}
 
 
 func setup() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/miracles.json"))
 	Omg.events.define("miracle", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "god": TYPE_INT})
+	Omg.events.define("combo", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "radius": TYPE_FLOAT})
 	Omg.tools.add_command("miracle", "miracles.command", func(a: Array) -> String:
 		if a.is_empty() or not info.has(a[0]):
 			return " ".join(PackedStringArray(info.keys()))
@@ -64,7 +77,10 @@ func _conjure(e: Dictionary, who: int) -> bool:
 	return true
 
 
-func world_begin(_p: Dictionary) -> void:
+func world_begin(p: Dictionary) -> void:
+	_rng = OmgRng.new(int(p.seed) + 311)
+	for l in [recent, found, storms, groves]:
+		l.clear()
 	power = float(Omg.world.get("power", 120.0))
 	kind = ""
 	clouds.clear()
@@ -128,14 +144,15 @@ func _touch(phase: String, at: Vector3) -> void:
 
 
 ## Wirkt ein Wunder. Falsch, wenn die Kraft nicht reicht. `god` ist 0 für den Spieler, 1 für den Rivalen.
-func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
+## `force` unter 1 ist ein schwächeres Wunder, etwa das einer Kreatur.
+func cast(k: String, at: Vector3, free := false, god := 0, force := 1.0) -> bool:
 	var m: Dictionary = info[k]
 	if not free:
 		if power < cost(k, at):
 			Omg.events.send("notice", {"key": "miracles.too_weak", "args": {}, "tone": "bad"})
 			return false
 		power -= cost(k, at)
-	var r: float = m.radius
+	var r: float = m.radius * (0.5 + 0.5 * force)
 	if god == 0 and Omg.mod("works") != null and Omg.mod("works").boost(at):
 		r *= 1.25
 	var town := Omg.mod("settlement")
@@ -146,15 +163,15 @@ func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
 	match k:
 		"heal":
 			if town != null:
-				town.people.heal(at.x, at.z, r, 0.8)
+				town.people.heal(at.x, at.z, r, 0.8 * force)
 			if life != null:
 				for c in life.list.values():
 					if c.pos.distance_to(at) < r:
-						c.health = 1.0
+						c.health = minf(c.health + force, 1.0)
 			if flora != null:
 				flora.bless(at, r, 0.5)
 		"rain":
-			clouds.append([at, r, 18.0])
+			clouds.append([at, r, 18.0 * force])
 			flora.douse(at, r)
 			build.douse(at, r)
 		"food":
@@ -177,7 +194,7 @@ func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
 			for c in clouds:
 				if c[0].distance_to(at) < c[1]:
 					wet = 1.7
-			_strike(at, 55.0 * wet, r * wet)
+			_strike(at, 55.0 * wet * force, r * wet)
 			var sky := Omg.mod("sky")
 			if sky != null:
 				sky.flash()
@@ -190,13 +207,127 @@ func cast(k: String, at: Vector3, free := false, god := 0) -> bool:
 		fx.play("cast", at, 1.0, 2.0)
 		if k != "lightning":
 			fx.burst("heal" if k == "heal" else "magic", at + Vector3.UP * 1.5, r * 0.32, Color(str(m.tint)))
-	if life != null:
+	if life != null and not life.magic.busy:
 		for c in life.list.values():
 			if c.pos.distance_to(at) < 130.0:
 				c.mind.watch({"food": "help_field", "forest": "bring_wood", "heal": "greet", "rain": "help_field"}.get(k, "smash"))
 	cast_done.emit(k, at)
 	Omg.events.send("miracle", {"kind": k, "pos": at, "god": god})
+	if god == 0:
+		_combine(k, at, r)
 	return true
+
+
+# ---------------------------------------------------------------- Verbindungen
+
+## Womit sich ein Wunder verbinden lässt: [[anderes Wunder, Verbindung], ...]
+func partners(k: String) -> Array:
+	var out: Array = []
+	for p: String in PAIRS:
+		var both := p.split("+")
+		if k in both:
+			out.append([both[1] if both[0] == k else both[0], PAIRS[p]])
+	return out
+
+
+func _combine(k: String, at: Vector3, r: float) -> void:
+	recent = recent.filter(func(o: Array) -> bool: return Omg.tick - o[3] <= WINDOW)
+	for o in recent:
+		var both := [k, o[0]]
+		both.sort()
+		var which: String = PAIRS.get("+".join(both), "")
+		if which != "" and o[1].distance_to(at) < (o[2] + r) * 0.7 + 4.0:
+			recent.erase(o)
+			return _join(which, at, maxf(r, o[2]))
+	recent.append([k, at, r, Omg.tick])
+
+
+func _join(which: String, at: Vector3, r: float) -> void:
+	var flora := Omg.mod("flora")
+	var build := Omg.mod("structures")
+	var town := Omg.mod("settlement")
+	var ground := Omg.mod("terrain")
+	var fx := Omg.mod("fx")
+	var here: Dictionary = town.town_at(at, 90.0) if town != null else {}
+	match which:
+		"storm":
+			storms.append([at, r * 0.8, 6, Omg.tick + 12])
+		"firestorm":
+			for i in 9:
+				var p := at + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * 18.0 * sqrt((i + 0.5) / 9.0)
+				for id in build.near(p, 3.0):
+					build.ignite(id, 0.3)
+				for id in flora.around(p, 5.0, "wood"):
+					flora.ignite(id)
+				if fx != null:
+					fx.burst("spark", ground.on(p.x, p.z) + Vector3.UP * 2.0, 2.0)
+		"steam":
+			build.douse(at, r * 2.0)
+			flora.douse(at, r * 2.0)
+			if town != null:
+				town.people.heal(at.x, at.z, r, 0.4)
+			for t in Omg.mod("things").list:
+				if is_instance_valid(t) and t.kind == "egg" and t.global_position.distance_to(at) < r:
+					t.data.warm = float(t.data.warm) + 0.35
+		"jungle":
+			for i in 22:
+				var a := i * 2.4
+				var p := ground.on(at.x + cos(a) * r * 0.8 * sqrt((i + 0.5) / 22.0), at.z + sin(a) * r * 0.8 * sqrt((i + 0.5) / 22.0)) as Vector3
+				if not ground.is_wet(p.x, p.z) and build.near(p, 2.0).is_empty():
+					flora.plant(["oak", "berry", "birch", "blossom"][i % 4], p, _rng.between(1.0, 1.4), 0.8, a)
+			flora.bless(at, r, 0.8)
+		"harvest":
+			flora.bless(at, r, 0.6)
+			if not here.is_empty():
+				town.people.add_stock(here.id, 0, 140.0)
+		"banquet":
+			if not here.is_empty():
+				if Omg.mod("works") != null:
+					Omg.mod("works").cheer[here.id] = [Omg.tick + 1800, 0.2]
+				town.deed("feast", at, 80.0, 0.7, 0.5, 0.4)
+		"grove":
+			groves.append([at, r * 1.2, Omg.tick + 3000])
+	if fx != null:
+		fx.burst("magic", at + Vector3.UP * 3.0, r * 0.4, Color(str(info["lightning" if which in ["storm", "firestorm"] else "heal"].tint)))
+		fx.play("cast", at, 1.0, 1.0)
+	if not which in found:
+		found.append(which)
+		add_power(FOUND)
+		Omg.events.send("notice", {"key": "miracles.found", "args": {"what": Omg.loc.text("miracles.combo." + which)}, "tone": "good"})
+	Omg.events.send("combo", {"kind": which, "pos": at, "radius": r})
+
+
+## Unwetter und Heilhaine wirken nach.
+func _linger() -> void:
+	for s in storms.duplicate():
+		if Omg.tick < s[3]:
+			continue
+		var a := _rng.f() * TAU
+		var d: float = sqrt(_rng.f()) * s[1]
+		var p: Vector3 = Omg.mod("terrain").on(s[0].x + cos(a) * d, s[0].z + sin(a) * d)
+		_strike(p, 42.0, 4.0)
+		_bolt(p)
+		if Omg.mod("sky") != null:
+			Omg.mod("sky").flash()
+		if Omg.mod("fx") != null:
+			Omg.mod("fx").play("thunder", p, 0.8, 8.0)
+		s[2] -= 1
+		s[3] = Omg.tick + 6 + _rng.below(12)
+		if s[2] <= 0:
+			storms.erase(s)
+	if Omg.tick % 10 != 7:
+		return
+	for g in groves.duplicate():
+		if Omg.tick > g[2]:
+			groves.erase(g)
+			continue
+		if Omg.mod("settlement") != null:
+			Omg.mod("settlement").people.heal(g[0].x, g[0].z, g[1], 0.04)
+		if Omg.mod("life") != null:
+			for c in Omg.mod("life").list.values():
+				if c.pos.distance_to(g[0]) < g[1]:
+					c.health = minf(c.health + 0.03, 1.0)
+		Omg.mod("flora").bless(g[0], g[1], 0.05)
 
 
 func _strike(at: Vector3, energy: float, r: float) -> void:
@@ -212,6 +343,8 @@ func _strike(at: Vector3, energy: float, r: float) -> void:
 			flora.ignite(id)
 	if town != null:
 		town.people.impact(at.x, at.z, r * 0.8, 0.9)
+	if Omg.mod("life") != null:
+		Omg.mod("life").hurt(at, r, energy * 0.006)
 	Omg.mod("things").blast(at, r * 2.0, 15.0)
 	Omg.mod("terrain").paint("splat", 1, at, r * 0.5, 0.8, 0.8)
 	var cam := Omg.mod("camera")
@@ -274,20 +407,27 @@ func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 	if t.kind != "fireball" or energy < 0.02:
 		return
 	Omg.mod("things").remove(t)
+	burn(at, 38.0, t.data.radius)
+	cast_done.emit("fireball", at)
+	_combine("fireball", at, t.data.radius)
+
+
+## Feuerball schlägt ein, geworfen vom Gott oder gespien von einer Kreatur.
+func burn(at: Vector3, energy: float, r: float) -> void:
 	var fx := Omg.mod("fx")
 	if fx != null:
 		fx.burst("blast", at + Vector3.UP, 1.6)
 		fx.burst("smoke", at + Vector3.UP * 2.0, 1.6)
 		fx.burst("spark", at + Vector3.UP, 1.8)
 		fx.play("boom", at, 1.0, 6.0)
-	_strike(at, 38.0, t.data.radius)
+	_strike(at, energy, r)
 	if Omg.mod("settlement") != null:
 		Omg.mod("settlement").deed("wrath", at, 80.0, -0.7, 0.9, 0.9)
-	cast_done.emit("fireball", at)
 	Omg.events.send("miracle", {"kind": "fireball", "pos": at, "god": 0})
 
 
 func sim_tick(dt: float) -> void:
+	_linger()
 	var town := Omg.mod("settlement")
 	if town != null and Omg.tick % 10 == 1:
 		# Gebete am Tempel zählen voll, stiller Glaube im Alltag gibt einen kleinen, steten Strom.
@@ -377,9 +517,14 @@ func _cloud(at: Vector3, r: float) -> Node3D:
 
 
 func save_state() -> Dictionary:
-	return {"power": power, "clouds": clouds}
+	return {"power": power, "clouds": clouds, "recent": recent, "found": found, "storms": storms, "groves": groves, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
 	power = s.power
 	clouds = s.clouds
+	recent = s.get("recent", [])
+	found = s.get("found", [])
+	storms = s.get("storms", [])
+	groves = s.get("groves", [])
+	_rng.state = s.get("rng", _rng.state)

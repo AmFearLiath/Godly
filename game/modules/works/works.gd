@@ -224,6 +224,11 @@ func _do_heal(b: Object, _t: Dictionary) -> void:
 	_mend(b.at.origin, 45.0, 0.12)
 
 
+## Das Heilbad der Kreatur dampft bis in die Nachbarschaft.
+func _do_nurture(b: Object, _t: Dictionary) -> void:
+	_mend(b.at.origin, 40.0, 0.05)
+
+
 func _do_nurse(b: Object, _t: Dictionary) -> void:
 	_mend(b.at.origin, 60.0, 0.06)
 
@@ -323,7 +328,11 @@ func _on_raid(e: Dictionary) -> void:
 
 const USES := {
 	"offer": ["offer", "force"], "feast": ["feast"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"],
+	"genome": ["read", "egg", "bless_kind", "bless_strong", "bless_wild", "bless_magic"],
 }
+const LOCAL := ["read"]                 ## zeigt nur etwas an und greift nicht in die Welt ein
+const BLESS := 40.0                     ## Kraft für einen Segen
+const EGG := 120.0                      ## Kraft für ein Ei der Ahnen
 
 
 ## Was der Gott mit einem Gebäude tun kann.
@@ -348,7 +357,9 @@ func use(id: int, how: String) -> bool:
 	var no := func(key: String, args := {}) -> bool:
 		Omg.events.send("notice", {"key": key, "args": args, "tone": "bad"})
 		return false
-	if how != "ask" and wait(id) > 0:
+	if how in LOCAL:
+		return true
+	if how != "ask" and not how.begins_with("bless_") and wait(id) > 0:
 		return no.call("works.wait", {"n": wait(id)})
 	var people: float = _town.people.summary(t.id)[0]
 	var food: float = _town.people.stock(t.id)[0]
@@ -392,6 +403,27 @@ func use(id: int, how: String) -> bool:
 				return no.call("works.no_beast")
 			life.orders.give(c, "show", id, at, false)
 			rest[id] = Omg.tick + 600
+		"egg":
+			if miracles == null or miracles.power < EGG:
+				return no.call("miracles.too_weak")
+			if Omg.mod("life") == null or not Omg.mod("life").call_egg(at + b.at.basis.z * 4.6):
+				return no.call("works.herd_full")
+			miracles.add_power(-EGG)
+			rest[id] = Omg.tick + 6000
+			if fx != null:
+				fx.burst("magic", at + b.at.basis.z * 4.6 + Vector3.UP, 3.0, Color(1.0, 0.85, 0.5))
+		"bless_kind", "bless_strong", "bless_wild", "bless_magic":
+			var life := Omg.mod("life")
+			var which := how.trim_prefix("bless_")
+			if life == null or life.blessing == which:
+				return no.call("works.blessed")
+			if miracles == null or miracles.power < BLESS:
+				return no.call("miracles.too_weak")
+			miracles.add_power(-BLESS)
+			life.blessing = which
+			Omg.events.send("notice", {"key": "works.blessing." + which, "args": {}, "tone": "good"})
+			if fx != null:
+				fx.burst("magic", at + Vector3.UP * 4.0, 3.0, Color(0.7, 0.9, 1.0))
 	Omg.events.send("work_used", {"id": id, "use": how, "pos": at})
 	return true
 
