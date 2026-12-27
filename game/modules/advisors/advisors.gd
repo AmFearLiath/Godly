@@ -79,6 +79,12 @@ func world_begin(_p: Dictionary) -> void:
 	var cam: Camera3D = Omg.mod("camera").node
 	for w in [["good", "engel"], ["bad", "kobold"]]:
 		var f := OmgAdvisor.make(w[1], 14)
+		# Die Weltsonne ist wesentlich heller als das Licht der Titelbühne.
+		if w[0]=="good":
+			f.body.view.set_instance_shader_parameter("coat",Color(.42,.398,.392))
+			f.body.view.set_instance_shader_parameter("belly",Color(.62,.589,.554))
+			f.body.view.set_instance_shader_parameter("stripe",Color(.68,.492,.28))
+			f.body.view.get_surface_override_material(5).set_shader_parameter("tint",Color(.68,.628,.51))
 		f.visible = false
 		f.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		cam.add_child(f)
