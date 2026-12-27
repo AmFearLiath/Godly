@@ -59,7 +59,9 @@ struct Population {
 	// Wegraster
 	int gn = 0; float gs = 6, go = 0; std::vector<u8> cost, block, road; std::vector<std::vector<u8>> fields; std::vector<i32> field_age; std::vector<i32> want; bool dirty = false; int computed = 0;
 	std::vector<i32> cell_head, cell_next; std::vector<i32> slot;   // slot: id -> Index
-	std::vector<i16> solid; bool solid_old = true; float strides[16] = {0, 1.275f, 2.779f, 0, 0, 0, 0, 0, 0, 0, 0, 1.192f, 0, 0, 0, 0}; int seen = 0;
+	std::vector<i16> solid; bool solid_old = true; float strides[32] = {0, 1.275f, 2.779f, 0, 0, 0, 0, 0, 0, 0, 0, 1.192f};
+	// Ab 16 stehen eigene Bewegungen je Beruf und Last. Solange es sie nicht gibt, springt die allgemeine ein.
+	u8 alias[32] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 4, 5, 5, 6, 3, 11, 11, 11, 4, 3, 2, 0, 0, 0, 0, 0}; int seen = 0;
 
 	// ------------------------------------------------------------------ Gelände und Wege
 	float height(float x, float z) const {
@@ -350,24 +352,26 @@ struct Population {
 	}
 
 	// ------------------------------------------------------------------ Ausgabe
-	int clip(const Citizen &q) const {     // Reihenfolge der Bewegungen siehe crowd.json
+	int clip(const Citizen &q) const { return alias[wish(q) & 31]; }
+	int wish(const Citizen &q) const {     // Reihenfolge der Bewegungen siehe assets/crowd/clips.json, Wünsche ab 16 siehe crowd.gd
 		if (!q.moving && gazing(q)) return q.pose;
-		if (q.moving) return q.act == FLEE || q.act == FIGHT || (q.act == PLAY && q.timer > 0) ? 2 : q.carry > 0 ? 11 : 1;
-		if (q.act == IDLE || q.act == FLEE || q.act == FIGHT) return q.gesture; if (q.act == SLEEP) return 12; if (q.site >= 0 && q.timer == 0) return 1;
+		if (q.moving) return q.act == FLEE ? 26 : q.act == FIGHT || (q.act == PLAY && q.timer > 0) ? 2 : q.carry > 0 ? 21 + std::min<int>(q.carry_kind, 2) : 1;
+		if (q.act == FIGHT && q.gesture == 3) return 25; if (q.act == IDLE || q.act == FLEE || q.act == FIGHT) return q.gesture; if (q.act == SLEEP) return 12; if (q.site >= 0 && q.timer == 0) return 1;
 		switch (q.act) {
-			case WORK: return q.job == WOODCUTTER || q.job == SOLDIER ? 3 : q.job == FARMER ? 4 : q.job == PRIEST ? 6 : 5;
+			case WORK: return q.job == WOODCUTTER ? 3 : q.job == SOLDIER ? 20 : q.job == FARMER ? 16 : q.job == PRIEST ? 19 : q.job == MASON ? 17 : 18;
 			case BUILD: return 5; case PRAY: return 6; case SOCIAL: return q.talk > 0 ? (q.timer < 5 ? 15 : 7) : 0; case EAT: return 8; case PLAY: return (q.spot >> 20 & 3) ? 14 : 13;
-			case CHORE: return (q.spot >> 20 & 3) == 0 ? 5 : (q.spot >> 20 & 3) == 1 ? 0 : 4; case FETCH: return 4;
+			case CHORE: return (q.spot >> 20 & 3) == 0 ? 5 : (q.spot >> 20 & 3) == 1 ? 0 : 4; case FETCH: return 24;
 		}
 		return 0;
 	}
 	// Schreibt je sichtbarem Bewohner 16 Werte (Lage 3x4, dann Bewegung, Schrittphase, Aussehen, Bauart). kind 0 = nah, 1 = fern.
-	// Bewegung = laufende + 16 * vorige + Restanteil der vorigen beim Übergang (0..1).
+	// Bewegung = laufende + Restanteil der vorigen beim Übergang (0..1). Aussehen in 256 Stufen + Last (0 leer, 1 Nahrung, 2 Holz, 3 Stein).
+	// Beruf + 16 * vorige Bewegung, +0,5 im Alter. Die Grafikkarte rechnet mit halber Genauigkeit, größere Zahlen verlören die Nachkommastellen.
 	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) const {
 		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || (q.mode != FREE && q.mode != LOST)) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
 			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + std::remainder(q.yaw - q.pyaw, 6.2831853f) * k;
 			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / .3f, 0, .996f), ph = strides[q.shown] > 0 ? q.phase - q.dphase * (1 - k) : std::fmod(q.id * .618034f, 1.0f); ph -= std::floor(ph);
-			float v[16] = {C, 0, S, X, 0, s, 0, height(X, Z), -S, 0, C, Z, (float)(q.shown + 16 * q.before) + left, ph, q.look, (float)q.job + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
+			float v[16] = {C, 0, S, X, 0, s, 0, height(X, Z), -S, 0, C, Z, (float)(q.shown & 31) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 31)) + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }
@@ -413,6 +417,7 @@ const Method METHODS[] = {
 	{"height", FLT, 2, {FLT, FLT}, FN { RET_F(P.height(ARG_F(0), ARG_F(1))); }},
 	// id, Art, x, z, Radius, Plätze, Arbeit bzw. Ertrag, Siedlung
 	{"set_site", NIL, 8, {INT, INT, FLT, FLT, FLT, INT, FLT, INT}, FN { int k = P.site(ARG_I(0)); if (k < 0) { for (size_t i = 0; i < P.p.size(); i++) if (!P.p[i].used) { k = (int)i; break; } if (k < 0) { k = (int)P.p.size(); P.p.push_back({}); } P.p[k] = {}; P.p[k].field = -1; } Place &q = P.p[k]; if (q.used && q.field >= 0 && (q.x != ARG_F(2) || q.z != ARG_F(3))) P.field_age[q.field] = -1; q.id = ARG_I(0); q.used = 1; q.type = (u8)std::clamp(ARG_I(1), 0, (int)SITES - 1); q.x = ARG_F(2); q.z = ARG_F(3); q.r = ARG_F(4); q.cap = (i16)ARG_I(5); q.work = ARG_F(6); q.settlement = (u8)std::clamp(ARG_I(7), 0, 63); P.town(q.settlement); P.solid_old = true; }},
+	{"set_moves", NIL, 2, {PFA, PIA}, FN { i64 n = size(a[0], PFA), m = size(a[1], PIA); for (i64 i = 0; i < 32; i++) { if (i < n) P.strides[i] = floats((void *)a[0])[i]; if (i < m) P.alias[i] = (u8)(ints((void *)a[1])[i] & 31); } }},
 	{"face_site", NIL, 2, {INT, FLT}, FN { int k = P.site(ARG_I(0)); if (k >= 0) P.p[k].face = ARG_F(1); }},
 	{"settle", NIL, 1, {INT}, FN { if (ARG_I(0) >= 0 && ARG_I(0) < (int)P.t.size()) P.settle(ARG_I(0)); }},
 	// Siedlung gehört einem anderen Gott / greift eine Stätte an (0 = Frieden)

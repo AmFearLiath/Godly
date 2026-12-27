@@ -68,6 +68,7 @@ func world_begin(params: Dictionary) -> void:
 	_rng = OmgRng.new(int(params.seed) + 13)
 	people = ClassDB.instantiate("OmgPopulation")
 	people.set_seed(int(params.seed))
+	people.callv("set_moves", OmgCrowd.moves())
 	_rules()
 	people.set_heights(_ground.n, _ground.cell, -_ground.half, _ground.heights)
 	_block_water()

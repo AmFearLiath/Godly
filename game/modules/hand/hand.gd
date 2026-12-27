@@ -265,7 +265,9 @@ func _process(delta: float) -> void:
 		_pet_due = 0.1
 		Omg.actions.request("stroke", {"id": target.id, "amount": _petted})
 		_petted = 0.0
-	_size = lerpf(_size, clampf(_cam.dist * 0.078, 0.75, 95.0), 1.0 - exp(-delta * 10.0))
+	# Am unteren Bildrand liegt der Boden dicht vor der Kamera; dort muss die Hand kleiner sein, sonst verdeckt sie alles.
+	var away: float = _cam.node.global_position.distance_to(spot)
+	_size = lerpf(_size, clampf(minf(_cam.dist, away) * 0.078, 0.4, 95.0), 1.0 - exp(-delta * 10.0))
 	var hang := _load()
 	var back := Basis(Vector3.UP, _cam._yaw)
 	var want: Vector3 = spot + Vector3.UP * (lift + hang + _size * 0.95) + back * Vector3(0.52, 0, 0.90) * _size

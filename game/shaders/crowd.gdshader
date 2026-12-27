@@ -1,11 +1,11 @@
 shader_type spatial;
 // Bewohner: Skelettbewegung aus einer Textur, damit Hunderte Figuren in einem Aufruf laufen.
-// CUSTOM0 Knochen, CUSTOM1 Gewichte. INSTANCE_CUSTOM: Bewegung (+16 * vorige + Restanteil), Phase, Aussehen, Beruf (+0.5 alt).
+// CUSTOM0 Knochen, CUSTOM1 Gewichte. INSTANCE_CUSTOM: Bewegung + Restanteil der vorigen, Phase, Aussehen + Last (0 leer, 1 Nahrung, 2 Holz, 3 Stein), Beruf + 16 * vorige Bewegung (+0.5 alt).
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "ground.gdshaderinc"
 uniform sampler2D bones : filter_nearest, repeat_disable;
 uniform sampler2D cloth_n : filter_linear_mipmap, repeat_enable;
-uniform vec4 clips[16];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
+uniform vec4 clips[32];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
 uniform int detail = 2;               // 2 mit Zwischenbild, 1 ohne Zwischenbild, 0 nur Hauptknochen
 uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
@@ -28,10 +28,10 @@ mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
 	if (detail == 2) { int n = a + 1 >= int(c.y) ? 0 : a + 1; m = m * (1.0 - fract(f)) + pose(pb, pw, int(c.x) + n) * fract(f); } return m;
 }
 void vertex() {
-	int code = int(INSTANCE_CUSTOM.x + 0.001); float left = fract(INSTANCE_CUSTOM.x + 0.001); float look = INSTANCE_CUSTOM.z; ivec4 pb = ivec4(CUSTOM0 * 255.0 + 0.5); vec4 pw = CUSTOM1;
-	mat4 m = play(clips[code & 15], pb, pw, look, INSTANCE_CUSTOM.y); if (detail == 2 && left > 0.02) { float k = left * left * (3.0 - 2.0 * left); m = m * (1.0 - k) + play(clips[(code >> 4) & 15], pb, pw, look, INSTANCE_CUSTOM.y) * k; }
+	int code = int(INSTANCE_CUSTOM.x + 0.001); float left = fract(INSTANCE_CUSTOM.x + 0.001); float look = (floor(fract(INSTANCE_CUSTOM.z) * 256.0) + 0.5) / 256.0; int load = int(INSTANCE_CUSTOM.z), before = int(INSTANCE_CUSTOM.w) >> 4; ivec4 pb = ivec4(CUSTOM0 * 255.0 + 0.5); vec4 pw = CUSTOM1;
+	mat4 m = play(clips[code & 31], pb, pw, look, INSTANCE_CUSTOM.y); if (detail == 2 && left > 0.02) { float k = left * left * (3.0 - 2.0 * left); m = m * (1.0 - k) + play(clips[before & 31], pb, pw, look, INSTANCE_CUSTOM.y) * k; }
 	lp = VERTEX;
-	int reg = int(COLOR.a * 16.0); int job = int(INSTANCE_CUSTOM.w); float old = fract(INSTANCE_CUSTOM.w) > 0.4 ? 1.0 : 0.0; float r1 = fract(look * 17.31), r2 = fract(look * 41.77), r3 = fract(look * 97.13);
+	int reg = int(COLOR.a * 16.0); int job = int(INSTANCE_CUSTOM.w) & 15; float old = fract(INSTANCE_CUSTOM.w) > 0.4 ? 1.0 : 0.0; float r1 = fract(look * 17.31), r2 = fract(look * 41.77), r3 = fract(look * 97.13);
 	cloth = reg;
 	// Umhang und Fibel für Priester und Wachen, innerhalb derselben Instanz.
 	if ((reg==13 || reg==2) && job!=5 && job!=8) VERTEX=vec3(0.,1.34,.0);
@@ -73,7 +73,7 @@ void vertex() {
 	VERTEX.x *= 1.+arm*(.064+.118*stout);
 
 	VERTEX.y -= (.066+.132*stout)*smoothstep(.15,1.17,VERTEX.y);
-	if ((code & 15)==1 || (code & 15)==2) {
+	if ((code & 31)==1 || (code & 31)==2) {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
 		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
 		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);

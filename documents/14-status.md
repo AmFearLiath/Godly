@@ -15,7 +15,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Regen, Gewitter |
 | Hand mit Wurfphysik | erfüllt, Jolt, mehrere Hände zugleich |
 | Gebäudezerstörung | erfüllt, Tragwerk je Bauteil, Bewohner reparieren |
-| Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand und Gebäudestil; die neue Spieloberfläche folgt noch nicht |
+| Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand, Gebäudestil und Oberfläche; Stätten haben noch keine göttliche und höllische Fassung |
 | Netztest mit zwei Spielern | erfüllt, siehe Kapitel 17 |
 | Über 10.000 abstrakte Agenten | erfüllt, 10.000 in 3 bis 11 ms je Simulationsschritt, zehn Schritte je Sekunde |
 
@@ -39,7 +39,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 859 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 981 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
@@ -76,7 +76,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
 | Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; es fehlen Bauten in der Tiefe, Wildtiere und dichtere Gassen, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
-| Oberfläche | 3+ | eigenständig und lesbar, wandelt sich aber noch nicht mit der Gesinnung; kein Gamepad |
+| Oberfläche | 3+ | eigenständig und lesbar, wandelt sich stufenlos mit der Gesinnung; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
 | Spielspaß, Balance, Einstieg | keine | keine Spieltests mit Menschen |
 
@@ -94,7 +94,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Kundschafter sind unterwegs unverwundbar; Gefahren auf dem Weg fehlen.
 - Siedler aus Übersee stehen plötzlich am Hafen, ein Boot ist nicht zu sehen.
 - Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
-- Die Spieloberfläche folgt der Gesinnung derzeit kaum, ihre Farben sind fest; der Wandel ist beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
+- Pip wirkt seit der neuen Fassung grau, der Abend legt einen orangen Schleier über das Dorf, Feuerschalen brennen zu hoch; beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
 - Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.

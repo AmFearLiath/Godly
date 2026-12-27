@@ -31,18 +31,25 @@ void fragment() {
 	if (abs(dir.y) > 1e-4) { float t0 = (TOP - eye.y) / dir.y, t1 = (-2.0 - eye.y) / dir.y; a = max(a, min(t0, t1)); b = min(b, max(t0, t1)); }
 	else if (eye.y > TOP) b = 0.0;
 	if (b <= a) discard;
-	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) * 0.6 + 0.2;
-	float thick = 0.0, glow = 0.0, warm = 0.0; const int STEPS = 11;
-	for (int i = 0; i < STEPS; i++) {
-		// Nah dicht, fern weit gestaffelt
-		float q0 = float(i) / float(STEPS), q1 = float(i + 1) / float(STEPS), t0 = a + (b - a) * mix(q0, q0 * q0, 0.8), t1 = a + (b - a) * mix(q1, q1 * q1, 0.8), span = t1 - t0;
-		vec3 p = eye + dir * (t0 + jitter * span); float h = hidden(p.xz);
+	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	// Erst grob suchen, wo die Wolken beginnen, dann dort in kurzen Schritten hinein. So entstehen am Horizont keine Streifen.
+	float near = a, wide = 0.0, was = a; bool found = false;
+	for (int i = 0; i < 12; i++) {
+		float q = (float(i) + 0.5) / 12.0, t = a + (b - a) * mix(q, q * q, 0.8);
+		if (hidden(eye.xz + dir.xz * t) > 0.05) { near = was; wide = t - was; found = true; break; }
+		was = t;
+	}
+	float thick = 0.0, glow = 0.0, warm = 0.0, span = clamp(wide / 5.0, 5.0, 60.0); const int STEPS = 10;
+	span = min(span, (b - near) / float(STEPS) + 5.0);
+	for (int i = 0; i < STEPS && found; i++) {
+		float t = near + (float(i) + jitter) * span; if (t > b) break;
+		vec3 p = eye + dir * t; float h = hidden(p.xz);
 		if (h > 0.01) {
-			float n = puff(p.xz), roof = TOP * (0.25 + n * 0.95);
+			float n = puff(p.xz + p.y * vec2(0.9, 0.6)), roof = TOP * (0.25 + n * 0.95);
 			float m = smoothstep(0.22, 0.70, h + (n - 0.5) * 0.9) * smoothstep(roof, roof - 7.0, p.y) * min(span, 40.0) * 0.24;
 			if (m > 0.002) {
 				// Zur Sonne hin ansteigende Flanken liegen im Licht, die abgewandten im Schatten
-				float lit = clamp(0.55 + (n - puff(p.xz + sun_dir.xz * 26.0)) * 2.6 + (n - 0.5) * 0.7, 0.0, 1.0), k = (1.0 - exp(-m)) * exp(-thick);
+				float lit = clamp(0.55 + (n - puff(p.xz + p.y * vec2(0.9, 0.6) + sun_dir.xz * 26.0)) * 2.6 + (n - 0.5) * 0.7, 0.0, 1.0), k = (1.0 - exp(-m)) * exp(-thick);
 				glow += k * lit; warm += k; thick += m;
 				if (thick > 3.2) { thick = 6.0; break; }
 			}
