@@ -1,0 +1,48 @@
+# 12 · Anforderungskatalog und Verbindlichkeit
+
+**Statusschema:** MUSS = verbindlicher Produktanspruch; SOLL = geplanter Schwerpunkt; OPTION = erweiterte Idee zur Prüfung; ENTSCHEIDUNG = noch nicht festgelegt. Diese Einordnung priorisiert und löscht keine ursprüngliche Idee.
+
+| ID | Status | Anforderung |
+|---|---|---|
+| G-001 | MUSS | Eigenständiges 3D-Götterspiel mit spürbarem Black-&-White-2-Spielgefühl |
+| G-002 | MUSS | Göttliche Hand als zentrales, präzises Interaktionswerkzeug |
+| G-003 | MUSS | Nahtloser Zoom und intuitive, konsistente Steuerung |
+| G-004 | MUSS | Beeindruckende AAA-ambitionierte Grafik mit skalierbaren Qualitätsstufen |
+| G-005 | MUSS | Solo-Kampagne und freie Sandbox |
+| G-006 | MUSS | Multiplayer vom Architekturstart an konzipieren |
+| G-007 | MUSS | Eigene intelligente, autonome, erziehbare Hauptkreatur |
+| G-008 | MUSS | Genetische Vererbung, Zucht, Mutation und verschiedene Kreaturenpersönlichkeiten |
+| G-009 | MUSS | Simulierte Bedürfnisse, Emotionen, Erinnerungen, Entwicklung und Konsequenzen |
+| G-010 | MUSS | Kreatur lernt aus Belohnung, Vorführen, Beobachtung und eigener Erfahrung |
+| G-011 | MUSS | Lebendige Bewohner mit Persönlichkeit, Beruf, Beziehungen und Erinnerungen |
+| G-012 | MUSS | Organischer Siedlungsbau, Wirtschaft, Religion und autonome Verwaltung |
+| G-013 | MUSS | Wunder mit tatsächlicher Weltwirkung und nachvollziehbaren Kombinationen |
+| G-014 | MUSS | Unterschiedliche göttliche Persönlichkeitsdimensionen statt rein binärer Moral |
+| G-015 | MUSS | Humorvoll, mit emergenten Situationen |
+| G-016 | MUSS | Framework first; API, SDK, Tools, Dokumentation und Tests synchron entwickeln |
+| G-017 | MUSS | 100 % lokalisierbares Spiel und Tools |
+| G-018 | MUSS | Eigenständiges geistiges Eigentum und selbst erstellte/korrekt lizenzierte Assets |
+| G-019 | MUSS | Persistente Saves einschließlich genetischer und relevanter Gedächtnisdaten |
+| G-020 | SOLL | Echte Gelände-/Umweltdynamik, Wetter, Jahreszeiten, Ökosysteme |
+| G-021 | SOLL | Kriegsführung, Bündnisse und friedliche Lösungswege |
+| G-022 | SOLL | Vollständige Windows-/Linux-Dedicated-Serverlösung |
+| G-023 | SOLL | Zwei sprechende situative göttliche Berater |
+| G-024 | SOLL | Verschiedene Kulturen, Völker, Architekturen und Kreaturenarten |
+| G-025 | SOLL | Ausführliche Editoren für Gehirn, Genom, Welt, Wunder, Quests, Kultur |
+| G-026 | SOLL | Umfangreiche physikalische Interaktion, Zerstörung, Wiederaufbau |
+| G-027 | OPTION | Direkt in Kreaturenperspektive wechseln |
+| G-028 | OPTION | Gemeinsames Pantheon als sicherer Multiplayer-Hub |
+| G-029 | OPTION | Kreaturen-Crossbreeding zwischen Spielerkonten nach Zustimmung |
+| G-030 | OPTION | Zeit-, Gravitations- und komplexe Transformationswunder |
+| G-031 | OPTION | Eigenständige SysCore-Server-App |
+| G-032 | ENTSCHEIDUNG | Finaler Titel und Markenidentität |
+| G-033 | ENTSCHEIDUNG | Finale Engine (UE5 empfohlen, Benchmarks ausstehend) |
+| G-034 | ENTSCHEIDUNG | Anzahl spielbarer Arten/Kreaturen, Vererbungsdetails, Sterblichkeit |
+| G-035 | ENTSCHEIDUNG | Kampagnenlänge, Weltgröße, Spielerzahlen, Hardwareziele |
+| G-036 | ENTSCHEIDUNG | Konkrete Lore, Pantheonregeln, Multiplayer-Transferpolitik |
+
+## Abnahmekriterien
+Für jede MUSS-Anforderung müssen später funktionale Tests, dokumentierte Spielerszenarien, klare Systemgrenzen, UI-Interaktion und messbare Qualitätskriterien feststehen. Eine Konzeptdatei allein erfüllt keine Implementierungsanforderung.
+
+## Änderungsverfahren
+Neue Ideen im passenden Kapitel aufnehmen, hier referenzieren und ihren Status kennzeichnen. Verbindlichkeit nur durch bewusste Produktentscheidung ändern; keine stillschweigende Entfernung, Kürzung oder Prioritätsverschiebung.
