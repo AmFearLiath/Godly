@@ -23,6 +23,10 @@ func _ready() -> void:
 		img.resize(640,360,Image.INTERPOLATE_LANCZOS)
 		sheet.blit_rect(img,Rect2i(0,0,640,360),Vector2i(i%3,floori(i/3.))*Vector2i(640,360))
 		var tip := film.stage.logo.hand.transform*film._tip()
+		if i in [2,7] and tip.distance_to(film._contact)>.005:
+			push_error("Finger verfehlt den Kontakt bei "+str(time))
+		if film._spin.size()!=(0 if i<2 else 1 if i<7 else 2):
+			push_error("Falscher Abflugzeitpunkt bei "+str(time))
 		print(time," Abstand ",tip.distance_to(film._contact)," Abflüge ",film._spin.size())
 		i += 1
 	sheet.save_png(Omg.data_dir().path_join("flick.png"))

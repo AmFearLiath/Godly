@@ -32,17 +32,26 @@ func _ready() -> void:
 	if Omg.args.has("more"):
 		Omg.config.set_value("access/text",1.4)
 		hud.open_plans(true)
-		hud._toggle_map()
+		var key := InputEventKey.new()
+		key.keycode = KEY_M
+		key.pressed = true
+		get_viewport().push_input(key,true)
+		await get_tree().process_frame
+		print("Karte per M ",hud._atlas.visible)
 		await _photo("large")
 		var here: Vector3 = cam.focus
 		var click := InputEventMouseButton.new()
 		click.pressed = true
 		click.button_index = MOUSE_BUTTON_LEFT
-		click.position = hud._atlas.size*.56
-		hud._atlas._gui_input(click)
+		click.position = hud._atlas.global_position+hud._atlas.size*.56
+		get_viewport().push_input(click,true)
+		var release := click.duplicate() as InputEventMouseButton
+		release.pressed = false
+		get_viewport().push_input(release,true)
 		await get_tree().create_timer(1.25).timeout
 		print("Kartenflug ",cam.focus.distance_to(here))
-		hud._toggle_map()
+		if hud._atlas.visible:
+			hud._toggle_map()
 		cam.jump(town,50.,.48,.47)
 		hud.open_plans(false)
 		Omg.config.set_value("access/text",1.)
@@ -66,13 +75,26 @@ func _ready() -> void:
 			for guide in guides.figures.values():
 				guide.visible = false
 		cam.set_process(false)
+		var flocks: Array = Omg.mod("fx")._hens
+		if not flocks.is_empty():
+			var first: MultiMeshInstance3D = flocks[0]
+			var chicken := first.global_position+first.multimesh.get_instance_transform(0).origin
+			chicken.y = ground.height(chicken.x,chicken.z)
+			cam.node.global_position = chicken+Vector3(.1,1.05,3.8)
+			cam.node.look_at(chicken+Vector3.UP*.66)
+			await _photo("peck",.45)
+			first.startle(chicken)
+			await _photo("chicken",.41)
+		cam.node.global_position = ground.on(town.x,town.z+15.,1.97)
+		cam.node.look_at(town+Vector3.UP*2.)
+		await _photo("street")
 		var spot := town+Vector3(0,0,4)
 		spot.y = ground.height(spot.x,spot.z)
 		cam.node.global_position = spot+Vector3(0,1.33,4.15)
 		cam.node.look_at(spot+Vector3.UP)
 		for i in 6:
 			var who: int = [0,1,2,0,1,0][i]
-			var actor := OmgCrowd.single(who,Color(0.,i*.27,.128+i*.147,[1.,4.,0.,5.5,6.,2.][i]),.73 if who==2 else 1.)
+			var actor := OmgCrowd.single(who,Color(0.,i*.27,.128+i*.147,[1.,4.,7.,5.5,6.,2.][i]),.73 if who==2 else 1.)
 			add_child(actor)
 			actor.position = spot+Vector3((i-2.5)*1.06,0.,0.)
 			actor.position.y = ground.height(actor.position.x,actor.position.z)

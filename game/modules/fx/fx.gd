@@ -21,6 +21,7 @@ const BURSTS := {
 
 var _root: Node3D
 var _seals: OmgSeals
+var _hens: Array[MultiMeshInstance3D] = []
 var _cache: Dictionary = {}
 var _dot: Texture2D
 var _puff: Texture2D
@@ -68,11 +69,17 @@ func setup() -> void:
 
 
 func start() -> void:
+	Omg.config.changed.connect(func(key: String, _value: Variant) -> void:
+		if key=="access/reduced_motion":
+			for flock in _hens:
+				flock.update_motion())
 	var ev := Omg.events
 	if Omg.mod("miracles") != null:
 		ev.on("miracle",func(e: Dictionary) -> void:
 			if is_instance_valid(_seals):
-				_seals.illuminate(e))
+				_seals.illuminate(e)
+			for flock in _hens:
+				flock.startle(e.pos))
 	if Omg.mod("hand") != null:
 		ev.on("hand_grab", func(e: Dictionary) -> void:
 			play("pick", e.pos, 0.9)
@@ -136,7 +143,26 @@ func world_begin(_p: Dictionary) -> void:
 			burst("magic", b.list[id].at.origin + Vector3.UP * 2.0, 3.0))
 
 
+func world_ready() -> void:
+	if _seals:
+		_market.call_deferred(_root)
+
+
+func _market(world: Node3D) -> void:
+	if not is_instance_valid(world) or world!=_root:
+		return
+	var town := Omg.mod("settlement")
+	if town:
+		for t in town.towns:
+			var flock := preload("res://modules/fx/hens.gd").new()
+			_root.add_child(flock)
+			flock.populate(t.center,Omg.mod("terrain"))
+			if not flock.is_queued_for_deletion():
+				_hens.append(flock)
+
+
 func world_end() -> void:
+	_hens.clear()
 	_voices.clear()
 	_fires.clear()
 	_loops.clear()
