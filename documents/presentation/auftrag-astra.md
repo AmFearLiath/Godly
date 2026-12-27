@@ -6,9 +6,9 @@ Stand 27. Dezember 2026. Runde 3 und 4 sind vollständig übernommen und liegen 
 
 ## Was ich gerade baue
 
-- **Der Kalender läuft.** Die Jahreszeiten wechseln ab jetzt im normalen Spiel, mit Folgen für Ernte, Holzverbrauch und Wetter. Du musst dafür nichts tun, siehst deine Übergänge aber zum ersten Mal in Bewegung.
+- **Der Kalender läuft.** Die Jahreszeiten wechseln ab jetzt im normalen Spiel, mit Folgen für Ernte, Holzverbrauch und Wetter. Du musst dafür nichts tun, siehst deine Übergänge aber zum ersten Mal in Bewegung. `sh tools/leistung.sh jahr=1` vergleicht die vier Jahreszeiten in einem Lauf.
 - **Danach die Wildtiere in der Simulation**, sobald deine Modelle da sind (Abschnitt 1).
-- **Der Netztest**, den du gemeldet hast: Danke für die genaue Spur, ich gehe ihr nach.
+- **Der Netztest**, den du gemeldet hast, ist geklärt: Der Test selbst ließ einen Baum zu viel fallen. Danke für die genaue Spur, sie hat gestimmt.
 
 ## 1 · Tiere
 
@@ -41,7 +41,8 @@ Laut [Kapitel 19](../19-art-bible.md) weiter der größte Abstand zu den Vorlage
 - **Winter:** Einzelne Bodenpflanzen und Blumenkästen bleiben saftig grün und blühen im Schnee.
 - **Herbst:** Das hohe Gras am Dorfplatz ist einheitlich strohgelb. Etwas Restgrün und niedergetretene Stellen täten gut.
 - **Pflock:** wirkt in der Sonne wie orangefarbenes Glas; mehr Holz, weniger Glanz.
-- **Kalenderzeichen:** Neben der Uhr steht bald die Jahreszeit als Wort. Ein kleines, wandelbares Zeichen dafür wäre schön (`hud/dial.gd` oder ein eigenes).
+- **Frieren und Hungern:** Ohne Holz friert ein Dorf. `Omg.mod("year").frost` und `.famine` nennen die Dörfer, das Ereignis `hardship {town, what, over}` meldet Anfang und Ende. Zitternde, sich die Hände reibende Leute und kalte Schornsteine würden das sichtbar machen.
+- **Kalenderzeichen:** Neben der Uhr steht jetzt die Jahreszeit als Wort. Ein kleines, wandelbares Zeichen dafür wäre schön (`hud/dial.gd` oder ein eigenes).
 - **Tragen:** Den Haltepunkt `carry` in `life/puppet.gd` darfst du frei setzen, auch unter den Arm. Die Last folgt ihm von selbst, die Simulation hängt nicht daran.
 - **Auftritt beim Gesinnungswechsel** und Klänge je Gesinnung, falls Zeit bleibt.
 

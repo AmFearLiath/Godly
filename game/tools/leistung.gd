@@ -2,6 +2,7 @@ extends Node
 ## Leistungsmessung im laufenden Spiel: jede Qualitätsstufe an mehreren Orten.
 ## Aufruf: sh tools/leistung.sh [stufen=0,1,2,3] [orte=village:85,creature:16,storm:85,...] ; schreibt eine Tabelle.
 ## Mit wunder=1 misst sie stattdessen das längste Bild nach jedem Wunder, beim ersten und beim zweiten Mal.
+## Mit jahr=1 vergleicht sie die vier Jahreszeiten reihum in einem Lauf; das verträgt auch Störungen von außen.
 ## spitzen=1 ergänzt den Aufruf, die Ressourcenbilanz und den Zeitpunkt des langsamsten Bildes.
 
 
@@ -34,6 +35,10 @@ func _ready() -> void:
 	print("Auflösung %d x %d, %s, Bewohner %d" % [size.x, size.y, RenderingServer.get_video_adapter_name(), Omg.mod("settlement").people.count()])
 	if a.has("wunder"):
 		await _miracles()
+		shell.quit()
+		return
+	if a.has("jahr"):
+		await _seasons(rid)
 		shell.quit()
 		return
 	print("| Stufe | Ort | Bilder/s | Mittel ms | 99 % ms | schlechtestes ms | GPU ms | Aufrufe | Mio. Dreiecke | Grafikspeicher MB |")
@@ -71,6 +76,31 @@ func _ready() -> void:
 			if p[0] == "storm":
 				Omg.mod("sky").set_weather("clear", true)
 	shell.quit()
+
+
+
+## Reihum statt nacheinander: Erwärmung und fremde Last treffen so alle Jahreszeiten gleich.
+func _seasons(rid: RID) -> void:
+	print("| Ort | Frühling | Sommer | Herbst | Winter | (Mittlere GPU-Zeit in ms, Median aus sechs Runden) |")
+	for o in str(Omg.args.get("orte", "village:85,clearing:70")).split(","):
+		var p := o.split(":")
+		Omg.mod("camera").jump(Omg.mod("terrain").place(p[0]), float(p[1]), 0.4)
+		var got: Array = [[], [], [], []]
+		for turn in 6:
+			for s in 4:
+				Omg.tools.run("season %d" % s)
+				await get_tree().create_timer(0.35).timeout
+				var sum := 0.0
+				var n := 0
+				var t0 := Time.get_ticks_msec()
+				while Time.get_ticks_msec() - t0 < 500:
+					await get_tree().process_frame
+					sum += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+					n += 1
+				got[s].append(sum / n)
+		for g in got:
+			g.sort()
+		print("| %s | %.1f | %.1f | %.1f | %.1f |" % [o, (got[0][2] + got[0][3]) / 2.0, (got[1][2] + got[1][3]) / 2.0, (got[2][2] + got[2][3]) / 2.0, (got[3][2] + got[3][3]) / 2.0])
 
 
 func _miracles() -> void:

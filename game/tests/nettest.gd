@@ -138,7 +138,7 @@ func _client() -> void:
 		# Absichtliche Abweichung: der Server muss sie bemerken und berichtigen.
 		Omg.mod("miracles").power += 7.0
 		Omg.mod("flora").take(Omg.mod("flora").around(home, 200.0, "wood")[0])
-		town.people.add_stock(0, 1, 500.0)
+		town.people.add_stock(0, 3, 500.0)          # Waren: Holz ließe vor der Berichtigung einen Baum fallen, also eine vierte Abweichung
 		var until_fix := Time.get_ticks_msec() + 8000
 		while net.stats.fixed.size() < 3 and Time.get_ticks_msec() < until_fix:
 			await _wait(0.1)

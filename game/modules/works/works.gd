@@ -448,11 +448,12 @@ func _wish(t: Dictionary) -> void:
 	if not Omg.rule("self_build", true) or _town.busy(t.id) > 0:
 		return
 	var have: PackedFloat32Array = _town.people.stock(t.id)
+	var keep: float = _town.firewood(t.id)
 	for k in order:
 		var work: float = info[k].work
 		if has(t.id, k, true) or not missing(k, t.id).is_empty():
 			continue
-		if have[1] < work * PRICE * 1.5 + 10.0 or have[2] < work * PRICE * 0.75 + 5.0:
+		if have[1] < work * PRICE * 1.5 + 10.0 + keep or have[2] < work * PRICE * 0.75 + 5.0:
 			return
 		if place(k, t, false) > 0 and t.god == 0:
 			Omg.events.send("notice", {"key": "works.wish", "args": {"kind": OmgLoc.t("structures.kind." + k), "town": t.name}, "tone": ""})

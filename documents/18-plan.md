@@ -15,8 +15,9 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |
-| 10 | Erzeugte Inseln: Brücken, Flussbetten, Jahreszeiten und Wildtiere | |
-| 11 | Gamepad, Farbmodi, Steuerungsprofile | |
+| 10 | Wildtiere in der Simulation, sobald Astras Modelle da sind: Rudel, Jagd, Futter für die Kreatur, Wölfe im Winter | Tiere leben ohne Spieler weiter |
+| 11 | Erzeugte Inseln: Brücken, Flussbetten | |
+| 12 | Gamepad, Farbmodi, Steuerungsprofile | |
 
 ## Entscheidungen des Projektgründers
 

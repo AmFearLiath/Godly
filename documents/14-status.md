@@ -39,10 +39,10 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1182 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1213 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
-| G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
+| G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; keine Wildtiere |
 | G-021 | teilweise | ein gegnerischer Gott mit eigener Kraft, Wundern und Überfällen, Test `faith`; keine Diplomatie, keine Heere |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
@@ -91,15 +91,17 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
 - Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
-- Die Leine wirkt immer: Ein unwilliges Tier wird bockig, reißt sich aber nie los. Angebunden wird nur ein Tier je Pflock, das Bild von Pflock und fremder Leine ist schlicht (bei Astra beauftragt).
-- Hinweise gibt es für Wegelagerer, Überfälle, Brände, Begebenheiten und Aufträge, nicht für Hunger oder Krankheit.
+- Die Leine wirkt immer: Ein unwilliges Tier wird bockig, reißt sich aber nie los. Angebunden wird nur ein Tier je Pflock.
+- Hinweise gibt es für Wegelagerer, Überfälle, Brände, Begebenheiten, Aufträge, Hunger und Frost, nicht für Krankheit.
+- Jahreszeiten: Ein Jahr dauert acht Tage, also gut eine Stunde. Gerechnet wurden ganze Jahre ohne Eingriff des Spielers: Ein Dorf mit 24 Leuten geriet je nach Startwert im Winter gar nicht oder rund neun Minuten in Holznot, keines starb aus; ab 80 Leuten reichte der Vorrat. Ob sich das fordernd anfühlt, muss ein Spieltest zeigen. Wege, Tempo und Wunder kennen den Winter nicht, Flüsse frieren nicht zu.
+- Alte Spielstände bekommen die Jahreszeiten ebenfalls; je nach Tag beginnt das Weiterspielen mitten im Winter. In den Weltregeln lassen sie sich abschalten.
 - Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nicht. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
 - Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
 - Erzeugte Inseln haben noch keine Brücken; Funde gibt es dort inzwischen.
-- Volle böse Gesinnung färbt das Bild so rot, dass sich Häuser und Leute kaum abheben; beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
+- Volle böse Gesinnung färbt das Bild stark rot. Wege und Häuser sind seit [Runde 3](presentation/astra-3.md) besser zu erkennen, Leute heben sich aus der Ferne weiter schwach ab.
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
 - Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.

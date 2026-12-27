@@ -79,6 +79,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | works | `define(art, angaben)`, `missing(art, dorf)`, `has(dorf, art)`, `uses(id)`, `use(id, wie)`, `boost(ort)` |
 | finds | Funde in `finds.json`, `gang` für Zug und Kampf der Wegelagerer, Ereignisse `find_used` und `gang_fight` |
 | tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
+| year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
 | alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |
 | net | `host(port, passwort)`, `join(adresse, port, passwort, name)`, Signale `joined`, `refused`, `lost` |
@@ -126,6 +127,17 @@ func alerts() -> Array:
 ```
 
 Mehr braucht es nicht: Zeichen, Randpfeil, Lichtsäule, Kartenpunkt und Taste N folgen daraus. `level` 0 zeigt sich nur vor Ort, 1 ist wissenswert, 2 dringend und läutet, 3 passiert jetzt. Mit `open` öffnet ein Klick etwas Eigenes, statt hinzufliegen. Die Funktion darf nichts verändern.
+
+## Jahreszeiten
+
+`Omg.mod("sky")` kennt `season` (0 Frühling bis 3 Winter, fließend), `quarter()`, `until_next()` und `along(punkte)`. Eine eigene Folge ist eine Liste aus acht Werten ab Frühlingsmitte; der dritte gilt im Sommer und in Welten ohne Jahreszeiten:
+
+```
+const EGGS := [1.5, 1.2, 1.0, 0.8, 0.5, 0.2, 0.0, 0.6]
+var eggs := sky.along(EGGS)
+```
+
+Zum Ausprobieren hält der Befehl `season 3` den Winter fest, `season` lässt ihn wieder laufen. Im Netzspiel ist er gesperrt.
 
 ## Regeln einer Welt
 

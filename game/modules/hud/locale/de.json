@@ -10,6 +10,7 @@
 	"hud.dial": "Außen: deine Gesinnung. Innen: Glaubenskraft für Wunder.",
 	"hud.paused": "Angehalten",
 	"hud.time": "Tag {day}, {hour}",
+	"hud.time.year": "{season}, Tag {day}, {hour}",
 	"hud.note.wedding": "{a} und {b} haben geheiratet.",
 	"hud.note.birth": "{name} ist zur Welt gekommen.",
 	"hud.note.built": "Fertig: {kind}",

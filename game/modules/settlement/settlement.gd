@@ -37,6 +37,7 @@ var _ground: OmgModule
 var _build: OmgModule
 var _things: OmgModule
 var _flora: OmgModule
+var _sky: OmgModule
 var _rng := OmgRng.new()
 var _site_no := 0
 var _specs: Array = []
@@ -66,6 +67,7 @@ func world_begin(params: Dictionary) -> void:
 	_build = Omg.mod("structures")
 	_things = Omg.mod("things")
 	_flora = Omg.mod("flora")
+	_sky = Omg.mod("sky")
 	_rng = OmgRng.new(int(params.seed) + 13)
 	people = ClassDB.instantiate("OmgPopulation")
 	people.set_seed(int(params.seed))
@@ -705,6 +707,8 @@ func sim_tick(dt: float) -> void:
 		people.set_focus(cam.global_position.x, cam.global_position.z, clampf(cam.global_position.y * 1.5, 220.0, 700.0))
 	if not _worn.is_empty():
 		_treads()
+	if _sky != null:
+		people.set_season(_sky.along(_sky.HARVEST), _sky.along(_sky.COLD), _sky.along(_sky.FUEL))
 	people.run(dt)
 	var ev: PackedInt32Array = people.take_events()
 	for i in range(0, ev.size(), 4):
@@ -721,8 +725,8 @@ func _event(kind: int, a: int, b: int, c: int) -> void:
 			born.emit(a)
 			Omg.events.send("person_born", {"id": a})
 		2, 8:
-			died.emit(a, b)
-			Omg.events.send("person_died", {"id": a, "cause": b})
+			died.emit(a, c & 255)
+			Omg.events.send("person_died", {"id": a, "cause": c & 255})
 		3:
 			Omg.events.send("wedding", {"a": a, "b": b})
 		11:
@@ -793,6 +797,11 @@ func busy(town: int) -> int:
 	return n
 
 
+## Holz, das ein Dorf bis zum Frühling noch zum Heizen braucht; es wird nicht verbaut.
+func firewood(town_id: int) -> float:
+	return people.summary(town_id)[0] * _sky.along(_sky.FUEL) if _sky != null else 0.0
+
+
 ## Neubau, sobald Wohnraum knapp wird und Vorräte reichen.
 func _plan_ahead() -> void:
 	for t in towns:
@@ -803,7 +812,8 @@ func _plan_ahead() -> void:
 			if _build.list.has(h):
 				room += int(_build.info[_build.list[h].kind].cap)
 		var have: PackedFloat32Array = people.stock(t.id)
-		if people.summary(t.id)[0] > room * 0.88 and have[1] > 20.0 and have[2] > 8.0:
+		var folk: float = people.summary(t.id)[0]
+		if folk > room * 0.88 and have[1] > 20.0 + firewood(t.id) and have[2] > 8.0:
 			var kind: String = _rng.pick(["house", "cottage", "house", "hut"])
 			var plot := _take_plot(t, 5.0)
 			if not plot.is_empty():

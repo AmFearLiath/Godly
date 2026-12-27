@@ -34,6 +34,7 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-28 | Begebenheiten sind Daten (`tales.json`): Schritte, Antworten, Wirkungen; ohne Entscheidung gilt nach drei Minuten die letzte bezahlbare Antwort | neue Geschichten ohne Code, die Partie bleibt nie stehen | besondere Wirkungen brauchen eine Funktion |
 | E-29 | Hinweise in der Welt entstehen laufend aus dem Zustand: Jedes Modul darf `alerts()` anbieten, gespeichert wird nichts | stimmt nach dem Laden und bei Mitspielern von selbst | alle Module werden viermal je Sekunde gefragt |
 | E-30 | Die Leine steht an der Kreatur (`lead`) und begrenzt, was sie sich vornehmen kann; ihr Wille bleibt | führen, anbinden und Wachhund aus einer Regel, netzfähig | kein Zerren und Losreißen |
+| E-31 | Die Jahreszeit folgt allein aus Tag und Uhrzeit; alle Folgen sind Kurven darüber (`sky.along`), die im Sommer neutral sind | nichts Zusätzliches im Spielstand, im Netz von selbst gleich, abschaltbar | örtliches Klima je Insel ändert den Winter nicht |
 
 ## Widersprüche in den Vorgaben
 
