@@ -31,3 +31,9 @@ Konsequent gleiche Steuerung, wenig dauerhafte Menüs, kontextuelle Informatione
 
 ## Accessibility und Internationalisierung
 Vollständig anpassbare Steuerung, Gamepad-Support, Farben-/Kontrastmodi, Skalierung, Untertitel, optionale Text- statt Gesteneingabe, Motion-Reduction, alternative Inputs, Audiohinweise, einstellbare Kamerabewegung, Möglichkeit zur Entschärfung unbeabsichtigter Gewalt. Sämtliche Texte in externen Sprachdateien, Plural/Grammatik, Schriftarten und Sprachvarianten berücksichtigen.
+
+## Verbindlich: dynamische Gesinnungsästhetik der gesamten UI und Welt
+Nicht nur Hand und Tempel: sämtliche UI-Oberflächen (HUD, Menüs, Fenster, Icons, Rahmen, Typografieakzente, Animationen, Cursor, Effekte) sowie die Welt (Licht, Vegetation, Atmosphäre, Architektur, Materialien, Kreaturenerscheinung und Wunder) passen ihre visuelle Identität an die tatsächliche Spielweise an. Gute, böse, neutrale und gemischte Ausprägungen mit graduellen Übergängen; keine erzwungene binäre Wahl. Beispiel: fürsorglich = warme, organische, lebendige Gestaltung; grausam = düstere, kantige, bedrohliche Gestaltung. Layout, Bedienlogik, Kontrast, Lesbarkeit und Barrierefreiheit bleiben konsistent. Technisch über zentrale Theme-/Appearance-Profile und Moralparameter statt duplizierter UI implementieren.
+
+## Verbindlich: immer vollständig multilingual
+Alle Spieler- und Entwickleroberflächen, Adminbereiche, Editoren, Plugins, Dialoge, Untertitel, Tutorialtexte, Meldungen, Fehlertexte und dynamisch erzeugten Texte sind von der ersten Implementierung an lokalisierbar. Keine fest codierten sichtbaren Texte. Sprachdateien einfach übersetzbar; Fallbacks, Pluralformen, Parameter, Schriftunterstützung und automatisierte Vollständigkeitsprüfung. Neue Funktionen gelten ohne Lokalisierungsintegration nicht als fertig.
