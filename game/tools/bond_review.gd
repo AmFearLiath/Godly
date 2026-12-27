@@ -93,7 +93,23 @@ func _ready() -> void:
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
-	if Omg.args.has("remote"):
+	if Omg.args.has("cargo"):
+		_hand.enabled = false
+		Omg.speed = 0.
+		_view(Vector3(6.,3.55,-8.),Vector3(.32,1.5,-.77))
+		for spec in [["rock_s",.69],["rock_m",.79],["oak",.73]]:
+			var cargo: OmgThing = Omg.mod("things").make("plant",{"kind":spec[0],"size":spec[1],"burn":.0},Transform3D(Basis.IDENTITY,_here))
+			cargo.freeze = true
+			_c.load_ = cargo
+			for i in 33:
+				await get_tree().process_frame
+				cargo.global_position = _c.node.carry
+			await _wait(.0,spec[0])
+			print(spec[0]," Last ",_c.node.acting.radius," Arm ",_c.node.acting.arm)
+			_c.load_ = null
+			cargo.queue_free()
+		Omg.speed = 1.
+	elif Omg.args.has("remote"):
 		await _remote()
 	elif Omg.args.has("lift"):
 		_view(Vector3(5.2,5.1,-9.),Vector3(0,3.54,-.54))

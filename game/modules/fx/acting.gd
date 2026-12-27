@@ -28,6 +28,10 @@ var compressed := .0
 var quiet := .0
 var hackles := .0
 var tension := .0
+var trunk := false
+var radius := .0
+var arm := .0
+var side := .0
 var _pull := .0
 var _resist := .0
 var _pursuit := false
@@ -69,6 +73,15 @@ func sample(c: OmgCreature) -> void:
 		_pull = smoothstep(.62,1.08,distance/room)
 		_resist = clampf(.32+c.mind.mood.anger-c.mind.mood.bond*.6,.08,1.)
 	if act=="practice": _learn = Omg.mod("life").magic.topic(c)
+	radius = .0
+	trunk = false
+	if is_instance_valid(c.load_):
+		var data := c.load_.data
+		var flora := Omg.mod("flora")
+		var spec: Dictionary = flora.info.get(data.get("kind",""),{}) if flora else {}
+		var relative := float(data.get("size",1.))/maxf(.1,c.size())
+		radius = float(spec.get("solid",.35))*relative
+		trunk = float(spec.get("tall",.0))*relative>2.25
 	tired = smoothstep(.47,1.,c.mind.need.fatigue)
 	_joy = c.mind.mood.joy
 	var sky := Omg.mod("sky")
@@ -308,6 +321,14 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			ear -= .5*charge
 			_offset[0] = Vector3(.0,.35,-.28)*charge
 			_offset[1] = Vector3(.0,.35,-.28)*charge
+	arm = move_toward(arm,float(trunk or radius>.43),dt*5.7)
+	side = clampf(radius,.32,1.97)
+	if radius>.0:
+		tilt += .077-.13*arm
+		roll -= .11*arm
+		jaw += (1.-arm)*clampf(radius*1.52,.23,.69)
+		ear -= .18*arm
+		_offset[0] += Vector3(.38+side*.61,.71,-.25)*arm
 	if _pursuit:
 		fierce = .77
 		ear -= .47

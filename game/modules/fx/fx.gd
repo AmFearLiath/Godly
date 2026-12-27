@@ -33,6 +33,7 @@ var _track := ""
 var _loops: Dictionary = {}
 var _fires: Array = []
 var _plinths := {}
+const WAV := ["brummruf","lichtruf","glutruf"]
 var _names: Dictionary = {}
 var _sounds: Dictionary = {}
 var _sound_rng := RandomNumberGenerator.new()
@@ -54,7 +55,7 @@ func setup() -> void:
 		if bus != "":
 			_volume(bus, value))
 	for f in ResourceLoader.list_directory("res://assets/sfx"):
-		if f.ends_with(".ogg"):
+		if f.ends_with(".ogg") or (f.ends_with(".wav") and f.get_basename() in WAV):
 			var base := f.get_basename()
 			var kind := base.rsplit("_", true, 1)[0] if base[-1].is_valid_int() else base
 			_names.get_or_add(kind, []).append(base)
@@ -108,7 +109,9 @@ func start() -> void:
 		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false,e.why))
 		ev.on("order_done",func(e: Dictionary) -> void: _answer(e.id,true))
 		ev.on("creature_act", func(e: Dictionary) -> void:
-			if e.act in ["scare", "smash"]:
+			if e.act=="chase":
+				play("brummruf",e.pos,.91,-1.5)
+			elif e.act in ["scare", "smash"]:
 				play("roar", e.pos, 0.8, 6.0)
 			elif e.act in ["dance", "greet", "play"]:
 				play("growl", e.pos, 1.5))
@@ -353,7 +356,8 @@ func _ready_for(key: String, gap: float) -> bool:
 
 func _sound(file: String) -> AudioStream:
 	if not _sounds.has(file):
-		_sounds[file] = load("res://assets/sfx/%s.ogg" % file)
+		var ext := "wav" if file in WAV else "ogg"
+		_sounds[file] = load("res://assets/sfx/%s.%s" % [file,ext])
 	return _sounds[file]
 
 

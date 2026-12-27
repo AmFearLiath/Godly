@@ -34,7 +34,7 @@ var fear := 0.0
 var air := 0.0                          ## Höhe über dem Boden, wenn es getragen wird oder fliegt
 var kick := 0.35                        ## wie heftig es dabei strampelt
 var ground := Callable()                ## (x, z) -> Höhe
-var carry := Vector3.ZERO               ## Maulspitze in der Welt
+var carry := Vector3.ZERO               ## Griff an der Schnauze oder unter dem Vorderlauf
 
 var _p := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
 var _rest: Dictionary = {}
@@ -260,7 +260,14 @@ func _head_and_tail(delta: float) -> void:
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
 	jaw = lerpf(clampf(jaw+acting.jaw,.0,1.01),.026,acting.quiet)
 	body.turn("jaw", Quaternion(Vector3.RIGHT, -jaw * 0.62))
-	carry = global_transform * (body.skeleton.get_bone_global_pose(body.bone.head) * Vector3(0, -0.12, -0.95))
+	var bite := body.skeleton.get_bone_global_pose(body.bone.head)*Vector3(0,-.12-.094*float(acting.radius>.0),-.95)
+	if acting.arm>.001:
+		# Bei Bäumen zählt der Stammfuß, bei Fels der etwas höhere Mittelpunkt.
+		var chest := body.skeleton.get_bone_global_pose(body.bone.chest).origin
+		var hand := Vector3(chest.x+.56+acting.side,chest.y-.61,chest.z-.29)
+		hand.y = maxf(hand.y,acting.side*.78+.12)
+		bite = bite.lerp(hand,acting.arm)
+	carry = global_transform * bite
 
 
 ## Augen eilen dem Kopf voraus und springen zwischendurch in kleinen Schritten.

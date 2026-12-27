@@ -180,9 +180,16 @@ func collar(neck: Transform3D, palm: Vector3, size: float, open: float, tension 
 ## Als starres Stück einmal je angebundener Kreatur aufgebaut.
 func stake() -> void:
 	begin(.0,true)
-	_tube(PackedVector3Array([Vector3.DOWN*.18,Vector3.UP*.94]),.119,Color(.223,.081,.027))
+	_mat.metallic = 0.
+	_mat.roughness = .93
+	_mat.metallic_specular = .14
+	_tube(PackedVector3Array([Vector3.DOWN*.18,Vector3.UP*.94]),.129,Color(.082,.032,.011))
+	for i in EDGES:
+		var a := i*TAU/EDGES
+		var ridge := Vector3(cos(a),0,sin(a))*.123
+		_tube(PackedVector3Array([ridge+Vector3.UP*.04,ridge*.985+Vector3.UP*(.46+.04*i),ridge+Vector3.UP*.9]),.009,Color(.184,.088,.035))
 	for h in [.09,.73,.886]:
-		_tube(PackedVector3Array([Vector3.UP*h,Vector3.UP*(h+.056)]),.137,GOLD)
+		_tube(PackedVector3Array([Vector3.UP*h,Vector3.UP*(h+.053)]),.14,Color(.22,.139,.058))
 	_jewel(Vector3.UP*.972,Vector3.UP*.178,.144,GEM)
 	var ring := PackedVector3Array()
 	for i in 21:
