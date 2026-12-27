@@ -1,6 +1,20 @@
 extends OmgModule
 ## Rahmen des Spiels: Intro, Hauptmenü, Einstellungen, Spielstände, Pause und Tasten.
 
+const Regalia := preload("regalia.gd")
+const Theatre := preload("theatre.gd")
+var _scene: Camera3D
+var _version: Label
+var _language: Button
+var _shade: ColorRect
+var _last_entry: Button
+var _menu_tween: Tween
+var _idle_time := 0.0
+var _joke := -1
+var _seed := ""
+var _layout := Vector2.ZERO
+var _loading: Label
+var _speaker_side := 0.
 const AUTOSAVE := 300.0
 
 var state := ""                         ## intro, menu, game, pause
@@ -53,35 +67,49 @@ func start() -> void:
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
+	DisplayServer.set_icon(load("res://modules/shell/sigil.svg").get_image())
 	root = Control.new()
 	root.theme = OmgStyle.get_theme()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
 	_menu = VBoxContainer.new()
-	_menu.add_theme_constant_override("separation", 10)
-	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_menu.anchor_left = 0.055
-	_menu.anchor_top = 0.47
-	_menu.anchor_right = 0.055
-	_menu.anchor_bottom = 0.96
-	_menu.offset_right = 300
+	_menu.draw.connect(Regalia.flourish.bind(_menu))
+	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(_menu)
+	_version = OmgStyle.label("", "Strong")
+	_version.text = "v%s" % ProjectSettings.get_setting("application/config/version","")
+	_version.add_theme_color_override("font_color",Regalia.IVORY)
+	_version.add_theme_color_override("font_outline_color",Color("0a0712"))
+	_version.add_theme_constant_override("outline_size",7)
+	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT,Control.PRESET_MODE_MINSIZE,28)
+	root.add_child(_version)
+	_language = Button.new()
+	_language.pressed.connect(_switch_language)
+	_language.custom_minimum_size = Vector2(158,44)
+	Regalia.decorate(_language,"shell.menu.main")
+	root.add_child(_language)
+	_language.visible = false
+	_version.visible = false
+	_shade = ColorRect.new()
+	_shade.color = Color("0305109c")
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.visible = false
+	root.add_child(_shade)
 	_page = PanelContainer.new()
-	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_page.anchor_left = 0.36
-	_page.anchor_right = 0.94
-	_page.anchor_top = 0.08
-	_page.anchor_bottom = 0.92
+	Regalia.panel(_page)
 	_page.visible = false
 	root.add_child(_page)
 	_sub = PanelContainer.new()
-	_sub.theme_type_variation = "Bubble"
+	Regalia.panel(_sub)
 	_sub.visible = false
 	_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
 	_sub_name = OmgStyle.label("", "Small")
 	_sub_text = OmgStyle.label("")
+	_sub_name.add_theme_color_override("font_color",Regalia.GOLD)
+	_sub_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sub_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub_text.add_theme_font_size_override("font_size", 24)
 	_sub_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_sub_name)
@@ -104,6 +132,11 @@ func start() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.visible = false
 	root.add_child(_fade)
+	_loading = OmgStyle.label("shell.loading","Strong")
+	_loading.add_theme_color_override("font_color",Regalia.IVORY)
+	_loading.set_anchors_and_offsets_preset(Control.PRESET_CENTER,Control.PRESET_MODE_MINSIZE)
+	_loading.hide()
+	_fade.add_child(_loading)
 	get_tree().auto_accept_quit = false
 
 
@@ -111,6 +144,15 @@ func world_end() -> void:
 	if is_instance_valid(_intro):
 		_intro.free()
 	stage = null
+
+
+func _drop_scene() -> void:
+	if is_instance_valid(_intro):
+		_intro.queue_free()
+	if is_instance_valid(_scene):
+		_scene.free()
+	stage = null
+	_scene = null
 
 
 func _apply() -> void:
@@ -138,7 +180,7 @@ func open() -> void:
 		await play({"guide": false})
 		return
 	await _backdrop()
-	if Omg.config.get_value("game/intro") and not Omg.args.has("menu"):
+	if Omg.args.has("intro") or (Omg.config.get_value("game/intro") and not Omg.args.has("menu")):
 		_start_intro()
 	else:
 		stage.corner = 1.0
@@ -146,23 +188,31 @@ func open() -> void:
 	_fade_to(0.0, 1.2)
 
 
-## Lebende Welt hinter Intro und Menü.
+## Das Titelbild benötigt weder Bewohnerticks noch eine temporäre Spielwelt.
 func _backdrop() -> void:
-	Omg.speed = 1.0
-	PhysicsServer3D.set_active(true)
-	Omg.begin_world({"id": "genesis", "seed": 4})
-	var sky := Omg.mod("sky")
-	if sky != null:
-		sky.hour = 17.4
-		sky.frozen = true
-		sky.set_weather("clear", true)
-	stage = OmgStage.new()
-	Omg.mod("camera").node.add_child(stage)
-	Omg.mod("hud").shown = false
+	if not Omg.world.is_empty():
+		Omg.end_world()
+	_scene = Theatre.new()
+	add_child(_scene)
+	stage = _scene.stage
 	await get_tree().process_frame
 
 
 func _start_intro() -> void:
+	if _menu_tween:
+		_menu_tween.kill()
+	_language.hide()
+	_version.hide()
+	_shade.hide()
+	_sub.hide()
+	stage.logo.rest_hand()
+	stage.fire = 0.
+	for a in [stage.good,stage.bad]:
+		a.flying = true
+		a.scale = Vector3.ONE * 1.04
+		a.play("idle")
+		a.look_at_ = Vector3.INF
+		a.speaking = 0.
 	state = "intro"
 	_menu.visible = false
 	_page.visible = false
@@ -172,27 +222,29 @@ func _start_intro() -> void:
 	stage.burn = 0.0
 	stage.good.visible = true
 	stage.bad.visible = true
-	Omg.mod("camera").jump(Omg.mod("terrain").place("village"), 760.0, 0.35, 0.10)
 	if Omg.mod("fx") != null:
-		Omg.mod("fx").music("")
+		Omg.mod("fx").music("home")
 	_intro = OmgIntro.new()
 	_intro.stage = stage
 	_intro.calm = Omg.config.get_value("access/reduced_motion")
 	_intro.say = _subtitle
 	add_child(_intro)
 	_intro.begin()
-	_intro.finished.connect(func() -> void: _enter_menu(false))
+	_intro.finished.connect(func() -> void: _enter_menu(_intro.skipped))
 
 
 func _subtitle(who: String, key: String, seconds: float) -> void:
 	if key == "":
 		_sub.visible = false
 		return
+	_speaker_side = -1. if who=="good" else 1.
 	_sub_name.text = OmgLoc.t("advisors." + who) if who != "" else ""
 	_sub_name.visible = who != ""
 	_sub_text.add_theme_font_size_override("font_size", 24 if who != "" else 44)
 	_sub_text.text = OmgLoc.t(key)
-	_sub_text.custom_minimum_size.x = clampf(_sub_text.text.length() * (13.0 if who != "" else 29.0), 180.0, 760.0)
+	_sub_text.custom_minimum_size.x = clampf(_sub_text.text.length() * (13.0 if who != "" else 29.0), 292.0, minf(920.,root.size.x*.62))
+	if state=="menu" and who!="":
+		_sub_text.custom_minimum_size.x = minf(360.,root.size.x*.188)
 	_sub.visible = true
 	var text := _sub_text.text
 	get_tree().create_timer(seconds).timeout.connect(func() -> void: if _sub_text.text == text: _sub.visible = false)
@@ -202,21 +254,35 @@ func _enter_menu(at_once: bool) -> void:
 	state = "menu"
 	_skip.visible = false
 	_sub.visible = false
-	stage.good.visible = false
-	stage.bad.visible = false
-	var cam := Omg.mod("camera")
-	var at: Vector3 = Omg.mod("terrain").place("village")
-	if at_once or Omg.config.get_value("access/reduced_motion"):
-		cam.jump(at, 105.0, 0.9, 0.42)
-		stage.corner = 1.0
-	else:
-		cam.fly(at, 105.0, 5.5, 0.9, 0.42)
-		create_tween().tween_property(stage, "corner", 1.0, 3.0)
+	for a in [stage.good,stage.bad]:
+		a.visible = false
+		a.play("idle")
+		a.look_at_ = Vector3.INF
+		a.speaking = 0.
+	_idle_time = 0.
+	_joke = [0,2].pick_random()
+	at_once = at_once or Omg.config.get_value("access/reduced_motion")
+	if at_once:
+		stage.corner = 1.
 	if Omg.mod("fx") != null:
 		Omg.mod("fx").music("menu")
 	_build_menu()
-	_menu.modulate.a = 0.0
-	create_tween().tween_property(_menu, "modulate:a", 1.0, 0.5).set_delay(0.0 if at_once else 2.4)
+	_menu_tween = create_tween().set_parallel(true)
+	if not at_once:
+		_menu_tween.tween_property(stage,"corner",1.,2.65)
+	for c: Control in [_menu,_version,_language]:
+		c.modulate.a = 0.
+		_menu_tween.tween_property(c,"modulate:a",1.,.36).set_delay(0. if at_once else 1.92)
+	if not at_once:
+		_lock_input(true)
+		_menu_tween.tween_callback(_lock_input.bind(false)).set_delay(1.92)
+
+
+func _lock_input(locked: bool) -> void:
+	for button: Button in _menu.get_children()+[_language]:
+		button.disabled = locked
+	if not locked:
+		_menu.get_child(0).grab_focus()
 
 
 ## Beginnt ein Spiel in einer neuen Welt.
@@ -224,6 +290,7 @@ func play(params: Dictionary = {}) -> void:
 	if _busy:
 		return
 	_busy = true
+	_loading.show()
 	await _fade_to(1.0, 0.5)
 	var p := {"id": "genesis", "people": int(_new.people), "creature_name": str(_new.creature_name), "story": true}
 	p.merge(params, true)
@@ -246,16 +313,24 @@ func load_game(slot: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	_loading.show()
 	await _fade_to(1.0, 0.35)
 	if Omg.saves.load_slot(slot):
 		_enter_game()
 	else:
-		Omg.events.send("notice", {"key": "core.load.failed", "args": {}, "tone": "bad"})
+		_subtitle("", "core.load.failed", 3.5)
 	_fade_to(0.0, 0.6)
 	_busy = false
 
 
 func _enter_game() -> void:
+	if _menu_tween:
+		_menu_tween.kill()
+	_drop_scene()
+	_language.hide()
+	_version.hide()
+	_shade.hide()
+	_sub.hide()
 	if Omg.mod("sky") != null:
 		Omg.mod("sky").frozen = false
 	state = "game"
@@ -298,6 +373,7 @@ func pause() -> void:
 
 
 func resume() -> void:
+	_shade.hide()
 	state = "game"
 	if not _online():
 		Omg.speed = 1.0
@@ -323,7 +399,9 @@ func to_main() -> void:
 func quit() -> void:
 	if state in ["game", "pause"]:
 		_autosave()
-	Omg.end_world()
+	_drop_scene()
+	if not Omg.world.is_empty():
+		Omg.end_world()
 	if Omg.mod("fx") != null:
 		Omg.mod("fx").silence()
 	await get_tree().create_timer(0.1).timeout
@@ -336,6 +414,8 @@ func _fade_to(a: float, seconds: float) -> void:
 	t.tween_property(_fade, "color:a", a, seconds)
 	await t.finished
 	_fade.visible = a > 0.0
+	if a == 0.:
+		_loading.hide()
 
 
 func _notification(what: int) -> void:
@@ -349,11 +429,23 @@ func _process(delta: float) -> void:
 	if _sub.visible:
 		_sub.reset_size()
 		_sub.position = Vector2((root.size.x - _sub.size.x) * 0.5, root.size.y * 0.965 - _sub.size.y)
+		if state=="menu" and _sub_name.visible:
+			_sub.position.x += root.size.x*.32*_speaker_side
+			_sub.position.y = root.size.y*.32
 	_fps.visible = Omg.config.get_value("graphics/fps")
 	if _fps.visible:
 		_fps.text = "%d" % Engine.get_frames_per_second()
-	if state == "menu" and not Omg.config.get_value("access/reduced_motion"):
-		Omg.mod("camera").yaw += delta * 0.018
+	if state in ["menu","pause"]:
+		_arrange()
+	if state == "menu" and not _page.visible and is_instance_valid(stage) and stage.corner>=.99:
+		_idle_time += delta
+		if _idle_time > (31. if _joke%2==0 else 4.7) and Omg.config.get_value("game/advisors",true) and not Omg.config.get_value("access/reduced_motion"):
+			_idle_time = 0.
+			var a := stage.bad if _joke%2==0 else stage.good
+			a.say(2.4)
+			a.play("shrug" if a==stage.bad else "scold",3.1)
+			_subtitle("bad" if a==stage.bad else "good","shell.idle.%d" % (_joke%4+1),3.7)
+			_joke = (_joke+1)%4
 	if state == "game" and Omg.speed > 0.0:
 		_auto -= delta
 		if _auto <= 0.0:
@@ -361,13 +453,27 @@ func _process(delta: float) -> void:
 			_autosave()
 
 
+func _input(e: InputEvent) -> void:
+	if state == "menu" and (e is InputEventMouseMotion or e.is_pressed()):
+		_idle_time = 0.
+		if _joke>=0 and _joke%2==1:
+			_joke -= 1
+
+
 func _unhandled_input(e: InputEvent) -> void:
-	if root == null:
+	if root == null or _busy:
 		return
 	if state == "intro":
-		if (e is InputEventKey and e.pressed and not e.echo) or (e is InputEventMouseButton and e.pressed):
+		if (e is InputEventKey and e.pressed and not e.echo) or (e is InputEventMouseButton and e.pressed) or (e is InputEventJoypadButton and e.pressed):
 			_intro.skip()
 			get_viewport().set_input_as_handled()
+		return
+	if e is InputEventJoypadButton and e.is_action_pressed("ui_cancel"):
+		if _page.visible:
+			_close_page()
+		elif state=="pause":
+			resume()
+		get_viewport().set_input_as_handled()
 		return
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
@@ -427,16 +533,53 @@ func _entry(key: String, fn: Callable) -> void:
 		if Omg.mod("fx") != null:
 			Omg.mod("fx").ui("tick", -14.0)
 		fn.call())
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = 46
-	b.add_theme_font_size_override("font_size", 20)
+	Regalia.decorate(b,key)
+	b.focus_entered.connect(func() -> void: _last_entry = b)
 	b.mouse_entered.connect(func() -> void:
 		if Omg.mod("fx") != null:
 			Omg.mod("fx").ui("hover", -22.0))
 	_menu.add_child(b)
 
 
+func _switch_language() -> void:
+	_sub.hide()
+	var codes := Omg.loc.languages()
+	var code: String = codes[(codes.find(Omg.loc.language)+1)%codes.size()]
+	Omg.config.set_value("core/language",code)
+	Omg.loc.set_language(code)
+	_language.text = code.to_upper()
+
+
+func _arrange() -> void:
+	var size := root.size
+	if _layout==size:
+		return
+	_layout = size
+	var y := 0.433 if state=="menu" else .18
+	var rows := maxi(_menu.get_child_count(),1)
+	var height := minf(76.,floor(size.y*(.94-y)/rows))
+	var width := minf(size.x*.44,clampf(size.y*.399,358.,460.))
+	var gap := floorf(height*.10)
+	_menu.add_theme_constant_override("separation",int(gap))
+	for b: Button in _menu.get_children():
+		b.custom_minimum_size.y = height-gap
+		b.add_theme_font_size_override("font_size",int(clampf(height*.398,18.,27.)))
+	_menu.size = Vector2(width,height*rows-gap)
+	_menu.position = ((size-_menu.size)*Vector2(.5,0.)+Vector2(0,size.y*y)).round()
+	_language.position = size-_language.size-Vector2(26,24)
+	if _page.visible:
+		_page.size = Vector2(minf(size.x*.84,880.),minf(size.y*.87,{"multi":506.,"host":610.,"credits":460.,"new":782.}.get(_page_name,868.)))
+		_page.position = ((size-_page.size)*.5).round()
+
+
 func _build_menu() -> void:
+	_language.disabled = false
+	_language.visible = state=="menu"
+	_version.visible = state=="menu"
+	_language.text = Omg.loc.language.to_upper()
+	_shade.hide()
+	_page.hide()
+	_page_name = ""
 	for c in _menu.get_children():
 		c.free()
 	_menu.visible = true
@@ -465,13 +608,20 @@ func _build_menu() -> void:
 		_entry("shell.menu.intro", _start_intro)
 		_entry("shell.menu.credits", _open_page.bind("credits"))
 		_entry("shell.menu.quit", quit)
+	_layout = Vector2.ZERO
+	_arrange()
 	_menu.get_child(0).grab_focus.call_deferred()
 
 
 func _close_page() -> void:
 	_page.visible = false
 	_page_name = ""
-	if _menu.visible:
+	_shade.hide()
+	_menu.show()
+	_language.visible = state=="menu"
+	if is_instance_valid(_last_entry):
+		_last_entry.grab_focus()
+	else:
 		_menu.get_child(0).grab_focus()
 
 
@@ -483,7 +633,10 @@ func _open_page(name_: String) -> void:
 	for c in _page.get_children():
 		c.free()
 	_page.visible = true
-	_page.anchor_bottom = {"multi": 0.56, "host": 0.6}.get(name_, 0.92)
+	_shade.show()
+	_menu.hide()
+	_language.hide()
+	_sub.hide()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	_page.add_child(v)
@@ -491,12 +644,30 @@ func _open_page(name_: String) -> void:
 	var t := OmgStyle.label("shell.menu.players" if name_ == "host" and _online() else "shell.menu." + name_, "Title")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(OmgStyle.button("shell.back", _close_page))
+	var back := OmgStyle.button("shell.back", _close_page)
+	head.add_child(back)
+	back.grab_focus.call_deferred()
 	v.add_child(head)
-	call("_page_" + name_, v)
+	call("_page_" + name_, _scroll(v) if name_ in ["new","host","multi"] else v)
+	_layout = Vector2.ZERO
+	_arrange()
 
 
 func _page_new(v: VBoxContainer) -> void:
+	var field := _field("",_seed)
+	field.custom_minimum_size.x = 178
+	field.placeholder_text = OmgLoc.t("shell.new.random")
+	field.text_changed.connect(func(value: String) -> void: _seed = value.strip_edges())
+	var options := HBoxContainer.new()
+	options.add_child(field)
+	options.add_child(OmgStyle.button("shell.new.random",func() -> void:
+		_seed = str(randi())
+		field.text = _seed))
+	v.add_child(_row("shell.new.seed",options))
+	var hint := OmgStyle.label("shell.new.about","Small")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
+	v.add_child(HSeparator.new())
 	var name_ := LineEdit.new()
 	name_.text = _new.creature_name
 	name_.max_length = 18
@@ -514,7 +685,7 @@ func _page_new(v: VBoxContainer) -> void:
 	guide.button_pressed = _new.guide
 	guide.toggled.connect(func(on: bool) -> void: _new.guide = on)
 	v.add_child(_row("shell.new.guide", guide))
-	var go := OmgStyle.button("shell.new.start", func() -> void: play({"guide": _new.guide}))
+	var go := OmgStyle.button("shell.new.start", _create_world)
 	go.add_theme_font_size_override("font_size", 22)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(go)
@@ -522,6 +693,13 @@ func _page_new(v: VBoxContainer) -> void:
 	var keys := OmgStyle.label("shell.keys")
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(keys)
+
+
+func _create_world() -> void:
+	var params := {"guide": _new.guide}
+	if not _seed.is_empty():
+		params.seed = (int(_seed) if _seed.is_valid_int() else _seed.hash()) & 0xffffffff
+	play(params)
 
 
 func _page_load(v: VBoxContainer) -> void:
@@ -690,6 +868,7 @@ func _page_settings(v: VBoxContainer) -> void:
 	lang.item_selected.connect(func(i: int) -> void:
 		Omg.config.set_value("core/language", lang.get_item_metadata(i))
 		Omg.loc.set_language(lang.get_item_metadata(i))
+		_language.text = Omg.loc.language.to_upper()
 		_page_name = ""
 		_open_page.call_deferred("settings"))
 	list.add_child(_row("shell.option.language", lang))
@@ -733,6 +912,9 @@ func _editor(key: String) -> Control:
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	s.value_changed.connect(func(x: float) -> void: n.text = "%d %%" % roundi(x * 100.0))
 	# Textgröße und Auflösung erst beim Loslassen anwenden, sonst springt der Regler unter der Maus weg.
+	s.value_changed.connect(func(x: float) -> void:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			Omg.config.set_value(key,x))
 	s.drag_ended.connect(func(_c: bool) -> void: Omg.config.set_value(key, s.value))
 	if e.get("group", "") == "audio":
 		s.value_changed.connect(func(x: float) -> void: Omg.config.set_value(key, x))
