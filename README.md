@@ -57,3 +57,6 @@ Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfa
 
 ## Verbindliche Ergänzung – 27.12.2026
 Die gesamte Anwendung einschließlich aller Tools ist immer multilingual. Die göttliche Hand kann grundsätzlich sämtliche physischen Weltobjekte greifen, bewegen, werfen und zerstören; Bäume können ausgerissen, umgepflanzt oder zu Material verarbeitet werden, Steine bewegt oder verwertet werden. Einschläge können Gebäude beschädigen und zerstören. Die gesamte UI und Welt verändern ihr Aussehen dynamisch entsprechend der guten, bösen oder gemischten Spielweise. Details in den Gameplay-, Welt-, Präsentations- und Anforderungskapiteln.
+
+## Engine-Entscheidung
+Godot 4.x ist die gewählte initiale Engine. Typisiertes GDScript und C++/GDExtension bilden die hybride Grundlage; Forward+ und Jolt sind bevorzugte Kandidaten. Unreal bleibt ausschließlich eine Rückfalloption bei nachgewiesenen, nicht sinnvoll lösbaren technischen Grenzen. Der AAA-Anspruch bleibt unverändert.
