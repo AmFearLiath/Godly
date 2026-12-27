@@ -10,7 +10,7 @@ uniform vec3 shallow : source_color = vec3(0.10, 0.60, 0.58); uniform vec3 deep 
 varying vec3 wp; varying float fall; varying float boil;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; fall = river ? COLOR.r : 0.0; boil = river ? COLOR.g : 0.0;
-	if (!river) { vec2 q = abs(wp.xz); float d = max(q.x, q.y) > omg_map.x - 6.0 ? 1.0 : clamp(-height_at(wp.xz) / 8.0, 0.0, 1.0); float w = sin(wp.x * 0.11 + TIME * 0.9) * 0.16 + sin(wp.z * 0.17 - TIME * 1.1 + wp.x * 0.05) * 0.13 + sin((wp.x + wp.z) * 0.31 + TIME * 1.7) * 0.05; VERTEX.y += w * d; wp.y += w * d; }
+	if (!river) { vec2 q = abs(wp.xz); float d = max(q.x, q.y) > omg_map.x - 6.0 ? 1.0 : clamp(-height_at(wp.xz) / 8.0, 0.0, 1.0); float w = sin(wp.x * 0.11 + TIME * 0.9) * 0.16 + sin(wp.z * 0.17 - TIME * 1.1 + wp.x * 0.05) * 0.13 + sin((wp.x + wp.z) * 0.31 + TIME * 1.7) * 0.05; w*=1.-.68*omg_year.z; VERTEX.y += w * d; wp.y += w * d; }
 	else { float b = textureLod(omg_noise, vec2(UV.x * 0.3, UV.y * 0.03 - TIME * 0.35), 0.0).r - 0.5; VERTEX += NORMAL * b * fall * 1.1; }
 }
 void fragment() {
@@ -28,9 +28,50 @@ void fragment() {
 	vec2 suv = SCREEN_UV + n * 0.05 * clamp(dz * 0.4, 0.0, 1.0) / max(1.0, -VERTEX.z * 0.05); float raw2 = texture(depth_tex, suv).r; vec4 v2 = INV_PROJECTION_MATRIX * vec4(suv * 2.0 - 1.0, raw2, 1.0); float dz2 = VERTEX.z - v2.z / v2.w; if (dz2 < 0.0) { suv = SCREEN_UV; dz2 = dz; }
 	vec3 wpos = (INV_VIEW_MATRIX * vec4(v0.xyz / v0.w, 1.0)).xyz; float dep = max(wp.y - wpos.y, 0.0); vec3 bg = texture(screen, suv).rgb;
 	vec3 absb = exp(-dz2 * vec3(0.42, 0.13, 0.10)); float body = 1.0 - exp(-dz2 * 0.22); vec3 wc = mix(shallow, deep, 1.0 - exp(-dep * 0.20)); wc = mix(wc, wc * vec3(1.0, 1.12, 1.05) + vec3(0.0, 0.03, 0.02), sp.x); wc = mix(wc, vec3(0.13, 0.045, 0.030), sp.y * 0.72); absb = mix(absb, exp(-dz2 * vec3(0.25, 0.5, 0.6)), sp.y);
-	float foam = smoothstep(0.75, 0.0, dep + (n1b - 0.5) * 0.7 + sin(TIME * 1.1 + dep * 6.0 + n2b * 5.0) * 0.12) * smoothstep(0.35, 0.62, n2b + n1b * 0.4); foam += smoothstep(0.10, 0.0, dep) * 0.55;
+	float foam = smoothstep(0.75, 0.0, dep + (n1b - 0.5) * 0.7 + sin(TIME * 1.1 + dep * 6.0 + n2b * 5.0) * 0.12) * smoothstep(0.35, 0.62, n2b + n1b * 0.4); foam *= .32 + .38*smoothstep(.33,.67,n1b);
+	foam += smoothstep(0.10, 0.0, dep) * 0.38;
 	if (river) { foam = foam * 0.55 + smoothstep(0.42, 0.72, n1b * 0.6 + n2b * 0.55 + fall * 0.55) * (0.10 + fall) + smoothstep(0.72, 1.0, abs(UV.x) + (n1b - 0.5) * 0.5) * 0.25; foam = mix(foam, 0.12 + 0.88 * strand, fall) + boil * (1.0 - fall) * smoothstep(0.30, 0.62, n1b * 0.5 + n2b * 0.6) * 0.95; wc = mix(wc, vec3(0.10, 0.34, 0.40), fall); body = max(body, fall * 0.75); }
+	float ice=.0;
+	float rime=.0;
+	if (dep<3.2 || river){
+		float line=dep*.99+.166*sin(TIME*1.41+4.4*n1b)+.36*(n2b-.45);
+		float lace=1.-smoothstep(.03,.122,abs(line-.51));
+		foam+=lace*smoothstep(.36,.67,n2b*.54+n1b*.61)*.57;
+		if (river){
+			foam+=.34*strand*fall+.53*boil*smoothstep(.54,.84,n2b+.23*strand)*(.5+.5*fall);
+			wc=mix(wc,vec3(.39,.79,.87),fall*strand*.74);
+		} else if (omg_year.z>.04) {
+			vec3 sheet=texture(omg_noise,wp.xz*.099).rgb;
+			float band=dep+1.04*(sheet.b-.5)+.6*(sheet.r-.5);
+			ice=smoothstep(.14,.91,omg_year.z)*(1.-smoothstep(.94,1.27,band));
+			rime=max(smoothstep(.918,1.105,band),1.-smoothstep(.003,.022,abs(sheet.g-.56)));
+			N=normalize(mix(N,vec3(0.,1.,0.),ice*.91));
+			foam*=1.-ice;
+		}
+	}
 	foam = clamp(foam, 0.0, 1.0); NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz); float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 5.0); float cs = cloud_shade(wp.xz);
 	ALBEDO = (wc * body * 0.35 + mix(vec3(0.86), vec3(0.42, 0.27, 0.24), sp.y * 0.8) * foam) * cs; EMISSION = bg * absb * (1.0 - body * 0.55) * (1.0 - foam) * (1.0 - fr * 0.8); ROUGHNESS = mix(mix(0.055, 0.16, far), 0.6, foam); SPECULAR = 0.62; METALLIC = 0.0;
-	ALPHA = river ? smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + max(rag, 0.0) * fall * 0.8) : smoothstep(0.0, 0.05, dep + 0.02);
+	if(ice>.0){
+		ALBEDO=mix(ALBEDO,mix(vec3(.063,.194,.306),vec3(.55,.72,.81),.17+.83*rime)*cs,ice);
+		EMISSION*=1.-ice*.83;
+		ROUGHNESS=mix(ROUGHNESS,.27+.32*rime,ice);
+	}
+	// Leichte Fäden vor der dunkleren Wassersäule. Die Rückseite der
+	// Kaskade liegt oft im Klippenschatten.
+	float spray=.0;
+	if (fall>.01) {
+		float drop=UV.y-TIME*10.;
+		float x=UV.x+.031*(n1b-n2b)+.021*sin(drop*.38+UV.x*12.);
+		vec3 streak=texture(omg_noise,vec2(x*1.89,drop*.043)).rgb;
+		float ribbon=smoothstep(.28,.74,.46*streak.g+.42*streak.b+.12*strand);
+		float mist=smoothstep(.34,.77,streak.r+.122*n2b);
+		float comb=smoothstep(.19,.89,abs(x));
+		spray=comb*mist;
+		vec3 rapid=mix(vec3(.016,.138,.189),vec3(.379,.614,.713),ribbon);
+		rapid+=vec3(.46,.51,.51)*smoothstep(.76,1.,ribbon+.19*mist);
+		ALBEDO=mix(ALBEDO,rapid*.46,fall);
+		EMISSION=mix(EMISSION,rapid*(1.-omg_night*.83)*cs,fall);
+		SPECULAR*=1.-fall*.64;
+	}
+	ALPHA = river ? smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + (max(rag, 0.0)*.62+spray*.19) * fall) : smoothstep(0.0, 0.05, dep + 0.02);
 }

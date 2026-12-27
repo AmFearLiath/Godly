@@ -37,6 +37,15 @@ static func finish(kind: int) -> ShaderMaterial:
 static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
+	if type=="decor_planter":
+		# Die Pflanzung liefert trim.gd in einer einzigen Laubfläche.
+		var tub := ArrayMesh.new()
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat.resource_name in ["cloth","moss"]: continue
+			tub.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(i))
+			tub.surface_set_material(tub.get_surface_count()-1,mat)
+		mesh = tub
 	if type in ["decor_campfire","decor_brazier"]:
 		for i in mesh.get_surface_count():
 			if mesh.surface_get_material(i).resource_name=="glowing":
@@ -68,7 +77,9 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 	if type=="decor_signpost":
 		mesh.surface_set_material(0,finish(Surface.SIGN))
 		return mesh
-	if not type in ["decor_stall","decor_well"] and not type.get_slice("_",0) in ["wood","timber","stone","marble"]:
+	# Das Holz der Werkstätten, Ställe, Marktstände und kleinen
+	# Gerätschaften bekommt dieselbe Maserung wie der Fachwerkbau.
+	if not type.get_slice("_",0) in ["decor","wood","timber","stone","marble"]:
 		return mesh
 	for i in mesh.get_surface_count():
 		var mat := mesh.surface_get_material(i)
@@ -76,8 +87,10 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 			"wood": mesh.surface_set_material(i,finish(Surface.OAK))
 			"plaster": mesh.surface_set_material(i,finish(Surface.LIME))
 			"slate": mesh.surface_set_material(i,finish(Surface.TILE))
-			"stone": mesh.surface_set_material(i,finish(Surface.STONE))
-			"glass": mesh.surface_set_material(i,finish(Surface.WATER))
+			"stone","cut": mesh.surface_set_material(i,finish(Surface.STONE))
+			"glass":
+				if type in ["decor_well","decor_trough","decor_bath","decor_channel"] or not type.begins_with("decor_"):
+					mesh.surface_set_material(i,finish(Surface.WATER))
 			"pane": mesh.surface_set_material(i,finish(Surface.GLASS))
 	return mesh
 

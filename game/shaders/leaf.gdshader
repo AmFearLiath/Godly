@@ -32,10 +32,21 @@ void vertex() {
 			tint*=mix(vec3(1.),vec3(.91,1.24,.79),spring);
 		}
 	}
+	// Blüten liegen im zweiten Feld der unteren Atlaszeile.
+	if (omg_year.z>.62 && UV.x>.25 && UV.x<.5 && UV.y>.5) VERTEX=vec3(0.);
 	if (burn > 0.55 || sp.y * 0.8 > fract(r * 7.3 + float(VERTEX_ID / 4) * 0.137) + 0.35) VERTEX = vec3(0.0);
 }
 void fragment() {
 	vec4 a = texture(leaves, UV); float edge = length(VERTEX); float near = smoothstep(0.6, 1.8, edge);
+	// In der Nähe bricht eine zweite, kleinere Blattgruppe die großen
+	// Flächen auf. Die entfernten Kronen behalten den einfachen Atlas.
+	if(edge<32. && UV.x<.5 && (UV.x<.25 || UV.y<.5) && a.a>.17){
+		vec2 sub=fract(UV*vec2(8.,4.)+vec2(.13,.21));
+		vec4 cluster=textureLod(leaves,vec2(.258,.012)+sub*vec2(.232,.474),max(.0,log2(max(1.,edge*.37))));
+		float detail=1.-smoothstep(17.,32.,edge);
+		a.rgb=mix(a.rgb,cluster.rgb,.71*detail*cluster.a);
+		a.a*=1.-.255*detail*(1.-cluster.a);
+	}
 	float shed = evergreen ? 0. : max(variety.y,smoothstep(.18,.79,season_color.z));
 	ALPHA = max(.0,a.a-shed*.83) * step(fract(dot(FRAGCOORD.xy, vec2(0.7548, 0.5698))), near + 0.001); ALPHA_SCISSOR_THRESHOLD = mix(0.42, 0.28, smoothstep(60.0, 300.0, edge));
 	vec3 c = a.rgb * COLOR.rgb * tint * 1.25;
@@ -45,7 +56,7 @@ void fragment() {
 		c=mix(c,mix(vec3(.264,.021,.013),vec3(.64,.36,.033),warmth)*(.22+1.92*min(.31,value)),season_color.y*(.58+.4*smoothstep(.05,.44,variety.x)));
 		c=mix(c,vec3(.99,.52,.56)*(.53+1.9*value),season_color.x*smoothstep(.094,.23,value)*.9);
 		float dust = evergreen ? smoothstep(.019,.192,value)*.94 : 1.28;
-		c=mix(c,vec3(.64,.74,.86)*(.63+1.8*value),min(1.,season_color.z*dust));
+		c=mix(c,vec3(.64,.74,.86)*(.63+1.8*value),min(1.,max(omg_year.z*.89,season_color.z*dust)));
 	}
 	c = mix(c, vec3(0.03), burn); ALBEDO = c; AO = COLOR.a; AO_LIGHT_AFFECT = 0.7; ROUGHNESS = mix(0.72, 0.4, omg_center.w); SPECULAR = 0.25; BACKLIGHT = c * vec3(1.0, 0.95, 0.30) * 0.85 * COLOR.a;
 	if (!FRONT_FACING) NORMAL = -NORMAL;

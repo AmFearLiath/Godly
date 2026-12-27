@@ -16,6 +16,65 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("view"):
+		hud.shown = false
+		sky.hour = 15.7
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var map := Omg.mod("discovery")
+		map.reveal(town,490.)
+		cam.set_process(false)
+		var stage := Node3D.new()
+		add_child(stage)
+		var base: Vector3 = ground.on(town.x+3.6,town.z+10.9)
+		for i in 3:
+			var wild := preload("res://modules/fx/fauna.gd").new()
+			stage.add_child(wild)
+			wild.setup(["deer","doe","wolf"][i],1)
+			var pos: Vector3 = ground.on(base.x+2.16*(i-1),base.z)
+			wild.pose(0,Transform3D(Basis(Vector3.UP,[-2.25,-2.,2.11][i]),pos),[0,3,5][i],.44,.0)
+			wild.multimesh.visible_instance_count = 1
+		_close(cam,base,Vector3(0,1.87,6.08),1.02)
+		await _photo("group",1.14)
+		stage.queue_free()
+		print(Omg.tools.run("season 2"))
+		await _photo("straw",1.12)
+		print(Omg.tools.run("season 1"))
+		sky.set_weather("rain",true)
+		await _photo("rain",1.06)
+		sky.set_weather("clear",true)
+		var water := Vector3.ZERO
+		for i in 36:
+			var dir := Vector3(sin(i*TAU/36.),0,cos(i*TAU/36.))
+			for j in 120:
+				var p := town+dir*(50.+j*2.)
+				if ground.height(p.x,p.z)<0 and (water==Vector3.ZERO or water.distance_to(town)>p.distance_to(town)):
+					water = p
+					water.y = 0.
+					break
+		var shore := Vector3(town.x,0,town.z).direction_to(water)
+		_close(cam,water,shore*11.+Vector3.UP*5.2+Vector3.UP.cross(shore)*12.,.35)
+		await _photo("surf",1.26)
+		print(Omg.tools.run("season 3"))
+		await _photo("ice",1.26)
+		_close(cam,town+Vector3(8.,0,-8.),Vector3(1.,2.4,3.8),1.15)
+		await _photo("boxes")
+		var river: Array = ground.info.river
+		var steep := .0
+		var foot := Vector3.ZERO
+		for i in range(1,river.size()):
+			var r: Array = river[i]
+			if river[i-1][2]-r[2]>steep:
+				steep = river[i-1][2]-r[2]
+				foot = Vector3(r[0],r[2],r[1])
+		print("Fall ",foot," Wasser ",water," Dorf ",town)
+		print(Omg.tools.run("season 1"))
+		map.reveal(foot,150.)
+		_close(cam,foot,Vector3(57.,26.,76.),16.)
+		await _photo("foam",1.3)
+		await menu.quit()
+		return
 	if Omg.args.has("turn"):
 		cam.jump(town,55.,.5,.4)
 		for y in 4:

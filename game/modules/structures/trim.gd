@@ -15,6 +15,8 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var out: Array = []
 	if type=="decor_well":
 		out.append(["trim_spring",Transform3D.IDENTITY])
+	elif type=="decor_planter":
+		out.append(["trim_posy_"+str(seed_value%3),Transform3D.IDENTITY])
 	elif type=="decor_stall":
 		out.append(["trim_fair",Transform3D.IDENTITY])
 	if part == "beam" and home and style in ["marble", "stone"] and r.f() < 0.5:
@@ -63,7 +65,7 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 
 ## Pflanzen lesen die Zusatzwerte je Stück anders als feste Teile.
 static func leafy(name: String) -> bool:
-	return name.begins_with("trim_garden") or name.begins_with("trim_ivy") or name.begins_with("trim_box")
+	return name.begins_with("trim_posy") or name.begins_with("trim_garden") or name.begins_with("trim_ivy") or name.begins_with("trim_box")
 
 
 static func mesh(name: String) -> Mesh:
@@ -73,6 +75,7 @@ static func mesh(name: String) -> Mesh:
 		match name.get_slice("_", 1):
 			"spring": m = _spring()
 			"fair": m = _fair()
+			"posy": m = _posy(n)
 			"plinth": m = _plinth(n, false)
 			"step": m = _plinth(7, true)
 			"corner": m = _corner(n)
@@ -656,3 +659,17 @@ static func _fair() -> ArrayMesh:
 		var ray := Vector3(sin(i*TAU/10.),cos(i*TAU/10.),0.)
 		_beam(cloth,center+ray*.15,center+ray*(.267 if i%2 else .216),.024,.018,gold)
 	return _done([[wood,"beam"],[cloth,"cloth"]])
+
+## Ein halbes Fass voll Ringelblumen und Anemonen.
+static func _posy(n: int) -> ArrayMesh:
+	var st := _tool()
+	var hue := [Color(1.,.112,.084),Color(1.,.62,.056),Color(.61,.237,1.),Color(.92,.9,.89)]
+	for i in 19:
+		var rot := Basis(Vector3.UP,i*2.4+n)
+		var dist := .091*sqrt(i+.4)
+		var at := rot.z*dist+Vector3.UP*(.88-dist*.64+.049*sin(i*1.91))
+		var tilt := rot*Basis(Vector3.RIGHT,-.49+dist)
+		_card(st,at-Vector3.UP*.14,tilt.x*.238,tilt.y*.257,TUFT,Color(.16,.33,.079),.29)
+		var face := rot*Basis(Vector3.RIGHT,-.84+.27*cos(2.1*i))
+		_card(st,at+rot.z*.094,face.x*.121,face.y*.121,BLOOM,hue[(i%2+n)%4])
+	return _done([[st,"leaf"]])

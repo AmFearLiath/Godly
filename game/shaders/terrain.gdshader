@@ -122,6 +122,14 @@ void fragment() {
 		r=mix(r,.82,powder);
 	}
 	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.26, wet * 0.7), 0.2, 1.0); AO = n.z * (1.0 - 0.30 * smoothstep(0.3, 2.5, bowl)); AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
+	// Flache Pfützen in den Fugen. Die Pflasterkronen bleiben rau.
+	if(omg_center.w>.01 && w_road>.02){
+		float puddle = smoothstep(.26,.65,.31*nz.b+.69*nf.r)*w_road*omg_center.w*(1.-omg_year.z);
+		ALBEDO *= 1.-.47*puddle;
+		ROUGHNESS = mix(ROUGHNESS,.086,puddle);
+		SPECULAR += .41*puddle;
+		N = normalize(mix(N,vec3(0.,1.,0.),puddle*.72));
+	}
 	// Glutrisse in Asche und Fels, sobald das Höllische überwiegt
 	float cr = abs(texture(omg_noise, wp.xz * 0.034 + nf.rg * 0.03).r - 0.5) + abs(texture(omg_noise, wp.xz * 0.011).b - 0.5) * 0.35; float hot = (w_ash + w_rock * 0.35) * max(sp.y, s.a * 0.18); EMISSION = vec3(1.0, 0.20, 0.03) * smoothstep(0.050, 0.0, cr) * hot * (1.6 + sin(TIME * 0.8 + nz.r * 20.0)) * 1.3;
 	if (wp.y < 0.0) { float q = pow(1.0 - abs(texture(waves, wp.xz * 0.11 + TIME * 0.03).b - texture(waves, wp.zx * 0.13 - TIME * 0.035).b), 12.0); ALBEDO *= 1.0 + q * 1.2 * smoothstep(-9.0, -0.4, wp.y) * (1.0 - omg_night); }
