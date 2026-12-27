@@ -30,8 +30,8 @@ var _width := 1.
 var _female := false
 
 
-func build(path: String, who: int, lod: int, scout := false) -> ArrayMesh:
-	var key := path+"#scout" if scout else path
+func build(path: String, who: int, lod: int, scout := false, outlaw := false) -> ArrayMesh:
+	var key := path+"#scout" if scout else path+"#outlaw" if outlaw else path
 	if _cache.has(key):
 		return _cache[key]
 	var source: ArrayMesh = load(path)
@@ -43,12 +43,15 @@ func build(path: String, who: int, lod: int, scout := false) -> ArrayMesh:
 	_width = 1.06 if _man else .98 if _female else 1.02
 	_origin = FACE
 	_face()
-	_locks()
+	if outlaw: _hood()
+	else: _locks()
 	_origin = Vector3.ZERO
 	_suit()
 	_limbs()
 	if scout:
 		_scout()
+	elif outlaw:
+		_outlaw()
 	else:
 		_equipment()
 	a[Mesh.ARRAY_TANGENT] = null
@@ -262,6 +265,84 @@ func _smile() -> void:
 			_put(Vector3(x,y+height*t,z+.005*sin(j*.55)),Vector3(x*4.,(j-3)*.07,1.),tone,8)
 		if j:
 			_join(start,steps+1,true)
+
+
+## Von der Stirn bis zur Schulter ein offener, nach hinten gezogener
+## Kapuzenschnitt mit gefasster Kante. Die Stirn bleibt unter der Krempe.
+func _hood() -> void:
+	var rings := [
+		[-.21,.218,.2,-.019,.41],[-.124,.197,.193,-.014,.66],
+		[-.021,.199,.206,-.015,.71],[.064,.197,.202,-.003,.629],
+		[.094,.202,.216,.005,.339],[.126,.196,.202,.001,0.],
+		[.18,.168,.17,-.015,0.],[.236,.118,.139,-.047,0.],
+		[.267,.067,.117,-.101,0.],[.249,.017,.024,-.239,0.],
+		[.217,.001,.002,-.279,0.]]
+	var lip := PackedVector3Array()
+	for j in rings.size():
+		var r: Array = rings[j]
+		var start := _v.size()
+		for i in 29:
+			var a := lerpf(r[4],TAU-r[4],i/28.)
+			var fold := 1.+.034*sin(a*7.+j*.86)
+			var pos := Vector3(sin(a)*r[1]*fold,r[0],r[3]+cos(a)*r[2]*fold)
+			pos.z += .028*maxf(0.,cos(a))
+			var n := Vector3(sin(a),smoothstep(.064,.243,pos.y)*1.48,cos(a))
+			_put(pos,n,WOOL*(.62+.25*sin(.4*j)+.12*sin(a*7.+j*.86)),4)
+			if (i==0 or i==28) and j<=5:
+				if i==0: lip.append(pos)
+				elif j<5: lip.insert(0,pos)
+		if j>0: _join(start,29,true)
+	for j in range(1,lip.size()):
+		_shaft(lip[j-1],lip[j],.014,.015,HIDE,6)
+		_oval(lip[j],Vector3.ONE*.014,HIDE,6,0.,6)
+	for s in [-1.,1.]:
+		_curve(Vector3(.047*s,.13,.099),Vector3(.147*s,.112,.156),Vector3(.101*s,.007,.123),Vector3(.141*s,-.072,.081),.036,HAIR,1)
+	# Das Tuch lässt die Nase und beide Augen frei.
+	_loft([[-.206,.089,.092,.047,HEAD],[-.166,.164,.164,.022,HEAD],
+		[-.111,.176,.177,.022,HEAD],[-.076,.164,.174,.017,HEAD],
+		[-.06,.165,.161,.015,HEAD]],Color(.153,.015,.007),10,.034)
+	for side in [-1.,1.]:
+		_curve(Vector3(.164*side,-.052,.049),Vector3(.099*side,-.075,.169),Vector3(.027*side,-.099,.203),Vector3(-.023*side,-.154,.192),.013,Color(.214,.027,.014),10)
+
+
+func _outlaw() -> void:
+	# Flicken mit Kreuzstichen auf Ärmel und Rücken.
+	_bone = 4
+	var patch := Vector3(.227,1.31,.17)
+	_oval(patch,Vector3(.087,.077,.034),Color(.224,.082,.031),6,-.38)
+	for i in 4:
+		var end := patch+Vector3(-.049+.029*i,.057-.011*i,.034)
+		_shaft(end-Vector3(.007,.017,0.),end,.004,.004,LINEN)
+	_bone = 8
+	_oval(Vector3(.293,1.457,.049 if _man else .025),Vector3(.085,.069,.021),HIDE,6,.29)
+	for i in 3:
+		var mid := Vector3(.244+.041*i,1.473-.011*i,.07 if _man else .046)
+		for s in [-1.,1.]:
+			var end := Vector3(.012*s,.016,0)
+			_shaft(mid-end,mid+end,.004,.004,LINEN)
+	_bone = 4
+	_oval(Vector3(.109,1.336,-.282),Vector3(.109,.092,.029),Color(.28,.136,.047),10,-.3)
+	for i in 5:
+		var at := Vector3(.048+.025*i,1.394-.011*i,-.308)
+		_shaft(at,at+Vector3(.003,.019,0.),.004,.004,LINEN)
+	# Der Knüppel folgt der rechten Faust. Für den vollen Korb sind beide Hände nötig.
+	_bone = 10
+	_prop = 21
+	var p := Vector3(.873,1.366,-.048)
+	var d := Vector3(-.18,-.24,.926).normalized()
+	_shaft(p-d*.135,p+d*.341,.029,.03,SHADE,6,1.52)
+	_shaft(p+d*.19,p+d*.527,.047,.05,OAK*.56,8,2.1,10)
+	_shaft(p+d*.527,p+d*.686,.1,.104,OAK*.62,8,.67,10)
+	_shaft(p+d*.686,p+d*.692,.061,.061,OAK)
+	for off in [.233,.41,.602]:
+		var radius := .062 if off<.3 else .099
+		_shaft(p+d*off,p+d*(off+.043),radius,radius,SHADE if off<.3 else IRON*.265,6,.96,10)
+	for i in 5:
+		_oval(p+d*.521+Vector3(cos(i*TAU/5.),sin(i*TAU/5.),0.)*.1,Vector3.ONE*.033,BRASS,7,0.,7)
+	_prop = 5
+	_bone = 23
+	_container(true)
+	_prop = 0
 
 
 func _locks() -> void:

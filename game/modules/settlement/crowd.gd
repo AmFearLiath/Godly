@@ -104,6 +104,14 @@ static func outfit_scout(n: MultiMeshInstance3D) -> void:
 	n.set_instance_shader_parameter("scout",true)
 
 
+## Wegelagerer behalten die Daten des Kriegers, tragen aber ein eigenes
+## Gewand. Knüppel und Korb wechseln innerhalb desselben Netzes.
+static func outfit_outlaw(n: MultiMeshInstance3D) -> void:
+	var who: int = n.material_override.get_shader_parameter("figure")
+	n.multimesh.mesh = Portraits.new().build("res://assets/crowd/%s_0.res" % WHO[who],who,0,false,true)
+	n.set_instance_shader_parameter("outlaw",true)
+
+
 ## Die native Auswahl misst horizontal. Benachbarte Stufen teilen sich immer
 ## dieselbe Grenze, auch wenn die Kamera direkt über einem Bewohner steht.
 static func reach(ring: int, high: float) -> float:

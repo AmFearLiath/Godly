@@ -172,6 +172,7 @@ func show_(delta: float) -> void:
 			_men[f.id] = []
 			for i in MEN:
 				var m := OmgCrowd.single(1 if i == 2 else 0, Color(0, 0, 0, 8), 1.0)
+				OmgCrowd.outfit_outlaw(m)
 				add_child(m)
 				_men[f.id].append(m)
 		for i in MEN:

@@ -13,6 +13,7 @@ uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
 instance uniform bool scout=false;
+instance uniform bool outlaw=false;
 varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
@@ -57,7 +58,7 @@ void vertex() {
 	int before = movement(int(INSTANCE_CUSTOM.w)>>4,job);
 	ivec4 pb = ivec4(CUSTOM0*255.+.5);
 	vec4 pw = CUSTOM1;
-	int gear=scout?19:implement(code,job,load);
+	int gear=scout?19:outlaw?(load==1?5:21):implement(code,job,load);
 	bool seed=pb.z>=11 && gear==1 && !calm;
 	if(pb.z==20 && omg_night>.16) gear=20;
 	int reg=int(COLOR.a*16.);
@@ -171,9 +172,9 @@ void vertex() {
 		if(job==3) dye = mix(vec3(.037,.061,.092),vec3(.087,.068,.084),r1);
 		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
 		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
-		if(job==8) dye = vec3(.24,.027,.014);
+		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
 		if(job==6) dye = mix(vec3(.086,.042,.12),vec3(.054,.125,.11),r2);
-		if(reg==13) col *= dye*.79;
+		if(reg==13) col *= outlaw?vec3(.058,.034,.018):dye*.79;
 		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||r3>.69));
 		else col *= dye*1.6;
 	} else if (reg==5) col *= mix(vec3(.69,.66,.57),vec3(1.04,.99,.94),r3);
@@ -207,7 +208,7 @@ void fragment() {
 		col = mix(col,vec3(.24,.119,.044),smoothstep(.76,.9,speck)*.24);
 		n = normalize(n+vec3((thread.xy-.5)*.89,0.));
 		bool belt = cloth==6 && abs(lp.y-1.026)<.05 && abs(lp.x)<.26;
-		if(cloth==13 || cloth==12 || cloth==10 || cloth==14 || cloth==4 || belt) {
+		if(!outlaw && (cloth==13 || cloth==12 || cloth==10 || cloth==14 || cloth==4 || belt)) {
 			float hem = cloth==13 ? 1.339 : belt ? 1.025 : cloth==12 ? .317 : cloth==10 ? .486 : cloth==14 ? .664 : .708;
 			float row = cloth==13 ? .626 : belt ? .874 : cloth==10 ? .383 : cloth==14 ? .626 : .126;
 			float local = (lp.y-hem)*(belt?10.9:12.4);
