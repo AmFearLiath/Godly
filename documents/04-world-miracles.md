@@ -34,3 +34,6 @@ Realistische Fantasy in höchstmöglicher Qualität: detaillierte Landschaften, 
 
 ## Technische Grenzen
 Wasser- und Feuer-Simulation großräumig gegebenenfalls zellbasiert/approximiert; Kamera- und Gameplaynähe bestimmt Detail. Eine reproduzierbare, spielmechanisch korrekte Simulation ist wichtiger als mikroskopisch exakte Echtzeitphysik.
+
+## Verbindlich: vollständig manipulierbare und zerstörbare Welt
+Sämtliche physischen Weltobjekte und Bauwerke müssen durch direkte göttliche Eingriffe oder deren physikalische Folgen zerstörbar sein. Terrain muss veränderbar sein. Ausgerissene Bäume bleiben als physische Objekte erhalten, können umgepflanzt oder in Ressourcen umgewandelt werden. Felsen können versetzt, geworfen, zerlegt und verwertet werden. Einschläge verursachen abhängig von Masse, Geschwindigkeit, Material und Tragstruktur lokale Schäden bis zum Einsturz; Trümmer bleiben interaktiv und verwertbar. Navigation, Wirtschaft, Ökologie, Saves und Netzwerkzustand reagieren konsistent. Die Weltästhetik entwickelt sich mit der Gesinnung des Gottes: Vegetation, Licht, Atmosphäre, Architektur, Tempel, Materialien und Effekte spiegeln gute, böse und gemischte Spielweisen wider. Übergänge graduell und reversibel, ohne Spielinformationen zu verschleiern.
