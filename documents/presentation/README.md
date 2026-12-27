@@ -1,8 +1,10 @@
 # Oh My Gods! · Titel, Intro und Menü
 
+[Runde 4 · Hand und Tier als Team, Hinweise im Tal](astra.md) · [Runde 3 · Brumm und der erste Winter](astra-3.md)
+
 [Runde 2 · Leben ins Dorf mit Handwerk, Gespannen, Entdeckungen und Stätten](astra-2.md)
 
-[Neue Vorschau auf dem Astra-Zweig mit Porträts, Siegel, Talbühne, Gesinnungsstufen und Wundern](astra.md) · [Größenvergleich am Dorfbrunnen](groessen.jpg)
+[Runde 1 · Porträts, Siegel, Talbühne, Gesinnungsstufen und Wunder](astra-1.md) · [Größenvergleich am Dorfbrunnen](groessen.jpg)
 
 **Spielbare Fassung vom 27. Dezember 2026** · Godot 4.8 · Branch `feature/presentation-framework` · Basis `26c1ee7`.
 

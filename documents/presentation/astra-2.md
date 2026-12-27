@@ -1,6 +1,6 @@
 # OH MY GODS! · Leben ins Dorf
 
-Spielbare Fassung vom 27. Dezember 2026 für Godot 4.8. Arbeitszweig `feature/leben-im-dorf`, geprüft auf `965f1b9` aus `origin/entwicklung`. [Auftrag](auftrag-astra-2.md) · [Runde eins](astra.md)
+Spielbare Fassung vom 27. Dezember 2026 für Godot 4.8. Arbeitszweig `feature/leben-im-dorf`, geprüft auf `965f1b9` aus `origin/entwicklung`. [Auftrag](auftrag-astra-2.md) · [Runde eins](astra-1.md)
 
 [![Zwei Händler mit ihrem Esel und einer Obstladung auf dem Weg aus dem Dorf](dorfgespann.jpg)](dorfgespann.jpg)
 
