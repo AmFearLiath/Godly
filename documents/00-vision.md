@@ -39,4 +39,7 @@ Total War: Größere Konflikte; Teardown: physikalisches Spielgefühl.
 Kein bestehendes geschütztes Material übernehmen; eine neue Welt, Mythologie, Figuren und ein eigenes Interface erschaffen.
 
 ## Nicht festgelegt
-Weltname, Handlung, Engine, Umfang der steuerbaren Kreaturenperspektive, Pantheon-Implementierung, Produktionsbudget und finaler Grafikstil sind noch Entscheidungen. Vision ist verbindlich, Ausprägungen bleiben designbar.
+Weltname, Handlung, Umfang der steuerbaren Kreaturenperspektive, Pantheon-Implementierung, Produktionsbudget und finaler Grafikstil sind noch Entscheidungen. Vision ist verbindlich, Ausprägungen bleiben designbar.
+
+## Engine-Entscheidung
+Godot 4.x ist die initial gewählte Engine. Die technische Eignung wird durch einen hochwertigen Vertical Slice und Benchmarks nachgewiesen; keine Absenkung der Produktvision.
