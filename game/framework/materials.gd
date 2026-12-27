@@ -8,8 +8,8 @@ static var _table: Dictionary = {
 	"fur": {"tex": "fur"}, "glass": {"tex": "crystal", "rough": 0.6, "metallic": 0.2, "glow": 0.5}, "pane": {"tex": "crystal", "rough": 0.4, "metallic": 0.3, "glow": 0.7, "base": Color(1.0, 0.72, 0.38)},
 	"glowing": {"tex": "crystal", "glow": 3.2}, "gold": {"tex": "metal", "metallic": 1.0, "rough": 0.75}, "leather": {"tex": "leather"},
 	"marble": {"tex": "marble"}, "metal": {"tex": "metal", "metallic": 0.92}, "moss": {"tex": "moss"}, "paper": {"tex": "plaster", "bump": 0.3},
-	"plaster": {"tex": "plaster"}, "skin": {"tex": "plaster", "bump": 0.2, "rough": 0.7}, "rock": {"tex": "rock", "mossy": 0.8}, "slate": {"tex": "stone", "rough": 0.8},
-	"stone": {"tex": "stone", "mossy": 0.45}, "thatch": {"tex": "thatch"}, "wood": {"tex": "wood"}, "leaf": {"shader": "leaf"},
+	"plaster": {"tex": "plaster", "worn": 1.0}, "skin": {"tex": "plaster", "bump": 0.2, "rough": 0.7}, "rock": {"tex": "rock", "rocky": 1.0}, "slate": {"tex": "stone", "rough": 0.8, "mossy": 0.22, "worn": 0.3},
+	"soil": {"tex": "dirt", "base": Color(0.80, 0.72, 0.66)}, "stone": {"tex": "stone", "mossy": 0.45}, "thatch": {"tex": "thatch", "mossy": 0.28, "worn": 0.35}, "wood": {"tex": "wood", "worn": 0.55}, "leaf": {"shader": "leaf"},
 }
 static var _made: Dictionary = {}
 
@@ -34,6 +34,8 @@ static func named(id: String) -> ShaderMaterial:
 		m.set_shader_parameter("tex_a", tex(info.tex + "_a"))
 		m.set_shader_parameter("tex_n", tex(info.tex + "_n"))
 		m.set_shader_parameter("moss_a", tex("moss_a"))
+		if info.has("rocky"):
+			m.set_shader_parameter("moss_n", tex("moss_n"))
 	else:
 		m.set_shader_parameter("leaves", tex("leaves"))
 	for k in info:

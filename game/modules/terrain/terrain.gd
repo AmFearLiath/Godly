@@ -37,7 +37,7 @@ var _wait := 0.0
 
 func setup() -> void:
 	var noise := OmgMaterials.tex("noise")
-	for k in ["omg_height", "omg_splat", "omg_cover", "omg_noise"]:
+	for k in ["omg_height", "omg_splat", "omg_cover", "omg_noise", "omg_damp"]:
 		Omg.shader_global(k, noise)
 	Omg.shader_global("omg_map", Vector4(768, 1.5, 1025, 120))
 	Omg.shader_global("omg_center", Vector4(0, 0, 0, 0))
@@ -262,6 +262,7 @@ func _build_view() -> void:
 	Omg.shader_global("omg_splat", _tex_s)
 	Omg.shader_global("omg_cover", _tex_c)
 	Omg.shader_global("omg_map", Vector4(half, cell, n, 122))
+	Omg.shader_global("omg_damp", ImageTexture.create_from_image(_damp_image()))
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/terrain.gdshader")
 	_mat.set_shader_parameter("tex_a", OmgMaterials.tex("ground_a"))
@@ -291,6 +292,27 @@ func _build_view() -> void:
 
 func _height_image() -> Image:
 	return Image.create_from_data(n, n, false, Image.FORMAT_RF, heights.to_byte_array())
+
+
+## Nähe zu Bach und See, nur für das Bild: 1 im Bett, zum Ufer hin auslaufend. Daraus entstehen Kies, Nässe und Moos.
+func _damp_image() -> Image:
+	const SIZE := 512
+	const SHORE := 11.0
+	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_R8)
+	var step := half * 2.0 / SIZE
+	var spots: Array = []
+	for p in info.river:
+		spots.append([p[0], p[1], p[3], p[3]])
+	spots.append([info.lake[0], info.lake[2], info.lake[3], info.lake[4]])
+	for p in spots:
+		var rx: float = p[2] + SHORE
+		var rz: float = p[3] + SHORE
+		for j in range(maxi(int((p[1] - rz + half) / step), 0), mini(int((p[1] + rz + half) / step) + 1, SIZE - 1) + 1):
+			for i in range(maxi(int((p[0] - rx + half) / step), 0), mini(int((p[0] + rx + half) / step) + 1, SIZE - 1) + 1):
+				var d := Vector2((i + 0.5) * step - half - p[0], (j + 0.5) * step - half - p[1])
+				var out: float = d.length() * (1.0 - 1.0 / maxf((d / Vector2(p[2], p[3])).length(), 1.0))
+				img.set_pixel(i, j, Color(maxf(img.get_pixel(i, j).r, clampf(1.0 - out / SHORE, 0.0, 1.0)), 0, 0))
+	return img
 
 
 func _patch(mesh: Mesh, mat: Material, size: float, cells: int) -> MeshInstance3D:

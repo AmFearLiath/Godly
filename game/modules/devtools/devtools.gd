@@ -358,6 +358,15 @@ func _build_creature() -> Control:
 		for c in genes.get_children():
 			c.queue_free()
 		var c: OmgCreature = life.list[now.id]
+		var old := OmgStyle.label("devtools.age", "Small")
+		genes.add_child(old)
+		var years := OmgStyle.label("", "Small")
+		years.text = "%.1f  (%.1f)" % [c.age, c.size()]
+		genes.add_child(_slider(0.05, 30.0, c.age, func(x: float) -> void:
+			c.age = x
+			life.refit(c)
+			years.text = "%.1f  (%.1f)" % [x, c.size()]))
+		genes.add_child(years)
 		for g in OmgGenome.order:
 			var t: Dictionary = OmgGenome.table[g]
 			var i: int = OmgGenome.order.find(g)

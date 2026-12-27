@@ -12,6 +12,7 @@
 	"devtools.world": "Time and spawning",
 	"devtools.people": "Villagers",
 	"devtools.creature": "Creature and genome",
+	"devtools.age": "Age in days (size)",
 	"devtools.alignment": "Alignment",
 	"devtools.advisors": "Advisors",
 	"devtools.console.hint": "Type a command, help lists them all",

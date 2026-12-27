@@ -8,6 +8,8 @@ extends Node3D
 var mesh: ArrayMesh
 var skeleton := Skeleton3D.new()
 var view := MeshInstance3D.new()
+var fell: MeshInstance3D                ## lange Strähnen, falls der Körper welche hat
+var shade: MeshInstance3D               ## Schattenwurf anstelle der vielen Fellschalen
 var bone: Dictionary = {}
 
 
@@ -35,6 +37,43 @@ func setup(m: ArrayMesh) -> void:
 	skeleton.add_child(view)
 	view.skin = skeleton.create_skin_from_rest_transforms()
 	view.skeleton = NodePath("..")
+
+
+## Hängt lange Fellsträhnen an dasselbe Skelett. Schatten wirft nur ein einfaches Abbild des
+## Körpers, denn jede Schale und jede Strähne einzeln wäre in vier Schattenstufen viel zu teuer.
+func add_fell(path: String) -> void:
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.lod_bias = 0.5
+	shade = MeshInstance3D.new()
+	shade.mesh = mesh
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.lod_bias = 0.35
+	shade.material_override = OmgFur.shade()
+	skeleton.add_child(shade)
+	shade.skin = view.skin
+	shade.skeleton = NodePath("..")
+	fell = MeshInstance3D.new()
+	fell.mesh = load(path)
+	fell.material_override = OmgFur.strands()
+	fell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	skeleton.add_child(fell)
+	fell.skin = view.skin
+	fell.skeleton = NodePath("..")
+
+
+## Mimik- oder Genform an Körper und Strähnen zugleich.
+func shape(index: int, value: float) -> void:
+	view.set_blend_shape_value(index, value)
+	if fell != null:
+		fell.set_blend_shape_value(index, value)
+		shade.set_blend_shape_value(index, value)
+
+
+## Shaderwert dieses einen Körpers, ebenfalls an beiden Netzen.
+func paint(name: String, value: Variant) -> void:
+	view.set_instance_shader_parameter(name, value)
+	if fell != null:
+		fell.set_instance_shader_parameter(name, value)
 
 
 ## Drehung eines Knochens gegenüber der Ruhelage.

@@ -3,6 +3,7 @@
 global uniform sampler2D omg_height : filter_linear, repeat_disable;
 global uniform sampler2D omg_splat : filter_linear, repeat_disable;      // Wald, Weg, Sand, Asche
 global uniform sampler2D omg_cover : filter_linear, repeat_disable;      // Grasdichte, Trockenheit, Acker, Brand
+global uniform sampler2D omg_damp : filter_linear, repeat_disable;       // Nähe zu Bach und See
 global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
 global uniform vec4 omg_map;          // halbe Kantenlänge, Zellgröße, Punkte je Kante, Schneegrenze
 global uniform vec4 omg_center;       // Ursprung der Verwandlung (xz), Reichweite der Anhöhe, Regen
@@ -12,6 +13,7 @@ global uniform float omg_cloud;
 global uniform float omg_divine;
 global uniform float omg_infernal;
 vec2 map_uv(vec2 xz) { return ((xz + omg_map.x) / omg_map.y + 0.5) / omg_map.z; }
+float damp_at(vec2 xz) { return textureLod(omg_damp, xz / (omg_map.x * 2.0) + 0.5, 0.0).r; }
 float height_at(vec2 xz) { return textureLod(omg_height, map_uv(xz), 0.0).r; }
 float cloud_shade(vec2 xz) { float n = textureLod(omg_noise, xz * 0.00095 + TIME * vec2(0.0021, 0.0012), 1.0).r * 0.72 + textureLod(omg_noise, xz * 0.0036 + TIME * vec2(0.0034, 0.0019), 1.0).g * 0.28; return 1.0 - 0.44 * smoothstep(0.80 - omg_cloud * 0.55, 0.95 - omg_cloud * 0.55, n) * (1.0 - omg_night); }
 // Verwandlung kriecht vom Tempel aus über das Land: x = göttlich, y = höllisch

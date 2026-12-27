@@ -1,6 +1,6 @@
 extends Node
 ## Leistungsmessung im laufenden Spiel: jede Qualitätsstufe an mehreren Orten.
-## Aufruf: sh tools/leistung.sh [stufen=0,1,2,3] [orte=village:85,...] ; schreibt eine Tabelle.
+## Aufruf: sh tools/leistung.sh [stufen=0,1,2,3] [orte=village:85,creature:16,storm:85,...] ; schreibt eine Tabelle.
 
 
 func _ready() -> void:
@@ -28,11 +28,19 @@ func _ready() -> void:
 		Omg.config.set_value("graphics/quality", int(q))
 		Omg.config.set_value("graphics/grass", int(q))
 		await get_tree().create_timer(0.6).timeout
-		for o in str(a.get("orte", "village:85,village:28,forest:70,village:400")).split(","):
+		for o in str(a.get("orte", "village:85,village:28,clearing:70,creature:16,storm:85")).split(","):
 			var p := o.split(":")
 			if p[0] == "storm":
 				Omg.mod("sky").set_weather("storm", true)
-			Omg.mod("camera").jump(Omg.mod("terrain").place("village" if p[0] == "storm" else p[0]), float(p[1]), 0.4)
+			var at: Vector3
+			if p[0] == "creature":
+				# ausgewachsen und formatfüllend: der teuerste Anblick
+				var c: OmgCreature = Omg.mod("life").list.values()[0]
+				c.age = 20.0
+				at = c.pos + Vector3.UP * 1.3 * c.size()
+			else:
+				at = Omg.mod("terrain").place("village" if p[0] == "storm" else p[0])
+			Omg.mod("camera").jump(at, float(p[1]), 0.4)
 			await get_tree().create_timer(0.7).timeout
 			var times: Array[float] = []
 			var gpu := 0.0

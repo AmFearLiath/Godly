@@ -30,7 +30,8 @@ func _convert(path: String, name: String) -> void:
 			break
 		_surface(im, d, pre, "s%d" % s)
 		s += 1
-	im.generate_lods(60.0, 25.0, [])
+	if not d.has("lod1"):
+		im.generate_lods(60.0, 25.0, [])
 	var mesh := im.get_mesh()
 	mesh.set_meta("joints", names)
 	if d.has("joint_pos"):
@@ -86,7 +87,12 @@ func _surface(im: ImporterMesh, d: Dictionary, pre: String, name: String) -> voi
 		b[Mesh.ARRAY_VERTEX] = _v3(d[key].data) if d.has(key) else _zero(v.size())
 		b[Mesh.ARRAY_NORMAL] = _v3(d[key + "n"].data) if d.has(key + "n") else _zero(v.size())
 		blends.append(b)
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, blends, {}, null, name, flags)
+	# Eigene Detailstufen: lod1, lod2 ... als Indexlisten, die Abweichung in Metern steht in meta_lod1 ...
+	var lods := {}
+	for i in range(1, 8):
+		if d.has(pre + "lod%d" % i):
+			lods[d["meta_lod%d" % i].data[0]] = d[pre + "lod%d" % i].data
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, blends, lods, null, name, flags)
 
 
 static func _zero(n: int) -> PackedVector3Array:

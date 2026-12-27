@@ -8,8 +8,8 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 
 | Nachweis | Ergebnis |
 |---|---|
-| Dorf mit 200 Bewohnern | erfüllt, rund 190 eigenständige Bewohner, 70 bis 81 Bilder/s in 1080p auf „hoch“ |
-| Animierte Fellkreatur | erfüllt, prozeduraler Gang, Fell, genetisch bestimmtes Aussehen |
+| Dorf mit 200 Bewohnern | erfüllt, rund 190 eigenständige Bewohner, 72 bis 78 Bilder/s in 1080p auf „hoch“ |
+| Animierte Fellkreatur | erfüllt, prozeduraler Gang, langes Fell, genetisch bestimmtes Aussehen, wächst auf Hausgröße |
 | Tausende Pflanzen | erfüllt, jede einzeln greifbar und brennbar |
 | Fluss und Wasserfall | erfüllt: Fluss, See, Meer, 36 m hoher Wasserfall mit Gischt |
 | Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Regen, Gewitter |
@@ -26,7 +26,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-001 | teilweise | Grundgefühl spielbar; nicht von Menschen erprobt |
 | G-002 | umgesetzt | Greifen, Tragen, Werfen, Pflanzen, Streicheln, Schlagen; Tests `world`, `shared` |
 | G-003 | umgesetzt | Kamera von Bodennähe bis Inselblick; nur mit Maus und Tastatur, kein Gamepad |
-| G-004 | teilweise | vier Stufen gemessen; die Bildqualität liegt deutlich unter dem Zielbild |
+| G-004 | teilweise | vier Stufen gemessen; die Bildqualität liegt noch unter dem Zielbild |
 | G-005 | teilweise | Sandbox spielbar, Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; Test `life` |
@@ -39,7 +39,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 432 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 433 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
@@ -62,11 +62,11 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bereich | Note | Begründung |
 |---|---|---|
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
-| Leistung | 2 | über dem Ziel, Reserven bei Zeichenaufrufen |
+| Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
 | Bewohner | 2− | glaubwürdiger Alltag, Übergänge zwischen Bewegungen springen |
 | Kreatur | 3+ | nachvollziehbares Verhalten, einfache Wegsuche, nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 4 | stimmig, flüssig und lesbar, aber weit entfernt von den Konzeptbildern, siehe [19](19-art-bible.md) |
+| Grafik | 3− | Kreatur, Felsen, Wurzelballen und Häuser nach den Vorlagen überarbeitet; es fehlen Bauten in der Tiefe, Tiere, Stimmung im Licht und Menschen, die der Nähe standhalten, siehe [19](19-art-bible.md) |
 | Berater und Intro | 3 | Ausdruck gut, ohne Stimmen fehlt viel Wirkung |
 | Oberfläche | 3+ | klar und lesbar, kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
@@ -75,7 +75,9 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 ## Bekannte Schwächen
 
 - Das Heilwunder ist zu unauffällig, Regenstreifen direkt vor der Kamera zu dick, Felder wirken kahl.
-- Bewohner wechseln ohne Übergang zwischen Bewegungen.
+- Bewohner wechseln ohne Übergang zwischen Bewegungen. Aus der Nähe sind Gesichter in manchem Licht rot und Hälse schwarz.
+- Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,4 % ihrer Wege).
+- Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
 - Mit 738 sichtbaren Bewohnern sinkt „hoch“ auf 56 Bilder/s.
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.

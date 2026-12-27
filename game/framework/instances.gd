@@ -5,6 +5,7 @@ extends Node3D
 
 var block := 48.0
 var far := 0.0                          ## Sichtweite je Block, 0 = unbegrenzt
+var shadow := true
 var _groups: Dictionary = {}            ## [Netzname, Block] -> Gruppe
 var _mesh_of: Callable                  ## (Name) -> Mesh
 var _next := 1
@@ -36,6 +37,8 @@ func add(name_: String, x: Transform3D, data := Color(0, 0, 0, 0)) -> int:
 		g.node.position = g.org
 		g.node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		g.node.visibility_range_end = far
+		if not shadow:
+			g.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
@@ -98,6 +101,13 @@ func remove(id: int) -> void:
 	g.ids.remove_at(last)
 	_at.erase(id)
 	g.node.multimesh.visible_instance_count = g.ids.size()
+
+
+## Sichtweite nachträglich ändern, z. B. mit der Grafikstufe.
+func reach(d: float) -> void:
+	far = d
+	for g: Group in _groups.values():
+		g.node.visibility_range_end = d
 
 
 func count() -> int:

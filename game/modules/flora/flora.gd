@@ -94,10 +94,15 @@ func props(id: int) -> Dictionary:
 
 func xform(id: int) -> Transform3D:
 	var up := Vector3.UP
-	if props(id).get("lean", 0.0) > 0.0:
-		up = up.lerp(_ground.normal(pos[id].x, pos[id].z), props(id).lean).normalized()
+	var at := pos[id]
+	var p := props(id)
+	if p.get("lean", 0.0) > 0.0:
+		var n: Vector3 = _ground.normal(at.x, at.z)
+		up = up.lerp(n, p.lean).normalized()
+		# Was sich nicht ganz an den Hang legt, sinkt so weit ein, dass die Talseite aufliegt.
+		at -= n * tan(up.angle_to(n)) * float(p.get("solid", 0.0)) * size[id] * 0.8
 	var b := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, yaw[id])
-	return Transform3D(b.scaled(Vector3.ONE * size[id]), pos[id])
+	return Transform3D(b.scaled(Vector3.ONE * size[id]), at)
 
 
 ## Alle lebenden Pflanzen im Umkreis, wahlweise nur mit einer Eigenschaft (z. B. "wood").
@@ -281,7 +286,18 @@ func uproot(id: int) -> OmgThing:
 	var d := take(id)
 	if d.is_empty():
 		return null
+	if _rooted(d.props) and not Omg.is_headless():
+		OmgClod.scar(_root, pos[id], _ground.normal(pos[id].x, pos[id].z), _clod_size(d.props, d.size))
 	return Omg.mod("things").make("plant", {"kind": d.kind, "size": d.size, "burn": d.burn}, d.xform)
+
+
+## Stehende Bäume haben einen Wurzelballen; Stämme, Stümpfe, Büsche und Felsen nicht.
+func _rooted(p: Dictionary) -> bool:
+	return p.has("wood") and p.has("solid") and not p.has("round")
+
+
+func _clod_size(p: Dictionary, s: float) -> float:
+	return clampf(float(p.solid) * s * 3.9, 0.35, 2.8)
 
 
 func _loose(d: Dictionary) -> Dictionary:
@@ -301,6 +317,8 @@ func _loose(d: Dictionary) -> Dictionary:
 		var crown := SphereShape3D.new()
 		crown.radius = 0.22 * tall * s + 0.1
 		out.merge({"shapes": [[stem, Transform3D(Basis.IDENTITY, Vector3(0, tall * s * 0.5, 0))], [crown, Transform3D(Basis.IDENTITY, Vector3(0, tall * s * 0.95, 0))]], "volume": out.mass / 550.0, "hard": 0.6, "center": Vector3(0, tall * s * 0.55, 0)})
+		if _rooted(p) and not Omg.is_headless():
+			out.view = OmgClod.ball(_clod_size(p, s))
 	return out
 
 

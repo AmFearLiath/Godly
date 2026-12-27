@@ -8,7 +8,7 @@ const LEGS := ["hind_l", "leg_l", "hind_r", "leg_r"]
 const POSES := {
 	"stand": [0.0, 0.0, 0.0, 0.0, 0.1, 0.0, 0.0],
 	"sit": [-0.10, 0.72, 0.1, 0.1, 0.0, 0.0, 0.1],
-	"lie": [1.02, 1.0, -0.75, 0.0, -0.3, -0.2, 1.0],
+	"lie": [0.88, 0.86, -0.75, 0.0, -0.3, -0.2, 1.0],
 	"sniff": [0.22, 0.0, -0.75, 0.0, 0.2, 0.3, 0.0],
 	"eat": [0.38, 0.05, -0.95, 0.35, 0.1, 0.0, 0.1],
 	"nuzzle": [0.30, 0.0, -0.35, 0.1, 0.5, 0.2, 0.3],
@@ -45,11 +45,16 @@ var _blink := 2.0
 var _bend := 0.0
 var _lod := -1
 var _slope := Vector2.ZERO
+var _tempo := 1.0                       ## große Körper bewegen sich träger
+var _gaze := Vector2.ZERO
+var _dart := Vector2.ZERO               ## kleine Blicksprünge
+var _dart_in := 0.0
 
 
 func setup(genome: OmgGenome) -> void:
 	body = OmgBody.make("res://assets/bodies/kreatur.res")
 	add_child(body)
+	body.add_fell("res://assets/bodies/kreatur_fell.res")
 	for l in LEGS:
 		_rest[l] = [body.rest(l + "1"), body.rest(l + "2"), body.rest(l + "3")]
 		_feet.append([Vector3.ZERO, Vector3.ZERO, false])
@@ -60,30 +65,32 @@ func setup(genome: OmgGenome) -> void:
 ## Überträgt das Erbgut auf Körperform und Fell; auch nachträglich aufrufbar.
 func dress(genome: OmgGenome) -> void:
 	var g := func(n: String) -> float: return genome.get_(n)
-	body.skeleton.set_bone_pose_scale(body.bone.head, Vector3.ONE * (1.1 + g.call("broad") * 0.08))
+	body.skeleton.set_bone_pose_scale(body.bone.head, Vector3.ONE * (1.36 + g.call("broad") * 0.10))
 	for e in ["ear_l", "ear_r"]:
-		body.skeleton.set_bone_pose_scale(body.bone[e], Vector3.ONE * (0.9 + g.call("ears") * 0.4))
+		body.skeleton.set_bone_pose_scale(body.bone[e], Vector3.ONE * (0.85 + g.call("ears") * 0.3))
 	for i in 3:
 		body.skeleton.set_bone_pose_scale(body.bone["tail%d" % (i + 1)], Vector3.ONE * pow(g.call("tail"), 0.4))
-	body.view.set_blend_shape_value(4, g.call("snout"))
-	body.view.set_blend_shape_value(5, g.call("broad"))
-	body.view.set_blend_shape_value(6, g.call("heavy"))
-	body.view.set_blend_shape_value(7, g.call("ears"))
-	var v := body.view
-	v.set_instance_shader_parameter("coat", Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, g.call("coat_l")))
-	v.set_instance_shader_parameter("belly", Color.from_hsv(0.10, 0.16, g.call("belly_l")))
-	v.set_instance_shader_parameter("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
-	v.set_instance_shader_parameter("gene", Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss")))
-	v.set_instance_shader_parameter("iris", Color.from_hsv(g.call("iris_h"), 0.85, 0.8))
+	body.shape(4, g.call("snout"))
+	body.shape(5, g.call("broad"))
+	body.shape(6, g.call("heavy"))
+	body.shape(7, g.call("ears"))
+	var v := body
+	v.paint("disc", 0.70)
+	v.paint("coat", Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
+	v.paint("belly", Color.from_hsv(0.10, 0.16, g.call("belly_l")))
+	v.paint("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
+	v.paint("gene", Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss")))
+	v.paint("iris", Color.from_hsv(g.call("iris_h"), 0.85, 0.8))
 
 
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
 func detail(dist: float) -> void:
 	var d := dist / maxf(size * 3.0, 0.5)
-	var lod := 28 if d < 4.0 else (18 if d < 10.0 else (10 if d < 28.0 else 5))
+	var lod := 6 if d < 3.0 else (5 if d < 7.0 else (3 if d < 16.0 else 2))
 	if lod != _lod:
 		_lod = lod
 		OmgFur.dress(body.view, lod)
+	body.fell.visible = d < 90.0
 
 
 ## Setzt alle Füße unter den Körper, z. B. nach einem Sprung an einen neuen Ort.
@@ -106,9 +113,11 @@ func _process(delta: float) -> void:
 	if body == null or not is_visible_in_tree():
 		return
 	delta = minf(delta, 0.05)
-	_t += delta
+	# Froude-Regel: vierfache Größe, halbes Tempo aller Schwingungen.
+	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
+	_t += delta * lerpf(1.0, _tempo, 0.7)
 	var want: Array = POSES[pose]
-	var k := 1.0 - exp(-delta * 5.0)
+	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
 		_p[i] = lerpf(_p[i], want[i], k)
 	_gait(delta)
@@ -119,14 +128,19 @@ func _process(delta: float) -> void:
 	_face(delta)
 
 
-## Schrittfolge: Schritt, Trab oder Galopp je nach Tempo in Körperlängen.
+## Gangart nach Tempo und Beinlänge: Riesen gehen noch, wo Kleine längst galoppieren.
+func _rel() -> float:
+	return speed / maxf(size, 0.1) / _tempo
+
+
+## Schrittfolge: Schritt, Trab oder Galopp.
 func _gait(delta: float) -> void:
-	var rel := speed / maxf(size, 0.1)
+	var rel := _rel()
 	var run := smoothstep(5.0, 8.0, rel)
 	var trot := smoothstep(1.8, 3.2, rel)
 	var stride := lerpf(1.35, 3.6, clampf(rel / 9.0, 0.0, 1.0))
 	var move := absf(speed) > 0.05 * size or absf(turning) > 0.25
-	var rate := maxf(rel / stride, absf(turning) * 0.45)
+	var rate := maxf(speed / maxf(size, 0.1) / stride, absf(turning) * 0.45)
 	if move:
 		_phase = fposmod(_phase + delta * rate, 1.0)
 	var duty := lerpf(lerpf(0.66, 0.5, trot), 0.36, run)
@@ -147,7 +161,7 @@ func _gait(delta: float) -> void:
 				f.resize(4)
 				f[3] = 0.0
 			if f[2]:
-				f[3] = minf((f[3] if f.size() > 3 and f[3] != null else 0.0) + delta * 4.0, 1.0)
+				f[3] = minf((f[3] if f.size() > 3 and f[3] != null else 0.0) + delta * 4.0 * _tempo, 1.0)
 				f[0] = f[1].lerp(home, f[3]) + Vector3.UP * sin(f[3] * PI) * 0.16 * size
 				if f[3] >= 1.0:
 					f[2] = false
@@ -175,7 +189,7 @@ func _gait(delta: float) -> void:
 
 func _torso(delta: float) -> void:
 	var sk := body.skeleton
-	var rel := speed / maxf(size, 0.1)
+	var rel := _rel()
 	var run := smoothstep(5.0, 8.0, rel)
 	var beat := _phase * TAU
 	var bob := sin(beat * 2.0) * 0.035 * smoothstep(0.2, 2.0, rel) * (1.0 - run) + sin(beat) * 0.14 * run
@@ -207,7 +221,7 @@ func _head_and_tail(delta: float) -> void:
 	if pose == "nuzzle":
 		yaw += sin(_t * 3.0) * 0.25
 	_head = _head.lerp(Vector2(yaw, tilt), 1.0 - exp(-delta * 6.0))
-	var nod := sin(_phase * TAU * 2.0 + 0.6) * 0.04 * smoothstep(0.2, 2.0, speed / maxf(size, 0.1))
+	var nod := sin(_phase * TAU * 2.0 + 0.6) * 0.04 * smoothstep(0.2, 2.0, _rel())
 	body.turn("neck", Quaternion.from_euler(Vector3(_head.y * 0.55 + nod, _head.x * 0.42, 0)))
 	body.turn("head", Quaternion.from_euler(Vector3(_head.y * 0.45 - nod, _head.x * 0.5, sin(_t * 0.7) * 0.03 + (0.22 * sin(_t * 1.4) if pose == "look" else 0.0))))
 	# Schweif als gedämpfte Feder, bei Freude wedelnd.
@@ -216,13 +230,25 @@ func _head_and_tail(delta: float) -> void:
 	_tail += _tail_v * delta
 	for i in 3:
 		body.turn("tail%d" % (i + 1), Quaternion.from_euler(Vector3(-_tail.y * (0.5 + i * 0.15), _tail.x * (0.6 + i * 0.35), 0)))
+	_look(delta, yaw - _head.x, tilt - _head.y)
 	var ear: float = _p[5] - fear * 0.7 - anger * 0.6
 	for s in [["ear_r", 1.0], ["ear_l", -1.0]]:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
 		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 + flick))))
-	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if speed > 3.0 * size else 0.0)
+	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
 	body.turn("jaw", Quaternion(Vector3.RIGHT, -jaw * 0.62))
 	carry = global_transform * (body.skeleton.get_bone_global_pose(body.bone.head) * Vector3(0, -0.12, -0.95))
+
+
+## Augen eilen dem Kopf voraus und springen zwischendurch in kleinen Schritten.
+func _look(delta: float, yaw: float, tilt: float) -> void:
+	_dart_in -= delta
+	if _dart_in <= 0.0:
+		_dart_in = randf_range(0.5, 2.6)
+		_dart = Vector2(randf_range(-0.16, 0.16), randf_range(-0.07, 0.07)) * (1.0 + fear)
+	_gaze = _gaze.lerp(Vector2(clampf(yaw * 0.9 + _dart.x, -0.34, 0.34), clampf(tilt * 0.6 + _dart.y, -0.20, 0.16)), 1.0 - exp(-delta * 16.0))
+	for e in ["eye_l", "eye_r"]:
+		body.turn(e, Quaternion.from_euler(Vector3(_gaze.y, _gaze.x, 0)))
 
 
 ## Zwei-Gelenk-Lösung vom Schulter- oder Hüftgelenk zum Fuß.
@@ -266,9 +292,9 @@ func _face(delta: float) -> void:
 	if _blink < -0.14:
 		_blink = randf_range(1.6, 5.5)
 	var lid := maxf(_p[6], 1.0 - absf(_blink + 0.07) / 0.07 if _blink < 0.0 else 0.0)
-	var v := body.view
-	v.set_blend_shape_value(0, clampf(lid - fear * 0.2, 0.0, 1.0))
-	v.set_blend_shape_value(1, clampf(joy, 0.0, 1.0))
-	v.set_blend_shape_value(2, clampf(-joy * 0.8 + fear * 0.6, 0.0, 1.0))
-	v.set_blend_shape_value(3, clampf(anger * 1.2, 0.0, 1.0))
-	v.set_instance_shader_parameter("pupil", clampf(0.34 + fear * 0.3 + joy * 0.1, 0.2, 0.75))
+	var v := body
+	v.shape(0, clampf(lid - fear * 0.2, -0.2, 1.0))
+	v.shape(1, clampf(joy * 1.2, 0.0, 1.1))
+	v.shape(2, clampf(-joy * 0.8 + fear * 0.7, 0.0, 1.1))
+	v.shape(3, clampf(maxf(anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0), 0.0, 1.1))
+	v.paint("pupil", clampf(0.34 + fear * 0.3 + joy * 0.1, 0.2, 0.75))

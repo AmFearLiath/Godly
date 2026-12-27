@@ -30,12 +30,26 @@ Die Werte stehen in `game/framework/appearance.json` und mischen sich fließend.
 
 ## Abstand zum Zielbild
 
-Das Spiel ist heute deutlich stilisierter und einfacher als die Vorlagen. Größte Unterschiede, nach Wirkung geordnet:
+Das Spiel bleibt stilisierter als die Vorlagen, der Abstand ist aber kleiner geworden. Beurteilt an Vergleichsbildern (Vorlage, vorher, nachher) vom 27. Dezember 2026.
 
-1. **Kreatur zu klein und Fell zu kurz.** Sie muss zu Hausgröße heranwachsen und langes, strähniges Fell tragen.
-2. **Wenig Tiefenstaffelung.** Es fehlen Vordergrundpflanzen, Terrassen, Brücken und Bauten am Horizont.
-3. **Glatte Böden und Felsen.** Felslinien wirken gezeichnet, es fehlen Moos, Nässe, Geröll und Kantenabrieb.
-4. **Häuser gleichförmig.** Es fehlen Steinsockel, Anbauten, Banner und Gebrauchsspuren.
-5. **Menschen aus der Nähe einfach.** Gesichter, Haare und Umhänge brauchen mehr Form.
-6. **Keine Nutztiere.** Schaf, Rind, Huhn und Hund beleben jede Vorlage.
-7. **Baum ohne Wurzelballen** beim Ausreißen.
+### Erledigt, mit Restabstand
+
+| Punkt | Was jetzt da ist | Was noch fehlt |
+|---|---|---|
+| Kreatur | wächst auf Hausgröße (Rücken auf Firsthöhe, Hörner bei 15 m), langes strähniges Fell, leuchtende Zeichnung an Flanke, Schulter und Stirn, glühende Krallen, Brauen, Lefzen und Pupillen mit mehr Ausdruck | Strähnen wirken unter 10 m Abstand wie Bänder, Schnauze zu glatt, Zunge und Lachen der Vorlage fehlen im Alltag |
+| Felsen und Böden | Bruchflächen, Abrieb an Kanten, Flechten, Moos auf der Oberseite, Geröll am Hangfuß, Kies im Bach, nasse Ufer und Laufspuren | große Felswände wiederholen sich, keine Überhänge und Terrassen, keine Pfützen |
+| Wurzelballen | Erdteller mit Grasnarbe, dicken und feinen Wurzeln, rieselnder Erde und Loch im Boden | Rinde der Bäume zu dunkel und grob |
+| Häuser | Feldsteinsockel, Eckquader, Türstufen, Banner mit dem Zeichen des Gottes, Efeu, Blumenkästen, Vorräte, Laufspuren und abgeplatzter Putz | überall dieselben Grundformen, keine Anbauten, Erker und Schornsteinrauch |
+| Vordergrund | Farnwedel und lose Steine zwischen dem Gras | blühende Stauden, Ranken und Äste, die ins Bild ragen |
+
+### Offen, nach Wirkung geordnet
+
+1. **Kein Mittel- und Hintergrund.** Es fehlen Terrassen, Brücken, Türme und Bauten am Horizont.
+2. **Menschen aus der Nähe einfach.** Gesichter sind in manchem Licht falsch gefärbt, Haare und Umhänge brauchen mehr Form.
+3. **Keine Nutztiere.** Schaf, Rind, Huhn und Hund beleben jede Vorlage.
+4. **Licht zu gleichmäßig.** Den Vorlagen geben Dunst, Gegenlicht und tiefe Schatten Stimmung.
+5. **Laub zu flächig.** Kronen bestehen aus wenigen großen Blättern.
+
+## Regeln für Zierrat
+
+Zierrat ist nur Bild. Er hängt am Bauteil (`game/modules/structures/trim.gd`), fällt mit ihm und steht weder im Bauplan noch im Spielstand oder im Netz. Sein Zufall kommt aus dem Startwert des Hauses, nie aus dem der Simulation. Dasselbe gilt für Wurzelballen und Bodennarbe (`game/modules/flora/clod.gd`).

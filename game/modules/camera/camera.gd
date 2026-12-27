@@ -15,6 +15,8 @@ var pitch := 0.6                        ## Neigung in Radiant, 0 waagerecht
 var enabled := false
 ## Setzt die Neigung selbst, solange der Spieler sie nicht verändert hat.
 var auto_pitch := true
+## Körper, in die die Kamera nie eintaucht: Callable() -> [[Ort, Radius], ...]
+var solids: Array[Callable] = []
 
 var _focus := Vector3.ZERO
 var _dist := 90.0
@@ -176,11 +178,28 @@ func _process(delta: float) -> void:
 	_place(delta)
 
 
+## Schiebt einen Kamerapunkt aus allen angemeldeten Körpern heraus, zuerst entlang des Blicks zurück.
+func _clear(p: Vector3) -> Vector3:
+	for f in solids:
+		for i in 3:
+			var free := true
+			for s in f.call():
+				var room: float = s[1] * 1.45 + 0.4
+				if p.distance_to(s[0]) < room:
+					free = false
+					var away: Vector3 = (p - s[0]).normalized() + Basis(Vector3.UP, _yaw).z * 0.6 + Vector3.UP * 0.15
+					p = s[0] + away.normalized() * room
+			if free:
+				break
+	return p
+
+
 func _place(delta: float) -> void:
 	var b := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, -_pitch)
 	var p := _focus + Vector3.UP * minf(1.3, _dist * 0.05) + b.z * _dist
 	if _ground.inside(p.x, p.z):
 		p.y = maxf(p.y, maxf(_ground.height(p.x, p.z), _ground.water(p.x, p.z)) + 1.2 + _dist * 0.02)
+	p = _clear(p)
 	node.position = p
 	node.basis = Basis.looking_at(_focus + Vector3.UP * minf(1.3, _dist * 0.05) - p) if p.distance_squared_to(_focus) > 0.1 else b
 	node.near = clampf(_dist * 0.012, 0.08, 2.0)

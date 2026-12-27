@@ -18,7 +18,7 @@ func _ready() -> void:
 	env.environment.ssao_enabled = true
 	env.environment.glow_enabled = true
 	add_child(env)
-	_light(Vector3(-42, 38, 0), Color(1.0, 0.93, 0.82), 2.2)
+	_light(Vector3(-42, float(Omg.args.get("sun", "38")), 0), Color(1.0, 0.93, 0.82), 2.2)
 	_light(Vector3(-12, -150, 0), Color(0.62, 0.78, 1.0), 0.9)
 	add_child(cam)
 	cam.fov = 32

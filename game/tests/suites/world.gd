@@ -34,6 +34,37 @@ func test_every_part_exists() -> void:
 	ok(true, "alle Bauteile vorhanden")
 
 
+func test_trim_hangs_on_every_house() -> void:
+	var seen: Dictionary = {}
+	for kind in _build.info:
+		var styles: Array = ["decor"] if _build.info[kind].has("model") else ["wood", "timber", "stone", "marble"]
+		for st in styles:
+			for p in _build.plan(kind, st, 1):
+				for n in 40:
+					for t in OmgTrim.of(p.k, [0.0, 3.0][n % 2], true, true, n * 131):
+						seen[t[0]] = true
+	for name in seen:
+		var m: Mesh = OmgTrim.mesh(name) if name.begins_with("trim_") else _build.mesh(name)
+		if m == null or m.get_surface_count() == 0:
+			ok(false, "Zierrat %s fehlt" % name)
+	for want in ["trim_plinth_0", "trim_step", "trim_corner_0", "trim_banner", "trim_ivy_0", "trim_box_0", "decor_barrel"]:
+		ok(seen.has(want), "%s kommt vor" % want)
+	eq(OmgTrim.of("wood_wall", 0.0, true, true, 77), OmgTrim.of("wood_wall", 0.0, true, true, 77), "gleicher Startwert, gleicher Zierrat")
+
+
+func test_only_standing_trees_have_a_root_ball() -> void:
+	var flora: OmgModule = Omg.mod("flora")
+	for kind in flora.info:
+		var p: Dictionary = flora.info[kind]
+		if flora._rooted(p):
+			ok(p.has("wood") and flora._clod_size(p, 1.0) >= 0.35, "%s mit Ballen" % kind)
+	ok(flora._rooted(flora.info.oak), "Eiche hat einen Ballen")
+	ok(not flora._rooted(flora.info.rock_m), "Fels hat keinen")
+	var ball := OmgClod.ball(1.0)
+	ok(ball.get_child(0).mesh.get_surface_count() == 3, "Ballen aus Erde, Grasnarbe und Wurzeln")
+	ball.free()
+
+
 func test_village_is_founded() -> void:
 	ok(_town.people.count() >= 190, "genug Bewohner, erhalten %d" % _town.people.count())
 	ok(_town.towns[0].homes.size() >= 24, "genug Häuser, erhalten %d" % _town.towns[0].homes.size())

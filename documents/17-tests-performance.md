@@ -13,10 +13,10 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 10 | 57 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 228 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 229 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Last | 7 | 26 |
-| world | Gelände, Pflanzen, Zerstörung, Reparatur, Kosten | 10 | 51 |
-| life | Genetik, Lernen, Leben in der Welt | 9 | 16 |
+| world | Gelände, Pflanzen, Wurzelballen, Hauszierrat, Zerstörung, Reparatur, Kosten | 12 | 70 |
+| life | Genetik, Lernen, Leben in der Welt, ausgewachsene Kreatur | 10 | 22 |
 | divine | Glaube, Wunder, Gesinnung | 9 | 19 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 39 |
 | repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt | 1 | 36 |
@@ -31,13 +31,16 @@ RTX 3060 Laptop (6 GB), i7-12700H, 32 GB, Godot 4.8, 1080p, ohne Bildsynchronisa
 
 | Ansicht | niedrig | mittel | hoch (Standard) | sehr hoch |
 |---|---|---|---|---|
-| Dorf aus 85 m | 133 | 97 | 81 | 60 |
-| Dorf aus 28 m | 124 | 82 | 70 | 49 |
-| Lichtung aus 70 m | 179 | 138 | 108 | 88 |
-| Gewitter über dem Dorf | 137 | 102 | 82 | 63 |
-| Grafikspeicher | 360 MB | 405 MB | 558 MB | 907 MB |
+| Dorf aus 85 m | 121 | 86 | 76 | 58 |
+| Dorf aus 28 m | 111 | 76 | 72 | 51 |
+| Lichtung aus 70 m | 168 | 129 | 110 | 84 |
+| Ausgewachsene Kreatur aus 16 m | 98 | 69 | 62 | 47 |
+| Gewitter über dem Dorf | 116 | 91 | 76 | 59 |
+| Grafikspeicher | 424 MB | 468 MB | 621 MB | 971 MB |
 
-Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist erfüllt. Mit 738 Bewohnern im Bild erreicht „hoch“ 56. „niedrig“ auf der Lichtung und im Gewitter stammt aus einer Messung kurz vor der letzten Änderung dieser Stufe.
+Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist erfüllt, bei formatfüllender Kreatur nur knapp. „Sehr hoch“ entstand, während eine andere Sitzung auf demselben Rechner Tests ausführte, und ist deshalb eine Untergrenze. Moos, Geröll, Strähnen und Zierrat haben gegenüber dem ersten Stand auf „hoch“ 0 bis 5, auf „niedrig“ rund 10 Bilder je Sekunde gekostet und 63 MB Grafikspeicher belegt. Mit 738 Bewohnern im Bild erreichte „hoch“ vor diesem Umbau 56, seither nicht neu gemessen.
+
+Ein Lauf zählt nur, wenn kein zweites Godot rechnet: Nebenlast hat Werte schon auf die Hälfte gedrückt.
 
 | Simulation | Zeit je Schritt (zehn Schritte je Sekunde) |
 |---|---|
@@ -46,4 +49,4 @@ Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist e
 | 10.000 Bewohner | 3,1 ms ruhig, bis 11 ms bei ausgelastetem Rechner |
 | 20.000 Bewohner | 9 bis 12 ms |
 
-Engpass ist die Grafikkarte (GPU-Zeit fast gleich Bildzeit), vor allem 1.200 bis 1.600 Zeichenaufrufe und bis zu 10 Millionen Dreiecke in Dorfnähe.
+Engpass ist die Grafikkarte (GPU-Zeit fast gleich Bildzeit), vor allem 1.300 bis 1.800 Zeichenaufrufe und bis zu 10 Millionen Dreiecke in Dorfnähe, bei der Kreatur die Fellschalen und Strähnen.
