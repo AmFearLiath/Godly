@@ -1,6 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 4 · Hand und Tier als Team, Hinweise im Tal](astra.md) · [Runde 3 · Brumm und der erste Winter](astra-3.md)
+[Runde 5 · Leben im Tal](astra.md) · [Wildtiere einbinden](fauna.md)
+
+[Runde 4 · Hand und Tier als Team, Hinweise im Tal](astra-4.md) · [Runde 3 · Brumm und der erste Winter](astra-3.md)
 
 [Runde 2 · Leben ins Dorf mit Handwerk, Gespannen, Entdeckungen und Stätten](astra-2.md)
 
