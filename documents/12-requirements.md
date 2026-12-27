@@ -59,3 +59,17 @@ Neue Ideen im passenden Kapitel aufnehmen, hier referenzieren und ihren Status k
 **Titelentscheidung vom 27.12.2026:** Oh My Gods! ersetzt den Arbeitstitel Godly; die rechtliche Marken- und Domainprüfung bleibt offen.
 
 Diese Anforderungen präzisieren G-002, G-014, G-017, G-020 und G-026. Universelle Zerstörbarkeit und Wurfinteraktion sind verbindlich, nicht bloß SOLL. Multiplayer-Rechte bleiben gültig. Konkrete Implementierung, Leistungsgrenzen und Materialmodelle sind im technischen Prototyp zu validieren.
+
+## Weitere verbindliche Anforderungen
+| ID | Status | Anforderung |
+|---|---|---|
+| G-042 | MUSS | Eigene religiöse und funktionale Gebäude mit Aufgaben und Glaubenswirkung |
+| G-043 | MUSS | Struktureller Gebäudeeinsturz mit zerstörten Bauteilen und Trümmern |
+| G-044 | MUSS | Definierter Spielstart, Bevölkerungswachstum, Erkundung und Bekehrung |
+| G-045 | MUSS | Gute, böse und neutrale Kreaturenaufgaben mit autonomem Lernen |
+| G-046 | MUSS | Terraforming zur Erschließung bewohnbarer Gebiete |
+| G-047 | MUSS | Eigene hochwertige Effekte, Animationen und Sounds |
+| G-048 | MUSS | Prozedurale Welten mit Seed-Eingabe |
+| G-049 | MUSS | Konfigurierbare Welt- und Spieleinstellungen |
+
+Details und vorläufige Designvorschläge: [Kapitel 14](14-gameplay-expansion.md).
