@@ -2,6 +2,7 @@ extends MeshInstance3D
 ## Nur die Schnur und das Zielzeichen werden neu gezeichnet. Das fertige
 ## Halsband hängt als starres Teil am Halsknochen.
 ## Die Leine endet im Griff zwischen den geschlossenen Fingern.
+const GRIP := Vector3(-.14,-.38,-.47)
 const GOLD := Color(.95,.47,.073)
 const GEM := Color(.029,.55,.69)
 const HIDE := Color(.105,.029,.008)

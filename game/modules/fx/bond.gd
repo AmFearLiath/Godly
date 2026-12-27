@@ -197,6 +197,10 @@ func _process(delta: float) -> void:
 		for i in 4:
 			_last_pose.bend[i] += weight*(.024+.016*i+.021*sin(_age*6.-i*.5))
 		_last_pose.apply()
+	# Auch beim Streichen und Zeigen bekommen Mitspieler die sichtbare Handhaltung.
+	if active:
+		var h: Object = Omg.mod("touch").hands.get(Omg.actions.me)
+		if h: h.look = [_hand.body.global_transform,_pose]
 	if leading!=0 or _mode=="point":
 		if not _lines:
 			_lines = Lines.new()
@@ -204,11 +208,8 @@ func _process(delta: float) -> void:
 		_lines.begin(_time,_calm)
 		if leading!=0:
 			var neck := _joint(pet,"neck")
-			var palm: Vector3 = _hand.body.global_transform*Vector3(-.14,-.38,-.47)
+			var palm: Vector3 = _hand.body.global_transform*Lines.GRIP
 			_lines.collar(neck,palm,pet.node.size,smoothstep(.15,.43,_lead_age),pet.node.acting.tension)
-			# Handhaltung für die Mitspieler. Der Griffpunkt der Simulation bleibt unverändert.
-			var h: Object = Omg.mod("touch").hands.get(Omg.actions.me)
-			if h: h.look = [_hand.body.global_transform,_pose]
 		if _mode=="point":
 			var radius := clampf(_hand._cam.dist*.047,1.05,9.)
 			_lines.point(_aim,radius,_age,Lines.GEM)

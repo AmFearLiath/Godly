@@ -93,7 +93,9 @@ func _ready() -> void:
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
-	if Omg.args.has("lift"):
+	if Omg.args.has("remote"):
+		await _remote()
+	elif Omg.args.has("lift"):
 		_view(Vector3(5.2,5.1,-9.),Vector3(0,3.54,-.54))
 		_move(_cam.node.unproject_position(_here))
 		await _wait(.55)
@@ -119,6 +121,37 @@ func _ready() -> void:
 	else:
 		await _gestures()
 	await menu.quit()
+
+
+## Eine zweite Hand vor Ort mit zwei aufeinanderfolgenden Netzposen stellen.
+func _remote() -> void:
+	var net := Omg.mod("net")
+	var touch := Omg.mod("touch")
+	_hand.enabled = false
+	_view(Vector3(4.2,5.1,-11.2),Vector3(-2.2,1.26,-1.7))
+	var who := 441
+	var h: Object = touch.hand(who)
+	h.live = _here + Vector3(-5.,0,-2.)
+	h.spot = h.live
+	h.active = true
+	var basis := Basis(Vector3.UP,_cam._yaw+.91)*Basis(Vector3.RIGHT,-.45)*Basis(Vector3.BACK,-.42)
+	h.look = [Transform3D(basis,h.live+Vector3.UP*2.7),"grab"]
+	Omg.speed = 0.
+	if not _life.leash.take(_c.id,who): push_error("Zweite Hand fehlt")
+	net._draw_hands(1.)
+	await _wait(.5)
+	h.look[0].origin += Vector3(-2.1,1.0,0.)
+	net._draw_hands(.022)
+	await _wait(.2,"remote")
+	var view: Node3D = net._views[who]
+	var held: Vector3 = view.global_transform*preload("res://modules/fx/lead.gd").GRIP
+	if not _life.tethers._ropes.has(_c.id) or not held.is_equal_approx(_life.tethers._palm(_c.lead)):
+		push_error("Leine nicht in der angezeigten Hand")
+	print("Abstand zum nächsten Paket ",view.global_position.distance_to(h.look[0].origin))
+	_life.leash.off(_c)
+	touch.leave(who)
+	net._draw_hands(.05)
+	Omg.speed = 1.
 
 
 func _gestures() -> void:

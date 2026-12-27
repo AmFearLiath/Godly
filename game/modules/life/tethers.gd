@@ -47,15 +47,24 @@ func _process(delta: float) -> void:
 			peg.position = c.lead.at+Vector3.UP*tall*(.96*(1.-down)-.063*settle)
 			end = peg.transform*Vector3(0,.64,.364)
 		else:
-			var h: Object = Omg.mod("touch").hands.get(c.lead.who)
-			end = (h.live if h!=null else c.lead.at)+Vector3.UP*1.5
-			if h!=null and h.look.size()==2:
-				var grip: Transform3D = h.look[0]
-				end = grip*Vector3(-.14,-.38,-.47)
+			end = _palm(c.lead)
 		var b := c.node.body
 		rope.begin(_time,calm)
 		rope.collar(b.global_transform*b.skeleton.get_bone_global_pose(b.bone.neck),end,c.node.size,1.,c.node.acting.tension)
 		rope.finish()
+
+
+## Das Netz glättet die sichtbare Hand zwischen zwei Paketen. Ein Griff am
+## letzten Paket würde der Bewegung auf dem Bildschirm immer vorauslaufen.
+func _palm(lead: Dictionary) -> Vector3:
+	var net := Omg.mod("net")
+	var view: Node3D = net._views.get(lead.who) if net else null
+	if view: return view.global_transform*Lines.GRIP
+	var h: Object = Omg.mod("touch").hands.get(lead.who)
+	if h and h.look.size()==2:
+		var grip: Transform3D = h.look[0]
+		return grip*Lines.GRIP
+	return (h.live if h!=null else lead.at)+Vector3.UP*1.5
 
 
 func _wanted(c: OmgCreature) -> bool:
