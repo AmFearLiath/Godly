@@ -3,6 +3,19 @@ extends RefCounted
 enum Surface { OAK, BEAM, LIME, TILE, STONE, GLASS, SIGN, WATER, MARBLE, SPRAY }
 static var _palette := {}
 static var _hearths := {}
+static var _sacred := {}
+
+
+static func _sanctum(id: String) -> ShaderMaterial:
+	if not _sacred.has(id):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/sanctum.gdshader")
+		var base := OmgMaterials.named(id)
+		m.set_shader_parameter("finish_a",base.get_shader_parameter("tex_a"))
+		m.set_shader_parameter("finish_n",base.get_shader_parameter("tex_n"))
+		m.set_shader_parameter("gilded",id in ["brass","gold"])
+		_sacred[id] = m
+	return _sacred[id]
 
 
 static func finish(kind: int) -> ShaderMaterial:
@@ -39,6 +52,12 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 					Omg.config.changed.connect(_calm)
 				mesh.surface_set_material(i,fire)
 		return mesh
+	# Die gemeinsame Steintextur der übrigen Bauten bleibt unverändert.
+	if type.begins_with("marble_") or type in ["stone_pillar","stone_arch","decor_monument","decor_oracle","decor_altar","decor_idol","decor_wonder","decor_helix","decor_spellring"]:
+		for i in mesh.get_surface_count():
+			var id := mesh.surface_get_material(i).resource_name
+			if id in ["brass","gold","marble","cut","stone"]:
+				mesh.surface_set_material(i,_sanctum(id))
 	if type in ["decor_beastfount","decor_fountain"]:
 		for i in mesh.get_surface_count():
 			match mesh.surface_get_material(i).resource_name:

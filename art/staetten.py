@@ -4,7 +4,8 @@ import bpy, math, random, sys, os
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from form import Shape
-from inseln import DETAILS, finish
+from inseln import DETAILS, keep_bounds
+from werkstatt import well, stall, WORKSHOPS
 
 ONLY = sys.argv[sys.argv.index("--") + 2:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -560,10 +561,14 @@ def boat(s):
     s.box((.35, 1.75, .62), (.6, .55, .5), "wood", T(.3), .03, .01); s.ball((-.45, 1.8, .6), .3, "leather", 8, 5, squash=.8)
 
 
+MADE.update(well=well, stall=stall)
 for name, fn in MADE.items():
     if ONLY and name not in ONLY: continue
     s = Shape()
     fn(s)
     if name in DETAILS:
-        finish(s, name)
+        DETAILS[name](s)
+    if name in WORKSHOPS:
+        WORKSHOPS[name](s)
+    keep_bounds(s, name)
     s.save(name)
