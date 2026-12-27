@@ -26,3 +26,6 @@ Minimaler, reaktionsfähiger HUD, individuell zuschaltbare Detailansichten. Erei
 
 ## Beispiel
 Der Spieler rettet Dorfbewohner aus einem Hausbrand. Die Kreatur sieht die Rettung, verbindet Menschen und Feuer mit Gefahr und versucht später selbst zu helfen – kann aber in ihrem Übereifer falsche Rückschlüsse ziehen. Der Spieler kann dies durch positive Demonstration, Erziehung und Beobachtung korrigieren.
+
+## Verbindlich: universelle göttliche Interaktion
+Alle physischen Weltobjekte einschließlich Bäumen, Steinen, Bewohnern, Tieren, Kreaturen, Gebäuden und Trümmern sind grundsätzlich greifbar, bewegbar, werfbar und zerstörbar. Keine willkürlichen dekorativen, unzerstörbaren Weltobjekte. Große Objekte dürfen angemessene Kraft oder Wunder erfordern; die Fähigkeit darf nicht grundsätzlich fehlen. Bäume mitsamt Wurzeln ausreißen, an geeigneter Stelle umpflanzen oder zu Holz und weiteren Materialien verarbeiten; Steine versetzen, zerkleinern und als Baustoff verwerten. Würfe übertragen Masse, Impuls und Schaden auf getroffene Objekte, einschließlich Gebäuden. Multiplayer-Berechtigungen bleiben serverseitig verbindlich. Schutzoptionen sind optional, keine generelle Einschränkung der göttlichen Freiheit im Solo.
