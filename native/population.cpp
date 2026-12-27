@@ -37,6 +37,9 @@ struct Citizen {
 	float trait[TRAITS]; Memory mem[6]; Bond bond[6]; float score[ACTS];
 	// Darstellung: laufende und vorige Bewegung, Zeit seit dem Wechsel, Schrittphase; spot würfelt den Standplatz je Besuch neu.
 	u32 spot; float since, phase, dphase, jam; u8 shown, before, moving, gesture;
+	// Kurzes Innehalten bei einem Wunder, ohne die Tätigkeit zu verlieren. react: Restzeit samt Verzögerung, negativ = schon gestaunt;
+	// in den letzten `show` Sekunden schaut die Figur nach `face` und zeigt `pose`. Neue Felder nur hier am Ende, siehe load().
+	float react = 0, show = 0, face = 0; i32 pose = 0;
 };
 struct Place { i32 id; u8 type, used, settlement, pad = 0; i16 cap, count; float x, z, r, work, face; i32 field; };
 struct Town { float stock[RESOURCES]; float want[JOBS]; float belief; i32 food_alarm, foreign, target; };   // foreign: gehört einem anderen Gott, target: Angriffsziel (Stätte) oder 0
@@ -140,7 +143,7 @@ struct Population {
 	// Ein göttliches oder sonstiges Ereignis, das alle im Umkreis erleben.
 	i32 witness(int kind, float x, float z, float r, float valence, float strength, float awe) {
 		i32 e = next_event++; seen = 0; for (Citizen &q : c) { if (!q.alive || q.mode == HELD) continue; float d = std::hypot(q.x - x, q.z - z); if (d > r) continue; if (q.inside && d > r * .5f) continue; float s = strength * (1 - .6f * d / r); feel(q, valence, s, awe); remember(q, kind, e, valence, s, 0); seen++;
-			if (valence < 0 && s > .25f && q.act != FLEE && q.trait[COURAGE] < s * 1.6f - .4f) { leave(q); q.act = FLEE; q.timer = 4 + 5 * s; q.yaw = std::atan2(q.x - x, q.z - z); } else if (awe > .3f && !q.inside && q.act != FLEE) { q.act = IDLE; leave(q); q.timer = 2 + 3 * s; q.yaw = std::atan2(x - q.x, z - q.z); q.gesture = valence > 0 ? (q.belief > .55f ? 6 : 9) : 0; } }
+			if (valence < 0 && s > .25f && q.act != FLEE && q.trait[COURAGE] < s * 1.6f - .4f) { leave(q); q.act = FLEE; q.timer = 4 + 5 * s; q.yaw = std::atan2(q.x - x, q.z - z); } else if (awe > .3f && !q.inside && q.act != FLEE && q.act != FIGHT && q.react == 0 && rng.f() < .85f - .7f * d / r) { q.show = .8f + .5f * s + .5f * rng.f(); q.react = q.show + d * .02f + .8f * rng.f(); q.face = std::atan2(x - q.x, z - q.z); q.pose = valence > 0 ? (q.belief > .55f ? 6 : 9) : 0; } }
 		return seen;
 	}
 	void feel(Citizen &q, float valence, float s, float awe) {
@@ -254,11 +257,13 @@ struct Population {
 		float len = strides[k] * scale(q); q.dphase = len > .1f ? q.dphase / len : 0; q.phase = std::fmod(q.phase + q.dphase, 1.0f);
 	}
 	static float scale(const Citizen &q) { return q.age < 14 ? .52f + .42f * q.age / 14 : .95f + .1f * q.look; }
+	static bool gazing(const Citizen &q) { return q.react > 0 && q.react <= q.show && !q.inside && q.act != FLEE && q.act != FIGHT; }
 	void act(Citizen &q, float dt) {
 		float days = dt / day_len; q.age += days; q.hunger = cl(q.hunger + days * 1.5f * appetite); if (q.act != SLEEP) q.energy = cl(q.energy - days * 1.35f); q.social = cl(q.social - days * (1.1f + .4f * q.trait[SOCIABLE])); q.fear = cl(q.fear - days * .25f); q.belief = cl(q.belief - days * .03f, .02f); q.love *= 1 - days * .02f; for (Memory &m : q.mem) m.strength *= 1 - days * .06f;
 		const float *gw = gift[q.settlement & 63]; if (gw[G_HEAL] > 0 && q.hunger < 1 && q.health < 1) q.health = std::min(1.0f, q.health + days * gw[G_HEAL]); q.fear = cl(q.fear - days * gw[G_CALM]); if (q.age >= 5 && q.age < 16 && gw[G_LEARN] > 0) { q.trait[DILIGENCE] = std::min(1.0f, q.trait[DILIGENCE] + days * .05f * gw[G_LEARN]); q.trait[CURIOSITY] = std::min(1.0f, q.trait[CURIOSITY] + days * .04f * gw[G_LEARN]); }
 		float want = gw[G_CHEER] + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
 		if (q.health <= 0) { die(q, q.hunger >= 1 ? C_HUNGER : C_WOUND); return; } if (q.age > q.span) { die(q, C_AGE); return; } if (q.job == CHILD && q.age >= 14) { q.job = NONE; emit(E_ADULT, q.id); }
+		if (q.react < 0) q.react = std::min(0.0f, q.react + dt); else if (q.react > 0) { if ((q.react -= dt) <= 0) q.react = -10; else if (gazing(q)) { turn(q, q.face, dt); return; } }
 		if (q.act == FLEE) { drift(q, 3.4f, dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
 		if (q.act == SLEEP && q.site < 0) { q.energy = cl(q.energy + days * 2.4f); if (q.energy > .95f && hour > 5.5f) decide(q); return; }
 		if (q.site < 0 || !p[q.site].used) { q.site = -1; decide(q); return; } if (!q.inside && q.timer == 0 && !walk(q, dt)) return; const bool door = q.act == SLEEP || q.act == EAT || q.act == HAUL;
@@ -324,6 +329,7 @@ struct Population {
 
 	// ------------------------------------------------------------------ Ausgabe
 	int clip(const Citizen &q) const {     // Reihenfolge der Bewegungen siehe crowd.json
+		if (!q.moving && gazing(q)) return q.pose;
 		if (q.moving) return q.act == FLEE || q.act == FIGHT || (q.act == PLAY && q.timer > 0) ? 2 : q.carry > 0 ? 11 : 1;
 		if (q.act == IDLE || q.act == FLEE || q.act == FIGHT) return q.gesture; if (q.act == SLEEP) return 12; if (q.site >= 0 && q.timer == 0) return 1;
 		switch (q.act) {
@@ -355,10 +361,11 @@ struct Population {
 	}
 	// Verwirft alle Richtungsfelder; sie entstehen bei Bedarf neu.
 	void forget() { fields.clear(); field_age.clear(); want.clear(); dirty = false; for (auto &s : p) s.field = -1; }
+	static constexpr i32 EARLIER = offsetof(Citizen, react);   // Stände aus der Zeit vor dem Innehalten
 	int load(const u8 *d, i64 n) {
-		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || hd.citizen != sizeof(Citizen) || hd.place != sizeof(Place) || hd.town != sizeof(Town) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
-		i64 need = sizeof hd + (i64)hd.nc * sizeof(Citizen) + (i64)hd.np * sizeof(Place) + (i64)hd.nt * sizeof(Town) + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
-		c.resize(hd.nc); get(c.data(), c.size() * sizeof(Citizen)); p.resize(hd.np); get(p.data(), p.size() * sizeof(Place)); t.resize(hd.nt); get(t.data(), t.size() * sizeof(Town)); legends.resize(hd.nl); get(legends.data(), legends.size() * 4);
+		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || (hd.citizen != sizeof(Citizen) && hd.citizen != EARLIER) || hd.place != sizeof(Place) || hd.town != sizeof(Town) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
+		i64 need = sizeof hd + (i64)hd.nc * hd.citizen + (i64)hd.np * sizeof(Place) + (i64)hd.nt * sizeof(Town) + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
+		c.assign(hd.nc, Citizen{}); if (hd.citizen == sizeof(Citizen)) get(c.data(), c.size() * sizeof(Citizen)); else for (Citizen &a : c) get(&a, hd.citizen); p.resize(hd.np); get(p.data(), p.size() * sizeof(Place)); t.resize(hd.nt); get(t.data(), t.size() * sizeof(Town)); legends.resize(hd.nl); get(legends.data(), legends.size() * 4);
 		next_id = hd.next_id; next_event = hd.next_event; tick = hd.tick; rng.s = hd.rng; hour = hd.hour; slot.assign(next_id + 256, -1); fields.clear(); field_age.clear(); want.clear(); events.clear(); solid_old = true; for (auto &s : p) { s.field = -1; if (s.settlement >= t.size()) return 0; }
 		for (size_t i = 0; i < c.size(); i++) { Citizen &a = c[i]; if (!a.alive) continue; if (a.id < 1 || a.id >= next_id || a.site >= (i32)p.size() || a.site < -1 || a.settlement >= t.size() || a.job >= JOBS || a.act >= ACTS || a.carry_kind >= RESOURCES) { c.clear(); return 0; } slot[a.id] = (i32)i; } return 1;
 	}

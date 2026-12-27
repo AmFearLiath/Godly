@@ -87,6 +87,45 @@ func test_survives_a_year() -> void:
 	ok(hungry <= deaths / 4 + 1, "Hunger ist nicht die Regel")
 
 
+## Ein Wunder lässt niemanden festwachsen: Wer draußen unterwegs ist, behält sein Ziel und hält höchstens kurz inne.
+func test_miracles_do_not_freeze_people() -> void:
+	var p := _world(5)
+	_village(p, 100)
+	p.set_focus(0, 0, 500)
+	_run(p, 1500)
+	var walkers: Dictionary = {}
+	for k in 3:
+		for id in p.ids():
+			walkers[id] = p.info_f(id)
+		_run(p, 1)
+		for id in walkers.keys():
+			var f: PackedFloat32Array = p.info_f(id)
+			if f.size() == 0 or Vector2(f[0] - walkers[id][0], f[2] - walkers[id][2]).length() < 0.05:
+				walkers.erase(id)
+	ok(walkers.size() > 15, "%d sind unterwegs" % walkers.size())
+	var task: Dictionary = {}
+	for id in walkers:
+		task[id] = p.info_i(id)[4]
+	p.witness(1, 0, 0, 70, 0.9, 0.8, 0.8)
+	var kept := 0
+	for id in walkers:
+		kept += int(p.info_i(id)[4] == task[id])
+	eq(kept, walkers.size(), "alle behalten ihre Aufgabe")
+	# Zwölf Sekunden lang alle zwei Sekunden ein weiteres Wunder: Wie lange stehen die Leute untätig herum?
+	var idle := 0
+	var most := 0
+	for step in 120:
+		if step % 20 == 19:
+			p.witness(1, 0, 0, 70, 0.9, 0.8, 0.8)
+		p.run(0.1)
+		var now := 0
+		for id in walkers:
+			now += int(p.info_i(id).size() > 0 and p.info_i(id)[4] == 0)
+		idle += now
+		most = maxi(most, now)
+	ok(idle < walkers.size() * 12, "untätig im Schnitt %.1f s, höchstens %d zugleich" % [idle * 0.1 / walkers.size(), most])
+
+
 func test_opinion_and_rumour() -> void:
 	var p := _world(5)
 	_village(p, 100)
