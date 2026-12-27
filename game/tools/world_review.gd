@@ -16,6 +16,20 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("weather"):
+		var center: Vector3 = ground.on(town.x+22.,town.z+14.)
+		cam.jump(center,32.,.5,.57)
+		await get_tree().create_timer(.6).timeout
+		magic.cast("lightning",center,true)
+		await _photo("bolt",.12)
+		cam.jump(center,72.,.5,.29)
+		await get_tree().create_timer(.9).timeout
+		magic.cast("rain",center,true)
+		await _photo("shower",.6)
+		cam.jump(center,38.,.5,.42)
+		await _photo("drops",.72)
+		await menu.quit()
+		return
 	if Omg.args.has("cast") and not _check_ranges(town):
 		push_error("Lücke oder Doppelung bei der Detailumschaltung")
 		get_tree().quit(1)

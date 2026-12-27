@@ -108,6 +108,8 @@ func world_begin(_p: Dictionary) -> void:
 	_root.name = "Fx"
 	add_child(_root)
 	if Omg.mod("terrain") != null and DisplayServer.get_name() != "headless":
+		preload("res://modules/fx/bolt.gd").prepare()
+		preload("res://modules/fx/downpour.gd").prepare()
 		_seals = OmgSeals.new()
 		_root.add_child(_seals)
 	for i in VOICES:
