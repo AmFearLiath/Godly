@@ -398,6 +398,7 @@ func _process(delta: float) -> void:
 			var made: Node3D = _town.figure(s.who, 2)
 			if made == null:
 				continue
+			OmgCrowd.outfit_scout(made)
 			add_child(made)
 			_views[s.id] = made
 		var man: MultiMeshInstance3D = _views[s.id]

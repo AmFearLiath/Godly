@@ -5,7 +5,7 @@ extends SceneTree
 const CLIPS := ["idle-subtle", "walk-relaxed", "jog", "chop-tree", "farm-harvest", "hammering", "pray", "idle-talking", "consume", "cheer-two-arms", "sit-ground-crying", "walk", "sleeping", "jump-air", "dance-simple", "greeting",
 	"work-farmer","work-mason","work-crafter","work-priest","work-guard",
 	"carry-food","carry-wood","carry-stone","draw-water","strike","panic-run",
-	"held-wriggle","axe-swing","build-hammer"]
+	"held-wriggle","axe-swing","build-hammer","scout-jog","scout-rest"]
 const FPS := 20.0
 
 

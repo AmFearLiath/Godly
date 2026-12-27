@@ -292,7 +292,7 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 	var hud := Omg.mod("hud")
 	var guide := Omg.mod("advisors")
 	cam.jump(town,31.,.4,.53)
-	if not Omg.args.has("work"):
+	if not Omg.args.has("work") and not Omg.args.has("trip"):
 		for h in [9.,19.,21.]:
 			sky.hour = h
 			await _photo("square"+str(int(h)),.53)
@@ -302,7 +302,10 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 	hud.shown = false
 	cam.set_process(false)
 	sky.hour = 9.
-	if not Omg.args.has("work"):
+	if Omg.args.has("trip"):
+		await _trip(cam,sky,crowd)
+		return
+	if not Omg.args.has("work") and not Omg.args.has("trip"):
 		for kind in ["plaza","campfire","brazier"]:
 			for b in Omg.mod("structures").list.values():
 				if b.kind!=kind or b.town!=0 and kind=="plaza":
@@ -354,3 +357,29 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 		for k in 3:
 			await _photo("work%d_%d" % [row[0],k],.31)
 		group.queue_free()
+
+
+## Kamera an den Reisenden ausrichten, auch während er sich weiterbewegt.
+func _follow(actor: Node3D, cam: OmgModule, offset: Vector3, focus: Vector3, id: String) -> void:
+	for frame in 26:
+		await get_tree().process_frame
+		cam.node.global_position = actor.global_transform*offset
+		cam.node.look_at(actor.global_transform*focus)
+	await _photo(id,.001)
+
+
+func _trip(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
+	var map := Omg.mod("discovery")
+	if map.send(crowd.town(1).center):
+		var s: Dictionary = map.scouts[0]
+		for i in 6:
+			s.at = i*20.
+			var xy: Vector2 = map.spot(s,s.at)
+			map.reveal(Vector3(xy.x,0,xy.y),map.SIGHT.scout)
+		await get_tree().create_timer(.7).timeout
+		var scout: Node3D = map._views[s.id]
+		await _follow(scout,cam,Vector3(-2.41,1.53,-1.91),Vector3.UP,"pack")
+		await _follow(scout,cam,Vector3(-1.32,1.23,2.7),Vector3.UP,"staff")
+		sky.hour = 22.
+		await _follow(scout,cam,Vector3(-1.32,1.43,2.7),Vector3.UP,"lantern")
+		sky.hour = 9.5

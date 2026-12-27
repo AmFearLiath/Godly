@@ -30,9 +30,10 @@ var _width := 1.
 var _female := false
 
 
-func build(path: String, who: int, lod: int) -> ArrayMesh:
-	if _cache.has(path):
-		return _cache[path]
+func build(path: String, who: int, lod: int, scout := false) -> ArrayMesh:
+	var key := path+"#scout" if scout else path
+	if _cache.has(key):
+		return _cache[key]
 	var source: ArrayMesh = load(path)
 	var a := source.surface_get_arrays(0)
 	_lod = lod
@@ -46,7 +47,10 @@ func build(path: String, who: int, lod: int) -> ArrayMesh:
 	_origin = Vector3.ZERO
 	_suit()
 	_limbs()
-	_equipment()
+	if scout:
+		_scout()
+	else:
+		_equipment()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
 	a[Mesh.ARRAY_VERTEX] = _v
@@ -57,7 +61,7 @@ func build(path: String, who: int, lod: int) -> ArrayMesh:
 	a[Mesh.ARRAY_CUSTOM1] = _weights
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},source.surface_get_format(0) & ~Mesh.ARRAY_FORMAT_TANGENT)
-	_cache[path] = mesh
+	_cache[key] = mesh
 	return mesh
 
 
@@ -622,3 +626,34 @@ func _container(food: bool) -> void:
 			_shaft(Vector3(side*width,top,0),Vector3.ZERO,.018,.018,IRON,7)
 		if _lod<2:
 			_oval(Vector3.UP*top,Vector3(.143,.012,.143),Color(.048,.293,.386),7,0.,14)
+
+
+func _scout() -> void:
+	_prop = 19
+	_bone = 4
+	var pack := Vector3(0,1.235,-.269)
+	_oval(pack,Vector3(.229,.305,.126),HIDE,8,.0,14)
+	_oval(pack+Vector3(0,.068,-.089),Vector3(.213,.123,.064),OAK,8,.0,12)
+	_shaft(Vector3(-.287,1.475,-.292),Vector3(.287,1.475,-.292),.093,.092,Color(.044,.183,.141),8,1.,14)
+	for sign_ in [-1,1]:
+		var x: float = .135*sign_
+		_shaft(Vector3(x,1.461,-.369),Vector3(x,.995,-.377),.029,.026,SHADE)
+		_shaft(Vector3(x-.023,1.475,-.292),Vector3(x+.023,1.475,-.292),.101,.101,OAK)
+		_shaft(Vector3(x,1.46,-.22),Vector3(x,1.46,.082),.033,.033,HIDE)
+		_shaft(Vector3(x,1.46,.082),Vector3(x,1.08,.219),.032,.021,HIDE)
+		_oval(Vector3(x,1.222,-.42),Vector3(.036,.043,.027),BRASS,7)
+	_bone = 23
+	_shaft(Vector3.DOWN*1.164,Vector3.UP*.62,.029,.035,OAK,8,1.32)
+	_shaft(Vector3.UP*.574,Vector3.UP*.67,.049,.049,BRASS,7)
+	_shaft(Vector3.UP*.643,Vector3(-.192,.604,0),.034,.034,OAK)
+	_oval(Vector3(0,.675,0),Vector3(.055,.058,.056),BRASS,7)
+	_prop = 20
+	var light := Vector3(-.181,.374,0)
+	_shaft(light+Vector3.UP*.102,Vector3(-.181,.599,0),.012,.012,IRON,7)
+	_shaft(light-Vector3.UP*.086,light+Vector3.UP*.086,.073,.073,Color(1.,.51,.118),8)
+	for i in 4:
+		var at := light+Vector3(.071*cos(i*PI*.5),0,.071*sin(i*PI*.5))
+		_shaft(at-Vector3.UP*.094,at+Vector3.UP*.094,.011,.011,HIDE)
+	_shaft(light+Vector3.UP*.083,light+Vector3.UP*.14,.111,.111,BRASS,7,.21)
+	_shaft(light-Vector3.UP*.116,light-Vector3.UP*.082,.074,.074,BRASS,7,1.22)
+	_prop = 0

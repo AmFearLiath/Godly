@@ -12,6 +12,7 @@ uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
+instance uniform bool scout=false;
 varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
@@ -49,14 +50,16 @@ int implement(int code, int job, int load){
 void vertex() {
 	int job = int(INSTANCE_CUSTOM.w)&15;
 	int code = movement(int(INSTANCE_CUSTOM.x+.001),job);
+	if(scout) code=code==2?30:31;
 	float left = fract(INSTANCE_CUSTOM.x+.001);
 	float look = (floor(fract(INSTANCE_CUSTOM.z)*256.)+.5)/256.;
 	int load = int(INSTANCE_CUSTOM.z);
 	int before = movement(int(INSTANCE_CUSTOM.w)>>4,job);
 	ivec4 pb = ivec4(CUSTOM0*255.+.5);
 	vec4 pw = CUSTOM1;
-	int gear=implement(code,job,load);
+	int gear=scout?19:implement(code,job,load);
 	bool seed=pb.z>=11 && gear==1 && !calm;
+	if(pb.z==20 && omg_night>.16) gear=20;
 	if (pb.z!=0 && pb.z!=gear && !seed){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
@@ -76,9 +79,9 @@ void vertex() {
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r1=fract(look*17.31),r2=fract(look*41.77),r3=fract(look*97.13);
-	cloth = reg;
+	cloth = (pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	// Umhang und Fibel für Priester und Wachen, innerhalb derselben Instanz.
-	if ((reg==13 || reg==2) && job!=5 && job!=8) VERTEX=vec3(0.,1.34,.0);
+	if ((reg==13 || reg==2) && (scout || (job!=5 && job!=8))) VERTEX=vec3(0.,1.34,.0);
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(pb.x==6) {
@@ -226,6 +229,7 @@ void fragment() {
 		col *= .88+.25*grain;
 		col = mix(col,vec3(.96,.43,.20),.11*rim);
 	}
+	if(cloth==16) EMISSION=vec3(3.9,1.49,.32)*smoothstep(.16,.67,omg_night);
 	ALBEDO = col;
 	AO = local_ao;
 	AO_LIGHT_AFFECT = .48;

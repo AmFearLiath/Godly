@@ -8,7 +8,7 @@ const EXTRAS := [
 	# Ausgangshaltung, Dauer (bei Schritten aus dem Original)
 	[0,6.6],[0,1.52],[0,1.08],[0,4.6],[0,2.4],
 	[11,0.],[11,0.],[11,0.],[0,2.98],[0,1.16],[2,0.],
-	[13,1.31],[0,1.91],[0,1.24]
+	[13,1.31],[0,1.91],[0,1.24],[2,0.],[0,2.54]
 ]
 
 
@@ -165,6 +165,12 @@ static func _pose(code: int, u: float, p: Array[Transform3D]) -> void:
 			left = Vector3(.41,1.28+.157*s,.359-.36*cut)
 			grip = Transform3D(Basis(Vector3.UP,-.64+1.31*cut)*Basis(Vector3.RIGHT,.09+1.72*cut),right)
 			lift = .22
+		30,31: # Wanderstab. Die Laterne hängt unter dem gebogenen Knauf.
+			var run := 1. if code==30 else 0.
+			_torso(p,.095*run,.097*c*run)
+			right = Vector3(-.386,1.16+.073*s,.337+.221*run*c)
+			left = Vector3(.303,1.035+.103*run*c,.302-.241*run*c)
+			grip = Transform3D(Basis(Vector3.RIGHT,-.21+.323*run*c),right)
 		26,27:
 			_torso(p,.06*s,.12*c,.084*s)
 			right = Vector3(-.46-.18*s,1.879+.142*c,.093+.28*s)

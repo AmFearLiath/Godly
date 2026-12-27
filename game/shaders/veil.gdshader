@@ -6,6 +6,7 @@ global uniform sampler2D omg_seen : filter_linear, repeat_disable;
 global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
 global uniform vec4 omg_map;
 global uniform float omg_night;
+global uniform float omg_infernal;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 sun_dir = vec3(0.6, 0.6, 0.5); uniform vec3 sun_tint : source_color = vec3(1.0, 0.95, 0.85);
 uniform vec3 haze : source_color = vec3(0.43, 0.67, 0.93);
@@ -34,30 +35,41 @@ void fragment() {
 	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	// Erst grob suchen, wo die Wolken beginnen, dann dort in kurzen Schritten hinein. So entstehen am Horizont keine Streifen.
 	float near = a, wide = 0.0, was = a; bool found = false;
-	for (int i = 0; i < 18; i++) {
-		float q = (float(i) + jitter) / 18.0, t = a + (b - a) * mix(q, q * q, 0.8);
+	// Kurze Sichtstrahlen über dem Dorf durchqueren oft nur eine Zelle.
+	// Am Horizont bleiben alle 18 versetzten Proben erhalten.
+	float scans=clamp(ceil((b-a)*.084),3.,18.);
+	for (int i = 0; i < int(scans); i++) {
+		float q = (float(i) + jitter) / scans, t = a + (b - a) * mix(q, q * q, 0.8);
 		if (hidden(eye.xz + dir.xz * t) > 0.05) { near = was; wide = t - was; found = true; break; }
 		was = t;
 	}
-	float thick = 0.0, glow = 0.0, warm = 0.0, span = clamp(wide / 5.0, 5.0, 60.0); const int STEPS = 10;
+	float opening = 0.0, thick = 0.0, glow = 0.0, warm = 0.0, span = clamp(wide / 5.0, 5.0, 60.0); const int STEPS = 10;
 	span = min(span, (b - near) / float(STEPS) + 5.0);
 	for (int i = 0; i < STEPS && found; i++) {
 		float t = near + (float(i) + jitter) * span; if (t > b) break;
 		vec3 p = eye + dir * t; float h = hidden(p.xz);
 		if (h > 0.01) {
 			float n = puff(p.xz + p.y * vec2(0.9, 0.6)), roof = TOP * (0.25 + n * 0.95);
-			float m = smoothstep(0.22, 0.70, h + (n - 0.5) * 0.9) * smoothstep(roof, roof - 7.0, p.y) * min(span, 40.0) * 0.24;
+			float m = smoothstep(0.22, 0.70, h + (n - 0.5) * 0.9) * (1.-smoothstep(roof-7.,roof,p.y)) * min(span, 40.0) * 0.24;
 			if (m > 0.002) {
 				// Zur Sonne hin ansteigende Flanken liegen im Licht, die abgewandten im Schatten
 				float lit = clamp(0.55 + (n - puff(p.xz + p.y * vec2(0.9, 0.6) + sun_dir.xz * 26.0)) * 2.6 + (n - 0.5) * 0.7, 0.0, 1.0), k = (1.0 - exp(-m)) * exp(-thick);
-				glow += k * lit; warm += k; thick += m;
+				// Eine schmale Lichtkante wandert mit der gerade aufreißenden Wolke.
+				float edge = 1.-smoothstep(.04,.40,abs(h-.48));
+				opening += k*edge;
+				glow += k * clamp(lit + (p.y/roof-.46)*.32 + edge*.16,0.,1.); warm += k; thick += m;
 				if (thick > 3.2) { thick = 6.0; break; }
 			}
 		}
 	}
 	// Der getroffene Boden selbst bleibt immer bedeckt
-	float g = d > 0.0 ? smoothstep(0.35, 0.8, hidden(end.xz)) * smoothstep(TOP + 26.0, TOP - 6.0, end.y) : 0.0;
+	float g = d > 0.0 ? smoothstep(0.35, 0.8, hidden(end.xz)) * (1.-smoothstep(TOP-6.,TOP+26.,end.y)) : 0.0;
 	float cover = 1.0 - exp(-thick), lit = (glow + 0.12) / (warm + 0.24); cover = max(cover, g);
 	vec3 shade = mix(mix(haze, vec3(dot(haze, vec3(0.33))), 0.55) * 0.55 + vec3(0.09, 0.10, 0.13), haze * 0.55, omg_night), bright = mix(mix(sun_tint, vec3(1.0), 0.5) * 0.92, haze * 2.1 + vec3(0.03, 0.04, 0.08), omg_night);
-	ALBEDO = mix(shade, bright, smoothstep(0.05, 0.95, lit)); ALPHA = cover;
+	float evil = smoothstep(.08,.92,omg_infernal);
+	shade = mix(shade*.84,vec3(.041,.019,.046),evil);
+	bright = mix(bright,vec3(.385,.115,.091)*(1.-.53*omg_night),evil);
+	vec3 silver = mix(vec3(1.,.79,.45),vec3(1.,.185,.052),evil);
+	ALBEDO = mix(shade, bright, smoothstep(.12,.83,lit)) + silver*opening*(.55-.28*omg_night);
+	ALPHA = cover;
 }
