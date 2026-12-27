@@ -1,22 +1,32 @@
 extends RefCounted
-## Neue Köpfe im selben Netz und im selben Zeichenaufruf wie die Arbeitskleidung.
-## Alle Maße sind Meter in der Ruhepose. Knochen 6 ist der Kopf in bones.res.
-const SKIN := Color(.80,.405,.225)
-const PINK := Color(.84,.24,.135)
-const HAIR := Color(.92,.84,.74)
-const INK := Color(.026,.012,.014)
-const CREAM := Color(1.,.945,.81)
-const BRASS := Color(.91,.48,.055)
+## Schneiderwerkstatt. Die drei Schnitte teilen das gebackene Skelett der
+## Arbeitsszenen. Alle Teile werden in einem einzigen indizierten Netz abgelegt.
+const SKIN := Color(.66,.305,.155)
+const ROSE := Color(.68,.207,.112)
+const HAIR := Color(.82,.74,.62)
+const SHADOW := Color(.036,.012,.007)
+const LINEN := Color(.67,.52,.33)
+const BRASS := Color(.58,.30,.076)
+const HIDE := Color(.135,.046,.017)
+const SHADE := Color(.052,.017,.007)
+const WOOL := Color(.94,.89,.82)
 const HEAD := 6
+const FACE := Vector3(0,1.671,.005)
 static var _cache := {}
-var _v: PackedVector3Array
-var _n: PackedVector3Array
-var _col: PackedColorArray
-var _ids: PackedByteArray
-var _weights: PackedFloat32Array
+var _v := PackedVector3Array()
+var _uv := PackedVector2Array()
+var _n := PackedVector3Array()
+var _col := PackedColorArray()
+var _ids := PackedByteArray()
+var _weights := PackedFloat32Array()
 var _tris := PackedInt32Array()
 var _lod := 0
 var _bone := HEAD
+var _man := false
+var _child := false
+var _origin := Vector3.ZERO
+var _width := 1.
+var _female := false
 
 
 func build(path: String, who: int, lod: int) -> ArrayMesh:
@@ -24,60 +34,37 @@ func build(path: String, who: int, lod: int) -> ArrayMesh:
 		return _cache[path]
 	var source: ArrayMesh = load(path)
 	var a := source.surface_get_arrays(0)
-	_v = a[Mesh.ARRAY_VERTEX]
-	_n = a[Mesh.ARRAY_NORMAL]
-	_col = a[Mesh.ARRAY_COLOR]
-	_ids = a[Mesh.ARRAY_CUSTOM0]
-	_weights = a[Mesh.ARRAY_CUSTOM1]
 	_lod = lod
-	# Nur Gesicht und Haare ersetzen. Hals und Hemd bleiben am Originalrigg.
-	var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	for i in range(0,indices.size(),3):
-		var keep := true
-		for j in 3:
-			var k := indices[i+j]
-			var reg := int(_col[k].a*16.)
-			if reg in [1,2,3,9] or (_ids[k*4]==HEAD and _v[k].y>1.515):
-				keep = false
-				break
-		if keep:
-			_tris.append(indices[i])
-			_tris.append(indices[i+1])
-			_tris.append(indices[i+2])
-	_face(who)
-	if lod<2:
-		_tailor(who)
-		# Gürtel und Medaillon am Rumpf, nicht am beweglichen Kopf.
-		_bone = 2
-		_form(Vector3(0,1.047,.015),Vector3(.204,.071,.168),Color(.115,.046,.017),6,0.,16)
-		_form(Vector3(0,1.05,.188),Vector3(.057,.053,.021),BRASS,7)
-		_form(Vector3(0,1.05,.207),Vector3(.034,.031,.011),INK)
-		_bone = 4
-		_form(Vector3(0,1.429,.006),Vector3(.169,.067,.145),Color(.37,.063,.029),6,.10,14)
-		_form(Vector3(.053,1.406,.136),Vector3(.04,.04,.021),BRASS,7)
-		_form(Vector3(.053,1.406,.152),Vector3(.027,.027,.014),Color(.032,.4,.49),7)
-		for arm in [8,16]:
-			_bone = arm
-			_form(Vector3(.341 if arm==8 else -.341,1.43,-.067),Vector3(.174,.132,.134),CREAM,5)
-		for arm in [9,17]:
-			_bone = arm
-			var x := 1. if arm==9 else -1.
-			_form(Vector3(x*.59,1.424,-.072),Vector3(.159,.069,.076),SKIN,0)
-			_form(Vector3(x*.697,1.424,-.067),Vector3(.046,.068,.071),Color(.20,.091,.032),6)
-		for foot in [13,21]:
-			_bone = foot
-			var x := .094 if foot==13 else -.094
-			_form(Vector3(x,.074,.08),Vector3(.085,.075,.16),Color(.109,.041,.016),6)
-			_bone -= 1
-			_form(Vector3(x,.185,.002),Vector3(.087,.15,.091),Color(.115,.046,.017),6)
-		for hand in [10,18]:
-			_bone = hand
-			_form(Vector3(.872 if hand==10 else -.872,1.403,-.03),Vector3(.113,.066,.081),SKIN,0)
-		_bone = HEAD
+	_man = who==0
+	_female = who==1
+	_child = who==2
+	_width = 1.06 if _man else .98 if _female else 1.02
+	# Anatomische Hände aus dem Grundmodell, einschließlich der Fingergewichte.
+	if lod==0:
+		var old: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var used := {}
+		for i in range(0,old.size(),3):
+			if absf(a[0][old[i]].x)<.746:
+				continue
+			for j in 3:
+				var k := old[i+j]
+				if not used.has(k):
+					used[k] = _v.size()
+					var p: Vector3 = a[0][k]
+					var grip := Vector3(signf(p.x)*.806,1.408,-.056)
+					_put(grip+(p-grip)*1.24,a[1][k],SKIN,0,10 if p.x>0 else 18)
+				_tris.append(used[k])
+	_origin = FACE
+	_face()
+	_locks()
+	_origin = Vector3.ZERO
+	_suit()
+	_limbs()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
 	a[Mesh.ARRAY_VERTEX] = _v
 	a[Mesh.ARRAY_NORMAL] = _n
+	a[Mesh.ARRAY_TEX_UV] = _uv
 	a[Mesh.ARRAY_COLOR] = _col
 	a[Mesh.ARRAY_CUSTOM0] = _ids
 	a[Mesh.ARRAY_CUSTOM1] = _weights
@@ -87,107 +74,379 @@ func build(path: String, who: int, lod: int) -> ArrayMesh:
 	return mesh
 
 
-## Geschlossene, geneigte Formen. Für mittlere und große Entfernung weniger Ringe.
-func _form(at: Vector3, radii: Vector3, tone: Color, region := 8, tilt := 0., steps := 10) -> void:
-	var start := _v.size()
-	var sides := maxi(5,steps >> _lod)
-	var rows := maxi(3,sides/2)
-	var rot := Basis(Vector3.BACK,tilt)
-	for y in range(rows+1):
-		var lat := PI*(float(y)/rows-.5)
-		for x in sides:
-			var phi := x*TAU/sides
-			var u := Vector3(cos(phi)*cos(lat),sin(lat),sin(phi)*cos(lat))
-			_v.append(at+rot*(u*radii))
-			_n.append(rot*(u/radii).normalized())
-			_col.append(Color(tone*(.87+.13*u.y),(region+.5)/16.))
-			_ids.append_array(PackedByteArray([_bone,0,0,0]))
-			_weights.append_array(PackedFloat32Array([1.,0.,0.,0.]))
-			if y==rows:
-				continue
-			var a := start+y*sides+x
-			var b := start+y*sides+(x+1)%sides
-			if y>0:
-				_tris.append_array(PackedInt32Array([a,b,a+sides]))
-			if y<rows-1:
-				_tris.append_array(PackedInt32Array([b,b+sides,a+sides]))
+func _put(p: Vector3, n: Vector3, c: Color, region: int, bone := -1, second := 0, blend := 0.) -> void:
+	_v.append(_origin+p)
+	_n.append(n.normalized())
+	_uv.append(Vector2(p.x+p.z*.49,p.y))
+	_col.append(Color(c,(float(region)+.5)/16.))
+	_ids.append_array(PackedByteArray([_bone if bone<0 else bone,second,0,0]))
+	_weights.append_array(PackedFloat32Array([1.-blend,blend,0.,0.]))
 
 
-func _face(who: int) -> void:
-	var man := who==0
-	var child := who==2
-	var zero := Vector3(0,1.67,.024)
-	_form(zero,Vector3(.176,.209,.18),SKIN,0,0.,20)
-	_form(zero+Vector3(0,.068,-.069),Vector3(.191,.196,.185),HAIR,10,0.,16)
-	_form(zero+Vector3(0,.197,-.03),Vector3(.204,.097,.192),Color(.86,.82,.72),4,.15,16)
-	if _lod==2:
-		return
-	if not child:
-		# Baumeister mit genieteter Lederkappe und Messingkamm.
-		_form(zero+Vector3(0,.198,-.003),Vector3(.229,.134,.218),Color(.42,.14,.036),14,0.,16)
-		_form(zero+Vector3(0,.155,.052),Vector3(.246,.031,.244),BRASS,14,0.,16)
-		_form(zero+Vector3(0,.262,.011),Vector3(.029,.103,.184),BRASS,14)
-	_form(zero+Vector3(0,.155,-.008),Vector3(.32,.026,.29),BRASS,11,.05,16)
-	_form(zero+Vector3(0,.205,-.03),Vector3(.19,.109,.176),Color(.85,.51,.13),11,.05,14)
-	_form(zero+Vector3(0,.171,-.026),Vector3(.198,.029,.185),Color(.22,.04,.018),11,.05,14)
-	_form(zero+Vector3(0,.275,-.016),Vector3(.055,.058,.053),BRASS,12)
-	_form(zero+Vector3(0,-.084,.169),Vector3(.064,.037,.019),Color(.139,.021,.015),8,.08)
-	_form(zero+Vector3(0,-.076,.183),Vector3(.054,.014,.009),CREAM,8,.08)
-	_form(zero+Vector3(0,-.027,.192),Vector3(.055 if man else .036,.043 if man else .029,.051),PINK,0,0.,14)
-	for side in [-1,1]:
-		var s := float(side)
-		_form(zero+Vector3(s*.163,-.02,0),Vector3(.045,.064,.035),PINK,0,s*.14)
-		_form(zero+Vector3(s*.082,-.055,.118),Vector3(.073,.064,.057),Color(.88,.325,.19),0)
-		_form(zero+Vector3(s*.054,.027,.154),Vector3(.042,.046,.035),CREAM,13,0.,14)
-		_form(zero+Vector3(s*.049,.026,.185),Vector3(.024,.033,.014),Color(.052,.031,.019),13,0.,12)
-		_form(zero+Vector3(s*.058,.088,.153),Vector3(.056,.013 if not man else .019,.016),INK,8,-.25*s+.11)
-		_form(zero+Vector3(s*.126,.117,.074),Vector3(.074,.076,.083),HAIR,10)
-		if man:
-			_form(zero+Vector3(s*.057,-.056,.177),Vector3(.080,.03,.041),HAIR,10,.23*s)
-			_form(zero+Vector3(s*.045,-.146,.089),Vector3(.091,.109,.085),HAIR,3,-.24*s)
-		elif not child:
-			for i in 4:
-				_form(zero+Vector3(s*(.161-.006*i),-.072*i,.025*i),Vector3(.05,.074,.068),HAIR,10)
-		if _lod==0:
-			_form(zero+Vector3(s*.049-.008,.04,.198),Vector3.ONE*.008,Color.WHITE,13,0.,8)
-			_form(zero+Vector3(s*.184,-.067,.029),Vector3(.013,.023,.015),BRASS,7)
-			for i in 3:
-				_form(zero+Vector3(s*(.08+i*.015),-.04+.008*(i%2),.173-i*.002),Vector3.ONE*.004,Color(.31,.074,.022),8,0.,6)
-			if not man:
-				_form(zero+Vector3(s*.155,.133,.123),Vector3.ONE*.037,Color(.96,.155,.066))
-				_form(zero+Vector3(s*.155,.133,.154),Vector3.ONE*.018,BRASS,7)
-		if _lod==0 and man:
-			for i in 3:
-				_form(zero+Vector3(s*(.012+.033*i),-.171+i*.017,.121),Vector3(.035,.081,.063),HAIR,3,-.24*s)
-	if _lod==0:
-		for i in 5:
-			_form(zero+Vector3((i-2)*.048,.144-.019*sin(float(i)),.12),Vector3(.057,.048,.052),HAIR,10,-.27)
-		_form(zero+Vector3(0,-.098,.186),Vector3(.03,.012,.008),PINK)
-		_form(zero+Vector3(.113,.24,.110),Vector3(.034,.04,.026),BRASS,12)
+func _stitch(start: int, count: int, open := false) -> void:
+	for i in range(count-int(open)):
+		var a := start+i
+		var b := start+(i+1)%count
+		_tris.append_array(PackedInt32Array([a-count,b-count,a,b-count,b,a]))
 
 
-## Geschlossene Weste, weiter Saum und Schürze. Breiten und Stützpunkte
-## entsprechen den Gelenken der ursprünglichen Arbeitsanimationen.
-func _tailor(who: int) -> void:
-	var rings := [[.694,.249,.23,1],[.81,.232,.21,1],[.96,.204,.174,1],
-		[1.04,.189,.16,2],[1.17,.223,.201,3],[1.315,.229,.199,4],
-		[1.413,.198,.155,4],[1.467,.121,.109,4]]
-	if who==1:
-		rings[0] = [.66,.302,.276,1]
-		rings[1] = [.81,.256,.23,1]
-	var sides := 20 if _lod==0 else 10
-	for row in rings.size():
-		var ring: Array = rings[row]
+func _oval(at: Vector3, r: Vector3, c: Color, reg: int, turn := 0., steps := 10) -> void:
+	var sides := maxi(4,steps >> _lod)
+	var rows := maxi(2,sides/2)
+	var rot := Basis(Vector3.BACK,turn)
+	for j in range(rows+1):
+		var lat := PI*(float(j)/rows-.5)
 		var start := _v.size()
 		for i in sides:
-			var a := i*TAU/sides
-			var dir := Vector3(cos(a),0,sin(a))
-			_v.append(Vector3(0,ring[0],.003)+dir*Vector3(ring[1],1.,ring[2]))
-			_n.append((dir+Vector3.UP*(.62 if row>5 else -.12)).normalized())
-			_col.append(Color(.8,.8,.8,4.5/16.))
-			_ids.append_array(PackedByteArray([ring[3],0,0,0]))
-			_weights.append_array(PackedFloat32Array([1.,0.,0.,0.]))
-			if row>0:
-				var p := start+i
-				var q := start+(i+1)%sides
-				_tris.append_array(PackedInt32Array([p-sides,q-sides,p,q-sides,q,p]))
+			var a := TAU*i/sides
+			var u := Vector3(sin(a)*cos(lat),sin(lat),cos(a)*cos(lat))
+			_put(at+rot*(u*r),rot*(u/r),c*(.82+.18*u.y),reg)
+		if j>0:
+			# Umfang läuft von vorne nach rechts.
+			_join(start,sides)
+
+
+func _join(start: int, count: int, open := false) -> void:
+	for i in range(count-int(open)):
+		var a := start+i
+		var b := start+(i+1)%count
+		_tris.append_array(PackedInt32Array([a-count,a,b-count,b-count,a,b]))
+
+
+## Geschwungener Strang aus vier Kontrollpunkten. Die Rippen folgen der
+## Wuchsrichtung, der Ansatz liegt im Schatten, die Spitzen laufen einzeln aus.
+func _curve(p: Vector3, q: Vector3, r: Vector3, end: Vector3, w: float, c: Color, reg: int, taper := true, flat := 1., steps := 6) -> void:
+	var strand := reg in [1,2,3]
+	var sides := 8 if strand and _lod==0 else 5
+	var cuts := maxi(2,steps >> _lod)
+	var axis := Vector3.BACK if absf((end-p).normalized().z)<.85 else Vector3.UP
+	var next := axis
+	for j in range(cuts+1):
+		var t := float(j)/cuts
+		var at := p.bezier_interpolate(q,r,end,t)
+		var along := p.bezier_derivative(q,r,end,t).normalized()
+		var x := along.cross(next).normalized()
+		var z := x.cross(along)
+		next = z
+		var scale_ := (.035+.97*pow(maxf(0.,sin(PI*t)),.61)*(1.22-.53*t)) if taper else 1.
+		var start := _v.size()
+		for i in sides:
+			var angle := TAU*i/sides
+			var side := x*cos(angle)
+			var depth := z*sin(angle)
+			var light := (.57+.46*sin(2.35*t)+.18*(i%2)) if strand else .88+.1*sin(t*PI)
+			_put(at+(side+depth*flat)*scale_*w,side+depth/flat,c*light,reg)
+			_uv[-1] = Vector2(.5+cos(angle)*.5,t)
+		if j>0:
+			_stitch(start,sides)
+
+
+## Mantelfläche eines Schnittmusters. Die Tabelle gibt Höhe, Breite, Tiefe,
+## Versatz, Knochen sowie optional den zweiten Knochen mit seinem Anteil an.
+func _loft(rings: Array, color: Color, reg: int, folds := 0., arc := PI, sides := 24) -> void:
+	var count := maxi(7,sides >> _lod)
+	var open := arc<3.14
+	for j in rings.size():
+		var row: Array = rings[j]
+		var prev: Array = rings[maxi(0,j-1)]
+		var after: Array = rings[mini(rings.size()-1,j+1)]
+		var slope: float = (prev[2]-after[2])/maxf(.001,after[0]-prev[0])
+		var start := _v.size()
+		for i in count:
+			var a := (float(i)/(count-int(open))-.5)*arc*2.
+			var ridge := sin(a*10.+row[0]*2.)*.65+sin(a*6.-row[0]*3.)*.35
+			var drape := 1.+folds*ridge
+			var point := Vector3(row[1]*sin(a)*drape,row[0],row[3]+row[2]*cos(a)*drape)
+			var normal := Vector3(sin(a),slope,cos(a))
+			normal = normal.rotated(Vector3.UP,-folds*cos(10.*a+row[0]*2.)*5.)
+			var light := (.91+folds*ridge*3.)*(.65 if j==0 else 1.)
+			_put(point,normal,color*light,reg,row[4],row[5] if row.size()>5 else 0,row[6] if row.size()>6 else 0.)
+			_uv[-1] = Vector2(a*.24,row[0])
+		if j>0:
+			_join(start,count,open)
+
+
+## Porträt in einer Fläche mit Kinn, Jochbein, Augenhöhlen und Schläfen.
+func _face() -> void:
+	var rings := [[-.171,.021,.036,.053],[-.16,.063,.071,.047],[-.146,.092,.098,.032],
+		[-.124,.116,.122,.021],[-.097,.13,.142,.009],[-.073,.143,.151,.002],
+		[-.046,.151,.154,0.],[-.022,.15,.155,0.],[.001,.145,.151,0.],
+		[.024,.144,.151,0.],[.042,.146,.155,0.],[.067,.151,.154,-.002],
+		[.106,.151,.15,-.008],[.15,.128,.123,-.01],[.184,.086,.093,-.012],[.205,.01,.01,0.]]
+	var sides: int = [40,18,8][_lod]
+	var rows := rings.size()
+	var base := _v.size()
+	for j in rows:
+		var row: Array = rings[j]
+		var y: float = row[0]
+		for i in sides:
+			var a := TAU*i/sides
+			var x: float = row[1]*sin(a)*_width
+			var z: float = row[2]*cos(a)+row[3]
+			var color := SKIN
+			if z>0.:
+				var socket := exp(-pow((absf(x)-.06)/.042,2.)-pow((y-.01)/.025,2.))
+				var cheek := exp(-pow((absf(x)-.084)/.047,2.)-pow((y+.039)/.035,2.))
+				var chin := exp(-pow(x/.075,2.)-pow((y+.14)/.028,2.))
+				z += .025*cheek-.012*socket+.014*chin+.021*exp(-pow(x/.021,2.)-pow((y-.015)/.051,2.))
+				color = color.lerp(ROSE,.72*cheek).darkened(.45*socket)
+				color *= 1.-.33*exp(-pow((y+.054)/.02,2.)-pow(x/.052,2.))
+				color *= 1.-.34*smoothstep(.058,.148,y)
+			var pos := Vector3(x,y,z)
+			_put(pos,pos,color*(.76+.24*clampf((y+.16)*10.,0.,1.)),0)
+		if j:
+			_join(base+j*sides,sides)
+	# Die Normalen folgen auch den Vertiefungen zwischen Lid, Wange und Braue.
+	for j in rows:
+		for i in sides:
+			var k := base+j*sides
+			var tangent := _v[k+(i+1)%sides]-_v[k+(i+sides-1)%sides]
+			var up := _v[k+i+(sides if j<rows-1 else 0)]-_v[k+i-(sides if j else 0)]
+			_n[k+i] = tangent.cross(up).normalized()
+	if _lod==2:
+		return
+	var nose := 1.14 if _man else .76 if _female else .68
+	_loft([[-.064,.004,.006,.162,6],[-.055,.031*nose,.021,.169,6],
+		[-.042,.035*nose,.036*nose,.178,6],[-.027,.028*nose,.031*nose,.174,6],
+		[.007,.019,.021,.154,6],[.069,.023,.013,.134,6]],Color(.696,.283,.133),0,0.,PI,14)
+	for s in [-1.,1.]:
+		_oval(Vector3(s*.147,-.028,.002),Vector3(.031,.055,.028),SKIN,0,-s*.28)
+		if _lod==0:
+			_oval(Vector3(s*.15,-.029,.023),Vector3(.017,.035,.01),ROSE.darkened(.16),0,-s*.28)
+			_oval(Vector3(s*.023*nose,-.052,.171),Vector3(.019*nose,.011,.018),ROSE,0)
+			_oval(Vector3(s*.021*nose,-.057,.188),Vector3(.007,.0035,.004),SHADE,8)
+		_eye(s)
+	_smile()
+
+
+func _eye(s: float) -> void:
+	var x := .054*s
+	var h := .015 if _man else .018 if _female else .022
+	var iris := h*.92
+	var eye := Vector3(x,.009,.128)
+	_oval(eye,Vector3(.031,h,.021),Color(.79,.65,.52),9,0.,14)
+	_oval(eye+Vector3(-s*.003,.001,.018),Vector3(iris,iris,.005),Color(.118,.054,.021),9,0.,12)
+	if _lod==0:
+		_oval(eye+Vector3(-s*.003,.003,.021),Vector3(iris*.68,iris*.76,.003),Color(.012,.006,.003),9)
+		_oval(eye+Vector3(-s*.003-.004,.009,.025),Vector3.ONE*.0037,Color.WHITE,9,0.,8)
+		_curve(Vector3(.023*s,.007,.155),Vector3(.035*s,.012+h*1.52,.157),Vector3(.074*s,.008+h*1.22,.146),Vector3(.092*s,.007,.12),.004,SHADOW,9)
+		_curve(Vector3(.022*s,.007,.153),Vector3(.038*s,-h,.146),Vector3(.074*s,-h*.8,.15),Vector3(.09*s,.01,.126),.005,ROSE,0)
+		_curve(Vector3(.026*s,.019,.152),Vector3(.042*s,h+.026,.156),Vector3(.071*s,h+.019,.145),Vector3(.096*s,.008,.121),.008,SKIN*.83,0)
+		for j in 4:
+			_oval(Vector3(s*(.069+.008*j),-.032+(j%2)*.007,.156-.003*j),Vector3.ONE*.0018,Color(.29,.074,.029),8,0.,6)
+	var brow := .058 if s>0 else .049
+	_curve(Vector3(s*.019,.041,.158),Vector3(s*.043,brow+.018,.158),Vector3(s*.075,brow-.003,.148),Vector3(s*.11,brow-.019,.107),.014 if _man else .008,HAIR*.44,1,true,.58)
+
+
+func _smile() -> void:
+	# Bogenförmige Mundöffnung mit zusammenhängender Zahnreihe und Unterlippe.
+	var steps := 18 if _lod==0 else 8
+	for j in 7:
+		var start := _v.size()
+		for i in range(steps+1):
+			var u := -1.+2.*i/steps
+			var edge := u*u
+			var t := 1.-edge
+			var x := u*(.081 if _man else .066)
+			var y := -.085+.021*edge+.006*u
+			var z := .157-.016*edge
+			var gape := .038 if not _female else .007
+			var height: float = [-gape-.009,-gape,-gape+.002,-.004,.001,.006,.012][j]
+			var tone: Color = [ROSE,ROSE,Color(.12,.019,.014),SHADOW,Color(.82,.64,.41) if not _female else SHADE,LINEN if not _female else ROSE,Color(.357,.074,.042)][j]
+			_put(Vector3(x,y+height*t,z+.005*sin(j*.55)),Vector3(x*4.,(j-3)*.07,1.),tone,8)
+		if j:
+			_join(start,steps+1,true)
+
+
+func _locks() -> void:
+	# Haaransatz unter gestaffelten, geschwungenen Strähnen.
+	_oval(Vector3(0,.053,-.065),Vector3(.171,.184,.146),HAIR*.44,1,0.,20)
+	_oval(Vector3(0,.133,-.012),Vector3(.176,.105,.174),HAIR*.44,1,0.,20)
+	_oval(Vector3(0,.144,-.016),Vector3(.164,.089,.169),HAIR*.74,1,0.,18)
+	if _lod==2:
+		if _man:
+			_oval(Vector3(0,-.139,.093),Vector3(.139,.102,.094),HAIR,3)
+		return
+	for s in [-1.,1.]:
+		# Schläfe und Nacken
+		for i in (6 if _lod==0 else 3):
+			var t := i*.2 if _lod==0 else i*.4
+			var z := .082-t*.23
+			var reach := -.084 if _man else -.182
+			_curve(Vector3(s*.078,.176,z*.44),Vector3(s*.19,.103,z),Vector3(s*(.139+.048*t),-.055,z-.032),Vector3(s*(.163-.082*t),reach*t-.038,z-.073),.047,HAIR*(.62+.23*sin(i*2.)),1,true,.83,8)
+		if _female:
+			_braid(s)
+		if _man:
+			_beard(s)
+	# Seitenscheitel. Die Spitzen lösen sich in schmaleren, gedrehten Bögen auf.
+	for i in (13 if _lod==0 else 6):
+		var t := (i%6)/5.
+		var side := 1. if i<6 else -1.
+		var root := Vector3(-.059+.06*t,.176,-.081+.128*t)
+		var a := Vector3(-.087+side*.056,.302-.079*t,.021+.20*t)
+		var b := Vector3(side*(.21-.149*t),.202-.141*t,.154+.038*t)
+		var tip := Vector3(side*(.176-.076*t),.088-.014*t+.03*sin(i*2.3),.038+.104*t)
+		if i==12:
+			tip = Vector3(.075,.054,.152)
+		var tone := HAIR*(.62+.28*sin(2.31*i))
+		_curve(root,a,b,tip,.05 if _man else .046,tone,1,true,.71,10)
+		if _lod==0:
+			_curve(root,a+Vector3.UP*.037,b+Vector3.BACK*.05,tip+Vector3.DOWN*.026,.009,tone*1.28,1,true,.6,9)
+			_curve(root,a+Vector3.UP*.023,b+Vector3.BACK*.056,tip+Vector3(.006,.021,.003),.003,HAIR*.49,1,true,.62,9)
+			_curve(root,a+Vector3.UP*.047,b+Vector3.BACK*.058,tip+Vector3(.002,.003,.008),.003,HAIR*1.08,1,true,.5,10)
+	if _man and _lod==0:
+		# Runder Messingrahmen für einen Teil der Älteren und Handwerker.
+		for side in [-1.,1.]:
+			var center := Vector3(side*.06,.003,.173)
+			for k in 4:
+				var a := Vector3(cos(k*PI*.5),sin(k*PI*.5),0.)*.043
+				var b := a.rotated(Vector3.BACK,PI*.5)
+				_curve(center+a,center+a+b*.552,center+b+a*.552,center+b,.0039,BRASS,15,false,1.,6)
+			_curve(center+Vector3(.043*side,0,0),Vector3(side*.144,.006,.162),Vector3(side*.158,.009,.054),Vector3(side*.156,0,0),.0035,HIDE,15,false)
+		_curve(Vector3(-.017,.003,.173),Vector3(-.015,.043,.194),Vector3(.015,.043,.194),Vector3(.017,.003,.173),.0038,BRASS,15,false)
+	if _man:
+		# Filzhut der Bauern, abgenutzte Krempe und ledernes Hutband.
+		_loft([[.147,.18,.17,0.,6],[.164,.286,.259,0.,6],[.176,.287,.257,0.,6],
+			[.184,.19,.19,0.,6],[.254,.166,.163,-.017,6],[.277,.136,.132,-.022,6],
+			[.273,.004,.004,-.024,6]],Color(.52,.275,.073),11,.019)
+		_loft([[.185,.198,.196,0.,6],[.21,.19,.185,-.004,6]],HIDE,11)
+	if _child:
+		_loft([[.129,.193,.18,0.,6],[.151,.201,.217,0.,6],[.176,.227,.232,-.014,6],
+			[.228,.209,.204,-.035,6],[.277,.112,.123,-.058,6],[.296,.002,.003,-.06,6]],WOOL,4,.034)
+		_loft([[.139,.203,.212,0.,6],[.156,.217,.227,-.004,6]],HIDE,6)
+	if _female:
+		_curve(Vector3(-.155,.035,-.028),Vector3(-.225,.351,-.007),Vector3(.212,.352,-.007),Vector3(.159,.033,-.022),.035,WOOL,4,false,.94,16)
+		for s in [-1.,1.]:
+			_oval(Vector3(s*.162,-.081,.023),Vector3(.011,.02,.012),BRASS,7)
+
+
+func _beard(s: float) -> void:
+	_oval(Vector3(s*.052,-.141,.088),Vector3(.094,.085,.084),HAIR*.47,3)
+	for j in (9 if _lod==0 else 4):
+		var t := j/8. if _lod==0 else j/3.
+		var x := s*(.012+.126*t)
+		var z := .165-.098*t*t
+		var chin := -.249+.127*t*t+.016*sin(j*4.)
+		_curve(Vector3(x,-.108+.067*t*t,z-.036),Vector3(x*1.22,-.144+.058*t*t,z+.02),Vector3(x,-.192+.065*t*t,z+.06),Vector3(x*.68,chin,z-.021),.036,HAIR*(.67+.26*sin(j*2.)),3,true,.92,8)
+		if _lod==0:
+			_curve(Vector3(x,-.131+.061*t*t,z),Vector3(x*1.27,-.134+.045*t*t,z+.066),Vector3(x,-.194+.055*t*t,z+.08),Vector3(x*.78,chin,z-.018),.008,HAIR,3,true,.65)
+	# Der Schnurrbart teilt sich unter der Nase und steigt an den Mundwinkeln.
+	for i in (4 if _lod==0 else 2):
+		var y := -.068-.004*i
+		_curve(Vector3(0,y+.006,.181),Vector3(.032*s,y+.025,.22),Vector3(.074*s,y-.047,.166),Vector3(s*(.123+.008*i),y+.03-.008*i,.139),.018,HAIR*(.88-i*.12),3,true,.93,10)
+
+
+func _braid(s: float) -> void:
+	_curve(Vector3(.151*s,.076,.056),Vector3(.21*s,-.067,.153),Vector3(.116*s,-.101,.065),Vector3(.195*s,-.154,.093),.028,HAIR,1)
+	if s<0.:
+		return
+	for j in (7 if _lod==0 else 4):
+		var t := j/6. if _lod==0 else j/3.
+		var shift := Vector3(.163-.044*t,-.105-.291*t,.002+.166*t)
+		var angle := .57 if j%2==0 else -.57
+		_oval(shift,Vector3(.047,.079,.047)*(1.-.44*t),HAIR*(.71+.21*sin(j*2.)),1,angle)
+	_oval(Vector3(.12,-.412,.172),Vector3(.039,.021,.048),WOOL,4)
+	_curve(Vector3(.12,-.4,.17),Vector3(.124,-.464,.196),Vector3(.168,-.465,.182),Vector3(.132,-.522,.188),.037,HAIR,1)
+
+
+func _suit() -> void:
+	_bone = 4
+	_loft([[1.33,.115,.104,0.,4],[1.468,.104,.096,0.,5],[1.592,.086,.092,.008,5],[1.623,.077,.075,0.,6]],SKIN,0,0.,PI,14)
+	var w := .182 if _female else .227 if _man else .163
+	var depth := .172 if _man else .139
+	var chest := .259 if _man else .225 if _female else .183
+	var tone := HIDE if _man else WOOL
+	var mat := 14 if _man else 4
+	var low := .246 if _female else .632
+	var hem := .358 if _female else w+.041
+	# Rock und Wams werden von einer gemeinsamen Taille zusammengehalten.
+	_loft([[low-.008,hem*.86,hem*.71,0.,1],[low,hem,hem*.84,0.,1],
+		[low+.067,hem*.984,hem*.825,0.,1],[(low+1.)*.5,hem*.91,hem*.716,0.,1],
+		[.925,w+.029,depth+.019,0.,1],[1.04,w,depth,.006,2,1,.25],
+		[1.16,w*1.03,depth*1.116,.01,3,2,.34],[1.277,chest*.98,.176,.004,4,3,.37],
+		[1.362,chest,.157,-.012,4],[1.422,chest*.91,.124,-.031,4],
+		[1.463,.133,.105,-.027,4],[1.467,.075,.069,-.01,4]],tone,mat,.035,PI,32)
+	if _lod==2:
+		return
+	if _female:
+		_loft([[.423,.347,.309,.007,1],[.51,.333,.282,.008,1],[.82,.261,.219,.02,1],[1.038,w+.012,depth+.017,.01,2]],LINEN,10,.041,.83,19)
+		_loft([[.27,.366,.314,0.,1],[.36,.355,.306,0.,1]],WOOL,12,.036,PI,32)
+	elif _man:
+		_loft([[.596,.298,.25,0.,1],[.628,.297,.243,0.,1],[.87,.271,.204,.014,1],[1.04,.235,depth+.012,.01,2]],HIDE,14,.019,1.08)
+	else:
+		_loft([[.694,hem+.004,hem*.86,0.,1],[.759,hem,hem*.85,0.,1]],WOOL,12,.038)
+	# Rollkragen aus Leinen und gefasste Lederriemen.
+	_loft([[1.245,.052,.04,.141,4],[1.326,.083,.101,.082,4],[1.412,.119,.122,.016,4],[1.466,.124,.128,-.012,4]],LINEN,5,.029,.97,19)
+	for s in [-1.,1.]:
+		var shoulder := Vector3(s*.138,1.447,-.068)
+		var upper := Vector3(s*.188,1.505,.222)
+		var mid := Vector3(s*.084,1.251,.175)
+		var waist := Vector3(s*.089,1.041,depth+.006)
+		_curve(shoulder,upper,mid,waist,.039 if _man else .026,HIDE*.81,6,false,.42,12)
+		if _lod==0:
+			_curve(Vector3(s*.006,1.238,.182),Vector3(s*.052,1.332,.218),Vector3(s*.13,1.435,.141),Vector3(s*.078,1.481,.04),.019,HIDE,6,false,.78)
+			_curve(shoulder,upper+Vector3.BACK*.024,mid+Vector3.BACK*.016,waist+Vector3.BACK*.008,.003,BRASS,7,false,1.,11)
+			_oval(Vector3(s*.123,1.352,.158),Vector3(.013,.014,.009),BRASS,7)
+	_bone = 2
+	_loft([[.979,w+.019,depth+.021,.009,2],[.992,w+.026,depth+.026,.009,2],[1.054,w+.021,depth+.025,.009,2],[1.071,w+.013,depth+.016,.009,2]],SHADE,6)
+	var buckle := Vector3(0,1.027,depth+.04)
+	for s in [-1.,1.]:
+		_oval(buckle+Vector3(.061*s,0.,0.),Vector3(.011,.051,.011),BRASS,7)
+		_oval(buckle+Vector3(0.,.042*s,0.),Vector3(.067,.009,.011),BRASS,7)
+	_oval(buckle+Vector3(.023,0,.006),Vector3(.045,.006,.008),BRASS,7)
+	# Seitlich getragene Ledertasche mit umgeschlagenem Deckel.
+	_bone = 1
+	var bag := Vector3(-w-.008,.893,.108)
+	_oval(bag,Vector3(.085,.136,.083),HIDE,6,.16)
+	_oval(bag+Vector3(0,.045,.045),Vector3(.101,.078,.073),Color(.218,.087,.028),6,.22)
+	_oval(bag+Vector3(-.017,.014,.11),Vector3(.015,.016,.009),BRASS,7)
+	if _lod==0:
+		for i in 4:
+			_bone = 3 if i<2 else 4
+			_oval(Vector3(0,1.1+.055*i,.2-.005*i),Vector3(.011,.011,.009),BRASS,7)
+
+
+func _limbs() -> void:
+	for s in [-1.,1.]:
+		var arm := 8 if s>0 else 16
+		var thigh := 11 if s>0 else 19
+		var wrist := Vector3(s*.746,1.409,-.064)
+		var elbow := Vector3(s*.469,1.431,-.079)
+		var palm := Vector3(s*.843,1.409,-.051)
+		var upper := .136 if _man else .111
+		_bone = arm
+		_oval(Vector3(s*.291,1.428,-.059),Vector3(.186,upper,upper),LINEN,5,.035*s,14)
+		_bone = arm+1
+		_curve(elbow,elbow+Vector3(s*.035,0,0),wrist,palm,.068 if _man else .051,SKIN,0,false,1.,5)
+		_oval(elbow,Vector3(.092,.08,.08),SKIN,0)
+		if _lod<2:
+			_bone = arm
+			for i in 3:
+				_oval(Vector3(s*(.381+.027*i),1.436,-.079),Vector3(.043,upper*.88,upper*.88),LINEN*(.76+.11*i),5,s*(i-1)*.13)
+			_bone = arm+1
+			_oval(Vector3(s*.562,1.43,-.071),Vector3(.132,.093 if _man else .068,.082),SKIN,0)
+			if _man or _child:
+				_oval(Vector3(.689*s,1.416,-.062),Vector3(.092,.077,.073),HIDE,6)
+				_oval(Vector3(.728*s,1.416,-.062),Vector3(.021,.078,.074),SHADE,6)
+		_bone = arm+2
+		if _lod!=0:
+			_oval(palm,Vector3(.126,.064,.071),SKIN,0)
+		else:
+			_oval(palm,Vector3(.074,.05,.058),SKIN,0)
+		_origin = Vector3(s*.101,0.,0.)
+		_bone = thigh
+		_oval(Vector3(0,.728,.006),Vector3(.123,.306,.138),WOOL*.52,4,0.,12)
+		_bone += 1
+		_loft([[.084,.071,.074,0.,_bone],[.237,.084,.093,-.012,_bone],[.363,.11,.105,-.016,_bone],
+			[.389,.106,.102,-.017,_bone]],HIDE,6,.047,PI,14)
+		_oval(Vector3(0,.47,.008),Vector3(.103,.158,.119),WOOL*.48,4)
+		if _lod!=2:
+			for i in 2:
+				_oval(Vector3(0,.322+.043*i,-.013),Vector3(.113,.041,.109),HIDE*.55,6,.06*s)
+		_bone += 1
+		_oval(Vector3(0,.081,.052),Vector3(.104,.089,.192),HIDE,6,0.,14)
+		_oval(Vector3(0,.031,.053),Vector3(.109,.033,.2),SHADE,6,0.,12)
+		if _lod==0:
+			_oval(Vector3(0,.124,.076),Vector3(.104,.053,.041),HIDE*.58,6)
+			_oval(Vector3(s*.081,.128,.081),Vector3(.021,.018,.024),BRASS,7)
+		_origin = Vector3.ZERO

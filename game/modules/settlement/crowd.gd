@@ -4,27 +4,32 @@ extends Node3D
 
 const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
-const RINGS := [0.0, 45.0, 130.0, 900.0]
+const RINGS := [0.0, 27.0, 84.0, 900.0]
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
 
 
-static func material(detail: int) -> ShaderMaterial:
+static func material(detail: int, who := 0) -> ShaderMaterial:
 	if _mats.is_empty():
 		var info: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json"))
 		var clips: Array = []
 		for c in info:
 			clips.append(Vector4(c[0], c[1], c[2], c[4] if c[4] > 0.5 else 0.0))
-		for d in 3:
+		for i in 9:
+			var d := i%3
 			var m := ShaderMaterial.new()
 			m.shader = load("res://shaders/crowd.gdshader")
 			m.set_shader_parameter("bones", load("res://assets/crowd/bones.res"))
 			m.set_shader_parameter("cloth_n", OmgMaterials.tex("cloth_n"))
+			m.set_shader_parameter("weave",OmgMaterials.tex("cloth_a"))
+			m.set_shader_parameter("hide_a",OmgMaterials.tex("leather_a"))
+			m.set_shader_parameter("ribbon",preload("res://assets/tex/brocade.png"))
+			m.set_shader_parameter("figure",floori(i/3.))
 			m.set_shader_parameter("clips", clips)
 			m.set_shader_parameter("detail", d)
 			_mats.append(m)
-	return _mats[detail]
+	return _mats[detail+3*who]
 
 
 func _ready() -> void:
@@ -44,7 +49,7 @@ static func _node(who: int, lod: int) -> MultiMeshInstance3D:
 	mm.mesh = Portraits.new().build("res://assets/crowd/%s_%d.res" % [WHO[who], lod],who,lod)
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
-	n.material_override = material(2 - lod)
+	n.material_override = material(2 - lod,who)
 	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	return n
 

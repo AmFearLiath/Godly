@@ -99,6 +99,12 @@ func _ready() -> void:
 			actor.position = spot+Vector3((i-2.5)*1.06,0.,0.)
 			actor.position.y = ground.height(actor.position.x,actor.position.z)
 		await _photo("actors")
+		for i in [1,3,4]:
+			var focus := spot+Vector3((i-2.5)*1.06,0,0)
+			focus.y = ground.height(focus.x,focus.z)+1.29
+			cam.node.global_position = focus+Vector3(.21,.024,1.15)
+			cam.node.look_at(focus)
+			await _photo("face"+str(i),.085)
 	await menu.quit()
 
 func _photo(id: String, delay := .65) -> void:
