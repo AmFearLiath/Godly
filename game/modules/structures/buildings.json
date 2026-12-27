@@ -1,0 +1,13 @@
+{
+	"hut": {"w": 2, "d": 2, "roof": "gable", "role": "home", "cap": 5, "work": 14},
+	"house": {"w": 3, "d": 2, "roof": "gable", "role": "home", "cap": 7, "work": 20},
+	"cottage": {"w": 3, "d": 3, "roof": "hip", "role": "home", "cap": 8, "work": 26},
+	"manor": {"w": 4, "d": 3, "storeys": 2, "roof": "hip", "role": "home", "cap": 12, "work": 48},
+	"store": {"w": 5, "d": 3, "roof": "gable", "win": 0.15, "chimney": false, "role": "store", "cap": 12, "work": 34},
+	"workshop": {"w": 4, "d": 2, "roof": "gable", "win": 0.6, "role": "workshop", "cap": 6, "work": 24},
+	"temple": {"form": "hall", "w": 4, "d": 6, "steps": 3, "role": "temple", "cap": 30, "work": 80},
+	"bridge": {"form": "bridge", "w": 12, "d": 2, "deep": 5.0, "role": "bridge", "work": 30},
+	"well": {"model": "well", "work": 3}, "stall": {"model": "stall", "work": 3}, "cart": {"model": "cart", "work": 2}, "barrel": {"model": "barrel", "work": 1}, "crate": {"model": "crate", "work": 1},
+	"haybale": {"model": "haybale", "work": 1}, "woodpile": {"model": "woodpile", "work": 1}, "bench": {"model": "bench", "work": 1}, "streetlamp": {"model": "streetlamp", "work": 1}, "brazier": {"model": "brazier", "work": 1},
+	"fountain": {"model": "fountain", "work": 6}, "statue": {"model": "statue", "work": 6}, "campfire": {"model": "campfire", "work": 1}, "rowboat": {"model": "rowboat", "work": 3}, "gravestone": {"model": "gravestone", "work": 1}, "signpost": {"model": "signpost", "work": 1}
+}

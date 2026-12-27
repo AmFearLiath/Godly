@@ -13,7 +13,7 @@
 #include <cmath>
 
 namespace {
-const int STATE_VERSION = 1;
+const int STATE_VERSION = 2;
 enum Act { IDLE, SLEEP, EAT, WORK, PRAY, SOCIAL, FLEE, PLAY, BUILD, HAUL, WANDER, ACTS };
 enum Job { NONE, FARMER, WOODCUTTER, MASON, BUILDER, PRIEST, CRAFTER, CHILD, JOBS };
 enum Site { S_NONE, S_HOME, S_FIELD, S_FOREST, S_QUARRY, S_STORE, S_TEMPLE, S_SQUARE, S_WORKSHOP, S_REPAIR, SITES };
@@ -30,6 +30,7 @@ struct Bond { i32 other; float affinity; };
 struct Citizen {
 	i32 id, partner, mother, father, home, site, talk; i16 first, family; u8 alive, female, job, act, mode, inside, carry_kind, settlement;
 	float x, z, yaw, age, span, hunger, energy, social, health, mood, love, fear, belief, timer, carry, speed, look;
+	float px, pz, pyaw; i32 stamp, every;   // Lage vor dem letzten Schritt, für weiche Zwischenbilder
 	float trait[TRAITS]; Memory mem[6]; Bond bond[6]; float score[ACTS];
 };
 struct Place { i32 id; u8 type, used, settlement; i16 cap, count; float x, z, r, work; i32 field; };
@@ -40,6 +41,7 @@ struct Rng { u64 s = 1; u32 u() { u64 o = s; s = o * 6364136223846793005ull + 14
 inline float cl(float v, float a = 0, float b = 1) { return v < a ? a : v > b ? b : v; }
 
 struct Population {
+	float alpha = 1;                        // Anteil des laufenden Simulationsschritts beim Zeichnen
 	std::vector<Citizen> c; std::vector<Place> p; std::vector<Town> t; std::vector<i32> events; Rng rng; i32 next_id = 1, next_event = 1; i64 tick = 0;
 	float hour = 8, day_len = 480; float fx = 0, fz = 0, fr = 220;
 	// Gelände
@@ -225,7 +227,7 @@ struct Population {
 	void run(float dt) {
 		tick++; hour += dt / day_len * 24; if (hour >= 24) hour -= 24; if (dirty) { for (auto &a : field_age) a = -1; want.clear(); dirty = false; } computed = 0; for (int i = 0; i < 2 && !want.empty(); i++) { int f = want.front(); want.erase(want.begin()); compute(f); }
 		if (gn) { cell_head.assign((size_t)gn * gn, -1); cell_next.assign(c.size() + 64, -1); for (size_t i = 0; i < c.size(); i++) if (c[i].alive && c[i].act == SOCIAL) { int k = cell(c[i].x, c[i].z); cell_next[i] = cell_head[k]; cell_head[k] = (i32)i; } }
-		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD) continue; float dx = q.x - fx, dz = q.z - fz; if (dx * dx + dz * dz < r2) step(q, dt); else if ((tick + i) % 8 == 0) step(q, dt * 8); }
+		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = q.yaw; q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
 		if (tick % 20 == 0) for (size_t s = 0; s < t.size(); s++) administrate((int)s); if (tick % 100 == 50) families(); if (tick % 200 == 0) find_legends();
 	}
 
@@ -237,7 +239,8 @@ struct Population {
 	// Schreibt je sichtbarem Bewohner 16 Werte (Lage 3x4, dann Bewegung, Zeitversatz, Aussehen, Bauart). kind 0 = nah, 1 = fern.
 	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) const {
 		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || q.mode != FREE) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
-			float s = q.age < 14 ? .52f + .42f * q.age / 14 : .95f + .1f * q.look, C = std::cos(q.yaw) * s, S = std::sin(q.yaw) * s; float v[16] = {C, 0, S, q.x, 0, s, 0, height(q.x, q.z), -S, 0, C, q.z, (float)clip(q), std::fmod(q.id * .618034f, 1.0f), q.look, (float)q.job + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
+			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + std::remainder(q.yaw - q.pyaw, 6.2831853f) * k;
+			float s = q.age < 14 ? .52f + .42f * q.age / 14 : .95f + .1f * q.look, C = std::cos(yaw) * s, S = std::sin(yaw) * s; float v[16] = {C, 0, S, X, 0, s, 0, height(X, Z), -S, 0, C, Z, (float)clip(q), std::fmod(q.id * .618034f, 1.0f), q.look, (float)q.job + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }
@@ -263,6 +266,7 @@ using namespace gd;
 const Method METHODS[] = {
 	{"set_seed", NIL, 1, {INT}, FN { P.rng.s = (u64)ARG_L(0) * 2 + 1; for (int i = 0; i < 4; i++) P.rng.u(); }},
 	{"set_clock", NIL, 2, {FLT, FLT}, FN { P.hour = ARG_F(0); P.day_len = std::max(10.0f, ARG_F(1)); }},
+	{"set_alpha", NIL, 1, {FLT}, FN { P.alpha = ARG_F(0); }},
 	{"hour", FLT, 0, {}, FN { RET_F(P.hour); }},
 	{"set_focus", NIL, 3, {FLT, FLT, FLT}, FN { P.fx = ARG_F(0); P.fz = ARG_F(1); P.fr = ARG_F(2); }},
 	{"set_heights", NIL, 4, {INT, FLT, FLT, PFA}, FN { i64 n = ARG_L(0); if (n > 1 && size(a[3], PFA) >= n * n) P.set_heights((int)n, ARG_F(1), ARG_F(2), floats((void *)a[3])); }},
@@ -290,7 +294,7 @@ const Method METHODS[] = {
 	{"render", PFA, 5, {FLT, FLT, FLT, FLT, INT}, FN { std::vector<float> o; P.render(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3), ARG_I(4)); put_floats(r, o); }},
 	{"pick", INT, 3, {FLT, FLT, FLT}, FN { RET_I(P.pick(ARG_F(0), ARG_F(1), ARG_F(2))); }},
 	{"hold", INT, 1, {INT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { P.leave(P.c[k]); P.c[k].mode = HELD; P.c[k].act = IDLE; } RET_I(k >= 0); }},
-	{"release", NIL, 5, {INT, FLT, FLT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k < 0) return; Citizen &q = P.c[k]; q.mode = FREE; q.x = ARG_F(1); q.z = ARG_F(2); q.act = IDLE; q.timer = 1.5f + ARG_F(4) * 3; q.health -= ARG_F(3); q.fear = cl(q.fear + ARG_F(4) * .5f * (1 - .4f * q.trait[COURAGE])); q.belief = cl(q.belief + .25f); q.love = cl(q.love - ARG_F(3) * .8f, -1, 1); if (q.health <= 0) P.die(q, C_WOUND); }},
+	{"release", NIL, 5, {INT, FLT, FLT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k < 0) return; Citizen &q = P.c[k]; q.mode = FREE; q.x = q.px = ARG_F(1); q.z = q.pz = ARG_F(2); q.act = IDLE; q.timer = 1.5f + ARG_F(4) * 3; q.health -= ARG_F(3); q.fear = cl(q.fear + ARG_F(4) * .5f * (1 - .4f * q.trait[COURAGE])); q.belief = cl(q.belief + .25f); q.love = cl(q.love - ARG_F(3) * .8f, -1, 1); if (q.health <= 0) P.die(q, C_WOUND); }},
 	{"impact", PIA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<i32> o; P.impact(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3)); put_ints(r, o); }},
 	{"heal", INT, 4, {FLT, FLT, FLT, FLT}, FN { i64 n = 0; for (Citizen &q : P.c) if (q.alive && std::hypot(q.x - ARG_F(0), q.z - ARG_F(1)) < ARG_F(2) && q.health < 1) { q.health = std::min(1.0f, q.health + ARG_F(3)); n++; } RET_I(n); }},
 	{"ids", PIA, 0, {}, FN { std::vector<i32> o; for (auto &q : P.c) if (q.alive) o.push_back(q.id); put_ints(r, o); }},
@@ -298,6 +302,7 @@ const Method METHODS[] = {
 	{"info_i", PIA, 1, {INT}, FN { std::vector<i32> o; int k = P.find(ARG_I(0)); if (k >= 0) { const Citizen &q = P.c[k]; o = {q.first, q.family, q.female, q.job, q.act, q.partner, q.mother, q.father, q.home, q.talk, q.settlement, q.inside, q.mode}; } put_ints(r, o); }},
 	// Kommazahlen: x, y, z, Alter, Hunger, Kraft, Geselligkeit, Gesundheit, Laune, Liebe, Furcht, Glaube, 6 Wesenszüge, 11 Bewertungen
 	{"info_f", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) { const Citizen &q = P.c[k]; o = {q.x, P.height(q.x, q.z), q.z, q.age, q.hunger, q.energy, q.social, q.health, q.mood, q.love, q.fear, q.belief}; o.insert(o.end(), q.trait, q.trait + TRAITS); o.insert(o.end(), q.score, q.score + ACTS); } put_floats(r, o); }},
+	{"look", FLT, 1, {INT}, FN { int k = P.find(ARG_I(0)); RET_F(k < 0 ? 0 : P.c[k].look); }},
 	{"memories", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) for (auto &m : P.c[k].mem) if (m.strength > .02f) { o.push_back(m.kind); o.push_back((float)m.event); o.push_back(m.hops); o.push_back(m.valence); o.push_back(m.strength); } put_floats(r, o); }},
 	{"bonds", PFA, 1, {INT}, FN { std::vector<float> o; int k = P.find(ARG_I(0)); if (k >= 0) for (auto &m : P.c[k].bond) if (m.other) { o.push_back((float)m.other); o.push_back(m.affinity); } put_floats(r, o); }},
 	// Mittelwerte einer Siedlung: Zahl, Laune, Hunger, Liebe, Furcht, Glaube, Obdachlose, Kinder

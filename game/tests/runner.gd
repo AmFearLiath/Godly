@@ -32,7 +32,9 @@ func _run(suite: String) -> int:
 		t.current = m.name.trim_prefix("test_")
 		count += 1
 		var before := t.checks
+		await t.before()
 		await t.call(m.name)
+		await t.after()
 		if t.checks == before:
 			t.failures.append(t.current + ": hat nichts geprüft")
 	if not Omg.world.is_empty():

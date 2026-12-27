@@ -1,0 +1,546 @@
+extends OmgModule
+## Gebäude aus einzelnen Bauteilen mit Tragwerk. Getroffene Teile brechen heraus,
+## was nicht mehr getragen wird, stürzt nach, und jedes Teil lässt sich wieder setzen.
+
+signal raised(id: int)
+signal changed(id: int)
+signal finished(id: int)
+signal broke(id: int, at: Vector3, material: String, count: int)
+signal lost(id: int)
+
+const KINDS_FILE := "res://modules/structures/buildings.json"
+## Je Stil: Festigkeit in kJ, Dichte, seitliche Tragweite in Feldern, brennbar
+const STYLES := {
+	"wood": {"hold": 5.0, "dense": 420.0, "reach": 3.0, "burn": 1.0, "sound": "wood"},
+	"timber": {"hold": 8.0, "dense": 620.0, "reach": 3.0, "burn": 0.7, "sound": "wood"},
+	"stone": {"hold": 26.0, "dense": 1500.0, "reach": 2.0, "burn": 0.0, "sound": "stone"},
+	"marble": {"hold": 30.0, "dense": 1650.0, "reach": 2.0, "burn": 0.0, "sound": "stone"},
+	"decor": {"hold": 3.0, "dense": 500.0, "reach": 1.0, "burn": 0.8, "sound": "wood"},
+}
+
+
+class Piece:
+	var type := ""
+	var style := ""
+	var xf: Transform3D
+	var hp := 1.0
+	var whole := false
+	var draw := 0                       ## Griff im Instanzspeicher
+	var links: PackedInt32Array = []
+	var base := false                   ## steht auf dem Boden
+	var burn := 0.0
+	var glow := 0.0
+
+
+class Building:
+	var id := 0
+	var kind := ""
+	var style := ""
+	var at: Transform3D
+	var seed_ := 0
+	var pieces: Array[Piece] = []
+	var body: RID
+	var town := -1
+	var radius := 4.0
+	var top := 0.0
+	var fire := 0.0
+	var aim := ""                       ## Zielstil einer laufenden Verwandlung
+	var done := false
+
+
+var info: Dictionary = {}
+var list: Dictionary = {}
+var root: Node3D
+var draw: OmgInstances
+var _next := 1
+var _ground: OmgModule
+var _things: OmgModule
+var _bodies: Dictionary = {}
+var _meshes: Dictionary = {}
+var _boxes: Dictionary = {}
+var _shapes: Dictionary = {}
+var _falls: Array = []                  ## [Zeit, Gebäude, Teil, Schwung]
+var _time := 0.0
+var _links: Dictionary = {}
+var _glowing: Dictionary = {}
+var _rng := OmgRng.new()
+
+
+func setup() -> void:
+	info = JSON.parse_string(FileAccess.get_file_as_string(KINDS_FILE))
+	Omg.events.define("building_done", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("building_hit", {"id": TYPE_INT, "pos": TYPE_VECTOR3, "energy": TYPE_FLOAT})
+
+
+func world_begin(params: Dictionary) -> void:
+	_ground = Omg.mod("terrain")
+	_things = Omg.mod("things")
+	_rng = OmgRng.new(int(params.seed) + 31)
+	root = Node3D.new()
+	root.name = "Structures"
+	add_child(root)
+	if not Omg.is_headless():
+		draw = OmgInstances.new(mesh)
+		root.add_child(draw)
+	_things.makers.piece = _loose
+	if not _things.hit.is_connected(_on_hit):
+		_things.hit.connect(_on_hit)
+
+
+func world_end() -> void:
+	for id in list:
+		PhysicsServer3D.free_rid(list[id].body)
+	for d in [list, _bodies, _glowing]:
+		d.clear()
+	_falls.clear()
+	draw = null
+	if root != null:
+		root.queue_free()
+		root = null
+
+
+## Netz eines Bauteils ("timber_wall") oder Einzelstücks ("decor_well").
+func mesh(type: String) -> Mesh:
+	if not _meshes.has(type):
+		var path := "res://assets/models/%s.glb" % (("decor/" + type.trim_prefix("decor_")) if type.begins_with("decor_") else "build/" + type)
+		_meshes[type] = OmgMaterials.meshes(path).values()[0] if ResourceLoader.exists(path) else null
+	return _meshes[type]
+
+
+## Umhüllender Quader eines Teils in eigenen Koordinaten.
+func box(type: String) -> AABB:
+	if not _boxes.has(type):
+		var m := mesh(type)
+		_boxes[type] = m.get_aabb() if m != null else AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
+	return _boxes[type]
+
+
+## Kollisionsform und ihre Lage. Dachschrägen bekommen eine geneigte Platte.
+func shape(type: String) -> Array:
+	if not _shapes.has(type):
+		var s := BoxShape3D.new()
+		var at := Transform3D.IDENTITY
+		if type.ends_with("_slope"):
+			s.size = Vector3(2, 0.2, 3.0)
+			at = Transform3D(Basis(Vector3.RIGHT, PI / 4), Vector3(0, 0.88, 0.12))
+		elif type.ends_with("_found"):
+			s.size = Vector3(2, 1.6, 2)
+			at.origin = Vector3(0, -0.8, 0)
+		else:
+			var b := box(type)
+			s.size = b.size.max(Vector3.ONE * 0.12)
+			at.origin = b.get_center()
+		_shapes[type] = [s, at]
+	return _shapes[type]
+
+
+func plan(kind: String, style: String, seed_value: int) -> Array:
+	var k: Dictionary = info[kind]
+	if k.has("model"):
+		return [{"k": "decor_" + str(k.model), "p": Vector3.ZERO, "y": 0.0}]
+	var parts: Array
+	if k.get("form", "house") == "hall":
+		parts = OmgPlanner.hall(int(k.w), int(k.d), style, int(k.get("steps", 2)))
+	elif k.get("form") == "bridge":
+		parts = OmgPlanner.bridge(int(k.w), style, k.get("deep", 5.0))
+	else:
+		parts = OmgPlanner.house(OmgPlanner.rect(int(k.w), int(k.d)), {"style": style, "storeys": int(k.get("storeys", 1)), "roof": k.get("roof", "gable"), "seed": seed_value, "chimney": k.get("chimney", true), "win": k.get("win", 0.45)})
+	return OmgPlanner.moved(parts, Vector3(-(k.w - 1.0), 0, -(k.d - 1.0) if k.get("form", "") != "bridge" else 0.0))
+
+
+## Stellt ein Gebäude auf. `o`: style, seed, town, done (fertig oder als Baustelle)
+func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
+	var b := Building.new()
+	b.id = int(o.get("id", _next))
+	_next = maxi(_next, b.id + 1)
+	b.kind = kind
+	b.style = o.get("style", "timber")
+	b.seed_ = int(o.get("seed", b.id))
+	b.town = int(o.get("town", -1))
+	b.at = Transform3D(Basis(Vector3.UP, yaw), at)
+	var parts := plan(kind, b.style, b.seed_)
+	for p in parts:
+		var q := Piece.new()
+		q.type = p.k
+		q.style = p.k.get_slice("_", 0)
+		q.xf = b.at * Transform3D(Basis(Vector3.UP, deg_to_rad(p.y)), p.p)
+		b.pieces.append(q)
+		b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
+		b.top = maxf(b.top, p.p.y + 2.5)
+	_link(b, kind + str(b.seed_) + str(parts.size()))
+	b.body = PhysicsServer3D.body_create()
+	PhysicsServer3D.body_set_mode(b.body, PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_collision_layer(b.body, 16)
+	PhysicsServer3D.body_set_collision_mask(b.body, 0)
+	PhysicsServer3D.body_attach_object_instance_id(b.body, get_instance_id())
+	for i in b.pieces.size():
+		var s := shape(b.pieces[i].type)
+		PhysicsServer3D.body_add_shape(b.body, s[0].get_rid(), b.pieces[i].xf * s[1], true)
+	PhysicsServer3D.body_set_space(b.body, get_viewport().world_3d.space)
+	list[b.id] = b
+	_bodies[b.body.get_id()] = b.id
+	if o.get("done", true):
+		for i in b.pieces.size():
+			_set_piece(b, i)
+		b.done = true
+	raised.emit(b.id)
+	return b.id
+
+
+func remove(id: int) -> void:
+	var b: Building = list.get(id)
+	if b == null:
+		return
+	for p in b.pieces:
+		if p.draw:
+			draw.remove(p.draw)
+	_bodies.erase(b.body.get_id())
+	PhysicsServer3D.free_rid(b.body)
+	list.erase(id)
+	lost.emit(id)
+
+
+func _link(b: Building, key: String) -> void:
+	if not _links.has(key):
+		var boxes: Array[AABB] = []
+		var out: Array = []
+		var low := 1e9
+		for p in b.pieces:
+			var a := (b.at.affine_inverse() * p.xf) * box(p.type)
+			boxes.append(a.grow(0.07))
+			low = minf(low, a.position.y)
+			out.append(PackedInt32Array())
+		var base := PackedByteArray()
+		for i in boxes.size():
+			base.append(1 if b.pieces[i].type.ends_with("_found") and boxes[i].position.y < low + 1.2 or boxes[i].position.y < low + 0.15 else 0)
+			for j in i:
+				if boxes[i].intersects(boxes[j]):
+					out[i].append(j)
+					out[j].append(i)
+		_links[key] = [out, base]
+	for i in b.pieces.size():
+		b.pieces[i].links = _links[key][0][i]
+		b.pieces[i].base = _links[key][1][i] == 1
+
+
+func _hold(p: Piece) -> float:
+	var v := box(p.type).size
+	return STYLES[p.style].hold * clampf(v.x * v.y * v.z, 0.25, 3.0)
+
+
+func _set_piece(b: Building, i: int, glow := 0.0) -> void:
+	var p := b.pieces[i]
+	p.whole = true
+	p.hp = _hold(p)
+	p.burn = 0.0
+	p.glow = glow
+	if glow > 0.0:
+		_glowing[Vector2i(b.id, i)] = true
+	PhysicsServer3D.body_set_shape_disabled(b.body, i, false)
+	if draw != null and p.draw == 0:
+		p.draw = draw.add(p.type, p.xf, Color(p.burn, p.glow, fposmod(i * 0.618, 1.0), 0))
+
+
+func _unset(b: Building, i: int) -> void:
+	var p := b.pieces[i]
+	p.whole = false
+	PhysicsServer3D.body_set_shape_disabled(b.body, i, true)
+	if p.draw:
+		draw.remove(p.draw)
+		p.draw = 0
+
+
+func _tint(b: Building, i: int) -> void:
+	var p := b.pieces[i]
+	if p.draw:
+		draw.set_data(p.draw, Color(p.burn, p.glow, fposmod(i * 0.618, 1.0), 0))
+
+
+# ---------------------------------------------------------------- Abfragen
+
+func of_body(rid: RID) -> int:
+	return _bodies.get(rid.get_id(), -1)
+
+
+func whole(id: int) -> float:
+	var b: Building = list.get(id)
+	if b == null:
+		return 0.0
+	var n := 0
+	for p in b.pieces:
+		n += 1 if p.whole else 0
+	return float(n) / b.pieces.size()
+
+
+func near(at: Vector3, r: float) -> Array[int]:
+	var out: Array[int] = []
+	for id in list:
+		var b: Building = list[id]
+		if Vector2(b.at.origin.x - at.x, b.at.origin.z - at.z).length() < r + b.radius:
+			out.append(id)
+	return out
+
+
+# ---------------------------------------------------------------- Zerstören
+
+func _on_hit(t: OmgThing, other: RID, at: Vector3, energy: float) -> void:
+	if of_body(other) >= 0 and energy > 0.4:
+		strike(at, energy, clampf(pow(energy, 0.34) * 0.5, 0.5, 5.0), t.before * 0.35)
+	if t.burning > 0.0:
+		for id in near(at, 1.5):
+			ignite(id, 0.2)
+
+
+## Schlag gegen Gebäude: verteilt Wucht auf nahe Teile. Liefert die Zahl gebrochener Teile.
+func strike(at: Vector3, energy: float, r: float, push := Vector3.ZERO) -> int:
+	var total := 0
+	for id in near(at, r):
+		var b: Building = list[id]
+		var n := 0
+		var mat := "wood"
+		for i in b.pieces.size():
+			var p := b.pieces[i]
+			if not p.whole:
+				continue
+			var d := (p.xf * box(p.type)).grow(0.05)
+			var away := at.distance_to(at.clamp(d.position, d.end))
+			if away > r:
+				continue
+			p.hp -= energy * (1.0 - 0.75 * away / r)
+			if p.hp <= 0.0:
+				n += 1
+				mat = STYLES[p.style].sound
+				_release(b, i, push + (d.get_center() - at).normalized() * minf(sqrt(energy) * 0.8, 9.0))
+		if n > 0:
+			total += n
+			_after(b, at, mat, n)
+		Omg.events.send("building_hit", {"id": id, "pos": at, "energy": energy})
+	return total
+
+
+func _after(b: Building, at: Vector3, mat: String, n: int) -> void:
+	broke.emit(b.id, at, mat, n)
+	b.done = false
+	_settle(b)
+	changed.emit(b.id)
+
+
+## Reißt ein einzelnes Teil heraus und gibt es als losen Körper zurück.
+func tear(id: int, at: Vector3) -> OmgThing:
+	var b: Building = list.get(id)
+	if b == null:
+		return null
+	var best := -1
+	var bd := 1e9
+	for i in b.pieces.size():
+		if b.pieces[i].whole and not b.pieces[i].type.ends_with("_found"):
+			var box_ := b.pieces[i].xf * box(b.pieces[i].type)
+			var d := at.distance_to(at.clamp(box_.position, box_.end)) + at.distance_to(box_.get_center()) * 0.05
+			if d < bd:
+				bd = d
+				best = i
+	if best < 0:
+		return null
+	var mat: String = STYLES[b.pieces[best].style].sound
+	var t := _release(b, best, Vector3.ZERO)
+	_after(b, at, mat, 1)
+	return t
+
+
+func _release(b: Building, i: int, velocity: Vector3) -> OmgThing:
+	var p := b.pieces[i]
+	_unset(b, i)
+	return _things.make("piece", {"type": p.type, "style": p.style, "burn": p.burn}, p.xf, velocity, Vector3(_rng.normal(), _rng.normal() * 0.5, _rng.normal()) * minf(velocity.length() * 0.3, 2.5))
+
+
+func _loose(d: Dictionary) -> Dictionary:
+	var s := shape(d.type)
+	var size: Vector3 = s[0].size
+	var vol := size.x * size.y * size.z
+	return {"shapes": [s], "mass": clampf(vol * STYLES[d.style].dense * 0.5, 12.0, 3200.0), "mesh": mesh(d.type) if draw != null else null, "volume": vol * 0.5, "hard": 0.35}
+
+
+## Prüft das Tragwerk: Lasten laufen kostenlos nach oben, seitlich nur begrenzt weit.
+func _settle(b: Building) -> void:
+	var cost := PackedFloat32Array()
+	cost.resize(b.pieces.size())
+	cost.fill(1e9)
+	var todo: Array[int] = []
+	for i in b.pieces.size():
+		if b.pieces[i].base and b.pieces[i].whole:
+			cost[i] = 0.0
+			todo.append(i)
+	var k := 0
+	while k < todo.size():
+		var i := todo[k]
+		k += 1
+		var a := b.pieces[i]
+		var ya := (a.xf * box(a.type)).get_center().y
+		for j in a.links:
+			var q := b.pieces[j]
+			if not q.whole:
+				continue
+			var dy := (q.xf * box(q.type)).get_center().y - ya
+			var c := cost[i] + (0.0 if dy > 0.25 else (1.0 if dy > -0.6 else 1.6))
+			if c < cost[j] - 0.01 and c <= STYLES[q.style].reach:
+				cost[j] = c
+				todo.append(j)
+	for i in b.pieces.size():
+		if b.pieces[i].whole and cost[i] > 1e8:
+			_falls.append([_time + 0.06 + _rng.f() * 0.35 + b.pieces[i].xf.origin.y * 0.0, b.id, i])
+
+
+func ignite(id: int, amount := 0.3) -> void:
+	var b: Building = list.get(id)
+	if b != null and STYLES.has(b.style) and STYLES[b.style].burn > 0.0:
+		b.fire = clampf(b.fire + amount, 0.0, 1.0)
+
+
+func douse(at: Vector3, r: float, amount := 1.0) -> void:
+	for id in near(at, r):
+		list[id].fire = maxf(list[id].fire - amount, 0.0)
+
+
+func _physics_process(delta: float) -> void:
+	if root == null:
+		return
+	_time += delta
+	var hit: Dictionary = {}
+	for f in _falls.duplicate():
+		if _time >= f[0]:
+			_falls.erase(f)
+			var b: Building = list.get(f[1])
+			if b != null and b.pieces[f[2]].whole:
+				_release(b, f[2], Vector3(_rng.normal(), -0.5, _rng.normal()) * 0.6)
+				hit[b.id] = [hit.get(b.id, [0])[0] + 1, b.pieces[f[2]].xf.origin, STYLES[b.pieces[f[2]].style].sound]
+	for id in hit:
+		_after(list[id], hit[id][1], hit[id][2], hit[id][0])
+
+
+# ---------------------------------------------------------------- Bauen, Brennen, Verwandeln
+
+func sim_tick(dt: float) -> void:
+	var sky := Omg.mod("sky")
+	var wet: float = sky.rain if sky != null else 0.0
+	for id in list:
+		var b: Building = list[id]
+		if b.fire > 0.0:
+			b.fire = clampf(b.fire + dt * (0.03 - wet * 0.10), 0.0, 1.0)
+			var i := _rng.below(b.pieces.size())
+			for n in 3:
+				var p := b.pieces[(i + n * 7) % b.pieces.size()]
+				if p.whole and STYLES[p.style].burn > 0.0:
+					p.burn = minf(p.burn + dt * 0.6 * b.fire, 1.0)
+					p.hp -= dt * b.fire * _hold(p) * 0.25
+					_tint(b, (i + n * 7) % b.pieces.size())
+					if p.hp <= 0.0:
+						_release(b, (i + n * 7) % b.pieces.size(), Vector3.ZERO)
+						_after(b, p.xf.origin, "wood", 1)
+			if Omg.tick % 40 == 0 and wet < 0.3:
+				for o in near(b.at.origin, 3.0):
+					if o != id and _rng.chance(0.12 * b.fire):
+						ignite(o, 0.15)
+		if b.aim != "" and Omg.tick % 3 == 0:
+			_morph(b)
+	for k in _glowing.keys():
+		var b: Building = list.get(k.x)
+		if b == null:
+			_glowing.erase(k)
+			continue
+		b.pieces[k.y].glow = maxf(b.pieces[k.y].glow - dt * 0.6, 0.0)
+		_tint(b, k.y)
+		if b.pieces[k.y].glow <= 0.0:
+			_glowing.erase(k)
+
+
+## Setzt fehlende Teile von unten nach oben, bis der Anteil `share` steht.
+func build_to(id: int, share: float) -> void:
+	var b: Building = list.get(id)
+	if b == null or b.done:
+		return
+	var want := ceili(share * b.pieces.size())
+	var have := 0
+	var open: Array[int] = []
+	for i in b.pieces.size():
+		if b.pieces[i].whole:
+			have += 1
+		else:
+			open.append(i)
+	open.sort_custom(func(x: int, y: int) -> bool: return b.pieces[x].xf.origin.y < b.pieces[y].xf.origin.y - 0.01)
+	for i in mini(want - have, open.size()):
+		_set_piece(b, open[i], 0.8)
+	if want >= b.pieces.size():
+		b.done = true
+		finished.emit(id)
+		Omg.events.send("building_done", {"id": id, "kind": b.kind, "pos": b.at.origin})
+
+
+## Beginnt die Verwandlung in einen anderen Baustil, Teil für Teil.
+func restyle(id: int, style: String) -> void:
+	var b: Building = list.get(id)
+	if b != null and b.style != style and STYLES.has(b.style) and not info[b.kind].has("model"):
+		b.aim = style
+
+
+func _morph(b: Building) -> void:
+	var left := 0
+	var pick := -1
+	for i in b.pieces.size():
+		if b.pieces[i].style != b.aim:
+			left += 1
+			if pick < 0 or _rng.chance(1.0 / left):
+				pick = i
+	if pick < 0:
+		b.style = b.aim
+		b.aim = ""
+		return
+	var p := b.pieces[pick]
+	var fresh := b.aim + p.type.substr(p.style.length())
+	if mesh(fresh) == null:
+		p.style = b.aim
+		return
+	var stood := p.whole
+	if stood:
+		_unset(b, pick)
+	p.type = fresh
+	p.style = b.aim
+	var s := shape(p.type)
+	PhysicsServer3D.body_set_shape(b.body, pick, s[0].get_rid())
+	if stood:
+		_set_piece(b, pick, 1.0)
+
+
+func save_state() -> Dictionary:
+	var out: Array = []
+	for id in list:
+		var b: Building = list[id]
+		var gone := PackedInt32Array()
+		var kits := PackedStringArray()
+		var burn := PackedFloat32Array()
+		for i in b.pieces.size():
+			if not b.pieces[i].whole:
+				gone.append(i)
+			kits.append(b.pieces[i].type)
+			burn.append(b.pieces[i].burn)
+		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.at.basis.get_euler().y, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "fire": b.fire, "aim": b.aim, "done": b.done})
+	return {"list": out, "next": _next, "rng": _rng.state}
+
+
+func load_state(s: Dictionary) -> void:
+	for id in list.keys():
+		remove(id)
+	for e in s.list:
+		raise(e.kind, e.at, e.yaw, {"id": e.id, "style": e.style, "seed": e.seed, "town": e.town, "done": false})
+		var b: Building = list[e.id]
+		for i in b.pieces.size():
+			b.pieces[i].type = e.types[i]
+			b.pieces[i].style = e.types[i].get_slice("_", 0)
+			if not i in e.gone:
+				_set_piece(b, i)
+				b.pieces[i].burn = e.burn[i]
+				_tint(b, i)
+		b.fire = e.fire
+		b.aim = e.aim
+		b.done = e.done
+	_next = s.next
+	_rng.state = s.rng

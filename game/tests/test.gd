@@ -9,6 +9,15 @@ var current := ""
 var notes: Array[String] = []
 
 
+## Läuft vor und nach jedem Test der Gruppe.
+func before() -> void:
+	pass
+
+
+func after() -> void:
+	pass
+
+
 func ok(cond: bool, what: String) -> bool:
 	checks += 1
 	if not cond:

@@ -1,0 +1,76 @@
+class_name OmgCrowd
+extends Node3D
+## Zeichnet alle Bewohner in wenigen Aufrufen: drei Figuren mal drei Detailstufen.
+
+const WHO := ["man", "woman", "child"]
+const RINGS := [0.0, 45.0, 130.0, 900.0]
+
+static var _mats: Array[ShaderMaterial] = []
+var _groups: Array = []
+
+
+static func material(detail: int) -> ShaderMaterial:
+	if _mats.is_empty():
+		var info: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json"))
+		var clips: Array = []
+		for c in info:
+			clips.append(Vector4(c[0], c[1], c[2], 0))
+		for d in 3:
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/crowd.gdshader")
+			m.set_shader_parameter("bones", load("res://assets/crowd/bones.res"))
+			m.set_shader_parameter("cloth_n", OmgMaterials.tex("cloth_n"))
+			m.set_shader_parameter("clips", clips)
+			m.set_shader_parameter("detail", d)
+			_mats.append(m)
+	return _mats[detail]
+
+
+func _ready() -> void:
+	for lod in 3:
+		for who in 3:
+			var n := _node(who, lod)
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.custom_aabb = AABB(Vector3(-1200, -50, -1200), Vector3(2400, 500, 2400))
+			add_child(n)
+			_groups.append(n)
+
+
+static func _node(who: int, lod: int) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = load("res://assets/crowd/%s_%d.res" % [WHO[who], lod])
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.material_override = material(2 - lod)
+	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	return n
+
+
+## Einzelne Figur, z. B. in der Hand. `data` = Bewegung, Zeitversatz, Aussehen, Beruf
+static func single(who: int, data: Color, size := 1.0) -> MultiMeshInstance3D:
+	var n := _node(who, 0)
+	n.multimesh.instance_count = 1
+	n.multimesh.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * size), Vector3.ZERO))
+	n.multimesh.set_instance_custom_data(0, data)
+	return n
+
+
+func show_(people: Object, cam: Vector3, high: float) -> void:
+	var k := clampf(high / 60.0, 0.0, 1.0)
+	for lod in 3:
+		for who in 3:
+			var near: float = RINGS[lod] * (1.0 - k * 0.7)
+			var far: float = RINGS[lod + 1] * (1.0 - k * 0.7 if lod < 2 else 1.0)
+			if high > far:
+				near = 0.0
+				far = 0.0
+			var data: PackedFloat32Array = people.render(cam.x, cam.z, near, far, who)
+			var n := data.size() / 16
+			var mm: MultiMesh = _groups[lod * 3 + who].multimesh
+			if mm.instance_count < n or mm.instance_count == 0:
+				mm.instance_count = maxi(32, n * 2)
+			data.resize(mm.instance_count * 16)
+			mm.buffer = data
+			mm.visible_instance_count = n

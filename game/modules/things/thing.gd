@@ -1,0 +1,29 @@
+class_name OmgThing
+extends RigidBody3D
+## Ein loser Gegenstand: ausgerissener Baum, Fels, Trümmerstück oder fliegender Bewohner.
+
+var kind := ""                          ## tree, rock, piece, person, goods, fireball ...
+var data: Dictionary = {}
+var volume := 1.0                       ## für Auftrieb
+var hard := 0.5                         ## Anteil der Wucht, der beim Gegenüber ankommt
+var burning := 0.0
+var held := false
+var rested := 0.0                       ## Sekunden in Ruhe
+var before := Vector3.ZERO              ## Geschwindigkeit vor dem laufenden Schritt
+var wet := false
+var last_hit := 0
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var things: OmgModule = Omg.mod("things")
+	if things == null:
+		return
+	if not held:
+		for i in state.get_contact_count():
+			var v := before - state.get_contact_collider_velocity_at_position(i)
+			var into := absf(v.dot(state.get_contact_local_normal(i)))
+			if into > 1.6 and Engine.get_physics_frames() - last_hit > 6:
+				last_hit = Engine.get_physics_frames()
+				things.report.call_deferred(self, state.get_contact_collider(i), state.get_contact_collider_position(i), into)
+				break
+	before = state.linear_velocity
