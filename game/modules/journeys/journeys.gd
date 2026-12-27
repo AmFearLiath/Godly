@@ -377,9 +377,10 @@ func _process(_delta: float) -> void:
 		var back := _stand(t, at - 1.6)
 		if ahead.distance_squared_to(back) > 0.01:
 			c[0].global_transform = Transform3D(Basis.looking_at(back - ahead), here)
+		c[0].roll(at,t.cargo[0],t.wait==0)
 		for i in 2:
 			var going: bool = t.wait == 0
-			var side := Vector3(0.55 if i else -0.55, 0, 2.3 + i * 0.25)
+			var side := Vector3(1.09 if i else -1.12, 0, 1.27 + i * 1.51)
 			var man: MultiMeshInstance3D = c[1 + i]
 			var p: Vector3 = c[0].global_transform * side
 			man.position = Vector3(side.x, c[0].to_local(Vector3(p.x, _town.people.height(p.x, p.z), p.z)).y, side.z)
@@ -417,17 +418,9 @@ func _stand(t: Dictionary, at: float) -> Vector3:
 
 
 func _make(t: Dictionary) -> Array:
-	var n := Node3D.new()
+	var n := preload("res://modules/fx/caravan.gd").new(_build)
 	add_child(n)
-	var cart := MeshInstance3D.new()
-	cart.mesh = _build.mesh("decor_cart")
-	n.add_child(cart)
-	for e in [["decor_barrel", Vector3(-0.3, 0.75, -0.4)], ["decor_crate", Vector3(0.35, 0.75, 0.2)]]:
-		var m := MeshInstance3D.new()
-		m.mesh = _build.mesh(e[0])
-		m.position = e[1]
-		m.scale = Vector3.ONE * 0.6
-		n.add_child(m)
+	n.roll(t.at,t.cargo[0],t.wait==0)
 	var out := [n]
 	for i in 2:
 		var man := OmgCrowd.single(i, Color(1.0, 0.0, 0.3, 6.0))

@@ -8,6 +8,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Jolt Physics | in Godot enthalten, Jorrit Rouwe | MIT |
 | Schrift Inter (`game/assets/fonts`) | The Inter Project Authors, Text unten | SIL OFL 1.1 |
 | Grundbewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
+| Reiseausstattung und Gespann – Rucksack, Stab, Laterne, Esel, Geschirr, Räder, Karren und drei Warenladungen | Eigene, mit KI-Unterstützung programmierte Modelle aus portraits.gd und art/handel.py, in Blender 4.2 exportiert bzw. im Figurennetz erzeugt. Die Bewegung des Gespanns berechnet caravan.gd. | eigen |
 | Dorfleben – neue Arbeits- und Tragebewegungen, Werkzeuge, Lasten, Saat, Feuer, Wasser und Beleuchtung | work_pose.gd ergänzt die genannten CC0-Grundbewegungen rechnerisch. Neue Geometrie, Bewegungsregie und Shader aus eigenem, KI-unterstützt erstelltem Code. Die Bilder zur zweiten Runde und die Bewegungsprobe stammen direkt aus Godot. | eigen |
 | Kopfform der Bewohner | auf Grundlage von „Marble Bust 01“, Poly Haven, stark überarbeitet | CC0 |
 | Teil der Geräusche (`game/assets/sfx`) | rubberduck auf OpenGameArt, dazu eigene Klangsynthese | CC0 / eigen |

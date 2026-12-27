@@ -383,3 +383,12 @@ func _trip(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
 		sky.hour = 22.
 		await _follow(scout,cam,Vector3(-1.32,1.43,2.7),Vector3.UP,"lantern")
 		sky.hour = 9.5
+	var trips := Omg.mod("journeys")
+	if trips.send(crowd.town(0),crowd.town(1),0,1):
+		var trip: Dictionary = trips.trips[0]
+		trip.at = 58.
+		await get_tree().create_timer(.35).timeout
+		var cart: Node3D = trips._carts[trip.id][0]
+		for k in 3:
+			trip.cargo[0] = k
+			await _follow(cart,cam,[Vector3(-4.95,2.08,4.52),Vector3(-4.84,2.74,-2.16),Vector3(4.79,3.38,1.05)][k],Vector3(0,.94,1.02),"cart"+str(k))
