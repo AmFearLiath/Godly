@@ -1,6 +1,20 @@
-# 11 · Projektname und Branding
+# 11 · Name, Identität und Branding
 
-**Godly ist ein Arbeitstitel und der derzeitige GitHub-Repositoryname, nicht der endgültige Spieletitel.** Der neue Name soll eine unverwechselbare Marke für ein lustiges, hochwertiges Götterspiel mit Kreaturenzucht bilden.
+## Offizieller Spieltitel
+
+**Oh My Gods!**
+
+- **Status:** vom Projektgründer am 27. Dezember 2026 ausdrücklich ausgewählt.
+- **Repository:** https://github.com/AmFearLiath/OhMyGods
+- **Ehemaliger Arbeitstitel:** Godly.
+- **Ausrichtung:** humorvolles, visuell beeindruckendes Götterspiel mit lebendigen Zivilisationen, Kreaturenerziehung, Genetik und emergenten Katastrophen.
+- **Arbeitshypothese für einen Claim:** „Unlimited power. Questionable decisions.“ — noch keine verbindliche Markenentscheidung.
+- **Branding-Aufgaben:** Wortmarke, Symbol, Farbwelt, Gut/Böse-Designsystem, Key Art, Titelsequenz, Audioidentität, Storetexte, Website und Social Assets.
+- **Rechtlicher Hinweis:** Der Name ist intern beschlossen, aber Marken-, Domain- und Verwechslungsprüfung sind noch offen.
+
+## Historische Namensideen
+
+Die nachfolgenden Ideen werden für die Entstehungsgeschichte aufbewahrt, sind aber **keine offenen Spieltitel mehr**.
 
 ## Kandidaten aus dem Brainstorming
 - Godish
@@ -14,7 +28,7 @@
 - Divine by Nature
 - Gods Gone Wild
 
-Namen sind **unverbindliche Ideen**; Marken, Domains, Spieleplattformen und Verwechslungsrisiken sind noch nicht geprüft. Godish ist bereits als separate Projektbezeichnung diskutiert worden, deswegen keine ungeprüfte Wiederverwendung.
+Diese Namen wurden verworfen oder nicht ausgewählt. Godish bezeichnet außerdem einen separat diskutierten Projektnamen.
 
 ## Kriterien
-Eigenständig; gut aussprechbar in mehreren Sprachen; humorvoll ohne albern zu wirken; geeignet für Göttlichkeit **und** künstliches Leben; gut für Logo, Spielcover und Domain; möglichst nicht verwechslungsfähig. Erst nach Recherche und bewusster Entscheidung Referenzen, Branding und ggf. Repository umbenennen.
+Eigenständig; gut aussprechbar in mehreren Sprachen; humorvoll ohne albern zu wirken; geeignet für Göttlichkeit **und** künstliches Leben; gut für Logo, Spielcover und Domain; möglichst nicht verwechslungsfähig. Die Titelentscheidung ist getroffen; eine juristische Verfügbarkeits- und Kennzeichenprüfung für **Oh My Gods!** bleibt vor Veröffentlichung erforderlich.
