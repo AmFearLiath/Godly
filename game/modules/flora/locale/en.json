@@ -1,0 +1,23 @@
+{
+	"flora.name": "Plants and rocks",
+	"flora.kind.oak": "Oak",
+	"flora.kind.birch": "Birch",
+	"flora.kind.pine": "Pine",
+	"flora.kind.gold": "Golden maple",
+	"flora.kind.blossom": "Blossom tree",
+	"flora.kind.dead": "Dead tree",
+	"flora.kind.snowpine": "Snow fir",
+	"flora.kind.palm": "Palm",
+	"flora.kind.bush": "Bush",
+	"flora.kind.berry": "Berry bush",
+	"flora.kind.fern": "Fern",
+	"flora.kind.herb": "Herbs",
+	"flora.kind.flax": "Flax",
+	"flora.kind.reed": "Reed",
+	"flora.kind.mushroom": "Mushrooms",
+	"flora.kind.log": "Log",
+	"flora.kind.stump": "Stump",
+	"flora.kind.rock_s": "Stone",
+	"flora.kind.rock_m": "Boulder",
+	"flora.kind.rock_l": "Large rock"
+}

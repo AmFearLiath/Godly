@@ -1,0 +1,9 @@
+{
+	"sky.name": "Himmel und Wetter",
+	"sky.option.quality": "Grafikstufe",
+	"sky.option.brightness": "Helligkeit",
+	"sky.weather.clear": "Heiter",
+	"sky.weather.cloudy": "Bewölkt",
+	"sky.weather.rain": "Regen",
+	"sky.weather.storm": "Gewitter"
+}

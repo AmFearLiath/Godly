@@ -1,0 +1,1 @@
+{"id": "flora", "version": "0.1.0", "script": "flora.gd", "provides": ["plants"], "requires": {"terrain": "^0.1", "things": "^0.1"}, "side": "both", "ticks": true}

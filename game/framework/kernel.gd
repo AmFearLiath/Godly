@@ -32,6 +32,7 @@ var sim_cost: Dictionary = {}
 var args: Dictionary = {}
 
 var _acc := 0.0
+var _globals: Dictionary = {}
 
 
 func _ready() -> void:
@@ -65,6 +66,23 @@ func mod(id: String) -> OmgModule:
 	return modules.instance(id)
 
 
+## Meldet einen weltweiten Shaderwert an oder setzt ihn. Shader finden ihn unter
+## `global uniform`. Anmeldung gehört in `setup()`, bevor der erste Shader lädt.
+func shader_global(key: String, value: Variant) -> void:
+	if _globals.has(key):
+		RenderingServer.global_shader_parameter_set(key, value)
+		return
+	_globals[key] = true
+	var kind := RenderingServer.GLOBAL_VAR_TYPE_FLOAT
+	match typeof(value):
+		TYPE_VECTOR2: kind = RenderingServer.GLOBAL_VAR_TYPE_VEC2
+		TYPE_VECTOR3: kind = RenderingServer.GLOBAL_VAR_TYPE_VEC3
+		TYPE_VECTOR4: kind = RenderingServer.GLOBAL_VAR_TYPE_VEC4
+		TYPE_COLOR: kind = RenderingServer.GLOBAL_VAR_TYPE_COLOR
+		TYPE_OBJECT: kind = RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D
+	RenderingServer.global_shader_parameter_add(key, kind, value)
+
+
 ## Startet eine Welt. `params` landet vollständig im Spielstand.
 func begin_world(params: Dictionary) -> void:
 	if not world.is_empty():
@@ -89,6 +107,11 @@ func end_world() -> void:
 		m.world_end()
 	world = {}
 	world_ended.emit()
+
+
+func _exit_tree() -> void:
+	if not world.is_empty():
+		end_world()
 
 
 func _process(delta: float) -> void:

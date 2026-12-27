@@ -1,0 +1,1 @@
+{"id": "terrain", "version": "0.1.0", "script": "terrain.gd", "provides": ["ground"], "requires": {}, "side": "both"}

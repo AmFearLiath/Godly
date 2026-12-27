@@ -1,0 +1,8 @@
+{
+	"camera.name": "Kamera",
+	"camera.option.pan": "Schiebetempo",
+	"camera.option.turn": "Drehtempo",
+	"camera.option.invert": "Neigung umkehren",
+	"camera.option.calm": "Weniger Bewegung",
+	"camera.option.shake": "Bildwackeln"
+}

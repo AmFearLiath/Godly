@@ -1,0 +1,9 @@
+{
+	"sky.name": "Sky and weather",
+	"sky.option.quality": "Graphics quality",
+	"sky.option.brightness": "Brightness",
+	"sky.weather.clear": "Clear",
+	"sky.weather.cloudy": "Cloudy",
+	"sky.weather.rain": "Rain",
+	"sky.weather.storm": "Thunderstorm"
+}

@@ -1,0 +1,23 @@
+{
+	"flora.name": "Pflanzen und Felsen",
+	"flora.kind.oak": "Eiche",
+	"flora.kind.birch": "Birke",
+	"flora.kind.pine": "Kiefer",
+	"flora.kind.gold": "Goldahorn",
+	"flora.kind.blossom": "Blütenbaum",
+	"flora.kind.dead": "Toter Baum",
+	"flora.kind.snowpine": "Schneetanne",
+	"flora.kind.palm": "Palme",
+	"flora.kind.bush": "Busch",
+	"flora.kind.berry": "Beerenbusch",
+	"flora.kind.fern": "Farn",
+	"flora.kind.herb": "Kräuter",
+	"flora.kind.flax": "Flachs",
+	"flora.kind.reed": "Schilf",
+	"flora.kind.mushroom": "Pilze",
+	"flora.kind.log": "Baumstamm",
+	"flora.kind.stump": "Baumstumpf",
+	"flora.kind.rock_s": "Stein",
+	"flora.kind.rock_m": "Felsbrocken",
+	"flora.kind.rock_l": "Großer Fels"
+}

@@ -1,0 +1,21 @@
+shader_type spatial;
+// Laub. INSTANCE_CUSTOM: x Verkohlung, y Welke, z freier Zufall.
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, depth_prepass_alpha;
+#include "ground.gdshaderinc"
+uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float sway = 1.0;
+varying vec3 tint; varying float burn;
+void vertex() {
+	vec3 o = MODEL_MATRIX[3].xyz; vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; float hgt = max(w.y - o.y, 0.0); vec2 sp = spread(o.xz);
+	float g = textureLod(omg_noise, o.xz * 0.004 - vec2(0.03, 0.018) * TIME * omg_wind, 0.0).r; float t = TIME * (1.0 + 0.4 * omg_wind);
+	vec3 off = vec3(0.86, 0.0, 0.5) * (g - 0.3) * 0.035 * hgt * omg_wind + vec3(sin(t * 1.9 + w.x * 1.3 + w.z), sin(t * 2.6 + w.y * 1.7) * 0.6, cos(t * 2.1 + w.z * 1.1)) * 0.028 * sway * (0.5 + g) * omg_wind;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(w + off * min(hgt, 1.0), 1.0)).xyz; float r = fract(sin(dot(o.xz, vec2(12.98, 78.23))) * 4375.5);
+	tint = mix(vec3(0.74, 0.92, 0.84), vec3(1.20, 1.06, 0.78), r); tint = mix(tint, tint * vec3(1.0, 1.16, 0.86), sp.x); tint = mix(tint, mix(vec3(1.35, 0.42, 0.16), vec3(0.62, 0.30, 0.20), r), sp.y * 0.9); tint = mix(tint, vec3(1.5, 0.95, 0.4), INSTANCE_CUSTOM.y); tint *= cloud_shade(w.xz); burn = INSTANCE_CUSTOM.x;
+	if (burn > 0.55 || sp.y * 0.8 > fract(r * 7.3 + float(VERTEX_ID / 4) * 0.137) + 0.35) VERTEX = vec3(0.0);
+}
+void fragment() {
+	vec4 a = texture(leaves, UV); float edge = length(VERTEX); float near = smoothstep(0.6, 1.8, edge);
+	ALPHA = a.a * step(fract(dot(FRAGCOORD.xy, vec2(0.7548, 0.5698))), near + 0.001); ALPHA_SCISSOR_THRESHOLD = mix(0.42, 0.28, smoothstep(60.0, 300.0, edge));
+	vec3 c = a.rgb * COLOR.rgb * tint * 1.25; c = mix(c, vec3(0.03), burn); ALBEDO = c; AO = COLOR.a; AO_LIGHT_AFFECT = 0.7; ROUGHNESS = mix(0.72, 0.4, omg_center.w); SPECULAR = 0.25; BACKLIGHT = c * vec3(1.0, 0.95, 0.30) * 0.85 * COLOR.a;
+	if (!FRONT_FACING) NORMAL = -NORMAL;
+}

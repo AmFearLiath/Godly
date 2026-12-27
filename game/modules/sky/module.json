@@ -1,0 +1,1 @@
+{"id": "sky", "version": "0.1.0", "script": "sky.gd", "provides": ["daytime", "weather"], "requires": {}, "optional": {"terrain": "^0.1"}, "side": "both", "ticks": true}

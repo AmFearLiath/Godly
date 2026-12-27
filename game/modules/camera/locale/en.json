@@ -1,0 +1,8 @@
+{
+	"camera.name": "Camera",
+	"camera.option.pan": "Pan speed",
+	"camera.option.turn": "Turn speed",
+	"camera.option.invert": "Invert tilt",
+	"camera.option.calm": "Reduce motion",
+	"camera.option.shake": "Screen shake"
+}
