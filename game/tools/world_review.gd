@@ -100,6 +100,58 @@ func _ready() -> void:
 			await get_tree().create_timer(1.6).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("band"):
+		hud.shown = false
+		var finds := Omg.mod("finds")
+		var t: Dictionary = Omg.mod("settlement").towns[0]
+		var alarm: Node3D = Omg.mod("fx")._root.get_node("Watch")
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		for pet in Omg.mod("life").list.values():
+			pet.pos = ground.on(town.x+95.,town.z+50.)
+			pet.was = pet.pos
+			pet.phase = "think"
+			pet.pause = 70.
+			pet.act = ""
+			pet.speed = .0
+		var chosen := false
+		for f in finds.list.values():
+			if f.kind!="bandits" or not finds.gang.set_out(f,t): continue
+			chosen = true
+			var g: Dictionary = f.gang
+			g.at = maxf(0.,finds.gang.length(f)-24.)
+			var spot: Vector2 = finds.gang.here(f)
+			Omg.mod("discovery").reveal(ground.on(spot.x,spot.y),95.)
+			Omg.speed = 3.
+			cam.jump(ground.on(spot.x,spot.y),27.,.35,.72)
+			var met := false
+			for i in 145:
+				await get_tree().create_timer(.12).timeout
+				if g.get("stand",{}).get("on",false) and not met:
+					met = true
+					print("Kampf ",alarm._mode," Ort ",alarm._aim)
+					cam.jump(alarm._aim,14.,.2,.51)
+					await _photo("brawl",.42)
+					if g.has("stand"): g.stand.left = 1
+				if g.back:
+					await get_tree().create_timer(.48).timeout
+					var men: Array = finds.gang._men.get(f.id,[])
+					var limp := 0
+					for m in men:
+						if m.get_instance_shader_parameter("injured"): limp+=1
+					print("Rückweg, Jubel ",alarm._mode," verletzt ",limp," Kampf ",g.get("met",0)," Niederlagen ",f.get("lost",0)," Beute ",g.loot)
+					if not met or alarm._mode!=2 or limp!=1: push_error("Sieg oder Humpeln fehlt")
+					spot = finds.gang.here(f)
+					cam.jump(ground.on(spot.x,spot.y),15.,.41,.63)
+					await _photo("home",.34)
+					break
+			if not g.back: push_error("Kein Rückweg")
+			break
+		if not chosen: push_error("Kein Weg")
+		Omg.speed = 1.
+		await menu.quit()
+		return
 	if Omg.args.has("alarm"):
 		hud.shown = false
 		sky.hour = 16.8

@@ -97,7 +97,8 @@ func _scan(eye: Vector3) -> void:
 			if a.level<2 or a.tone!="bad" or a.text not in ["alerts.raid","alerts.fire","alerts.fires","alerts.fight","alerts.gang"]: continue
 			for t in _village.towns:
 				if t.name==a.args.get("town","") and not (_calls.has(t.id) and _calls[t.id].mode==2):
-					_call(t,a.pos)
+					var fight := int(str(a.id).get_slice(":",1)) if a.text=="alerts.fight" and _calls.get(t.id,{}).get("fight",-1)==-1 else -1
+					_call(t,a.pos,fight)
 					break
 	for id in _calls.keys():
 		var entry: Dictionary = _calls[id]
