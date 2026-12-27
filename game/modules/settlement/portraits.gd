@@ -520,7 +520,11 @@ func _suit() -> void:
 	_oval(bag,Vector3(.091,.157,.089),HIDE,6,.16)
 	_oval(bag+Vector3(0,.045,.045),Vector3(.103,.081,.081),Color(.218,.087,.028),6,.22)
 	_oval(bag+Vector3(-.017,.014,.11),Vector3(.015,.016,.009),BRASS,7)
-	if not _child:
+	if _child:
+		# Kleiner Wollkragen im selben Material wie der Winterumhang.
+		_loft([[1.303,.275,.173,-.021,4],[1.365,.298,.202,-.022,4],
+			[1.46,.205,.168,-.015,4],[1.497,.111,.152,-.013,4]],WOOL,13,.025,PI,15)
+	else:
 		# Kurzer Schulterumhang mit abgesetzter Borte und Sonnenfibel.
 		_loft([[1.289,.418,.248,-.031,4],[1.365,.427,.261,-.041,4],
 			[1.47,.403,.226,-.038,4],[1.55,.237,.166,-.044,4],[1.527,.119,.133,-.025,4]],WOOL,13,.033,PI,26)

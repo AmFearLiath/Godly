@@ -14,6 +14,7 @@ const WISHES := {
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
+var _mist: Array[MultiMesh] = []
 
 
 static func _calm(key: String, on: Variant) -> void:
@@ -121,7 +122,34 @@ static func reach(ring: int, high: float) -> float:
 	return sqrt(maxf(0.,radius*radius-high*high))
 
 
+## Atem nur an den drei Nahgruppen. Die vorhandenen Positionspuffer werden
+## unverändert ein zweites Mal benutzt, ohne eine Abfrage je Person.
+func _breath() -> void:
+	var plane := QuadMesh.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/breath.gdshader")
+	plane.material = mat
+	for who in 3:
+		var n := MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = plane
+		n.multimesh = mm
+		n.custom_aabb = _groups[who].custom_aabb
+		n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
+		_mist.append(mm)
+
+
 func show_(people: Object, cam: Vector3, high: float) -> void:
+	var sky := Omg.mod("sky")
+	var cold: bool = sky and sky.snow_cover>.21 and high<RINGS[1] and not Omg.config.get_value("access/reduced_motion")
+	if cold and _mist.is_empty(): _breath()
+	if not cold:
+		for vapour in _mist:
+			if vapour.visible_instance_count!=0: vapour.visible_instance_count = 0
 	for lod in 3:
 		var near := reach(lod,high)
 		var far := reach(lod+1,high)
@@ -137,3 +165,9 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 			data.resize(mm.instance_count * 16)
 			mm.buffer = data
 			mm.visible_instance_count = n
+			if cold and lod==0:
+				var vapour := _mist[who]
+				if vapour.instance_count!=mm.instance_count:
+					vapour.instance_count = mm.instance_count
+				vapour.buffer = data
+				vapour.visible_instance_count = n

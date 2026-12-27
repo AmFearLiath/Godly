@@ -64,7 +64,7 @@ void vertex() {
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r2=fract(look*41.77);
-	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8));
+	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && omg_year.z<.24+.44*r2));
 	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1));
 	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
