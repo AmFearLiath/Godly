@@ -302,7 +302,16 @@ func _hold(c: OmgCreature) -> void:
 	var grip: Vector3 = _hand.root.global_position
 	var clear := here+view.x*1.04*s+Vector3.UP*.68*s
 	if _calm:
-		if grip.distance_to(here)<s*2.35: grip = clear
+		# Bei ruhiger Bewegung fehlt der Bogen über dem Halsband. Auch ein
+		# weiter entfernter Zeiger kann dabei genau vor dem Gesicht stehen.
+		var eye := _joint(c,"head")*Vector3(0.,.04,-.35)
+		var origin: Vector3 = _hand._cam.node.global_position
+		var depth := maxf(.01,(origin-grip).dot(view.z))
+		var on_face := origin+(grip-origin)*(origin-eye).dot(view.z)/depth
+		var clearance := maxf(1.38*c.node.size,1.3*s)
+		var cover := 1.-smoothstep(clearance,clearance*1.52,on_face.distance_to(eye))
+		var above := eye+view.x*(clearance+.74*s)+view.y*(1.08*s)
+		grip = grip.lerp(above,cover)
 	else: grip = clear.lerp(grip,smoothstep(.13,.61,_lead_age))
 	if not _calm:
 		grip += (here-grip).normalized()*c.node.acting.tension*.26*s
