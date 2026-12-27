@@ -78,5 +78,10 @@
 	"quests.tasks.step.1": "Zeig mit der Hand auf etwas, drück T und gib deinem Tier drei Aufträge.",
 	"quests.tasks.intro.1": "Du kannst dein Tier um etwas bitten! Zeig hin und drück T. Je lieber es dich hat, desto eher hilft es.",
 	"quests.tasks.intro.2": "Und wenn es nicht will, sagt es dir sogar, warum. Unverschämt.",
-	"quests.tasks.outro.1": "Es hört auf dich! Meistens!"
+	"quests.tasks.outro.1": "Es hört auf dich! Meistens!",
+	"quests.land.title": "Berge versetzen",
+	"quests.land.step.1": "Öffne mit L die Landformung und verändere dreimal den Boden, etwa einen Hügel ebnen oder einen Teich anlegen.",
+	"quests.land.intro.1": "Weißt du, was Götter richtig gut können? Berge versetzen! Mit L geht es los.",
+	"quests.land.intro.2": "Bitte nicht die mit Leuten drauf. Ach, was sage ich.",
+	"quests.land.outro.1": "Der Landvermesser hat gekündigt."
 }

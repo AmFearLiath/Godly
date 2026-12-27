@@ -242,6 +242,11 @@ func _build_plans(row: HBoxContainer) -> void:
 		b.mouse_exited.connect(func() -> void: _tip.visible = false)
 		_plan_row.add_child(b)
 		_plans[k] = b
+	if Omg.mod("land") != null and Omg.mod("land").bar != null:
+		var b: Button = OmgStyle.button("land.open", func() -> void: Omg.mod("land").bar.open(not Omg.mod("land").bar.is_open()))
+		b.focus_mode = Control.FOCUS_NONE
+		OmgLoc.bind(b, "tooltip_text", "land.open_tip")
+		row.add_child(b)
 
 
 func open_plans(on: bool) -> void:

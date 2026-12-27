@@ -18,7 +18,12 @@ var splat: Image                            ## R Wald, G Weg, B Sand, A Asche
 var cover: Image                            ## R Grasdichte, G Trockenheit, B Acker, A Brand
 var root: Node3D
 
+var ponds: Array = []                        ## von Götterhand angelegt: [x, Spiegel, z, Halbmesser x, z]
 var _original := PackedFloat32Array()
+var _pools: Array[MeshInstance3D] = []
+var _sea_mat: ShaderMaterial
+var _damp: Image
+var _tex_d: ImageTexture
 var _tex_h: ImageTexture
 var _tex_s: ImageTexture
 var _tex_c: ImageTexture
@@ -76,6 +81,9 @@ func world_end() -> void:
 		_body = RID()
 	_rings.clear()
 	_sea.clear()
+	_pools.clear()
+	ponds.clear()
+	_sea_mat = null
 	_grass = null
 
 
@@ -184,6 +192,60 @@ func _touched(a: Vector2i, b: Vector2i) -> void:
 	changed.emit(Rect2(a.x * cell - half, a.y * cell - half, (b.x - a.x) * cell, (b.y - a.y) * cell))
 
 
+## Setzt einzelne Punkte: {Punkt: Höhe} und {Punkt: [Boden, Bewuchs]}.
+func put(h: Dictionary, soils: Dictionary) -> void:
+	var lo := Vector2i(n, n)
+	var hi := Vector2i(-1, -1)
+	for k in h:
+		heights[k] = h[k]
+		var p := Vector2i(k % n, k / n)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	for k in soils:
+		splat.set_pixel(k % n, k / n, soils[k][0])
+		cover.set_pixel(k % n, k / n, soils[k][1])
+	if soils.size() > 0:
+		_dirty_s = true
+		_dirty_c = true
+	if hi.x >= 0:
+		_touched(lo, hi)
+		_dirty_h = true
+
+
+## Boden und Bewuchs an einem Punkt.
+func soil(k: int) -> Array:
+	return [splat.get_pixel(k % n, k / n), cover.get_pixel(k % n, k / n)]
+
+
+## Ursprüngliche Höhe eines Punktes.
+func origin(k: int) -> float:
+	return _original[k]
+
+
+func add_pond(l: Array) -> void:
+	ponds.append(l)
+	_fill_level(l)
+	_show_ponds()
+
+
+func drop_pond(l: Array) -> void:
+	ponds.erase(l)
+	_build_levels()
+	_show_ponds()
+
+
+func _show_ponds() -> void:
+	if _sea_mat == null:
+		return
+	for m in _pools:
+		m.queue_free()
+	_pools.clear()
+	for l in ponds:
+		_pools.append(_still(l, _sea_mat))
+		_damp_spot([l[0], l[2], l[3], l[4]])
+	_tex_d.update(_damp)
+
+
 ## Malt einen Kanal weich ein. `map` ist "splat" oder "cover", `channel` 0..3.
 func paint(map: String, channel: int, at: Vector3, radius: float, value: float, soft := 0.35) -> void:
 	var img := splat if map == "splat" else cover
@@ -218,10 +280,16 @@ func _build_levels() -> void:
 			for i in range(a.x, b.x + 1):
 				if Vector2(i * cell - half - p[0], j * cell - half - p[1]).length() < p[3] * 1.25:
 					levels[j * n + i] = p[2]
-	var l: Array = info.lake
-	var c := _index(l[0], l[2])
-	for j in range(c.y - 26, c.y + 27):
-		for i in range(c.x - 36, c.x + 37):
+	_fill_level(info.lake)
+	for l in ponds:
+		_fill_level(l)
+
+
+func _fill_level(l: Array) -> void:
+	var a := _index(l[0] - l[3] * 1.1, l[2] - l[4] * 1.1)
+	var b := _index(l[0] + l[3] * 1.1, l[2] + l[4] * 1.1)
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
 			if Vector2((i * cell - half - l[0]) / l[3], (j * cell - half - l[2]) / l[4]).length() < 1.05:
 				levels[j * n + i] = l[1]
 
@@ -262,7 +330,8 @@ func _build_view() -> void:
 	Omg.shader_global("omg_splat", _tex_s)
 	Omg.shader_global("omg_cover", _tex_c)
 	Omg.shader_global("omg_map", Vector4(half, cell, n, 122))
-	Omg.shader_global("omg_damp", ImageTexture.create_from_image(_damp_image()))
+	_tex_d = ImageTexture.create_from_image(_damp_image())
+	Omg.shader_global("omg_damp", _tex_d)
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/terrain.gdshader")
 	_mat.set_shader_parameter("tex_a", OmgMaterials.tex("ground_a"))
@@ -277,6 +346,7 @@ func _build_view() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l < 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_rings.append(m)
 	var sea := _water(false)
+	_sea_mat = sea
 	var wide := _grid(96, 0)
 	var hole := _grid(96, 11)
 	for l in 4:
@@ -296,23 +366,25 @@ func _height_image() -> Image:
 
 ## Nähe zu Bach und See, nur für das Bild: 1 im Bett, zum Ufer hin auslaufend. Daraus entstehen Kies, Nässe und Moos.
 func _damp_image() -> Image:
-	const SIZE := 512
-	const SHORE := 11.0
-	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_R8)
-	var step := half * 2.0 / SIZE
-	var spots: Array = []
+	_damp = Image.create(512, 512, false, Image.FORMAT_R8)
 	for p in info.river:
-		spots.append([p[0], p[1], p[3], p[3]])
-	spots.append([info.lake[0], info.lake[2], info.lake[3], info.lake[4]])
-	for p in spots:
-		var rx: float = p[2] + SHORE
-		var rz: float = p[3] + SHORE
-		for j in range(maxi(int((p[1] - rz + half) / step), 0), mini(int((p[1] + rz + half) / step) + 1, SIZE - 1) + 1):
-			for i in range(maxi(int((p[0] - rx + half) / step), 0), mini(int((p[0] + rx + half) / step) + 1, SIZE - 1) + 1):
-				var d := Vector2((i + 0.5) * step - half - p[0], (j + 0.5) * step - half - p[1])
-				var out: float = d.length() * (1.0 - 1.0 / maxf((d / Vector2(p[2], p[3])).length(), 1.0))
-				img.set_pixel(i, j, Color(maxf(img.get_pixel(i, j).r, clampf(1.0 - out / SHORE, 0.0, 1.0)), 0, 0))
-	return img
+		_damp_spot([p[0], p[1], p[3], p[3]])
+	for l in [info.lake] + ponds:
+		_damp_spot([l[0], l[2], l[3], l[4]])
+	return _damp
+
+
+func _damp_spot(p: Array) -> void:
+	const SHORE := 11.0
+	var size := _damp.get_width()
+	var step := half * 2.0 / size
+	var rx: float = p[2] + SHORE
+	var rz: float = p[3] + SHORE
+	for j in range(maxi(int((p[1] - rz + half) / step), 0), mini(int((p[1] + rz + half) / step) + 1, size - 1) + 1):
+		for i in range(maxi(int((p[0] - rx + half) / step), 0), mini(int((p[0] + rx + half) / step) + 1, size - 1) + 1):
+			var d := Vector2((i + 0.5) * step - half - p[0], (j + 0.5) * step - half - p[1])
+			var out: float = d.length() * (1.0 - 1.0 / maxf((d / Vector2(p[2], p[3])).length(), 1.0))
+			_damp.set_pixel(i, j, Color(maxf(_damp.get_pixel(i, j).r, clampf(1.0 - out / SHORE, 0.0, 1.0)), 0, 0))
 
 
 func _patch(mesh: Mesh, mat: Material, size: float, cells: int) -> MeshInstance3D:
@@ -365,7 +437,7 @@ func _water(river: bool) -> ShaderMaterial:
 	return m
 
 
-func _still(l: Array, mat: Material) -> void:
+func _still(l: Array, mat: Material) -> MeshInstance3D:
 	var v := PackedVector3Array([Vector3.ZERO])
 	var idx := PackedInt32Array()
 	for i in 48:
@@ -379,6 +451,7 @@ func _still(l: Array, mat: Material) -> void:
 	m.material_override = mat
 	m.position = Vector3(l[0], l[1] - 0.05, l[2])
 	root.add_child(m)
+	return m
 
 
 ## Flussband entlang des Laufs; an Gefällestrecken dichter unterteilt.
@@ -531,7 +604,7 @@ func save_state_empty() -> bool:
 
 
 func sync_hash() -> int:
-	return hash([hash(heights.to_byte_array()), hash(splat.get_data()), hash(cover.get_data())])
+	return hash([ponds, hash(heights.to_byte_array()), hash(splat.get_data()), hash(cover.get_data())])
 
 
 func save_state() -> Dictionary:
@@ -541,10 +614,13 @@ func save_state() -> Dictionary:
 		if heights[i] != _original[i]:
 			at.append(i)
 			to.append(heights[i])
-	return {"at": at, "to": to, "splat": splat.get_data(), "cover": cover.get_data()}
+	return {"ponds": ponds, "at": at, "to": to, "splat": splat.get_data(), "cover": cover.get_data()}
 
 
 func load_state(s: Dictionary) -> void:
+	ponds = s.get("ponds", []).duplicate(true)
+	_build_levels()
+	_show_ponds()
 	heights = _original.duplicate()
 	for i in s.at.size():
 		heights[s.at[i]] = s.to[i]

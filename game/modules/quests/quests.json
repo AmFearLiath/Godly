@@ -10,6 +10,7 @@
 		"ends": {"good": {"check": ["fire_out"], "outro": [["good", "cheer"]], "reward": {"power": 40, "deed": "rescue"}}, "bad": {"check": ["house_lost"], "outro": [["bad", "laugh"]], "reward": {}}}},
 	"homes": {"needs": ["stone"], "after": 30, "side": true, "intro": [["good", "point"]], "steps": [{"event": "planned", "n": 2, "mark": "center:0"}, {"event": "building_done", "n": 1, "mark": "center:0"}], "outro": [["bad", "talk"]], "reward": {"power": 40}},
 	"egg": {"needs": ["child"], "after": 60, "side": true, "start": "place_egg", "intro": [["good", "shock"], ["bad", "think"]], "steps": [{"check": ["egg_home"], "mark": "egg"}, {"check": ["egg_warm"], "mark": "egg"}], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 60}},
+	"land": {"needs": ["homes"], "after": 40, "side": true, "intro": [["good", "cheer"], ["bad", "think"]], "steps": [{"event": "land_shaped", "n": 3, "mark": "center:0"}], "outro": [["bad", "laugh"]], "reward": {"power": 50}},
 	"young": {"needs": ["egg"], "after": 60, "side": true, "intro": [["bad", "laugh"], ["good", "talk"]], "steps": [{"check": ["offspring"], "mark": "creature"}], "outro": [["good", "cheer"]], "reward": {"power": 80}},
 	"grove": {"needs": ["child"], "after": 12, "intro": [["good", "point"], ["bad", "torch"]], "steps": [{"show": ["grip", 1], "mark": "center:1"}],
 		"ends": {"good": {"check": ["loved", 1], "outro": [["good", "cheer"]], "reward": {"power": 60}}, "bad": {"check": ["feared", 1], "outro": [["bad", "cheer"]], "reward": {"power": 60}}}},

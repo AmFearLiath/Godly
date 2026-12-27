@@ -43,6 +43,8 @@ func world_begin(params: Dictionary) -> void:
 	_ground = Omg.mod("terrain")
 	Omg.mod("things").makers.plant = _loose
 	_rng = OmgRng.new(int(params.seed) + 5)
+	if not _ground.changed.is_connected(_on_ground):
+		_ground.changed.connect(_on_ground)
 	kinds = _ground.info.kinds
 	var count := int(_ground.info.plants)
 	var raw := FileAccess.get_file_as_bytes("res://worlds/%s/plants.bin" % params.get("map", "genesis")).decompress(count * 20, FileAccess.COMPRESSION_DEFLATE).to_float32_array()
@@ -70,6 +72,22 @@ func world_end() -> void:
 		PhysicsServer3D.free_rid(_shapes[k])
 	for d in [_bodies, _owner, _shapes, _slots, _single, _hash, fires, _growing]:
 		d.clear()
+
+
+## Der Boden hat sich bewegt: Alles, was darauf wächst oder liegt, geht mit.
+func _on_ground(area: Rect2) -> void:
+	if _root == null:
+		return
+	for cz in range(floori(area.position.y / HASH), floori(area.end.y / HASH) + 1):
+		for cx in range(floori(area.position.x / HASH), floori(area.end.x / HASH) + 1):
+			for id in _hash.get(Vector2i(cx, cz), PackedInt32Array()):
+				var y: float = _ground.height(pos[id].x, pos[id].z)
+				if not alive[id] or absf(y - pos[id].y) < 0.0005:
+					continue
+				pos[id].y = y
+				if _bodies.has(id):
+					PhysicsServer3D.body_set_state(_bodies[id], PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(Basis.IDENTITY, pos[id]))
+				_refresh(id)
 
 
 func _append(k: int, p: Vector3, s: float, turn: float) -> int:

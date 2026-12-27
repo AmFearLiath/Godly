@@ -100,6 +100,31 @@ func _ready() -> void:
 				Omg.mod("plans").arm(p[1])
 				await get_tree().create_timer(0.3).timeout
 				continue
+			"land":
+				# land:<werkzeug> öffnet die Landformung mit diesem Werkzeug
+				Omg.mod("land").bar.open(true)
+				Omg.mod("land").arm(p[1])
+				await get_tree().create_timer(0.3).timeout
+				continue
+			"shape":
+				# shape:<werkzeug>:<ziel>:<dx>:<dz>:<größe>:<tupfer>[:<nach dx>:<nach dz>] formt Land wie mit gehaltener Taste
+				var ground := Omg.mod("terrain")
+				var c := _find(p[2])
+				var a: Vector3 = ground.on(c.x + float(p[3]), c.z + float(p[4]))
+				var b: Vector3 = ground.on(c.x + float(p[7]), c.z + float(p[8])) if p.size() > 8 else a
+				Omg.mod("miracles").power = 300.0
+				var slow := 0.0
+				var worst := 0.0
+				for i in int(p[6]):
+					var began := Time.get_ticks_usec()
+					Omg.actions.request("shape", {"tool": p[1], "at": a, "to": b, "radius": float(p[5]), "power": 1.0, "new": i == 0})
+					slow = maxf(slow, (Time.get_ticks_usec() - began) / 1000.0)
+					for k in 7:
+						var drew := Time.get_ticks_usec()
+						await get_tree().process_frame
+						worst = maxf(worst, (Time.get_ticks_usec() - drew) / 1000.0)
+				print("shape %s: Tupfer höchstens %.1f ms, längstes Bild %.1f ms, Kraft %.0f" % [p[1], slow, worst, Omg.mod("miracles").power])
+				continue
 			"look":
 				# look:<ziel>:<abstand>
 				Omg.mod("camera").fly(_find(p[1]), float(p[2]), 0.4, float(p[3]) if p.size() > 3 else 0.5, float(p[4]) if p.size() > 4 else -1.0)
@@ -543,6 +568,11 @@ func _boxes(frames: int) -> void:
 
 
 func _find(what: String) -> Vector3:
+	# <ziel>+<dx>+<dz> versetzt ein Ziel, z. B. village+95+-40
+	if "+" in what:
+		var part := what.split("+")
+		var base := _find(part[0])
+		return Omg.mod("terrain").on(base.x + float(part[1]), base.z + float(part[2]))
 	var town := Omg.mod("settlement")
 	# stollen0 = Steinbruch, lager0-1 = Holzstapel am Lager des Dorfs 0
 	if what.begins_with("dorf"):

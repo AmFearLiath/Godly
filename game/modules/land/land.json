@@ -1,0 +1,12 @@
+{
+	"raise": {"group": "form", "price": 0.02, "size": [4, 30, 11], "rate": 0.4},
+	"lower": {"group": "form", "price": 0.02, "size": [4, 30, 11], "rate": 0.4},
+	"smooth": {"group": "form", "price": 0.012, "size": [4, 30, 12], "rate": 0.5},
+	"level": {"group": "form", "price": 0.02, "size": [4, 30, 10], "rate": 0.4},
+	"terrace": {"group": "form", "price": 0.02, "size": [6, 30, 14], "rate": 0.35},
+	"ramp": {"group": "form", "price": 0.02, "size": [3, 10, 5], "drag": true},
+	"road": {"group": "paint", "price": 0.03, "size": [2, 6, 3], "rate": 0.7},
+	"meadow": {"group": "paint", "price": 0.02, "size": [4, 24, 10], "rate": 0.3},
+	"sand": {"group": "paint", "price": 0.02, "size": [4, 24, 8], "rate": 0.3},
+	"pond": {"group": "water", "price": 0.012, "size": [6, 22, 10], "once": true}
+}

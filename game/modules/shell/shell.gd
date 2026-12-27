@@ -401,6 +401,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				load_game("quick")
 		KEY_B:
 			if state == "game":
+				if Omg.mod("land") != null and Omg.mod("land").bar != null:
+					Omg.mod("land").bar.open(false)
 				Omg.mod("hud").open_plans(not Omg.mod("hud")._plan_row.visible)
 		KEY_C:
 			if state == "game" and Omg.mod("hand") != null:

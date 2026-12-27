@@ -78,5 +78,10 @@
 	"quests.tasks.step.1": "Point at something, press T and give your creature three tasks.",
 	"quests.tasks.intro.1": "You can ask your creature for things! Point and press T. The fonder it is of you, the sooner it will help.",
 	"quests.tasks.intro.2": "And if it does not want to, it will even tell you why. Outrageous.",
-	"quests.tasks.outro.1": "It listens to you! Mostly!"
+	"quests.tasks.outro.1": "It listens to you! Mostly!",
+	"quests.land.title": "Moving mountains",
+	"quests.land.step.1": "Press L to shape the land and change the ground three times: level a hill or dig a pond.",
+	"quests.land.intro.1": "Know what gods are really good at? Moving mountains! Press L to start.",
+	"quests.land.intro.2": "Not the ones with people on them, please. Oh, who am I kidding.",
+	"quests.land.outro.1": "The land surveyor has resigned."
 }

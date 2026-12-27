@@ -411,6 +411,12 @@ func _shore(p: Vector3) -> Vector3:
 			low = d.length()
 			var n := d.normalized()
 			best = _ground.on(r[0] - n.x * (r[3] + 1.0), r[1] - n.y * (r[3] + 1.0))
+	for l in _ground.ponds:
+		var d := Vector2(l[0] - p.x, l[2] - p.z)
+		if d.length() < low:
+			low = d.length()
+			var n := d.normalized()
+			best = _ground.on(l[0] - n.x * (l[3] + 1.0), l[2] - n.y * (l[4] + 1.0))
 	return best
 
 
