@@ -33,6 +33,7 @@ var _plan_button: Button
 var _land_button: Button
 var _end: PanelContainer
 var _clock: Label
+var _calendar: Control
 var _tip: PanelContainer
 var _tip_text: Label
 var _due := 0.0
@@ -208,6 +209,8 @@ func _build_stats() -> Control:
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_clock.mouse_filter = Control.MOUSE_FILTER_PASS
 	top.add_child(_clock)
+	_calendar = preload("res://modules/hud/portent.gd").new()
+	top.add_child(_calendar)
 	var row := _row(18)
 	v.add_child(row)
 	for s in ["people", "food", "wood", "stone", "mood"]:
@@ -564,6 +567,7 @@ func _process(delta: float) -> void:
 	var sky := Omg.mod("sky")
 	if sky != null:
 		var state: String = OmgLoc.t("hud.paused") if Omg.speed <= 0.0 else ("%d×" % int(Omg.speed) if Omg.speed >= 2.0 else "")
+		_calendar.season(sky.quarter() if sky.calendar_visible() else -1)
 		_clock.text = "%s   %s" % [OmgLoc.t("hud.time.year" if sky.calendar_visible() else "hud.time", {"season": OmgLoc.t("year." + sky.SEASONS[sky.quarter()]), "day": sky.day, "hour": "%02d:%02d" % [int(sky.hour), int(fmod(sky.hour, 1.0) * 6) * 10]}), state]
 		var year := Omg.mod("year")
 		_clock.tooltip_text = year.outlook() if year != null else ""

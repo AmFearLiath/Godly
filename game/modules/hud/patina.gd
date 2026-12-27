@@ -207,5 +207,13 @@ static func respond(root: Control, good: bool, threshold: bool) -> void:
 		frame.set_meta("deed",t)
 		var amount := (.24 if calm else 1. if threshold else .66)*(1. if good else -1.)
 		t.tween_method(func(level: float) -> void: m.set_shader_parameter("deed",level),amount,0.,.42 if calm else 1.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	if threshold and Omg.mod("fx"):
-		Omg.mod("fx").ui("bell" if good else "crack",-14.)
+	if threshold:
+		if Omg.mod("fx"): Omg.mod("fx").ui("lichtruf" if good else "glutruf",-9.)
+		var old := root.get_node_or_null("Portent")
+		if old:
+			old.name = "Fading"
+			old.queue_free()
+		var seal := preload("res://modules/hud/portent.gd").new()
+		seal.name = "Portent"
+		root.add_child(seal)
+		seal.herald(good,calm)

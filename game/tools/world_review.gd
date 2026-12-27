@@ -16,6 +16,21 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("turn"):
+		cam.jump(town,55.,.5,.4)
+		for y in 4:
+			print(Omg.tools.run("season "+str(y)))
+			if y==2: Omg.config.set_value("access/reduced_motion",true)
+			print(Omg.tools.run("alignment "+("1" if y%2==0 else "-1")))
+			for i in 55:
+				if hud.root.has_node("Portent"): break
+				await get_tree().create_timer(.09).timeout
+			await _photo("turn"+str(y),.74)
+			if not hud.root.has_node("Portent") or hud._calendar._season!=y: push_error("Zeichen fehlt")
+			print("Siegel ",hud.root.has_node("Portent")," Jahr ",sky.quarter())
+			await get_tree().create_timer(1.6).timeout
+		await menu.quit()
+		return
 	if Omg.args.has("alarm"):
 		hud.shown = false
 		sky.hour = 16.8
