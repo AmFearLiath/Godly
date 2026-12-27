@@ -25,3 +25,6 @@ Blender-Import, Materialprofile, LOD, Morph Targets, Animation/Retargeting, Revi
 
 ## Dokumentationspflicht
 Für jede Funktion: Ziel, Anwendungsfälle, öffentliche Contracts, Datenformat, UI-Verhalten, Fehlerfälle, Sicherheitsfragen, Performance, Tests, Änderungsverlauf. Alle Kommentare/Methoden/Bausteine bei Refactoring erhalten oder begründet ersetzen.
+
+## Lokalisierung als verpflichtendes Definition-of-Done-Kriterium
+Immer alles multilingual: Spiel, UI, Adminbereich, sämtliche Developer-Tools, Editoren, SDK-Beispiele mit sichtbaren Texten, Plugins und dynamische Inhalte. Zentraler Lokalisierungsdienst, externe einfach übersetzbare Sprachressourcen, stabile Schlüssel, automatisierte Prüfung fehlender Schlüssel und Sprachwechseltests. Keine neue Funktion ohne vollständige Lokalisierungsintegration.
