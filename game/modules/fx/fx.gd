@@ -21,7 +21,7 @@ const BURSTS := {
 
 var _root: Node3D
 var _seals: OmgSeals
-var _hens: Array[MultiMeshInstance3D] = []
+var _flocks: Array[Node3D] = []
 var _cache: Dictionary = {}
 var _surfaces := {}
 var _dot: Texture2D
@@ -75,7 +75,7 @@ func setup() -> void:
 func start() -> void:
 	Omg.config.changed.connect(func(key: String, _value: Variant) -> void:
 		if key=="access/reduced_motion":
-			for flock in _hens:
+			for flock in _flocks:
 				flock.update_motion())
 	var ev := Omg.events
 	ev.on("land_shaped",_shaped)
@@ -95,7 +95,7 @@ func start() -> void:
 		ev.on("miracle",func(e: Dictionary) -> void:
 			if is_instance_valid(_seals):
 				_seals.illuminate(e)
-			for flock in _hens:
+			for flock in _flocks:
 				flock.startle(e.pos))
 	if Omg.mod("hand") != null:
 		ev.on("hand_grab", func(e: Dictionary) -> void:
@@ -316,11 +316,15 @@ func _market(world: Node3D) -> void:
 			_root.add_child(flock)
 			flock.populate(t.center,Omg.mod("terrain"))
 			if not flock.is_queued_for_deletion():
-				_hens.append(flock)
+				_flocks.append(flock)
+			var pasture := preload("res://modules/fx/meadow.gd").new()
+			_root.add_child(pasture)
+			pasture.populate(t.center)
+			_flocks.append(pasture)
 
 
 func world_end() -> void:
-	_hens.clear()
+	_flocks.clear()
 	_cache.clear()
 	_surfaces.clear()
 	_voices.clear()

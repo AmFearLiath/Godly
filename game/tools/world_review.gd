@@ -16,6 +16,35 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("yard"):
+		hud.shown = false
+		sky.hour = 10.1
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var field: Node3D = Omg.mod("fx")._root.get_node("Meadow")
+		print("Hof ",field._lots.size()," Vögel ",field._birds.size())
+		for n in 4:
+			var which: Array = field._lots.filter(func(q: Dictionary) -> bool: return q.kind==n)
+			if which.is_empty():
+				push_error("Tier fehlt "+str(n))
+				continue
+			var lot: Dictionary = which[0]
+			Omg.mod("discovery").reveal(lot.at,96.)
+			cam.jump(lot.at,9. if n<2 else 6.,lot.yaw+2.35 if n<2 else .75,.27 if n<2 else .67)
+			await _photo("yard"+str(n),1.2)
+		cam.jump(town+Vector3.UP*7.,25.,.61,.12)
+		field.startle(town)
+		await _photo("swallow",.34)
+		cam.jump(town+Vector3.UP*19.,41.,.61,.31)
+		await _photo("flight",1.33)
+		hud.shown = true
+		var tales := Omg.mod("tales")
+		tales.begin("goat",{"who":tales._grown()})
+		tales.open("goat")
+		await _photo("altar")
+		await menu.quit()
+		return
 	if Omg.args.has("marks"):
 		var news := Omg.mod("alerts")
 		news.set_process(false)
