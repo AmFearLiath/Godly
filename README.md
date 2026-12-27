@@ -50,3 +50,6 @@ Der Spieler ist ein junger Gott mit einer göttlichen Hand, einer anfangs unerfa
 7. **Eigenständige IP:** Inspirationsquellen sind funktionale Referenzen, keine Erlaubnis zur Übernahme geschützter Inhalte, Figuren, Grafiken, Musik oder konkreter Implementierungen.
 
 **Stand:** 27. Dezember 2026. **Umfang:** vollständiger initialer Konzeptstand, keine Zusage, dass alle Mechaniken bereits implementiert sind.
+
+## Verbindliche Ergänzung – 27.12.2026
+Die gesamte Anwendung einschließlich aller Tools ist immer multilingual. Die göttliche Hand kann grundsätzlich sämtliche physischen Weltobjekte greifen, bewegen, werfen und zerstören; Bäume können ausgerissen, umgepflanzt oder zu Material verarbeitet werden, Steine bewegt oder verwertet werden. Einschläge können Gebäude beschädigen und zerstören. Die gesamte UI und Welt verändern ihr Aussehen dynamisch entsprechend der guten, bösen oder gemischten Spielweise. Details in den Gameplay-, Welt-, Präsentations- und Anforderungskapiteln.
