@@ -1,0 +1,34 @@
+# 14 · Spielkreislauf, göttliche Stätten, Zerstörung und Weltgenerierung
+
+## Verbindliche Anforderungen des Projektgründers (27.12.2026)
+Eigene religiöse und funktionale Gebäude; struktureller Einsturz mit zerstörten Bauteilen; definierter Spielstart, Wachstum, Erkundung und Bekehrung; gute und böse Kreaturenaufgaben; Terraforming; eigene Effekte, Animationen und Sounds; prozedurale Seed-Welten; Welt- und Spieleinstellungen. Alle Systeme Framework-first, multilingual, Solo/Multiplayer-kompatibel. Die folgenden konkreten Ausprägungen sind Designvorschläge, keine abschließend balancierten Entscheidungen.
+
+## Gebäude
+Schrein, Gebetshaus, Opferaltar, Tempel, Wunderstätte, Pilgerstätte, Orakel, Monument, Heiligtum, Kathedrale, Pantheon. Funktionen: Glauben, Gebete, freiwillige/erzwungene Opfer, Schutz, Heilung, Wunderverstärkung, Pilger, Hinweise und Einfluss. Bewohner bauen, betreiben, warten und reparieren Gebäude. Wohnhäuser, Landwirtschaft, Brunnen, Bäckerei, Lager, Sägewerk, Steinmetz, Schmiede, Weberei, Heilstätte, Schule, Bibliothek, Akademie, Taverne, Theater, Festplatz, Rathaus, Markt, Hafen, Wachturm, Kaserne, Mauer, Brücke, Aquädukt, Werkstatt, Observatorium. Kreaturenhort, Futterstätte, Trainingsplatz, Wunderarena, Spielplatz, Heilstätte, Zuchtstätte, Genomheiligtum, Akademie, Arena. Eigene kulturelle Silhouetten, Materialien, Bauphasen, Gesinnungsvarianten, Animationen und Sounds; keine generischen CC0-Assets als endgültige Identität.
+
+## Structural Destruction Framework
+Bauteile: Fundament, Tragwerk, Wände, Böden, Decken, Dachsegmente, Fenster, Türen, Schornsteine, Einrichtung. Materialfestigkeit, Schaden und Tragfähigkeitsgraph; Einschlag löst lokale Schäden und ggf. Kaskadeneinsturz aus. Gebäude müssen nicht als Ganzes fliegen; bevorzugt vorbereitete Bruchsegmente und Jolt-Rigidbodies nur für gelöste Teile, mit LOD und Schlafzuständen. Zustände intakt, leicht/schwer beschädigt, instabil, teilweise/vollständig eingestürzt, Wiederaufbau. Trümmer greifbar, werfbar, verwertbar; Bewohner fliehen, retten, löschen, räumen, reparieren. Navigation, Wirtschaft, Saves, Netzwerk und Ressourcenbilanz konsistent halten. Gebäudeeditor unterstützt Tragwerk, Bruchsegmente und Tests.
+
+## Start und Progression
+Vorschlag: neu erwachter Gott, 24 Bewohner, 6 Hütten, Dorfhalle, Brunnen, Lager, Schrein, Kreaturenhort, eine junge Kreatur, 100 göttliche Energie, grundlegende Ressourcen und Wunder. Berater vermitteln Hand, Nahrung, Bau, Kreatur und Wunder. Werte konfigurierbar und zu testen. Kreislauf: versorgen → Glauben gewinnen → Macht entwickeln → erkunden → bekehren → Gefolgschaft erweitern. Wachstum durch Geburten, Migration, Pilger, Rettung, Flüchtlinge, Handel, Bekehrung, Befreiung, Eroberung, Ereignisse. Wohnraum und Versorgung begrenzen nachhaltiges Wachstum.
+
+## Erkundung und Bekehrung
+Unbekannt, erkundet, fremd, eigener Einfluss; Kamera und Eingriffsrechte getrennt. Kreatur, Kundschafter, Pilger und Handel erkunden. Einfluss durch Stätten und Gefolgschaft; außerhalb ggf. höhere Kosten oder eingeschränkte Wunder. Dörfer mit eigener Kultur, Bedürfnissen, Religion und Beziehungen. Gute Bekehrung durch Hilfe, Heilung, Nahrung, Schutz, Wunder, Handel und Pilger; böse durch Angst, Drohung, Tribut, Zerstörung und Eroberung. Gemischte Wege möglich. Glauben, Liebe, Respekt und Angst getrennt; Gefolgschaft kann verloren gehen. Keine Bekehrung allein durch einen Klick; nachvollziehbare Schwellen und Reaktionen.
+
+## Kreaturenaufgaben
+Aufträge per Hand, Zielmarkierung oder kontextueller Aufgabenliste: helfen, Freude verbreiten, spielen, heilen, Nahrung/Material transportieren, Bäume pflanzen, bauen, Brände löschen, retten, schützen, erkunden, Wunder wirken; alternativ einschüchtern, Tribut eintreiben, Gebäude/Objekte zerstören, feindliche Truppen bekämpfen, Angst verbreiten. Neutrale Aufgaben: sammeln, trainieren, schlafen, fressen, patrouillieren. Einmalig, wiederkehrend, Gebiet, Priorität und Abbruch. Kreatur interpretiert Aufträge anhand Lernstand, Persönlichkeit, Bedürfnissen und Erfahrungen; kann Fehler machen oder verweigern. Spieler kann vormachen, belohnen, korrigieren; kein Überschreiben des autonomen Gehirns. Aufgabenfortschritt und Gründe verständlich anzeigen.
+
+## Terraforming
+Heben, senken, glätten, nivellieren, Rampen, Terrassen, Wege, Flussbetten, Ufer, Wasserflächen, Vegetation und Felsen. Pinselgröße, Stärke, Vorschau, Kosten, Undo für geplante Bearbeitung, Grenzen durch Weltregeln und Multiplayerrechte. Neue bewohnbare Flächen erschließen; Baugrund, Steigung, Wasserabfluss, Fruchtbarkeit, Navigation, Stabilität vorhandener Bauten und Ökologie aktualisieren. Bewohner können Wege und Infrastruktur bauen. Chunk-basierte Änderungen, persistente Deltas, serverautorisierte Replikation.
+
+## Eigene Effekte, Animationen, Sounds
+Eigenständige Asset-Pipeline mit einheitlicher Art Bible: Handgesten, Greifen/Werfen, Wundereffekte, Staub, Bruch, Trümmer, Feuer, Wasser, Wetter, Bauphasen, Bewohnerarbeit, Mimik, Kreaturenverhalten, Gesinnungsübergänge. Materialabhängige Einschlag- und Bruchgeräusche, räumliches Audio, adaptive Musik, lokalisierte Beraterstimmen, Varianten gegen Wiederholungen. Keine bloßen Platzhalter als Endergebnis; tatsächliche Render- und Spieltests. Rechte aller Assets dokumentieren.
+
+## Prozedurale Welten
+Numerischer oder Text-Seed, Zufallsseed, Vorschau und Wiederverwendung. Generator erzeugt Terrain, Biome, Flüsse, Küsten, Ressourcen, Vegetation, Siedlungen, Kulturen, Ruinen und Ereignisorte. Validierung: erreichbare Startflächen, Nahrung/Wasser/Ressourcen, faire Abstände, erreichbare Expansion, keine unlösbaren Starts. Versionierte Generatoren, getrennte deterministische Zufallsströme, Seed plus Einstellungen und Generatorversion speichern; Weltänderungen als persistente Daten. Handgefertigte Kampagnenkarten weiterhin möglich.
+
+## Welt- und Spieleinstellungen
+Weltgröße, Seed, Insel-/Kontinentform, Biome, Klima, Höhen, Wasseranteil, Ressourcen, Anzahl und Dichte der Dörfer, Startbevölkerung, Startressourcen, KI-Götter, Schwierigkeit, Wachstum, Ereignisse, Katastrophen, Zerstörung, Glaubens-/Wunderkosten, Kreaturenentwicklung, PvP/Koop, Rechte, Zeitmodell, Sandbox/Creative-Regeln. Trennung zwischen unveränderlichen Generierungsparametern und sicher zur Laufzeit änderbaren Regeln. Presets, Tooltips, Vorschau, Validierung und Export/Import; Serverregeln autoritativ. Spieloptionen: Grafik, Audio, Sprache, Steuerung, Kamera, UI, Accessibility, Autosave, Tutorials. Keine Pflicht zu Cloud-Diensten.
+
+## Abnahme
+Reproduzierbare Seeds; bewohnbarer Start; beide Bekehrungswege; Aufgaben mit Lernfolgen; Einsturz und Wiederaufbau; Terraforming mit Navigation; Save/Load und Zwei-Spieler-Synchronisation; eigene visuelle und akustische Assets; vollständige Lokalisierung. Alle Editoren, SDK, API und Tests parallel erweitern.
