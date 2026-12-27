@@ -36,12 +36,16 @@ func _server() -> void:
 	Omg.begin_world({"id": "genesis", "seed": 11})
 	for i in 600:
 		Omg.sim_step()
+	# Ein eigenes Wunder steckt schon in der Welt, das zweite kommt im laufenden Spiel dazu.
+	Omg.actions.request("miracle_make", {"slot": 1, "def": {"name": "Netzsegen", "radius": 12.0, "effects": [{"do": "heal", "power": 0.4}]}})
 	ok(net.host(int(Omg.args.port), "geheim"), "Server offen")
 	var most := 0
 	var t0 := Time.get_ticks_msec()
 	# Bleibt offen, bis beide Mitspieler fertig sind; auf langsamen Rechnern dauert das länger.
 	while Time.get_ticks_msec() - t0 < float(Omg.args.get("sec", "60")) * 1000.0 and not (most == 2 and net._live.is_empty()):
 		most = maxi(most, net._live.size())
+		if most == 2 and not Omg.mod("miracles").info.has("own2"):
+			Omg.actions.request("miracle_make", {"slot": 2, "def": {"name": "Nachzügler", "radius": 10.0, "effects": [{"do": "plant", "n": 3, "what": "berry"}]}})
 		await _wait(0.5)
 	ok(most == 2, "zwei Spieler gleichzeitig in der Welt (%d)" % most)
 	ok(net.stats.denied >= 6, "ungültige Wünsche abgelehnt (%d)" % net.stats.denied)
@@ -76,6 +80,7 @@ func _client() -> void:
 	var home: Vector3 = town.towns[0].center
 	var me: int = Omg.actions.me
 	ok(town.people.count() > 100, "Bewohner in der Welt: %d" % town.people.count())
+	ok(Omg.mod("miracles").info.has("own1") and Omg.loc.text("miracles.kind.own1") == "Netzsegen", "eigenes Wunder des Gastgebers kam mit der Welt")
 	var most := 0
 	if nr == 1:
 		var power: float = Omg.mod("miracles").power
@@ -106,7 +111,7 @@ func _client() -> void:
 		await _wait(1.4)
 		ok(beast.held == 0 and beast.air < 0.01, "und steht wieder")
 		# Unerlaubtes
-		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}]]:
+		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}], ["miracle_make", {"slot": 3, "def": {"effects": [{"do": "heal"}]}}]]:
 			Omg.actions.request(w[0], w[1])
 		for i in 30:
 			Omg.actions.request("cast", {"kind": "heal", "at": home})
@@ -144,6 +149,7 @@ func _client() -> void:
 	ok(most >= 2, "Hände beider Spieler bekannt: %d" % most)
 	var secs := (Time.get_ticks_msec() - from) / 1000.0
 	log_.append("     Empfang %.1f kB/s, Verzögerung eigener Handlungen %s ms, Berichtigungen %s in %d Takten" % [(net.stats["in"] - base) / 1024.0 / secs, net.stats.late, net.stats.fixed, net.stats.ticks])
+	ok(Omg.mod("miracles").info.has("own2") and not Omg.mod("miracles").info.has("own3"), "neues Wunder kam an, ein unerlaubtes nicht")
 	# Endvergleich: alle Module im selben Takt gegen den Server prüfen.
 	var wrong: Dictionary = {}
 	var seen: Dictionary = {}

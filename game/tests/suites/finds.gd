@@ -77,19 +77,52 @@ func test_bandits_steal_until_driven_off() -> void:
 	_town.people.add_stock(0, 0, 200.0)
 	_f._theft = 10
 	simulate(3.0)
+	ok(not f.gang.is_empty() and not _said.has("finds.stolen"), "der Zug ist unterwegs, noch fehlt nichts")
+	var way: float = _f.gang.length(f)
+	ok(way > 100.0, "über einen echten Weg")
+	simulate(way / OmgGang.PACE + 2.0)
+	ok(_said.has("finds.coming"), "das Dorf sieht sie kommen")
 	ok(_said.has("finds.stolen"), "Diebstahl gemeldet")
+	ok(f.gang.back and f.gang.loot > 3.0, "mit Beute auf dem Rückweg")
+	simulate(way / OmgGang.RUN + 10.0)
+	ok(f.gang.is_empty() and f.loot > 3.0, "die Beute liegt im Lager")
 	ok(f.found, "die Spur führt zum Lager")
 	ok(_f.danger(Vector2(f.at.x + 10.0, f.at.z)), "dort lauert Gefahr")
 	_said.clear()
 	Omg.mod("works").place("watchtower", _town.towns[0])
 	_f._theft = 0
 	simulate(2.0)
-	ok(not _said.has("finds.stolen"), "ein Wachturm schreckt sie ab")
+	ok(f.gang.is_empty() and not _said.has("finds.stolen"), "ein Wachturm schreckt sie ab")
 	var c: OmgCreature = Omg.mod("life").list.values()[0]
 	for i in 12:
 		c.pos = Omg.mod("terrain").on(f.at.x + 4.0, f.at.z)
 		simulate(1.0)
 	ok(_said.has("finds.routed.creature") and not _f.list.has(f.id), "die Kreatur vertreibt sie")
+
+
+func test_gang_drops_the_loot() -> void:
+	var f := _one("bandits")
+	f.at = _town.towns[0].center + Vector3(170, 0, 0)
+	_town.people.add_stock(0, 0, 200.0)
+	_f._theft = 0
+	simulate(20.0)
+	var p: Vector2 = _f.gang.here(f)
+	Omg.events.send("miracle", {"kind": "lightning", "pos": Vector3(p.x + 3.0, 0, p.y), "god": 0})
+	ok(_f.list.has(f.id) and f.gang.back and _said.has("finds.fled.wrath"), "ein Blitz jagt sie heim, das Lager bleibt")
+	near(_f.gang.here(f).distance_to(p), 0.0, 0.5, "sie kehren dort um, wo sie standen")
+	ok(_f._theft > Omg.tick + OmgFinds.EVERY, "und trauen sich lange nicht mehr heraus")
+	simulate(_f.gang.length(f) / OmgGang.RUN + 2.0)
+	ok(f.gang.is_empty() and f.get("loot", 0.0) == 0.0, "ohne Beute zurück")
+	# Auf dem Heimweg erwischt: Das Essen kommt zurück ins Dorf.
+	_f._theft = 0
+	simulate(2.0)
+	f.gang.at = _f.gang.length(f) - 1.0
+	simulate(3.0)
+	var loot: float = f.gang.loot
+	ok(loot > 3.0, "sie haben zugegriffen")
+	var had: float = _town.people.stock(0)[0]
+	_f.gang.scatter(f, "finds.fled.wrath", {})
+	near(_town.people.stock(0)[0], had + loot, 0.5, "die Beute ist zurück")
 
 
 func test_wrath_and_scouts() -> void:
@@ -105,6 +138,7 @@ func test_wrath_and_scouts() -> void:
 			break
 		simulate(5.0)
 	ok(s.back and _said.has("finds.ambush.scout"), "wird überrascht und kehrt um")
+	ok(f.ambush[1] <= Omg.tick, "und die Wegelagerer springen auf")
 	ok(d._length(s) < 0.5 * goal.distance_to(_town.towns[0].center) + 80.0, "auf dem Weg, den er kam")
 	Omg.events.send("miracle", {"kind": "lightning", "pos": f.at, "god": 0})
 	ok(not _f.list.has(f.id), "ein Blitz räumt das Lager")

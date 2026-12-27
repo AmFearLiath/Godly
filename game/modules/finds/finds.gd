@@ -25,6 +25,7 @@ var _town: OmgModule
 var _build: OmgModule
 var _ground: OmgModule
 var _map: OmgModule
+var gang: OmgGang                       ## die Leute aus dem Lager
 var _views: Dictionary = {}             ## Nummer -> [Knoten, gezeigter Zustand]
 
 
@@ -35,6 +36,9 @@ func setup() -> void:
 			info[k] = info[info[k]["is"]]
 	Omg.events.define("found", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("find_used", {"id": TYPE_INT, "kind": TYPE_STRING, "use": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("gang_near", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
+	gang = OmgGang.new(self)
+	add_child(gang)
 	Omg.actions.define("find_use", func(e: Dictionary, _who: int) -> bool: return use(e.id, e.use), {"right": "miracle", "rate": 2.0, "check":
 		func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id) and e.get("use") is String and e.use in uses(e.id)})
 	Omg.tools.add_command("find", "finds.command", func(a: Array) -> String:
@@ -79,6 +83,7 @@ func world_end() -> void:
 	for id in _views:
 		_views[id][0].queue_free()
 	_views.clear()
+	gang.clear()
 	list = {}
 
 
@@ -159,9 +164,12 @@ func open_one() -> Vector3:
 
 # ---------------------------------------------------------------- Ablauf
 
-func sim_tick(_dt: float) -> void:
+func sim_tick(dt: float) -> void:
 	if not _checked:
 		_settle()
+	for f in list.values():
+		if f.kind == "bandits":
+			gang.step(f, dt)
 	if Omg.tick % 10 != 6:
 		return
 	for f in list.values():
@@ -176,7 +184,7 @@ func sim_tick(_dt: float) -> void:
 		_theft = Omg.tick + EVERY
 		for f in list.values():
 			if f.kind == "bandits":
-				_steal(f)
+				_plot(f)
 
 
 func _reveal(f: Dictionary) -> void:
@@ -201,8 +209,10 @@ func _watch(f: Dictionary) -> void:
 		_rout(f, "finds.routed.creature", {"name": c.name})
 
 
-## Wegelagerer holen sich Essen aus dem nächsten Dorf ohne Wachturm.
-func _steal(f: Dictionary) -> void:
+## Wegelagerer ziehen los und holen sich Essen aus dem nächsten Dorf ohne Wachturm.
+func _plot(f: Dictionary) -> void:
+	if not f.get("gang", {}).is_empty():
+		return
 	var best: Dictionary = {}
 	var near_ := REACH
 	for t in _town.towns:
@@ -211,36 +221,60 @@ func _steal(f: Dictionary) -> void:
 			continue
 		near_ = d
 		best = t
-	if best.is_empty():
-		return
-	var n: float = minf(_town.people.stock(best.id)[0] * 0.15, 40.0)
+	if not best.is_empty():
+		gang.set_out(f, best)
+
+
+## Der Zug steht am Vorratsplatz: Wie viel nimmt er mit?
+func grab(f: Dictionary, town: int) -> float:
+	var t: Dictionary = _town.town(town)
+	if _guarded(town):
+		if t.god == 0:
+			_say("finds.watched", {"town": t.name}, "good")
+		return 0.0
+	var n: float = minf(_town.people.stock(town)[0] * 0.15, 40.0)
 	if n < 3.0:
-		return
-	_town.people.add_stock(best.id, 0, -n)
-	if f.used == "hire":
-		_town.people.add_stock(0, 0, n)
-		_say("finds.shared", {"n": roundi(n), "town": best.name}, "good")
-	elif best.god == 0:
-		_say("finds.stolen", {"n": roundi(n), "town": best.name}, "bad")
+		return 0.0
+	_town.people.add_stock(town, 0, -n)
+	if f.used != "hire" and t.god == 0:
+		_say("finds.stolen", {"n": roundi(n), "town": t.name}, "bad")
 		# Die Spur führt zum Lager: So weiß der Spieler, wo er ansetzen kann.
 		if _map != null:
 			_map.reveal(f.at, 44.0)
+	return n
+
+
+## Der Zug ist zurück am Lager.
+func home(f: Dictionary, g: Dictionary) -> void:
+	if g.loot <= 0.0:
+		return
+	if f.used == "hire":
+		_town.people.add_stock(0, 0, g.loot)
+		_say("finds.shared", {"n": roundi(g.loot), "town": _town.town(g.town).name}, "good")
+	else:
+		f.loot = f.get("loot", 0.0) + g.loot
 
 
 func _guarded(town: int) -> bool:
 	return _build.list.values().any(func(b: Object) -> bool: return b.kind == "watchtower" and b.town == town and b.done)
 
 
-## Lauern an dieser Stelle Wegelagerer, die dem eigenen Volk nicht gehorchen?
+## Lauern an dieser Stelle Wegelagerer, die dem eigenen Volk nicht gehorchen? Dann springen sie auf.
 func danger(at: Vector2) -> bool:
-	return list.values().any(func(f: Dictionary) -> bool: return f.kind == "bandits" and f.used == "" and Vector2(f.at.x, f.at.z).distance_to(at) < LURK)
+	for f in list.values():
+		if f.kind == "bandits" and f.used == "" and Vector2(f.at.x, f.at.z).distance_to(at) < LURK:
+			f.ambush = [at, Omg.tick]
+			return true
+	return false
 
 
 func _on_miracle(e: Dictionary) -> void:
-	if not e.kind in ["fireball", "lightning"]:
+	if not Omg.mod("miracles").element(e.kind) in ["fireball", "lightning"]:
 		return
 	for f in list.values():
-		if f.kind == "bandits" and _flat(f.at, e.pos) < 10.0:
+		if f.kind != "bandits" or gang.struck(f, e.pos, gang.HIT):
+			continue
+		if _flat(f.at, e.pos) < 10.0:
 			_burst("smoke", f.at + Vector3.UP, 3.0)
 			_rout(f, "finds.routed.wrath", {})
 
@@ -249,14 +283,16 @@ func _on_hit(_t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 	if energy < 25.0:
 		return
 	for f in list.values():
-		if f.kind == "bandits" and _flat(f.at, at) < info.bandits.size + 1.0:
+		if f.kind != "bandits" or gang.struck(f, at, 5.0):
+			continue
+		if _flat(f.at, at) < info.bandits.size + 1.0:
 			_rout(f, "finds.routed.wrath", {})
 
 
 ## Das Lager ist aufgegeben; die Beute kommt dem eigenen Dorf zugute.
 func _rout(f: Dictionary, key: String, args: Dictionary) -> void:
 	_burst("splinters", f.at + Vector3.UP, 3.0)
-	_town.people.add_stock(0, 0, 40.0)
+	_town.people.add_stock(0, 0, 40.0 + f.get("loot", 0.0) + f.get("gang", {}).get("loot", 0.0))
 	_town.people.add_stock(0, 1, 30.0)
 	_say(key, args, "good")
 	_drop(f)
@@ -377,9 +413,10 @@ func label(id: int) -> String:
 	return Omg.loc.text("finds.kind." + list[id].kind) if list.has(id) else ""
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if Omg.is_headless() or _town == null or _build.draw == null:
 		return
+	gang.show_(delta)
 	for id in _views.keys():
 		if not list.has(id):
 			_views[id][0].queue_free()

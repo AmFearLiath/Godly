@@ -35,11 +35,11 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
 | G-011 | umgesetzt | Beruf, Familie, Freundschaft, Erinnerung, Gerüchte, Legenden |
 | G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
-| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, Test `divine`; Wundereditor fehlt |
+| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge` |
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1086 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1136 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; keine Jahreszeiten, keine Wildtiere |
@@ -47,7 +47,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
 | G-024 | offen | |
-| G-025 | teilweise | Genom, Gesinnung, Berater; Welt, Wunder, Quests, Kultur fehlen |
+| G-025 | teilweise | Genom, Gesinnung, Berater, Wunder; Welt, Quests, Kultur fehlen |
 | G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner und die Kreatur (Umschalt und Klick), Test `lift` |
 | G-027 bis G-031 | offen | Optionen |
 | G-032 | umgesetzt | neues Siegel, Intro und Titelbühne, siehe [Präsentation](presentation/README.md) |
@@ -56,7 +56,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-040 | umgesetzt | |
 | G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
-| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, Test `finds` |
+| G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, Test `finds` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
@@ -91,7 +91,8 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
 - Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
-- Wegelagerer sieht man nur als Lager; überfallen wird ohne sichtbare Personen. Kundschafter kehren dann um, verletzt wird niemand.
+- Wegelagerer tragen die rote Kleidung der Krieger und keine eigenen Waffen; verletzt wird bei Überfällen niemand, und die Bewohner wehren sich nicht.
+- Eigene Wunder nutzen vorhandene Effekte in gewählter Farbe, eigene Bilder oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Das Boot der Siedler fährt leer; die Familie erscheint erst am Ufer.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.

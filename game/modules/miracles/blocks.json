@@ -1,0 +1,18 @@
+{
+	"heal": {"args": {"power": [0.1, 1.0, 0.6, 0.05]}, "price": 24, "ref": 16, "element": "heal", "deed": ["miracle_heal", 0.9, 0.8, 0.8]},
+	"bless": {"args": {"power": [0.1, 1.0, 0.5, 0.05]}, "price": 14, "ref": 16, "element": "forest", "deed": ["growth", 0.4, 0.4, 0.6]},
+	"rain": {"args": {"seconds": [5, 40, 18, 1]}, "price": 0.85, "ref": 16, "element": "rain", "deed": ["miracle_rain", 0.6, 0.6, 0.7]},
+	"douse": {"args": {}, "price": 6, "ref": 16, "element": "rain", "deed": ["miracle_rain", 0.6, 0.6, 0.7]},
+	"plant": {"args": {"n": [1, 24, 12, 1], "what": ["wood", "berry", "blossom", "jungle"]}, "price": 1.9, "element": "forest", "deed": ["growth", 0.4, 0.4, 0.6]},
+	"stock": {"args": {"n": [10, 200, 60, 5], "what": ["food", "wood", "stone"]}, "price": 0.33, "element": "food", "deed": ["miracle_food", 0.8, 0.7, 0.7]},
+	"mend": {"args": {"power": [0.1, 1.0, 0.5, 0.05]}, "price": 45, "ref": 16, "element": "heal", "deed": ["wonder", 0.7, 0.8, 0.9]},
+	"cheer": {"args": {"power": [0.05, 0.3, 0.15, 0.01]}, "price": 80, "element": "food", "deed": ["feast", 0.6, 0.5, 0.4]},
+	"belief": {"args": {"power": [0.02, 0.2, 0.08, 0.01]}, "price": 250, "element": "heal", "deed": ["wonder", 0.5, 0.6, 1.0]},
+	"calm": {"args": {"power": [0.1, 1.0, 0.6, 0.05]}, "price": 16, "ref": 16, "element": "heal", "deed": ["wonder", 0.5, 0.4, 0.5]},
+	"warm": {"args": {"power": [0.1, 0.6, 0.35, 0.05]}, "price": 30, "ref": 16, "element": "heal", "deed": ["growth", 0.4, 0.4, 0.6]},
+	"grove": {"args": {"seconds": [30, 300, 120, 10]}, "price": 0.15, "ref": 16, "element": "heal", "deed": ["wonder", 0.5, 0.5, 0.7]},
+	"strike": {"args": {"power": [10, 80, 40, 5]}, "price": 0.75, "ref": 5, "element": "lightning", "deed": ["wrath", -0.5, 0.9, 1.0]},
+	"ignite": {"args": {"power": [0.1, 1.0, 0.3, 0.05]}, "price": 45, "ref": 16, "element": "fireball", "deed": ["wrath", -0.7, 0.9, 0.9]},
+	"blast": {"args": {"power": [5, 40, 15, 1]}, "price": 0.7, "ref": 16, "element": "lightning", "deed": ["wrath", -0.3, 0.6, 0.9]},
+	"storm": {"args": {"n": [2, 12, 6, 1]}, "price": 9, "ref": 16, "element": "lightning", "deed": ["wrath", -0.6, 1.0, 1.0]}
+}

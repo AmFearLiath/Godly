@@ -36,11 +36,12 @@ func learn(c: OmgCreature, element: String, amount: float) -> void:
 
 ## Der Gott wirkte ein Wunder: Tiere in Sichtweite lernen daran.
 func watch(e: Dictionary) -> void:
-	if busy or e.god != 0 or not OF.has(e.kind):
+	var kind: String = Omg.mod("miracles").element(e.kind)
+	if busy or e.god != 0 or not OF.has(kind):
 		return
 	for c: OmgCreature in life.list.values():
 		if c.pos.distance_to(e.pos) < 130.0:
-			learn(c, OF[e.kind], WATCHED)
+			learn(c, OF[kind], WATCHED)
 
 
 ## Was es beim Üben probiert: den Wunsch des Gottes, sonst seine stärkste Neigung.

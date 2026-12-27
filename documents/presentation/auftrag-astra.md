@@ -44,6 +44,8 @@ Neu im Spiel, bisher nur mit vorhandenen Teilen dargestellt:
 - **Boot der Siedler:** fährt übers Meer zum Hafen und wieder ab. Rohmodell `decor/boat.glb`; gewünscht sind ein besseres Modell, Bugwelle und Leute an Bord. Ansehen mit den Schritten `sail:0.5,look:boot:34:0.6:0.3`.
 - **Kundschafter** (`modules/discovery`): Rucksack, Stab, nachts eine Laterne.
 - **Funde auf der Insel** (`modules/finds`) sind spielbar. Gebraucht werden bessere Modelle für ein altes Heiligtum, ein Schiffswrack, einen Riesenknochen, eine überwucherte Statue, eine Schatztruhe (zu und offen) und ein Lager von Wegelagerern. Namen: `ruin_shrine`, `wreck`, `bones`, `ancient`, `hoard`, `hoard_open`, `bandits`, jeweils in `assets/models/decor/`. Meine Rohfassungen liegen dort, du ersetzt sie unter demselben Namen. `sh tools/bild.sh ablauf probe plan="play,cmd:find,wait:2,look:fund-wreck:26:0.6:0.55,shot"` zeigt sie im Spiel; weitere Ziele: `fund-shrine`, `fund-hoard`, `fund-bandits`, `fund-bones`, `fund-idol`.
+- **Wegelagerer** (`modules/finds/gang.gd`) sitzen jetzt als Leute am Lagerfeuer, schleichen ins Dorf und rennen mit Beute zurück. Sie tragen noch die rote Kleidung der Krieger (Beruf 8 im Shader `crowd`); gewünscht sind Kapuzen, geflickte Sachen und Knüppel. Ansehen mit `zug:0.5,look:zug:13:0.6:0.4`, Heimweg mit `zug:1.5`.
+- **Eigene Wunder** (`modules/miracles/forge.gd`): Spieler wählen Farbe und Zeichen selbst. Effekte sollten sich deshalb über `tint` einfärben lassen. Das Fenster zeigt `werkstatt:Probe`.
 - **Wolken über unbekanntem Land** (`shaders/veil.gdshader`): am Rand plastischer, beim Aufreißen ein schöner Moment, bei böser Gesinnung dunkel und rötlich. Sie dürfen nicht teurer werden.
 
 ## 3 · Gebäude

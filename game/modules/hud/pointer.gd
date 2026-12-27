@@ -32,7 +32,7 @@ func _process(_dt: float) -> void:
 	elif hand.held:
 		new_mode = "throw"
 	elif wonder and wonder.kind!="":
-		new_mode = wonder.kind
+		new_mode = wonder.info[wonder.kind].get("sign",wonder.kind)
 	elif Omg.mod("plans") and Omg.mod("plans").kind!="":
 		new_mode = "build"
 	elif Omg.mod("land") and Omg.mod("land").tool!="":

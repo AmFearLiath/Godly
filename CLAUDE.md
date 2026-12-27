@@ -10,7 +10,7 @@ Götterspiel in Godot 4.8, GDScript und C++. Antworten, Kommentare und Doku auf 
 ## Prüfen
 - `sh tools/pruefen.sh` nach jeder Änderung; neue Klassen vorher mit `sh tools/godot.sh --headless --import` bekannt machen.
 - `sh tools/test.sh [reihe …]` nur betroffene Reihen; `repeat`, sobald sich gespeicherter Zustand ändert.
-- `sh tools/netztest.sh`, `sh tools/leistung.sh` (nichts nebenher laufen lassen).
+- `sh tools/netztest.sh`, `sh tools/leistung.sh` (nichts nebenher laufen lassen). `sh tools/altstand.sh <datei.omg>` prüft alte Spielstände an einer Kopie.
 - `sh tools/bild.sh ablauf <name> plan="play,look:village:60,shot"` fotografiert den echten Ablauf nach `proben/`. Danach löschen.
 
 ## Regeln

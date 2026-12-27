@@ -177,6 +177,27 @@ func _ready() -> void:
 				j.trips[0].at = float(p[1])
 				await get_tree().create_timer(0.2).timeout
 				continue
+			"werkstatt":
+				# werkstatt[:text] öffnet die Wunderwerkstatt; mit Text entsteht vorher ein eigenes Wunder dieses Namens
+				var m := Omg.mod("miracles")
+				if p.size() > 1:
+					m.make(1, {"name": p[1].replace("_", " "), "sign": "sun", "tint": "#ff9ad0", "radius": 18.0, "effects": [{"do": "mend", "power": 0.6}, {"do": "plant", "what": "blossom", "n": 8}, {"do": "cheer", "power": 0.2}]})
+				m.open_forge()
+				await get_tree().create_timer(0.4).timeout
+			"zug":
+				# zug[:anteil] schickt die Wegelagerer ins Dorf, über 1 = Heimweg mit Beute; Ziele: zug, fund-bandits
+				var finds := Omg.mod("finds")
+				var town := Omg.mod("settlement")
+				for f in finds.list.values():
+					if f.kind == "bandits":
+						var part := float(p[1]) if p.size() > 1 else 0.5
+						finds.gang.set_out(f, town.towns[0])
+						if part > 1.0:
+							f.gang.loot = 30.0
+							finds.gang.turn(f, f.gang, finds.gang.length(f))
+						f.gang.at = finds.gang.length(f) * fmod(part, 1.0)
+						var w: Vector2 = finds.gang.here(f)
+						Omg.mod("discovery").reveal(Vector3(w.x, 0, w.y), 60.0)
 			"sail":
 				# sail[:anteil] baut am Ufer einen Hafen und lässt ein Siedlerboot kommen; Ziel: boot
 				var j := Omg.mod("journeys")
@@ -233,7 +254,7 @@ func _ready() -> void:
 				# cast:<wunder>:<ort>[:<sekunden>] wirkt ein Wunder und wartet kurz
 				Omg.mod("miracles").power = 300.0
 				if p[1] == "fireball":
-					Omg.mod("miracles")._strike(_find(p[2]), 40.0, 6.0)
+					Omg.mod("miracles").strike(_find(p[2]), 40.0, 6.0)
 				else:
 					Omg.mod("miracles").cast(p[1], _find(p[2]))
 				await get_tree().create_timer(float(p[3]) if p.size() > 3 else 0.5).timeout
@@ -668,6 +689,11 @@ func _find(what: String) -> Vector3:
 		for f in Omg.mod("finds").list.values():
 			if f.kind == what.substr(5):
 				return f.at
+	if what == "zug":
+		for f in Omg.mod("finds").list.values():
+			if f.kind == "bandits":
+				var p: Vector2 = Omg.mod("finds").gang.here(f)
+				return Omg.mod("terrain").on(p.x, p.y)
 	if what == "boot":
 		return Omg.mod("journeys")._ship.position
 	if what == "karren":

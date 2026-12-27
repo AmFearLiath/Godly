@@ -55,7 +55,7 @@ func _slot() -> void:
 func illuminate(e: Dictionary) -> void:
 	var spell: Dictionary = Omg.mod("miracles").info.get(e.kind,{})
 	if not spell.is_empty():
-		mark(e.pos,spell.radius,Color(str(spell.tint)),ACCENTS.get(e.kind,0))
+		mark(e.pos,spell.radius,Color(str(spell.tint)),ACCENTS.get(Omg.mod("miracles").element(e.kind),0))
 
 
 func combo(e: Dictionary) -> void:

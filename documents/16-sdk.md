@@ -38,7 +38,7 @@ game/modules/regenbogen/
 | Erscheinung | `Omg.look.color(key)`, `.value(key)`, `.weights`, Signal `changed` |
 | Werkzeuge | `Omg.tools.add_command(name, hilfe, fn, verändert_welt)`, `add_panel(id, titel, gruppe, fn)` |
 | Sicht | `Omg.mod("discovery").knows(ort)`, `.reveal(ort, radius)`; Ereignisse `discovered`, `scout_sent`, `scout_back` |
-| Funde | `Omg.mod("finds").list`, `.uses(nummer)`, `.danger(punkt)`; Handlung `find_use`; Ereignisse `found`, `find_used`; neue Funde in `finds.json` |
+| Funde | `Omg.mod("finds").list`, `.uses(nummer)`, `.danger(punkt)`, `.gang` (Zug der Wegelagerer); Ereignis `gang_near`; Handlung `find_use`; Ereignisse `found`, `find_used`; neue Funde in `finds.json` |
 | Kreatur tragen | Handlungen `creature_lift` und `creature_drop`; `Omg.mod("life").lift.of(spieler)` |
 | Bewegungen der Bewohner | `OmgCrowd.WISHES`: Platz, Name in `clips.json`, Ersatz; Last im Shader `load` (0 leer, 1 Nahrung, 2 Holz, 3 Stein) |
 | Wunder | Ereignisse `miracle`, `combo {kind, pos, radius}`; `Omg.mod("miracles").cast(art, ort, umsonst, gott, stärke)` |
@@ -68,7 +68,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | settlement | `person(id)`, `lift`, `put`, `give`, `deed(tat, ort, …)`, `people` (nativ) |
 | life | `create`, `breed`, `praise`, `explain(id)`, `refit(kreatur)` nach einer Altersänderung |
 | camera | `jump`, `fly`, `solids`: Körper, in die die Kamera nie eintaucht, als `Callable() -> [[Ort, Radius], …]` |
-| miracles | `cast(art, ort)`, `power`; neue Wunder in `miracles.json` und `_strike` |
+| miracles | `cast(art, ort)`, `power`, `make(platz, wunder)`, `blocks` (Bausteine), `element(art)`; Wunder in `miracles.json`, Verbindungen in `pairs.json` |
 | alignment | `judge(tat)`, `lean()` |
 | advisors | `remark(thema)`; Zeilen in `lines.json`, Texte `advisors.say.<thema>.<n>` |
 | faith | `push(dorf, gott, menge)`, Eindruck je Tat in `faith.json`, Ereignisse beim Wechsel eines Dorfs |
@@ -89,13 +89,24 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 
 Der Eintrag gehört in `works.json` oder an `Omg.mod("works").define(...)`, dazu die Texte `structures.kind.teahouse` und `works.about.teahouse`. Bauleiste, Vorschaubild, Bedarf, Bauablauf, Besuch durch Bewohner und Zuschläge folgen daraus von selbst.
 
+## Eigenes Wunder ohne Code
+
+```
+"blessing": {"cost": 60, "radius": 18, "tint": "#ff9ad0", "deed": ["wonder", 0.7, 0.8, 0.9],
+             "effects": [{"do": "mend", "power": 0.6}, {"do": "plant", "what": "blossom", "n": 8}]}
+```
+
+Der Eintrag gehört in `miracles.json`, dazu die Texte `miracles.kind.blessing` und `miracles.info.blessing`. Im Spiel geht es ohne Datei: Die Wunderwerkstatt öffnet sich über das Plus neben den Wundern, sobald eine Akademie steht, und jederzeit im Werkzeugfenster (F10). Ein fertiges Wunder lässt sich als Code `OMGW1-…` weitergeben; fremde Codes werden vor dem Einbau auf erlaubte Werte begrenzt.
+
+Bausteine: `heal`, `bless`, `rain`, `douse`, `plant`, `stock`, `mend`, `cheer`, `belief`, `calm`, `warm`, `grove`, `strike`, `ignite`, `blast`, `storm`. Ein Modul meldet weitere an mit `Omg.mod("miracles").blocks.define(name, angaben, funktion)`; Aufbau der Angaben wie in `blocks.json`, dazu der Text `miracles.block.<name>`. Die Werkstatt zeigt ihn dann von selbst.
+
 ## Regeln einer Welt
 
 `Omg.rule("births", 1.0)` liest eine Regel. Neue Regeln kommen mit `"rule": true` in `worlds/settings.json`; sie erscheinen dann unter „Neue Welt“ und lassen sich in der Konsole mit `rule births 1.5` ändern. Ein Server startet mit `seed=…` oder `world=OMG1-…`.
 
 ## Entwicklerwerkzeuge
 
-Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
+Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
 ## Eigener Server
 

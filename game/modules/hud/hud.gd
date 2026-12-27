@@ -13,6 +13,8 @@ var shown := false:
 var _stats: Dictionary = {}
 var _dial: OmgDial
 var _miracles: Dictionary = {}
+var _spells: HBoxContainer
+var _forge: Button                      ## öffnet die Wunderwerkstatt
 var _atlas: Control
 var _card: PanelContainer
 var _card_box: VBoxContainer
@@ -44,6 +46,10 @@ var _last_tone := 0.
 
 
 func start() -> void:
+	if Omg.mod("miracles") != null:
+		Omg.events.on("miracles_changed", func(_e: Dictionary) -> void:
+			if is_instance_valid(_spells):
+				_fill_miracles())
 	Omg.events.on("notice", func(e: Dictionary) -> void: note(OmgLoc.t(e.key, e.args), e.tone))
 	if Omg.mod("alignment"):
 		Omg.events.on("alignment",_deed)
@@ -243,6 +249,29 @@ func _build_miracles() -> void:
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(row)
+	_spells = _row(10)
+	row.add_child(_spells)
+	_fill_miracles()
+	_build_plans(row)
+	_tip = PanelContainer.new()
+	_tip.theme_type_variation = "Card"
+	_tip.visible = false
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_text = OmgStyle.label("")
+	_tip_text.custom_minimum_size.x = 330
+	_tip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip.add_child(_tip_text)
+	root.add_child(_tip)
+	Art.inlay(_tip)
+
+
+## Die Reihe der Wunder; eigene stehen hinten, danach der Zugang zur Werkstatt.
+func _fill_miracles() -> void:
+	var m := Omg.mod("miracles")
+	for c in _spells.get_children():
+		_spells.remove_child(c)
+		c.queue_free()
+	_miracles.clear()
 	var i := 0
 	for k in m.info:
 		i += 1
@@ -250,11 +279,14 @@ func _build_miracles() -> void:
 		b.custom_minimum_size = Vector2(82, 82)
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
+		var own: bool = m.info[k].get("own", false)
+		var tint: Color = Color(str(m.info[k].tint)) if own else Art.hue(k)
 		b.pressed.connect(func() -> void: m.arm(k))
 		b.mouse_entered.connect(func() -> void: _hint(k))
 		b.mouse_exited.connect(func() -> void: _tip.visible = false)
 		Art.socket(b,k)
-		var g := OmgGlyph.make(k, 44, Art.hue(k))
+		b.material.set_shader_parameter("hue",tint)
+		var g := OmgGlyph.make(m.info[k].get("sign", k), 44, tint)
 		g.position = Vector2(19, 12)
 		g.size = Vector2(44, 44)
 		b.add_child(g)
@@ -273,19 +305,19 @@ func _build_miracles() -> void:
 		cost.offset_bottom = 0
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.add_child(cost)
-		row.add_child(b)
+		_spells.add_child(b)
 		_miracles[k] = b
-	_build_plans(row)
-	_tip = PanelContainer.new()
-	_tip.theme_type_variation = "Card"
-	_tip.visible = false
-	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tip_text = OmgStyle.label("")
-	_tip_text.custom_minimum_size.x = 330
-	_tip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tip.add_child(_tip_text)
-	root.add_child(_tip)
-	Art.inlay(_tip)
+	_forge = Button.new()
+	_forge.custom_minimum_size = Vector2(56, 56)
+	_forge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_forge.focus_mode = Control.FOCUS_NONE
+	Art.socket(_forge,"star")
+	var plus := OmgGlyph.make("plus", 26, Art.hue("star"))
+	plus.position = Vector2(15, 15)
+	plus.size = Vector2(26, 26)
+	_forge.add_child(plus)
+	_forge.pressed.connect(m.open_forge)
+	_spells.add_child(_forge)
 
 
 ## Bauplätze: ein Knopf neben den Wundern öffnet die Reihe darüber.
@@ -407,7 +439,7 @@ func _chapter(number: int) -> void:
 
 func _hint(k: String) -> void:
 	var m := Omg.mod("miracles")
-	var text := "%s\n%s" % [OmgLoc.t("miracles.kind." + k), OmgLoc.t("miracles.info." + k)]
+	var text := "%s\n%s" % [OmgLoc.t("miracles.kind." + k), m.about(k)]
 	for p: Array in m.partners(k):
 		text += "\n" + OmgLoc.t("miracles.with", {"other": OmgLoc.t("miracles.kind." + p[0]), "what": OmgLoc.t("miracles.combo." + p[1]) if p[1] in m.found else "???"})
 	_show_tip(_miracles[k], text)
@@ -514,6 +546,9 @@ func _process(delta: float) -> void:
 	if _due > 0.0:
 		return
 	_due = 0.2
+	if m != null and is_instance_valid(_forge):
+		_forge.disabled = not m.can_forge()
+		_forge.tooltip_text = OmgLoc.t("miracles.forge.locked" if _forge.disabled else "miracles.forge.tip")
 	var town := Omg.mod("settlement")
 	if town != null and town.towns.size() > 0:
 		var s: PackedFloat32Array = town.people.stock(0)

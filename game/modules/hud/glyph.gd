@@ -158,6 +158,9 @@ func _draw() -> void:
 		"throw":
 			draw_arc(p.call(-.01,.44),s*.39,PI,TAU-.64,18,c,w,true)
 			poly.call([[.15,-.04],[.87,.46],[.82,-.4]],c)
+		"plus":
+			draw_line(p.call(-0.7, 0), p.call(0.7, 0), c, w * 1.6, true)
+			draw_line(p.call(0, -0.7), p.call(0, 0.7), c, w * 1.6, true)
 		"cross":
 			draw_line(p.call(-.62,-.62),p.call(.62,.62),c,w,true)
 			draw_line(p.call(-.62,.62),p.call(.62,-.62),c,w,true)

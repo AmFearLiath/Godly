@@ -81,11 +81,6 @@ func start() -> void:
 				c.craft[e] = clampf(float(a[0]) if a.size() > 0 else 1.0, 0.0, 1.0)
 		return "ok")
 	Omg.events.on("miracle", magic.watch)
-	Omg.events.on("miracle", func(e: Dictionary) -> void:
-		if e.kind == "heal" and _things != null:
-			for t in _things.list:
-				if is_instance_valid(t) and t.kind == "egg" and t.global_position.distance_to(e.pos) < 18.0:
-					t.data.warm = float(t.data.warm) + 0.35)
 	Omg.events.on("stroke", func(e: Dictionary) -> void:
 		if list.has(e.id):
 			list[e.id].attend = 1.2

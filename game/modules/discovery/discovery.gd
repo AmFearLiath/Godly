@@ -352,21 +352,12 @@ func _flee(s: Dictionary, p: Vector2) -> void:
 
 func _length(s: Dictionary) -> float:
 	if not _long.has(s.id):
-		var l := 0.0
-		for i in range(1, s.way.size()):
-			l += s.way[i].distance_to(s.way[i - 1])
-		_long[s.id] = l
+		_long[s.id] = OmgWay.length(s.way)
 	return _long[s.id]
 
 
 func spot(s: Dictionary, at: float) -> Vector2:
-	var way: PackedVector2Array = s.way
-	for i in range(1, way.size()):
-		var l := way[i].distance_to(way[i - 1])
-		if at <= l:
-			return way[i - 1].lerp(way[i], maxf(at, 0.0) / maxf(l, 0.001))
-		at -= l
-	return way[-1]
+	return OmgWay.spot(s.way, at)
 
 
 # ---------------------------------------------------------------- Bild

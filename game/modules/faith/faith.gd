@@ -226,7 +226,7 @@ func _perform() -> void:
 
 ## Wer die fremde Hand mit Blitz oder Feuer trifft, vertreibt sie.
 func _on_miracle(e: Dictionary) -> void:
-	if e.god != 0 or not foe.awake or not e.kind in ["lightning", "fireball"]:
+	if e.god != 0 or not foe.awake or not Omg.mod("miracles").element(e.kind) in ["lightning", "fireball"]:
 		return
 	if Vector2(e.pos.x - foe.pos.x, e.pos.z - foe.pos.z).length() < 18.0:
 		foe.plan = {}

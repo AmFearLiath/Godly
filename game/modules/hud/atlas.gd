@@ -80,6 +80,11 @@ func _draw() -> void:
 				var p := _at(f.at)
 				draw_circle(p,6.,Gold.NIGHT)
 				Gold._diamond(self,p,4.,5.,Color("f46547") if f.kind=="bandits" and f.used=="" else Color("8fe07a") if f.used=="" else Color("8d8672"))
+			var pack: Dictionary = f.get("gang",{})
+			if pack.get("seen",false):
+				var here: Vector2 = finds.gang.here(f)
+				draw_circle(_at(Vector3(here.x,0.,here.y)),4.5,Gold.NIGHT)
+				draw_circle(_at(Vector3(here.x,0.,here.y)),3.,Color("f46547"))
 	if _map:
 		for scout in _map.scouts:
 			var here: Vector2 = _map.spot(scout,scout.at)

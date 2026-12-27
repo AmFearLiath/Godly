@@ -76,7 +76,7 @@ func _miracles() -> void:
 			var before := _busy_people(town)
 			Omg.mod("miracles").power = 300.0
 			if k == "fireball":
-				Omg.mod("miracles")._strike(at + Vector3(38, 0, 20), 30.0, 5.0)
+				Omg.mod("miracles").strike(at + Vector3(38, 0, 20), 30.0, 5.0)
 			elif k != "":
 				Omg.mod("miracles").cast(k, at + Vector3(22, 0, 14))
 			var times: Array[float] = []

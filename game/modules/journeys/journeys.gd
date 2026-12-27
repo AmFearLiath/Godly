@@ -282,10 +282,7 @@ func send(t: Dictionary, o: Dictionary, give: int, get_: int) -> bool:
 
 func length(t: Dictionary) -> float:
 	if not _long.has(t.id):
-		var l := 0.0
-		for i in range(1, t.way.size()):
-			l += t.way[i].distance_to(t.way[i - 1])
-		_long[t.id] = l
+		_long[t.id] = OmgWay.length(t.way)
 	return _long[t.id]
 
 
@@ -337,7 +334,7 @@ func _drop(t: Dictionary) -> void:
 
 ## Ein Einschlag auf der Straße kostet die Fuhre.
 func _on_miracle(e: Dictionary) -> void:
-	if not e.kind in ["fireball", "lightning"]:
+	if not Omg.mod("miracles").element(e.kind) in ["fireball", "lightning"]:
 		return
 	for t in trips.duplicate():
 		var p := spot(t, t.at)
@@ -354,13 +351,7 @@ func _on_miracle(e: Dictionary) -> void:
 
 ## Punkt auf dem Weg nach `at` Metern.
 func spot(t: Dictionary, at: float) -> Vector2:
-	var way: PackedVector2Array = t.way
-	for i in range(1, way.size()):
-		var l := way[i].distance_to(way[i - 1])
-		if at <= l:
-			return way[i - 1].lerp(way[i], maxf(at, 0.0) / maxf(l, 0.001))
-		at -= l
-	return way[-1]
+	return OmgWay.spot(t.way, at)
 
 
 func _process(_delta: float) -> void:

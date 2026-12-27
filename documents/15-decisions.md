@@ -27,6 +27,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-21 | Funde sind Daten (`finds.json`) mit Preis und Folgen je Wahl; Lage aus dem Startwert der Welt | gleiche Funde bei allen Mitspielern, alte Spielstände bekommen sie nachträglich | besondere Wirkungen brauchen eine Funktion |
 | E-22 | Die getragene Kreatur bleibt Teil des Takts und ist kein Physikkörper | wiederholbar und netzfähig | ein Wurf beschädigt keine Gebäude |
 | E-23 | 32 Plätze für Bewegungen der Bewohner; fehlt eine Berufsbewegung, gilt die allgemeine | Bewegungen lassen sich ergänzen, ohne die Simulation anzufassen | mehr als 32 brauchen ein neues Datenformat |
+| E-24 | Wunder und Verbindungen sind Listen aus Bausteinen (`blocks.json`), der Preis eigener Wunder folgt aus Wirkung und Reichweite | neue Wunder ohne Code, niemand baut sich ein kostenloses | eine wirklich neue Wirkung braucht weiter eine Funktion |
+| E-25 | Eigene Wunder gehören zur Welt, höchstens drei; die Sammlung des Spielers liegt getrennt im Datenordner | Spielstand und Mitspieler haben immer dieselben | im Netz legt nur der Gastgeber welche an |
+| E-26 | Der Zug der Wegelagerer ist ein Punkt auf einem berechneten Weg, die Figuren sind nur Bild | billig, wiederholbar, trotzdem angreifbar | einzelne Wegelagerer lassen sich nicht greifen |
 
 ## Widersprüche in den Vorgaben
 
