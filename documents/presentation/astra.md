@@ -1,5 +1,7 @@
 # OH MY GODS! · Die beiden Seiten des Tals
 
+[Runde 2 · Leben ins Dorf mit Handwerk, Gespannen, Entdeckungen und Stätten](astra-2.md)
+
 Spielbare Vorschau vom 27. Dezember 2026 für Godot 4.8 im Zweig `feature/effekte-animationen`. Grundlage ist `cd2b8ac` aus `origin/entwicklung`. Die Tests laufen mit einem eigenen Profil.
 
 [![Die beiden Berater vor dem Tal](talbuehne.jpg)](talbuehne.jpg)
