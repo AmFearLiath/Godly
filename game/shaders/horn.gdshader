@@ -21,7 +21,8 @@ void vertex() {
 }
 void fragment() {
 	float n = texture(noise_tex, rp.zy * 1.1 + rp.x).r, m = texture(noise_tex, vec2(rp.y * 6.0, rp.x + rp.z) * 0.9).g;
-	if (mode == 0) { vec3 c = mix(vec3(0.17, 0.115, 0.075), vec3(0.42, 0.33, 0.235), n * 0.7 + m * 0.4); c = mix(c, vec3(0.045, 0.036, 0.034), COLOR.g * 0.85); c = mix(c, c * vec3(1.35, 1.2, 0.95), omg_divine * 0.6); c = mix(c, vec3(0.045, 0.030, 0.030), omg_infernal * 0.75); ALBEDO = c * mix(0.30, 0.68, COLOR.r) * mix(1.0, 0.75, smoothstep(0.35, 0.65, m)); if(rp.y>2.41) c=mix(c,vec3(.92,.552,.143),omg_divine*COLOR.g);
+	if (mode == 0) { vec3 c = mix(vec3(0.17, 0.115, 0.075), vec3(0.42, 0.33, 0.235), n * 0.7 + m * 0.4); c = mix(c, vec3(0.045, 0.036, 0.034), COLOR.g * 0.85); c = mix(c, c * vec3(1.35, 1.2, 0.95), omg_divine * 0.6); c = mix(c, vec3(0.045, 0.030, 0.030), omg_infernal * 0.75);
+	if(rp.y>2.41) c=mix(c,vec3(.92,.552,.143),omg_divine*COLOR.g);
 	ALBEDO=c*mix(.32,.85,COLOR.r);
 	ROUGHNESS = 0.36 + 0.2 * m; SPECULAR = 0.5; float crack = texture(noise_tex, vec2(rp.x * 1.7, (rp.y + rp.z) * 0.32)).b; EMISSION = pow(omg_glow.rgb, vec3(2.3)) * omg_infernal * step(rp.y, 1.0) * (0.12 + smoothstep(0.055, 0.0, abs(crack - 0.5)) * 2.2); }
 	else if (mode == 1) { vec4 t = texture(skin_n, rp.xy * 9.0); vec3 nose = vec3(0.018, 0.015, 0.017); vec3 tongue = mix(vec3(0.50, 0.135, 0.135), vec3(0.62, 0.22, 0.20), n); ALBEDO = mix(tongue, nose, COLOR.g); ROUGHNESS = mix(0.36, 0.27 + 0.2 * t.b, COLOR.g); SPECULAR = 0.55; NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(t.rg * 2.0 - 1.0, 0.0, 0.0)).xyz * 0.25); }

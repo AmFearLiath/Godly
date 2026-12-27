@@ -1,5 +1,6 @@
 extends MeshInstance3D
-## Leine, Halsband und Zielzeichen teilen sich eine dynamische Fläche.
+## Nur die Schnur und das Zielzeichen werden neu gezeichnet. Das fertige
+## Halsband hängt als starres Teil am Halsknochen.
 ## Die Leine endet im Griff zwischen den geschlossenen Fingern.
 const GOLD := Color(.95,.47,.073)
 const GEM := Color(.029,.55,.69)
@@ -7,6 +8,8 @@ const HIDE := Color(.105,.029,.008)
 const EDGES := 6
 var _lines := ImmediateMesh.new()
 var _mat := StandardMaterial3D.new()
+var _band: MeshInstance3D
+var _drawing := false
 var _ground: OmgModule
 var _clock := .0
 var _calm := false
@@ -27,11 +30,13 @@ func begin(t: float, calm: bool) -> void:
 	_clock = t
 	_calm = calm
 	_lines.clear_surfaces()
-	_lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES,_mat)
+	if _band: _band.hide()
 
 
 func finish() -> void:
-	_lines.surface_end()
+	if _drawing:
+		_lines.surface_end()
+		_drawing = false
 	show()
 
 
@@ -42,6 +47,9 @@ func _corner(p: Vector3, n: Vector3, c: Color) -> void:
 
 
 func _tube(path: PackedVector3Array, radius: float, dye: Color, braid := false) -> void:
+	if not _drawing:
+		_lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES,_mat)
+		_drawing = true
 	var side := Vector3.RIGHT
 	var last := PackedVector3Array()
 	for i in path.size():
@@ -70,22 +78,37 @@ func _tube(path: PackedVector3Array, radius: float, dye: Color, braid := false) 
 		last = ring
 
 
-func collar(neck: Transform3D, palm: Vector3, size: float, open: float) -> void:
+func _make_band() -> void:
+	_band = MeshInstance3D.new()
+	_band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_band)
+	var moving := _lines
+	_lines = ImmediateMesh.new()
+	_band.mesh = _lines
 	var loop := PackedVector3Array()
 	for i in 25:
 		var a := i*TAU/24.
-		loop.append(neck*Vector3(.699*sin(a),.695*cos(a),.676*cos(a)))
-	_tube(loop,.071*size,HIDE)
+		loop.append(Vector3(.699*sin(a),.695*cos(a),.676*cos(a)))
+	_tube(loop,.071,HIDE)
 	for e in [-1.,1.]:
 		var edge := PackedVector3Array()
-		for p in loop: edge.append(p+neck.basis*Vector3(0,.045,-.045)*e)
-		_tube(edge,.018*size,GOLD)
+		for p in loop: edge.append(p+Vector3(0,.045,-.045)*e)
+		_tube(edge,.018,GOLD)
 	var clasp := PackedVector3Array()
 	for i in 17:
 		var a := TAU*i/16.
-		clasp.append(neck*Vector3(0,.804+.117*cos(a),.666+.131*sin(a)))
-	_tube(clasp,.039*size,GOLD)
-	var start := clasp[0]
+		clasp.append(Vector3(0,.804+.117*cos(a),.666+.131*sin(a)))
+	_tube(clasp,.039,GOLD)
+	_lines.surface_end()
+	_drawing = false
+	_lines = moving
+
+
+func collar(neck: Transform3D, palm: Vector3, size: float, open: float) -> void:
+	if not _band: _make_band()
+	_band.transform = neck
+	_band.show()
+	var start := neck*Vector3(0,.921,.666)
 	var end := start.lerp(palm,open)
 	var length_ := end.distance_to(start)
 	if length_<size*.06: return

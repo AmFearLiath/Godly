@@ -133,6 +133,58 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	_offset[0] = Vector3.ZERO
 	_offset[1] = Vector3.ZERO
 	match act:
+		"rest","cure":
+			# Ein langsames Ausatmen im Sitzen, bei der Kur den Kopf zurücklegen.
+			var sigh := .5-.5*cos(beat*.27)
+			tilt += rise*(.21 if act=="cure" else -.19*sigh)
+			lid += rise*(.63 if act=="cure" else .23*sigh)
+			jaw += .12*sigh
+			ear -= .18*rise
+		"explore","patrol":
+			var sniff := act=="explore"
+			yaw += rise*sin(beat*(.48 if sniff else .22))*(.36 if sniff else .63)
+			ear += .24*rise
+			if sniff:
+				nod += .072*sin(beat*2.7)*rise
+				shift.z -= .094*rise
+		"follow","come","study":
+			ear += rise*.39
+			twist += rise*(.24 if act=="study" else .1)*sin(beat*.38)
+			if act=="study": nod -= rise*.19*maxf(0.,sin(beat*.59))
+			elif act=="come":
+				grin = maxf(grin,.53)
+				tail += .35*sin(beat*1.67)
+		"scare","tribute","flee":
+			if act=="flee":
+				yaw += .56*sin(beat*.68)*rise
+				wince = maxf(wince,.56*rise)
+				ear -= .37*rise
+			else:
+				var bark := pow(maxf(.0,sin(beat*.83)),2.)
+				fierce = rise
+				shift.z -= .23*bark
+				tilt += .17*bark
+				jaw -= .37*(1.-bark)
+				if act=="tribute":
+					_offset[1] = Vector3(0,.61,-.46)*rise*(1.-bark)
+		"train","play","play_yard":
+			var drill := act=="train"
+			var leap := maxf(.0,sin(beat*(1.12 if drill else .76)))
+			shift.y += .14*leap
+			shift.z += (.14 if drill else .24)*cos(beat*.76)*rise
+			if drill:
+				_offset[0] = Vector3(.04,.77,-.44)*leap
+				fierce = .41
+			else:
+				grin = 1.
+				tongue = .66*leap
+				roll += .22*sin(beat*.38)*rise
+				if act=="play_yard": _offset[1] = Vector3(.0,.56,-.52)*leap
+		"bring_wood","bring_stone":
+			var load_up := smoothstep(.1,.76,a)*(1.-smoothstep(.0,.32,.32-_left))
+			tilt += load_up*(.39 if act=="bring_stone" else .57)
+			shift.y -= load_up*(.12 if act=="bring_stone" else .05)
+			jaw -= .32*load_up
 		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person":
 			var bite := .5+.5*cos(beat*1.32)
 			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
@@ -223,4 +275,6 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	twist *= motion
 	nod *= motion
 	yaw *= motion
-	if calm: tail *= .19
+	if calm:
+		tail *= .19
+		tilt *= .63

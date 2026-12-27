@@ -57,6 +57,9 @@ func _action(key: String, e: Dictionary, who: int) -> void:
 	if c==null or c.node==null: return
 	if key=="creature_lift":
 		if leading==id: release()
+		if local:
+			_start_transition()
+			_mode = ""
 		return
 	if key=="order" or key=="call":
 		if key=="order" and not OmgOrders.KINDS.has(e.kind): return
@@ -112,6 +115,7 @@ func _guide(c: OmgCreature, delta: float) -> void:
 	_lead_age += delta
 	_due -= delta
 	if _due>0. or Omg.speed<=0. or _hand._down or _life.menu._open: return
+	if c.phase=="do" and c.act=="sleep" and c.mind.need.fatigue>.6: return
 	var control := get_viewport().gui_get_hovered_control()
 	if control!=null and control.mouse_filter==Control.MOUSE_FILTER_STOP: return
 	var at: Vector3 = _hand.spot
@@ -130,12 +134,12 @@ func _guide(c: OmgCreature, delta: float) -> void:
 	if _last.is_finite() and dest.distance_to(_last)<maxf(1.3,s*.85): return
 	if c.act=="come" and c.phase=="go" and (c.goal.pos as Vector3).distance_to(dest)<maxf(4.,2.*s): return
 	_due = .68
-	_last = dest
-	Omg.actions.request("call",{"at":dest})
+	var ok: Variant = Omg.actions.request("call",{"at":dest})
+	if ok!=false: _last = dest
 
 
 func _process(delta: float) -> void:
-	if not _hand.root or not _hand.enabled or _hand.capture.is_valid() or _hand.held!=null or _hand.lifted()!=null:
+	if not _hand.root or not _hand.enabled or _hand.capture.is_valid() or _hand.held!=null:
 		if _hand.root: _hand.body.transform = Transform3D.IDENTITY
 		if _lines: _lines.hide()
 		_blend = 0.
@@ -147,9 +151,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	var motion: Vector2 = _hand._mouse-_mouse
 	_mouse = _hand._mouse
-	if _lines: _lines.hide()
-	var hover: bool = leading==0 and _hand.target.get("type","")=="creature" and _hand._drag==Vector3.INF
-	if not hover and _mode=="" and leading==0 and _blend<=0.: return
+	if _lines and _lines.visible and leading==0 and _mode!="point": _lines.hide()
+	var carried: OmgCreature = _hand.lifted()
+	var hover: bool = leading==0 and carried==null and _hand.target.get("type","")=="creature" and _hand._drag==Vector3.INF
+	if not hover and carried==null and _mode=="" and leading==0 and _blend<=0.: return
 	_calm = Omg.config.get_value("access/reduced_motion")
 	var c: OmgCreature = _life.list.get(_id)
 	if c==null or c.node==null or c.phase in ["held","fall"]: _mode = ""
@@ -159,6 +164,7 @@ func _process(delta: float) -> void:
 	var pet: OmgCreature = _life.list.get(leading)
 	if pet==null or pet.node==null or pet.phase in ["held","fall"]: release()
 	if leading!=0: _guide(pet,delta)
+	elif _lines and _mode!="point" and _lines.visible: _lines.hide()
 	var active := true
 	match _mode:
 		"pet":
@@ -168,7 +174,9 @@ func _process(delta: float) -> void:
 		"point":
 			_direct(c)
 		_:
-			if leading!=0: _hold(pet)
+			if carried!=null and carried.node!=null:
+				_carry(carried)
+			elif leading!=0: _hold(pet)
 			elif hover:
 				var animal: OmgCreature = _life.list.get(_hand.target.id)
 				if animal==null or animal.node==null: active = false
@@ -265,6 +273,17 @@ func _swat(c: OmgCreature) -> void:
 	var at := cheek+(across*travel+view.z*(.25*absf(travel)+.61*smoothstep(.173,.337,_age))+up*(.205*wind-.17*travel))*size
 	_place = Transform3D(frame.scaled(Vector3.ONE*scale_),at+frame*Vector3(.035,.207,.64)*scale_)
 	_pose = "open" if _age<IMPACT else "flat"
+
+
+func _carry(c: OmgCreature) -> void:
+	# Greifpunkt im dichten Fell hinter dem Nacken. Die Last selbst bleibt
+	# am Simulationspunkt, auch wenn der Zeiger kurz vorauseilt.
+	var chest := _joint(c,"chest")
+	var frame := Basis(Vector3.UP,_hand._cam._yaw+.95)*Basis(Vector3.RIGHT,-.94)
+	var size := clampf(_hand._size/c.node.size,.78,1.31)*c.node.size
+	var grip := chest*Vector3(0,.82,.16)
+	_place = Transform3D(frame.scaled(Vector3.ONE*size),grip+frame*Vector3(.09,.39,.78)*size)
+	_pose = "pinch"
 
 
 func _hold(c: OmgCreature) -> void:

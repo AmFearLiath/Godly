@@ -52,6 +52,7 @@ var _tempo := 1.0                       ## große Körper bewegen sich träger
 var _gaze := Vector2.ZERO
 var _dart := Vector2.ZERO               ## kleine Blicksprünge
 var _dart_in := 0.0
+var _expression := RandomNumberGenerator.new()
 
 
 func setup(genome: OmgGenome) -> void:
@@ -144,6 +145,7 @@ func _gait(delta: float) -> void:
 		for i in 4:
 			var r: Vector3 = _rest[LEGS[i]][2]
 			var s := sin(_t * (3.0 + kick * 9.0) + [0.0, 2.6, 3.4, 5.6][i])
+			if acting.calm: s *= .16
 			var to := global_transform * Vector3(r.x * 0.86, -0.05 + maxf(s, 0.0) * 0.45 * kick, r.z + s * 0.4 * kick)
 			_feet[i][0] = _feet[i][0].lerp(to, 1.0 - exp(-delta * 16.0)) if _feet[i][0].distance_to(to) < 3.0 * size else to
 			_feet[i][2] = false
@@ -222,13 +224,16 @@ func _head_and_tail(delta: float) -> void:
 	var yaw := 0.0
 	var tilt: float = _p[2]
 	var gaze := acting.focus if acting.focus.is_finite() else look_at_
-	if gaze != Vector3.INF and pose!="lie" and acting.compressed<.14:
+	if air>.06*size:
+		tilt = -.27 if kick<.5 else -.49
+		yaw = .25*sin(_t*2.7) if not acting.calm else .0
+	elif gaze != Vector3.INF and pose!="lie" and acting.compressed<.14:
 		var l := global_transform.affine_inverse() * gaze - Vector3(0, 2.1, -1.2)
 		yaw = clampf(atan2(-l.x, -l.z), -1.25, 1.25)
 		tilt = clampf(tilt * 0.55 + atan2(l.y, Vector2(l.x, l.z).length()) * 0.75, -1.1, 0.95)
 	if pose == "eat" and acting.act!="drink":
 		tilt += sin(_t * 7.0) * 0.06
-	if pose == "toss" and not acting.calm:
+	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone"]:
 		tilt += maxf(sin(_t * 4.0), 0.0) * 1.1
 	if pose == "nuzzle" and not acting.calm:
 		yaw += sin(_t * 3.0) * 0.25
@@ -262,8 +267,8 @@ func _head_and_tail(delta: float) -> void:
 func _look(delta: float, yaw: float, tilt: float) -> void:
 	_dart_in -= delta
 	if _dart_in <= 0.0:
-		_dart_in = randf_range(0.5, 2.6)
-		_dart = Vector2(randf_range(-0.16, 0.16), randf_range(-0.07, 0.07)) * (1.0 + fear)
+		_dart_in = _expression.randf_range(0.5, 2.6)
+		_dart = Vector2(_expression.randf_range(-0.16, 0.16), _expression.randf_range(-0.07, 0.07)) * (1.0 + fear)
 	_gaze = _gaze.lerp(Vector2(clampf(yaw * 0.9 + _dart.x, -0.34, 0.34), clampf(tilt * 0.6 + _dart.y, -0.20, 0.16)), 1.0 - exp(-delta * 16.0))
 	for e in ["eye_l", "eye_r"]:
 		body.turn(e, Quaternion.from_euler(Vector3(_gaze.y, _gaze.x, 0)))
@@ -310,7 +315,7 @@ static func _frame(along: Vector3, side: Vector3) -> Quaternion:
 func _face(delta: float) -> void:
 	_blink -= delta
 	if _blink < -0.14:
-		_blink = randf_range(1.6, 5.5)
+		_blink = _expression.randf_range(1.6, 5.5)
 	var lid := maxf(_p[6], 1.0 - absf(_blink + 0.07) / 0.07 if _blink < 0.0 else 0.0)
 	var v := body
 	lid = maxf(lid,acting.lid)-.18*acting.surprise

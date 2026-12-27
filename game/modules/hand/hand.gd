@@ -97,7 +97,9 @@ func world_end() -> void:
 ## die unbehandelte Eingabe der Welt sonst nicht mehr.
 func _input(e: InputEvent) -> void:
 	if _touch!=0 and e is InputEventMouseButton and not e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		_mouse = e.position
 		_release()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(e: InputEvent) -> void:
