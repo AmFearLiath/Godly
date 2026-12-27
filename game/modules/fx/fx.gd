@@ -105,7 +105,7 @@ func start() -> void:
 				burst("leaves", e.pos + Vector3.UP * 3.0, 1.3))
 		ev.on("hand_throw", func(e: Dictionary) -> void: play("whoosh", e.pos, clampf(1.3 - e.speed * 0.008, 0.6, 1.3)))
 	if Omg.mod("life") != null:
-		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false))
+		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false,e.why))
 		ev.on("order_done",func(e: Dictionary) -> void: _answer(e.id,true))
 		ev.on("creature_act", func(e: Dictionary) -> void:
 			if e.act in ["scare", "smash"]:
@@ -125,10 +125,10 @@ func start() -> void:
 				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
 
 
-func _answer(id: int, done: bool) -> void:
+func _answer(id: int, done: bool, why := "") -> void:
 	var c: OmgCreature = Omg.mod("life").list.get(id)
 	if c!=null and c.node!=null:
-		c.node.acting.answer(done)
+		c.node.acting.answer(done,why)
 
 
 func _shaped(e: Dictionary) -> void:

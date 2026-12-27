@@ -13,6 +13,7 @@ var _mode := ""
 var _id := 0
 var _aim := Vector3.ZERO
 var _strength := .0
+var _tone := "neutral"
 var _side := 1.
 var _mouse := Vector2.ZERO
 var _down := Vector2.ZERO
@@ -66,6 +67,7 @@ func _action(key: String, e: Dictionary, who: int) -> void:
 		c.node.acting.listen(e.at)
 		if not local: return
 		release()
+		_tone = OmgOrders.KINDS[e.kind].tone if key=="order" else "neutral"
 		_aim = e.at
 		_mode = "point"
 	elif key=="slap":
@@ -159,7 +161,7 @@ func _process(delta: float) -> void:
 	var c: OmgCreature = _life.list.get(_id)
 	if c==null or c.node==null or c.phase in ["held","fall"]: _mode = ""
 	if _mode=="pet" and _hand._touch!=_id: _mode = ""
-	if _mode=="slap" and _age>.47: _mode = ""
+	if _mode=="slap" and _age>.96: _mode = ""
 	if _mode=="point" and _age>1.17: _mode = ""
 	var pet: OmgCreature = _life.list.get(leading)
 	if pet==null or pet.node==null or pet.phase in ["held","fall"]: release()
@@ -273,6 +275,13 @@ func _swat(c: OmgCreature) -> void:
 	var at := cheek+(across*travel+view.z*(.25*absf(travel)+.61*smoothstep(.173,.337,_age))+up*(.205*wind-.17*travel))*size
 	_place = Transform3D(frame.scaled(Vector3.ONE*scale_),at+frame*Vector3(.035,.207,.64)*scale_)
 	_pose = "open" if _age<IMPACT else "flat"
+	if _age>.275:
+		var back := smoothstep(.275,.76,_age)
+		var arc := sin(PI*back)*(.09 if _calm else .39)
+		var end := head*Vector3(0,.58,-.16)+(up*(.34+arc)+across*.43+view.z*.49)*size
+		var basis := Basis(Vector3.UP,_hand._cam._yaw+.74)*Basis(Vector3.RIGHT,-.49)
+		_place = _place.interpolate_with(Transform3D(basis.scaled(Vector3.ONE*scale_),end+basis*Vector3(.34,.32,.96)*scale_),back)
+		if back>.26: _pose = "rest"
 
 
 func _carry(c: OmgCreature) -> void:
@@ -302,7 +311,15 @@ func _direct(_c: OmgCreature) -> void:
 	var view: Basis = _hand._cam.node.global_basis
 	var s: float = _hand._size
 	var point := .0 if _calm else smoothstep(.04,.24,_age)-smoothstep(.31,.77,_age)
+	if not _calm and _tone=="bad":
+		point = 1.26*(smoothstep(.09,.19,_age)-smoothstep(.24,.51,_age))
 	var position_ := _aim+(view.x*(1.16-.37*point)+Vector3.UP*(2.15-.47*point)+view.z*.55)*s
 	var frame := Basis.looking_at((_aim-position_).normalized(),view.y)
 	_place = Transform3D(frame.scaled(Vector3.ONE*s),position_+frame.x*.39*s)
 	_pose = "point" if _age>.088 else "open"
+	if _tone=="good" and _age>.41:
+		var offer := smoothstep(.41,.89,_age)
+		_place.basis = _place.basis*Basis(Vector3.BACK,offer*.72)*Basis(Vector3.RIGHT,offer*.41)
+		_pose = "open"
+	elif _tone=="bad" and _age>.54:
+		_pose = "fist"

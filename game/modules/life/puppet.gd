@@ -90,7 +90,7 @@ func dress(genome: OmgGenome) -> void:
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
 func detail(dist: float) -> void:
 	var d := dist / maxf(size * 3.0, 0.5)
-	var lod := 6 if d < 3.0 else (5 if d < 7.0 else (3 if d < 16.0 else 2))
+	var lod := 5 if d < 3.0 else (4 if d < 7.0 else (3 if d < 16.0 else 2))
 	if lod != _lod:
 		_lod = lod
 		OmgFur.dress(body.view, lod)
@@ -258,7 +258,7 @@ func _head_and_tail(delta: float) -> void:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
 		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
-	jaw = clampf(jaw+acting.jaw,.0,1.01)
+	jaw = lerpf(clampf(jaw+acting.jaw,.0,1.01),.026,acting.quiet)
 	body.turn("jaw", Quaternion(Vector3.RIGHT, -jaw * 0.62))
 	carry = global_transform * (body.skeleton.get_bone_global_pose(body.bone.head) * Vector3(0, -0.12, -0.95))
 
@@ -320,14 +320,14 @@ func _face(delta: float) -> void:
 	var v := body
 	lid = maxf(lid,acting.lid)-.18*acting.surprise
 	v.shape(0, clampf(lid - fear * 0.2, -0.2, 1.0))
-	v.shape(1, clampf(maxf(acting.grin,joy*1.2)*(1.-acting.wince), 0.0, 1.1))
+	v.shape(1, clampf(maxf(acting.grin,joy*1.2)*(1.-acting.wince)*(1.-.33*acting.quiet), 0.0, 1.1))
 	v.shape(2, clampf(acting.wince-joy * 0.8 + fear * 0.7, 0.0, 1.1))
-	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0), 0.0, 1.1))
+	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0)*(1.-acting.quiet), 0.0, 1.1))
 	v.paint("pupil", clampf(.36+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))
 
 	v.paint("state",Vector4(acting.grin+acting.glow.w,acting.wet,acting.ash,acting.ice))
 	v.paint("spell",acting.glow)
-	v.paint("breeze",Vector2(acting.compressed,.0 if acting.calm else smoothstep(.2,2.,air/maxf(.1,size))))
+	v.paint("breeze",Vector2(acting.compressed-acting.hackles,.0 if acting.calm else smoothstep(.2,2.,air/maxf(.1,size))))
 	var head := v.skeleton.get_bone_global_pose(v.bone.head).basis
 	var tongue := v.skeleton.get_bone_global_pose(v.bone.jaw).basis
 	v.paint("crown",Vector4(head.y.x,head.y.y,head.y.z,1.))

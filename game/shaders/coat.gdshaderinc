@@ -14,6 +14,7 @@ instance uniform vec4 state : instance_index(4) = vec4(0.0, 0.0, 0.0, 0.0);     
 instance uniform vec4 spell : instance_index(9) = vec4(0.);
 instance uniform vec2 breeze : instance_index(10) = vec2(0.);
 float brushed(vec3 p){
+	if(breeze.x<.0) return breeze.x*smoothstep(1.7,2.1,p.y)*(1.-smoothstep(.0,.6,abs(p.z+.7)));
 	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6)));
 }
 vec3 element_light(vec3 p,float grain){
@@ -43,6 +44,6 @@ vec2 coat_mark(vec3 p, float area) {
 }
 vec3 coat_glow(vec2 m, float strand) {
 	float beat = 0.86 + 0.14 * sin(TIME * 1.3); float power = (0.75 + state.x * 1.5) * mix(1.0, 1.5, max(omg_night, omg_infernal)) * beat; vec3 g = pow(omg_glow.rgb, vec3(2.3));
-	g=mix(g,spell.rgb*1.6,spell.w);
+	g=mix(g*mix(.19,1.,omg_night),spell.rgb*1.14,spell.w);
 	return (g * m.y * 0.26 * strand + g * m.x * mix(0.5, 2.3, strand)) * power;
 }

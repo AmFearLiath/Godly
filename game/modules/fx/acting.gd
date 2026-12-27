@@ -25,6 +25,10 @@ var wince := .0
 var fierce := .0
 var surprise := .0
 var compressed := .0
+var quiet := .0
+var hackles := .0
+var _why := ""
+var _shake := .0
 var paw := [Vector3.ZERO,Vector3.ZERO]
 var _touch := 0.
 var _pet := 0.
@@ -83,9 +87,10 @@ func listen(at: Vector3) -> void:
 	_aim = at
 
 
-func answer(done: bool) -> void:
-	if done: _proud = 1.
-	else: _refuse = 1.
+func answer(done: bool, why := "") -> void:
+	_why = why
+	_refuse = 0. if done else 1.
+	_proud = 1. if done else 0.
 
 
 func advance(dt: float, airborne: float, pace: float) -> void:
@@ -99,6 +104,9 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	_touch = maxf(.0,_touch-dt*1.78)
 	_proud = maxf(.0,_proud-dt*.54)
 	_refuse = maxf(.0,_refuse-dt*.69)
+	if _last_act=="chase" and act!="chase": _shake = 1.
+	_shake = maxf(.0,_shake-dt*1.27)
+	hackles = move_toward(hackles,1. if act=="chase" else .0,dt*4.)
 	_action = _action+dt if act==_last_act else 0.
 	_last_act = act
 	var tap := smoothstep(.0,.078,_hit)*(1.-smoothstep(.104,.44,_hit))*(.54+.46*_force)
@@ -112,18 +120,35 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	shift = Vector3(tap*_side*.191,-.24*tap-.127*shy+.061*purr,.124*tap)
 	tilt = .32*warm-.224*tap-.357*shy+.132*hear-.21*tired-.16*_refuse
 	yaw = -.66*_side*tap+.24*_side*shy-.26*_press.x*_pet+.24*_refuse*sin(_clock*13.)
-	twist = -.23*_side*tap+.13*hear+.26*_pet*(_press.x+.32)+.1*_air
+	twist = -.23*_side*tap+.251*hear+.26*_pet*(_press.x+.32)+.1*_air
 	nod = -.23*yes*hear+.072*purr+.124*hanging
 	roll = -.15*_side*tap+.071*_pet*_press.x+.083*_air*sin(_clock*3.4)
-	ear = .68*hear-.42*_pet-.94*tap-.72*shy-.34*tired-.71*_air
+	ear = .93*hear-.42*_pet-.94*tap-.72*shy-.34*tired-.71*_air
 	tail = .54*warm*sin(_clock*11.)-.48*(tap+shy)+.09*hear
 	grin = maxf(warm,smoothstep(.57,1.,_joy))
 	wince = maxf(maxf(tap,shy),_refuse)
 	surprise = maxf(hanging,hear*(1.-smoothstep(.26,.65,_notice)))
-	lid = maxf(maxf(.43*tired,.97*tap),_pet*(.63+.59*purr))+.18*shy
+	lid = maxf(maxf(.43*tired,.97*tap),_pet*(.79+.41*purr))+.18*shy
 	fierce = .0
-	jaw = .25*warm+.37*surprise+.17*purr+.09*shy
-	tongue = purr*.66
+	quiet = smoothstep(.08,.51,maxf(_pet,hear))
+	jaw = .043*_pet+.21*hanging+.037*purr+.09*shy
+	tongue = .14*purr
+	nod -= .227*sin((1.-_proud)*12.)*_proud
+	twist += .26*_shake*sin(_clock*22.)
+	tilt += .19*_shake
+	if _refuse>.0:
+		if _why=="need.fatigue":
+			lid += .64*_refuse
+			tilt -= .23*_refuse
+			ear -= .42*_refuse
+		elif _why in ["need.hunger","need.thirst"]:
+			tilt -= .24*_refuse
+			tongue += .72*_refuse*maxf(0.,sin(_clock*6.))
+			jaw += .2*_refuse
+		else:
+			twist -= .17*_refuse
+			yaw += .52*_refuse
+			ear -= .52*_refuse
 	compressed = _pet
 	var power := 0.
 	var element := ""
@@ -220,6 +245,13 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			grin = 1.
 			tongue = .42+.21*cos(step)
 			lid += .26*maxf(0.,cos(step*2.))
+		"chase":
+			var bark := pow(maxf(0.,sin(beat*1.73)),3.)
+			ear -= .54*rise
+			nod += .25*bark
+			shift.z -= .24*bark
+			jaw += .43*bark-.18
+			fierce = .88
 		"fight","smash":
 			var swing := clampf(a/(.715 if act=="fight" else 1.),0.,2.)
 			for i in 2:
