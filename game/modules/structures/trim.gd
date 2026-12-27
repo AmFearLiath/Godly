@@ -21,15 +21,20 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 		out.append(["trim_plinth_%d" % r.below(3) if part != "door" else "trim_step", Transform3D.IDENTITY])
 		if corner:
 			out.append(["trim_corner_%d" % r.below(2), Transform3D(Basis.IDENTITY, Vector3(1, 0, 0))])
+	if home and low and style in ["timber","wood"]:
+		if part == "door":
+			out.append(["trim_canopy_%d" % r.below(3), Transform3D.IDENTITY])
+		elif part == "window" or (part == "wall" and not corner):
+			out.append(["trim_garden_%d" % r.below(3), Transform3D.IDENTITY])
 	var luck := r.f()
-	if part == "window" and style != "marble" and luck < 0.5:
+	if part == "window" and style != "marble" and luck < 0.88:
 		out.append(["trim_box_%d" % r.below(3), Transform3D.IDENTITY])
 	elif part == "wall" and home:
-		if not low and luck < 0.22 or low and luck > 0.92:
+		if not low and luck < 0.37 or low and luck > 0.92:
 			out.append(["trim_banner", Transform3D(Basis.IDENTITY, Vector3(0, 0.05 if low else 0.0, 0))])
-		elif low and luck < 0.16:
+		elif low and luck < 0.32:
 			out.append(["trim_ivy_%d" % r.below(2), Transform3D(Basis.from_scale(Vector3(1 if r.f() < 0.5 else -1, 1, 1)), Vector3.ZERO)])
-		elif low and luck < 0.34:
+		elif low and luck < 0.49 and (corner or not style in ["timber","wood"]):
 			var what: String = ["decor_woodpile", "decor_barrel", "decor_crate"][r.below(3)]
 			var size := 0.8 if what == "decor_woodpile" else 0.85
 			out.append([what, Transform3D(Basis(Vector3.UP, r.between(-0.12, 0.12)).scaled(Vector3.ONE * size), Vector3(r.between(-0.35, 0.35), -0.22, 0.72))])
@@ -38,7 +43,7 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 
 ## Pflanzen lesen die Zusatzwerte je Stück anders als feste Teile.
 static func leafy(name: String) -> bool:
-	return name.begins_with("trim_ivy") or name.begins_with("trim_box")
+	return name.begins_with("trim_garden") or name.begins_with("trim_ivy") or name.begins_with("trim_box")
 
 
 static func mesh(name: String) -> Mesh:
@@ -50,6 +55,8 @@ static func mesh(name: String) -> Mesh:
 			"step": m = _plinth(7, true)
 			"corner": m = _corner(n)
 			"ivy": m = _ivy(n)
+			"garden": m = _garden(n)
+			"canopy": m = _canopy(n)
 			"box": m = _box(n)
 			"banner": m = _banner(true)
 			"flag": m = _banner(false)
@@ -211,7 +218,7 @@ static func _box(n: int) -> ArrayMesh:
 	var hue: Array = [[Color(1.0, 0.25, 0.28), Color(1.0, 0.86, 0.90)], [Color(1.0, 0.72, 0.20), Color(1.0, 0.95, 0.80)], [Color(0.62, 0.45, 1.0), Color(1.0, 0.62, 0.86)]][n]
 	for i in 11:
 		var turn := Basis(Vector3.UP, r.between(-0.7, 0.7)) * Basis(Vector3.RIGHT, r.between(-1.0, 0.1))
-		var s := r.between(0.055, 0.085)
+		var s := r.between(0.085, 0.123)
 		_card(st, Vector3(r.between(-0.46, 0.46), 1.08 + r.between(-0.06, 0.13), 0.36 + r.between(-0.03, 0.10)), turn.x * s, turn.y * s, BLOOM, hue[i % 2])
 	return _done([[wood, "wood"], [st, "leaf"]])
 
@@ -244,3 +251,43 @@ static func _banner(wall: bool) -> ArrayMesh:
 			_stone(wood, r, Vector3(x - 0.03, top - 0.02, 0.06), Vector3(x + 0.03, top + 0.05, z), Color(0.45, 0.30, 0.20))
 		parts.append([wood, "wood"])
 	return _done(parts)
+
+
+## Niedrige Stauden vor dem Sockel. Pflanzen bewegen sich mit dem vorhandenen Blattshader.
+static func _garden(n: int) -> ArrayMesh:
+	var r := OmgRng.new(311+n)
+	var st := _tool()
+	var hue: Color = [Color("c278ff"),Color("ff4549"),Color("ffb930")][n]
+	for i in 13:
+		var at := Vector3(r.between(-.82,.82), .14, r.between(.54,.91))
+		var size := r.between(.38,.72)
+		var rot := Basis(Vector3.UP,r.between(-1.3,1.3))*Basis(Vector3.RIGHT,-.4)
+		var tone := Color(.34,.62,.18).darkened(r.between(0.,.42))
+		_card(st,at,rot.x*size,rot.y*size,TUFT,tone,.25)
+		_card(st,at,rot.z*size,rot.y*size,TUFT,tone,.25)
+		for j in 3:
+			var q := at + Vector3(r.between(-.18,.18), size*(.72-.17*j), r.between(-.15,.15))
+			var bloom := hue.lightened(r.between(0.,.36)) if i%4 else Color("fff3bc")
+			_card(st,q,rot.x*.16,rot.y*.17,BLOOM,bloom)
+	return _done([[st,"leaf"]])
+
+
+## Gestreiftes Leinentuch mit durchhängender Bahn und Bogenkante.
+static func _canopy(n: int) -> ArrayMesh:
+	var cloth := _tool()
+	var wood := _tool()
+	var r := OmgRng.new(74)
+	var hue: Color = [Color("257ac1"),Color("bc3135"),Color("079690")][n]
+	for i in 9:
+		var tone := hue if i%2==0 else Color("ffecb3")
+		var x := (i-4)*.22
+		for j in 4:
+			var slope := -0.62+j*.145
+			var axis := Vector3(0,slope,1)*.177
+			var pos := Vector3(x,2.77-.22*j+.0255*j*(j-1),.16+j*.354)
+			_card(cloth,pos+axis,Vector3.RIGHT*.11,-axis,Rect2(0,0,.2,.3),tone)
+		_card(cloth,Vector3(x,2.055,1.575),Vector3.RIGHT*.11,Vector3.UP*.15,Rect2(0,0,.2,.3),tone)
+		_card(cloth,Vector3(x,1.93,1.575),Vector3.RIGHT*.076,Vector3.UP*.066,Rect2(0,0,.2,.1),tone)
+	for x in [-.91,.91]:
+		_stone(wood,r,Vector3(x-.045,2.12,.1),Vector3(x+.045,2.2,1.64),Color(.51,.32,.14))
+	return _done([[cloth,"cloth"],[wood,"wood"]])

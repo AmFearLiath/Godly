@@ -110,7 +110,7 @@ func _build() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_agx_contrast = 1.38
+	env.tonemap_agx_contrast = 1.45
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
@@ -118,7 +118,7 @@ func _build() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true
-	env.fog_aerial_perspective = 0.7
+	env.fog_aerial_perspective = 0.5
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.2
 	env.adjustment_enabled = true
@@ -148,7 +148,7 @@ func quality(q: int) -> void:
 	sun.directional_shadow_blend_splits = q > 1
 	get_viewport().mesh_lod_threshold = [1.3, 1.1, 1.0, 0.7][q]
 	env.ssao_enabled = q > 0
-	env.ssao_radius = 1.8
+	env.ssao_radius = 2.4
 	env.ssao_intensity = 2.2
 	env.ssao_power = 1.4
 	env.ssil_enabled = q > 2
@@ -159,8 +159,8 @@ func quality(q: int) -> void:
 	env.volumetric_fog_detail_spread = 1.6
 	env.volumetric_fog_ambient_inject = 0.25
 	env.sdfgi_enabled = false
-	get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q > 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_4X][q]
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q in [1,2] else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
 func _process(delta: float) -> void:
@@ -187,7 +187,7 @@ func apply(delta: float) -> void:
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
 		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.54, 0.26), dusk) * Omg.look.color("sun")
-		sun.light_energy = 2.5 * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
+		sun.light_energy = 2.85 * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(0.95, 0.55, 0.50), w.z * 0.6)
 		sun.light_energy = 0.70 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
@@ -210,18 +210,18 @@ func apply(delta: float) -> void:
 	if storm > 0.85 and randf() < delta * 0.12:
 		flash()
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
-	env.ambient_light_energy = lerpf(2.5, 0.95, light) + _flash * 3.0
+	env.ambient_light_energy = lerpf(2.5, 0.82, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
-	env.adjustment_saturation = 1.16 * Omg.look.value("sat") * (1.0 - storm * 0.18)
-	env.adjustment_contrast = lerpf(1.03, 1.08, light) * Omg.look.value("contrast")
-	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.60, 0.74, 0.90), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.45)
+	env.adjustment_saturation = 1.23 * Omg.look.value("sat") * (1.0 - storm * 0.18)
+	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")
+	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.45)
 	fog = fog.lerp(Color(0.42, 0.18, 0.13) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
 	env.fog_light_color = fog
 	env.fog_light_energy = lerpf(0.75, 0.85, light)
 	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
 	env.fog_height = 3.0
-	env.fog_height_density = (0.0015 + 0.003 * dusk) * clampf(90.0 / up, 0.0, 1.0)
-	env.volumetric_fog_density = 0.0010 + 0.0022 * dusk + rain * 0.003 + w.z * 0.0014
+	env.fog_height_density = (0.0008 + 0.002 * dusk) * clampf(90.0 / up, 0.0, 1.0)
+	env.volumetric_fog_density = 0.00052 + 0.0020 * dusk + rain * 0.003 + w.z * 0.0014
 	env.volumetric_fog_albedo = Color(0.95, 0.95, 1).lerp(Color(0.9, 0.55, 0.42), w.z)
 	sun.light_volumetric_fog_energy = lerpf(1.0, 2.4, dusk)
 	Omg.shader_global("omg_night", night)

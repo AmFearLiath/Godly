@@ -20,6 +20,7 @@ const BURSTS := {
 }
 
 var _root: Node3D
+var _seals: OmgSeals
 var _cache: Dictionary = {}
 var _dot: Texture2D
 var _puff: Texture2D
@@ -68,6 +69,10 @@ func setup() -> void:
 
 func start() -> void:
 	var ev := Omg.events
+	if Omg.mod("miracles") != null:
+		ev.on("miracle",func(e: Dictionary) -> void:
+			if is_instance_valid(_seals):
+				_seals.illuminate(e))
 	if Omg.mod("hand") != null:
 		ev.on("hand_grab", func(e: Dictionary) -> void:
 			play("pick", e.pos, 0.9)
@@ -95,6 +100,9 @@ func world_begin(_p: Dictionary) -> void:
 	_root = Node3D.new()
 	_root.name = "Fx"
 	add_child(_root)
+	if Omg.mod("terrain") != null and DisplayServer.get_name() != "headless":
+		_seals = OmgSeals.new()
+		_root.add_child(_seals)
 	for i in VOICES:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = "Effects"
@@ -132,6 +140,7 @@ func world_end() -> void:
 	_voices.clear()
 	_fires.clear()
 	_loops.clear()
+	_seals = null
 	_root.queue_free()
 	_root = null
 

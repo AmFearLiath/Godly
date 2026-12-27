@@ -27,6 +27,27 @@ Lay face(vec2 p, float layer, float far) {
 	return a;
 }
 void add(inout vec4 c, inout vec4 n, inout float r, Lay l, float w) { float k = w * (l.h * 0.8 + 0.25); k *= k; c += vec4(l.c * mix(0.55, 1.0, l.ao), 1.0) * k; n += vec4(l.n, l.ao, 1.0) * k; r += l.r * k; }
+// Unregelmäßige Feldsteine mit gebrochenen Kanten, im Wegbett versenkt.
+// Die Wegmaske kommt aus der Welt, Ackerfurchen bleiben frei.
+void paving(inout Lay road, vec2 world, float strength, vec4 grain, float dist) {
+	vec2 p = world*vec2(1.82,2.65)+(grain.rg-.5)*.44;
+	p.x += floor(p.y)*.47 + sin(floor(p.y)*3.78)*.19;
+	vec2 id = floor(p);
+	vec2 local = fract(p)-.5;
+	vec3 key = fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));
+	key += dot(key,key.yxz+33.33);
+	vec2 hash = fract((key.xx+key.yz)*key.zy);
+	vec2 side = abs(local)+hash*.036;
+	float edge = max(max(side.x,side.y),dot(side,vec2(.61)));
+	float stone = (1.-smoothstep(.415,.535,edge))*strength;
+	float tone = (.58+.58*hash.x+.46*grain.g)*mix(.48,1.,1.-smoothstep(.32,.49,edge));
+	vec3 slab = mix(vec3(.21,.17,.145),vec3(.355,.30,.23),hash.y)*tone;
+	float fade = smoothstep(24.,85.,dist);
+	road.c = mix(road.c*.78,slab,stone);
+	road.c = mix(road.c,vec3(.215,.169,.131)*(.64+grain.b*.6),fade*strength);
+	road.n += local*stone*smoothstep(.22,.44,edge)*1.8*(1.-fade);
+	road.r = mix(road.r,.68,stone);
+}
 void fragment() {
 	vec2 u = map_uv(wp.xz); float dist = length(VERTEX); float e = mix(1.5, 3.0, smoothstep(250.0, 900.0, dist)), eu = e / (omg_map.y * omg_map.z);
 	float hl = textureLod(omg_height, u - vec2(eu, 0.0), 0.0).r, hr = textureLod(omg_height, u + vec2(eu, 0.0), 0.0).r, hd = textureLod(omg_height, u - vec2(0.0, eu), 0.0).r, hu = textureLod(omg_height, u + vec2(0.0, eu), 0.0).r;
@@ -49,7 +70,9 @@ void fragment() {
 	vec4 c = vec4(0.0001), n = vec4(0.0001); float r = 0.0; vec3 tint = meadow(wp.xz, cv, sp); mat2 rot = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
 	if (w_grass > 0.01) { Lay a = smp(wp.xz * 0.27, 0.0); Lay b = smp(rot * wp.xz * 0.071, 0.0); a.c = mix(a.c, b.c, 0.4); a.c = tint * (dot(a.c, vec3(0.5, 1.1, 0.3)) * 3.1 + 0.12); a.n = a.n * 0.7 + b.n * 0.4; add(c, n, r, a, w_grass); }
 	if (w_for > 0.01) { Lay a = smp(wp.xz * 0.23, 1.0); a.c *= mix(vec3(0.72, 0.74, 0.6), vec3(1.15, 1.0, 0.8), cv.g); a.c = mix(a.c, tint * 1.5 * (a.h + 0.4), 0.30); a.c = mix(a.c, vec3(0.13, 0.075, 0.055) * (0.5 + a.h), sp.y * 0.8); add(c, n, r, a, w_for); }
-	if (w_road > 0.01) { Lay a = smp(wp.xz * 0.31, 2.0); Lay b = smp(rot * wp.xz * 0.083 + 0.37, 2.0); float lu = dot(a.c, vec3(0.3, 0.55, 0.15)); a.c = mix(a.c, a.c * 0.52, smoothstep(0.24, 0.55, lu)); a.c = mix(a.c, b.c * 0.80, 0.42) * vec3(0.80, 0.735, 0.68) * (0.72 + 0.50 * nz.r); a.c = mix(a.c, a.c * vec3(0.62, 0.56, 0.52), cv.b); add(c, n, r, a, w_road * 1.2); }
+	if (w_road > 0.01) { Lay a = smp(wp.xz * 0.31, 2.0); Lay b = smp(rot * wp.xz * 0.083 + 0.37, 2.0); float lu = dot(a.c, vec3(0.3, 0.55, 0.15)); a.c = mix(a.c, a.c * 0.52, smoothstep(0.24, 0.55, lu)); a.c = mix(a.c, b.c * 0.80, 0.42) * vec3(0.80, 0.735, 0.68) * (0.72 + 0.50 * nz.r); a.c = mix(a.c, a.c * vec3(0.62, 0.56, 0.52), cv.b); float cobble = smoothstep(.56,.99,s.g + (nz.g-.5)*.91 + (nf.r-.5)*.53) * (1.-cv.b);
+		if (cobble>.01) paving(a,wp.xz,cobble,nf,dist);
+		add(c, n, r, a, w_road * 1.2); }
 	if (w_sand > 0.01) { Lay a = smp(wp.xz * 0.21, 3.0); float wt = smoothstep(0.8, 0.1, wp.y); a.c *= mix(1.0, 0.62, wt); a.r = mix(a.r, 0.35, wt); a.c = mix(a.c, a.c * vec3(0.42, 0.34, 0.34), sp.y); add(c, n, r, a, w_sand); }
 	if (w_ash > 0.01) { Lay a = smp(wp.xz * 0.19, 4.0); Lay b = smp(rot * wp.xz * 0.06, 2.0); a.c = mix(vec3(0.050, 0.044, 0.044), vec3(0.13, 0.105, 0.095), a.h * nz.r) * (0.6 + b.h); add(c, n, r, a, w_ash * 1.1); }
 	if (w_moss > 0.01) { Lay a = smp(wp.xz * 0.35, 7.0); a.c = mix(a.c, tint * 1.6 * (a.h + 0.5), 0.5); add(c, n, r, a, w_moss); }
