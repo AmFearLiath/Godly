@@ -1,5 +1,6 @@
 {
 	"sky.name": "Himmel und Wetter",
+	"sky.command.season": "Jahreszeit festhalten: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter; ohne Zahl läuft sie frei",
 	"sky.option.quality": "Grafikstufe",
 	"sky.option.brightness": "Helligkeit",
 	"sky.weather.clear": "Heiter",

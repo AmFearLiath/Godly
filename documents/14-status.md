@@ -82,8 +82,8 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 
 ## Bekannte Schwächen
 
-- Das Heilwunder ist zu unauffällig, Regenstreifen direkt vor der Kamera zu dick, Felder wirken kahl.
-- Bewohner wechseln ohne Übergang zwischen Bewegungen. 
+- Werkzeuge treffen Boden und Werkbank nicht überall genau, weil alle dieselbe Griffhöhe haben.
+- Beim ersten Auftritt einzelner Wunder dauert ein Bild bis zu 50 ms; die Ursache ist offen und bei Astra beauftragt.
 - Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,1 bis 0,2 % ihrer Wege).
 - Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
@@ -91,13 +91,12 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
 - Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
-- Wegelagerer tragen die rote Kleidung der Krieger und keine eigenen Waffen; verletzt wird bei Überfällen niemand, und die Bewohner wehren sich nicht.
-- Eigene Wunder nutzen vorhandene Effekte in gewählter Farbe, eigene Bilder oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
+- Verletzt wird bei Überfällen der Wegelagerer niemand, und die Bewohner wehren sich nicht.
+- Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
-- Das Boot der Siedler fährt leer; die Familie erscheint erst am Ufer.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
 - Erzeugte Inseln haben noch keine Brücken; Funde gibt es dort inzwischen.
-- Pip wirkt seit der neuen Fassung grau, der Abend legt einen orangen Schleier über das Dorf, Feuerschalen brennen zu hoch; beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
+- Volle böse Gesinnung färbt das Bild so rot, dass sich Häuser und Leute kaum abheben; beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
 - Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.

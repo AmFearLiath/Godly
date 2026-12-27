@@ -1,5 +1,6 @@
 {
 	"sky.name": "Sky and weather",
+	"sky.command.season": "Hold the season: 0 spring, 1 summer, 2 autumn, 3 winter; without a number it runs freely",
 	"sky.option.quality": "Graphics quality",
 	"sky.option.brightness": "Brightness",
 	"sky.weather.clear": "Clear",

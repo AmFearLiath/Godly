@@ -5,6 +5,7 @@ signal weather_changed(kind: String)
 
 ## Sekunden Spielzeit je Tag; muss zur Uhr der Bevölkerung passen.
 const DAY := 480.0
+const YEAR := 8.0                       ## Tage je Jahr
 const KINDS := {
 	"clear": {"cloud": 0.30, "rain": 0.0, "storm": 0.0, "wind": 0.8},
 	"cloudy": {"cloud": 0.62, "rain": 0.0, "storm": 0.15, "wind": 1.1},
@@ -20,6 +21,9 @@ var rain := 0.0
 var storm := 0.0
 var wind := 0.8
 var night := 0.0
+## Jahreszeit als Zahl: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, dazwischen fließend. Ohne die Regel `seasons` bleibt es Sommer.
+var season := 1.0
+var _fixed := -1.0                      ## vom Werkzeug festgehalten
 ## Richtung zur Sonne.
 var sun_dir := Vector3.UP
 ## Bild einfrieren (Fotos, Menü): die Uhr steht dann still.
@@ -39,9 +43,13 @@ func setup() -> void:
 	Omg.shader_global("omg_wind", 1.0)
 	Omg.shader_global("omg_night", 0.0)
 	Omg.shader_global("omg_cloud", 0.4)
+	Omg.shader_global("omg_season", 1.0)
 	Omg.events.define("weather", {"kind": TYPE_STRING})
 	Omg.config.define("graphics/quality", 2, {"min": 0, "max": 3, "group": "graphics", "label": "sky.option.quality"})
 	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and env != null and _root != null: quality(int(v)))
+	Omg.tools.add_command("season", "sky.command.season", func(a: Array) -> String:
+		_fixed = clampf(float(a[0]), 0.0, 4.0) if a.size() > 0 and a[0].is_valid_float() else -1.0
+		return "%.2f" % _year())
 	Omg.config.define("graphics/brightness", 1.0, {"min": 0.6, "max": 1.6, "group": "graphics", "label": "sky.option.brightness"})
 
 
@@ -93,6 +101,12 @@ func sim_tick(dt: float) -> void:
 	rain = lerpf(rain, k.rain, f)
 	storm = lerpf(storm, k.storm, f)
 	wind = lerpf(wind, k.wind, f)
+
+
+func _year() -> float:
+	if _fixed >= 0.0:
+		return fposmod(_fixed, 4.0)
+	return fposmod((day - 1 + hour / 24.0) / YEAR * 4.0 + 0.5, 4.0) if Omg.rule("seasons", false) else 1.0
 
 
 func _build() -> void:
@@ -224,6 +238,8 @@ func apply(delta: float) -> void:
 	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.0014
 	env.volumetric_fog_albedo = Color(0.95, 0.95, 1).lerp(Color(0.9, 0.55, 0.42), w.z)
 	sun.light_volumetric_fog_energy = lerpf(1.0, .78, dusk)
+	season = _year()
+	Omg.shader_global("omg_season", season)
 	Omg.shader_global("omg_night", night)
 	Omg.shader_global("omg_wind", wind)
 	Omg.shader_global("omg_cloud", cloud)
