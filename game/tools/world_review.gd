@@ -208,7 +208,7 @@ func _ready() -> void:
 		Omg.events.send("gang_near",{"town":village.id,"id":888,"pos":target})
 		await get_tree().create_timer(.38).timeout
 		print("Alarm ",alarm._mode," Fackeln ",alarm._torches.size())
-		if alarm._mode!=1 or not alarm._post: push_error("Keine Glocke")
+		if alarm._mode!=1 or not alarm._post.visible or alarm._torches.is_empty(): push_error("Keine Glocke")
 		else:
 			print("Glocke ",alarm._post.global_position," Dorf ",town)
 			_close(cam,alarm._post.global_position,Vector3(2.2,2.4,6.4),1.61)

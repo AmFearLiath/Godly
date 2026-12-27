@@ -19,7 +19,8 @@ var _hurt := {}
 var _post: Node3D
 var _bell: Node3D
 var _cord: MeshInstance3D
-var _torches := []
+var _torches: Array[Vector3] = []
+var _parts: Array[MultiMesh] = []
 var _center := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _calm := false
@@ -28,6 +29,7 @@ func _ready() -> void:
 	name = "Watch"
 	_village = Omg.mod("settlement")
 	_terrain = Omg.mod("terrain")
+	_prepare()
 	for k in HOOKS:
 		if Omg.events.schemas.has(k): Omg.events.on(k,_hear.bind(k))
 
@@ -168,9 +170,7 @@ func _process(dt: float) -> void:
 	if _ring<.0:
 		_ring = 3.14
 		Omg.mod("fx").play("bell",_post.global_position+Vector3.UP*2.,1.24,-5.)
-	for i in _torches.size():
-		var flame: Node3D = _torches[i]
-		flame.scale.y = .96 if _calm else .9+.23*sin(_clock*14.+i*2.7)
+	if not _calm: _flames()
 	_struck -= dt
 	if _calls.has(_town) and _calls[_town].fight>=0 and _struck<=0. and not _calm:
 		_struck = .71
@@ -178,12 +178,11 @@ func _process(dt: float) -> void:
 		Omg.mod("fx").burst("spark",_aim+d*1.52+Vector3.UP, .26)
 
 func _off() -> void:
-	if _post: _post.queue_free()
-	_post = null
+	if _post: _post.hide()
 	_torches.clear()
 	_town = -1
 
-func _part(parent: Node3D, at: Vector3, top: float, base: float, height: float, dye: Color, glow := false) -> MeshInstance3D:
+func _shape(top: float, base: float, height: float, dye: Color, glow := false) -> CylinderMesh:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = top
 	mesh.bottom_radius = base
@@ -198,24 +197,23 @@ func _part(parent: Node3D, at: Vector3, top: float, base: float, height: float, 
 		mat.emission = dye
 		mat.emission_energy_multiplier = 3.4
 	mesh.material = mat
+	return mesh
+
+func _part(parent: Node3D, at: Vector3, top: float, base: float, height: float, dye: Color) -> MeshInstance3D:
 	var item := MeshInstance3D.new()
-	item.mesh = mesh
+	item.mesh = _shape(top,base,height,dye)
 	item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(item)
 	item.position = at
 	return item
 
-func _raise_alarm() -> void:
-	var build := Omg.mod("structures")
-	if not build: return
+## Glocke und Fackeln einmal beim Start aufbauen. Auch sechs Fackeln
+## brauchen nur vier Aufrufe, für Schaft, Kelch und beide Flammen.
+func _prepare() -> void:
 	_post = Node3D.new()
+	_post.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_post.hide()
 	add_child(_post)
-	_post.position = _terrain.on(_center.x+4.4,_center.z+2.6)
-	for j in 72:
-		var p := _center+Vector3(cos(j*2.4),0,sin(j*2.4))*(4.4+.22*j)
-		if _terrain.is_wet(p.x,p.z) or not build.near(p,.78).is_empty(): continue
-		_post.position = _terrain.on(p.x,p.z)
-		break
 	var oak := Color("704129")
 	var gold := Color("f4b24c")
 	for side: float in [-1.,1.]:
@@ -235,6 +233,37 @@ func _raise_alarm() -> void:
 	man.position = Vector3(.21,0,.49)
 	man.rotation.y = PI
 	man.set_instance_shader_parameter("ringer",true)
+	for piece in [_shape(.073,.048,.96,oak),_shape(.115,.087,.19,Color("453329")),
+			_shape(.008,.148,.48,Color("ff7c13"),true),_shape(.024,.159,.23,Color("ffdd56"),true)]:
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = piece
+		batch.instance_count = 6
+		batch.visible_instance_count = 0
+		_parts.append(batch)
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = batch
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_post.add_child(node)
+
+func _flames() -> void:
+	for i in _torches.size():
+		var height := .96 if _calm else .9+.23*sin(_clock*14.+i*2.7)
+		var pose := Transform3D(Basis.from_scale(Vector3(1.,height,1.)),_torches[i]+Vector3.UP*.7)
+		_parts[2].set_instance_transform(i,pose)
+		pose.origin.y -= .068*height
+		_parts[3].set_instance_transform(i,pose)
+
+func _raise_alarm() -> void:
+	var build := Omg.mod("structures")
+	if not build: return
+	_post.position = _terrain.on(_center.x+4.4,_center.z+2.6)
+	for j in 72:
+		var p := _center+Vector3(cos(j*2.4),0,sin(j*2.4))*(4.4+.22*j)
+		if _terrain.is_wet(p.x,p.z) or not build.near(p,.78).is_empty(): continue
+		_post.position = _terrain.on(p.x,p.z)
+		break
+	_post.show()
 	_ring = 1.03
 	var count := 0
 	for b in build.list.values():
@@ -242,11 +271,12 @@ func _raise_alarm() -> void:
 		for p in b.pieces:
 			if not p.whole or not p.type.ends_with("_door"): continue
 			var root: Vector3 = p.xf*Vector3(.94,1.21,.56)
-			_part(_post,root-_post.position,.073,.048,.96,oak)
-			_part(_post,root-_post.position+Vector3.UP*.43,.115,.087,.19,Color("453329"))
-			var flame := _part(_post,root-_post.position+Vector3.UP*.7,.008,.148,.48,Color("ff7c13"),true)
-			_part(flame,Vector3.DOWN*.068,.024,.159,.23,Color("ffdd56"),true)
-			_torches.append(flame)
+			var local := root-_post.position
+			_torches.append(local)
+			_parts[0].set_instance_transform(count,Transform3D(Basis.IDENTITY,local))
+			_parts[1].set_instance_transform(count,Transform3D(Basis.IDENTITY,local+Vector3.UP*.43))
 			count += 1
 			break
 		if count>=6: break
+	for piece in _parts: piece.visible_instance_count = count
+	_flames()
