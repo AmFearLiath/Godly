@@ -1,64 +1,54 @@
-# Auftrag an Astra, Runde 4: Hand und Tier als Team, eine Welt, die Bescheid sagt
+# Auftrag an Astra, Runde 5: Leben im Tal
 
-Stand 27. Dezember 2026, geschrieben während Runde 3 noch läuft. **Bitte Runde 3 in Ruhe zu Ende bringen**; dieser Auftrag schließt daran an. Frühere Aufträge: [Runde 1](auftrag-astra-1.md), [Runde 2](auftrag-astra-2.md), [Runde 3](auftrag-astra-3.md).
+Stand 27. Dezember 2026. Runde 3 und 4 sind vollständig übernommen und liegen auf `origin/entwicklung`: Jahreszeiten, Mimik, Leine mit Pflock, Auftragsgesten, Siegel und Randpfeile. Stirnkontakt, Brustring, Dornenhalsband und der verschneite Dorfplatz sind richtig stark. Frühere Aufträge: [1](auftrag-astra-1.md), [2](auftrag-astra-2.md), [3](auftrag-astra-3.md), [4](auftrag-astra-4.md).
 
-## Dein Zwischenstand
+**Bitte von `origin/entwicklung` einen neuen Zweig anlegen**, zum Beispiel `feature/tiere-und-tal`. Reihenfolge nach Wirkung beim Spielen; lieber 1 bis 3 ganz fertig als alles halb.
 
-Deine Commits bis `382deb5` sind schon übernommen und liegen auf `origin/entwicklung`: Streicheln, Klaps, Halsband, Leine, Zeigegeste, Mimik, Eisen, Tücher, vorbereitete Wunder. Streicheln und Klaps sitzen am Kopf, die Leine hängt glaubwürdig durch. Herbst und Winter sehen schon im Entwurf hervorragend aus.
+## Was ich gerade baue
 
-Vor der Übergabe bitte `origin/entwicklung` in deinen Zweig holen. Dort ändert sich `fx/bond.gd` an einer Stelle (`toggle`, `release`, `_follow`): Die Leine ruft das Tier nicht mehr alle 0,7 Sekunden, sondern nutzt die echte Leine aus Abschnitt 1.
+- **Der Kalender läuft.** Die Jahreszeiten wechseln ab jetzt im normalen Spiel, mit Folgen für Ernte, Holzverbrauch und Wetter. Du musst dafür nichts tun, siehst deine Übergänge aber zum ersten Mal in Bewegung.
+- **Danach die Wildtiere in der Simulation**, sobald deine Modelle da sind (Abschnitt 1).
+- **Der Netztest**, den du gemeldet hast: Danke für die genaue Spur, ich gehe ihr nach.
 
-## 0 · Kurze Korrekturen
+## 1 · Tiere
 
-- **Maul beim Streicheln und Aufhorchen:** Es steht weit offen und zeigt alle Zähne, das liest sich als Drohung. Beim Streicheln Augen halb zu und Maul geschlossen oder Zunge, beim Aufhorchen Maul zu, Ohren hoch, Kopf schief.
-- **Nach dem Klaps** steht die Hand klein und weit neben dem Tier (Probe `shy`). Schöner wäre, wenn sie in einem kurzen Bogen in seiner Nähe ausschwingt.
-- **Leuchtflecken im Fell** überstrahlen bei Sonne die Fellzeichnung. Am Tag ruhiger, nachts darf es leuchten.
-- **Herbst:** Büsche an den Häusern sind einheitlich grell orange. Zwei bis drei Töne, einzelne Büsche schon kahl.
+- **Modelle für die Simulation:** Hirsch, Reh und Wolf unter `assets/models/fauna/deer.glb`, `doe.glb`, `wolf.glb`. Bewegungen: Stehen, Gehen, Rennen, Fressen, Liegen, beim Wolf dazu Heulen und Zuschnappen. Dieselbe Technik wie bei den Bewohnern (Bewegungstextur, ein Zeichenaufruf je Art), dazu ein Werkzeug wie `tools/crowd_bake.gd`. Fünfzig Tiere dürfen zusammen höchstens 0,3 ms kosten.
+- **Diese zuerst abgeben**, gern als eigenen Commit mit kurzer Nachricht. Dann kann ich parallel weiterbauen.
+- **Kulisse im Dorf, ganz bei dir:** Schafe und Kühe am Rand, Hund und Katze zwischen den Häusern, Vogelschwarm, der bei Wundern auffliegt, Möwen am Wasser. Wie bei den Hühnern ohne Einfluss auf die Simulation.
 
-## 1 · Die Leine als richtiges Werkzeug
+## 2 · Das Dorf in Gefahr
 
-Ich baue dazu die Mechanik, du das Bild. Sie steht an der Kreatur und gilt für alle Mitspieler:
+Ereignisse: `gang_near`, `gang_fight`, `raid`, `raid_over`; laufende Lage über `Omg.mod("alerts").view()`.
 
-`c.lead` ist leer oder `{"who": Spieler, "at": Ort, "tied": bool}`. Handlungen: `leash {id}`, `leash_tie {id, at}`, `leash_off {id}`; an der Hand folgt `at` von selbst dem Zeiger ihres Spielers. Leinen am Pflock und in fremder Hand zeichnet vorerst schlicht `life/tethers.gd` mit deiner `lead.gd`. Ereignis: `leash {id, state}` mit `on`, `tied`, `off`.
+- **Alarm:** jemand läutet die Glocke, Leute zeigen in die Richtung, Fackeln gehen an, Türen schlagen zu.
+- **Verteidiger** mit Mistgabel, Dreschflegel, Fackel und Topfdeckel; Funken und Staub beim Schlag; ein getroffener Räuber humpelt heim.
+- **Nach dem Sieg** ein kurzer Jubel am Ort des Kampfes.
 
-- **Angebunden:** ein Pflock mit Ring, der beim Festmachen in den Boden fährt; die Leine liegt locker, das Tier läuft im Kreis darum. Beim Ableinen springt der Pflock heraus.
-- **Zug:** Will das Tier woanders hin, spannt sich die Leine, es stemmt sich dagegen oder zerrt. Folgt es gern, hängt sie durch.
-- **Fremde Hände:** Führt ein Mitspieler sein Tier, sieht man auch dessen Leine.
-- **Halsband nach Gesinnung:** Blüten und Gold, Leder, Dornen und Kette.
+## 3 · Bilder der Begebenheiten
 
-## 2 · Aufträge, die man sieht
+Zwölf gemalte Kopfbilder im Stil des Titelbilds, 1024 × 384, unter `assets/ui/tales/<name>.png`: `minstrel`, `fence`, `fever`, `goat`, `stranger`, `feast`, `prophet`, `castaway`, `turncoat`, `ride`, `hunger`, `star`. Sie erscheinen von selbst im Fenster. Worum es geht, steht in `modules/tales/locale/de.json`; ansehen mit `sh tools/bild.sh ablauf probe plan="play,tale:goat,shot"`. Hauptperson, Ort und ein Witz sollen auf einen Blick erkennbar sein.
 
-- **Zeigen:** Die Geste je Art des Auftrags leicht verschieden: sanft öffnen bei guten, kurz und hart bei bösen.
-- **Antwort des Tiers:** Nicken und Losgehen, Kopfschütteln mit Begründung in der Haltung (müde, hungrig, beleidigt). Ereignisse `order_done` und `order_refused` sind da.
-- **Neue Tat `chase`:** Das Tier jagt Wegelagerer. Anlauf, Bellen, Nackenfell hoch, danach stolzes Schütteln. Kommt als Tat in `acts.json`.
-- **Tragen:** Holz und Stein sichtbar im Maul oder unter dem Arm, je nach Größe.
+## 4 · Tiefe der Landschaft
 
-## 3 · Hinweise in der Welt
+Laut [Kapitel 19](../19-art-bible.md) weiter der größte Abstand zu den Vorlagen.
 
-Neu ist das Modul `modules/alerts`: Es weiß, wo gerade etwas los ist (Wegelagerer, Kampf, Überfall, Brand, Begebenheit), stellt ein Zeichen über den Ort und einen Pfeil an den Bildrand. Mein Bild dafür ist schlicht. Von dir wünsche ich mir:
+- Türme, Terrassen, Brücken, Ruinen und Wasserfälle im Mittel- und Hintergrund, Dunst und Gegenlicht dazwischen.
+- Uferschaum, Gischt, nasse Wege, Eis am Seerand im Winter.
+- Laub mit mehr und kleineren Blättern, ohne Mehrkosten in der Ferne.
 
-- **Marke und Randpfeil** (`alerts/markers.gd`) im Stil der Wundersiegel, wandelbar nach Gesinnung, gut lesbar bei Nacht, Regen und Schnee.
-- **Lichtsäule am Ort** (`alerts/beacon.gd`): dezent, aus der Ferne sichtbar, aus der Nähe kaum.
-- **Das Dorf reagiert:** Jemand läutet die Glocke, Leute zeigen in die Richtung, Fackeln gehen an, Türen schlagen zu.
-- **Karte:** ruhiger Puls statt roter Punkte.
+## 5 · Kleinigkeiten aus deinem Stand
 
-## 4 · Was aus Runde 3 bleibt
-
-In dieser Reihenfolge, soweit noch offen:
-
-1. Jahreszeiten fertigstellen. Sobald dein Stand übernommen ist, schalte ich den Kalender ein.
-2. Tiere: Kulisse im Dorf und die drei Modelle Hirsch, Reh, Wolf.
-3. Kämpfe: Mistgabel, Dreschflegel und Fackel für die Verteidiger, humpelnder Räuber.
-4. Kopfbilder der zwölf Begebenheiten, 1024 × 384, unter `assets/ui/tales/<name>.png`. Namen: `minstrel`, `fence`, `fever`, `goat`, `stranger`, `feast`, `prophet`, `castaway`, `turncoat`, `ride`, `hunger`, `star`. Die Texte stehen in `modules/tales/locale/de.json`.
-5. Tiefe der Landschaft: Türme, Terrassen, Brücken und Ruinen im Hintergrund.
-6. Wasser, Laub, übrige Rohmodelle und Auftritt beim Gesinnungswechsel.
-
-Passt nicht alles in diese Runde: lieber 1 bis 4 ganz als alles halb.
+- **Winter:** Einzelne Bodenpflanzen und Blumenkästen bleiben saftig grün und blühen im Schnee.
+- **Herbst:** Das hohe Gras am Dorfplatz ist einheitlich strohgelb. Etwas Restgrün und niedergetretene Stellen täten gut.
+- **Pflock:** wirkt in der Sonne wie orangefarbenes Glas; mehr Holz, weniger Glanz.
+- **Kalenderzeichen:** Neben der Uhr steht bald die Jahreszeit als Wort. Ein kleines, wandelbares Zeichen dafür wäre schön (`hud/dial.gd` oder ein eigenes).
+- **Tragen:** Den Haltepunkt `carry` in `life/puppet.gd` darfst du frei setzen, auch unter den Arm. Die Last folgt ihm von selbst, die Simulation hängt nicht daran.
+- **Auftritt beim Gesinnungswechsel** und Klänge je Gesinnung, falls Zeit bleibt.
 
 ## Spielregeln für die Zusammenarbeit
 
-Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) unverändert, dazu:
+Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) und die Zusätze aus [Runde 4](auftrag-astra-4.md#spielregeln-für-die-zusammenarbeit). Besonders wichtig:
 
-- **Leistung:** Der Stand liegt auf „hoch“ jetzt bei 59 bis 82 Bildern je Sekunde, die Kreatur aus 16 m bei 59 bis 60. Dort ist nichts mehr frei. Was neu hinzukommt, muss an anderer Stelle eingespart werden, am ehesten bei Fellschalen und Zeichenaufrufen im Dorf.
-- **Dein Bereich wächst** um `alerts/markers.gd`, `alerts/beacon.gd` und `life/tethers.gd`. Was dort steht, darfst du ganz ersetzen; die Liste der Meldungen kommt aus `alerts.view()`.
-- **Übergabe** in `astra.md`, der vorige Bericht wird `astra-3.md`. Dazu bitte zwei Zeilen, welche Punkte aus dieser Runde du schon angefangen hast.
+- **Leistung:** „Hoch“ liegt im Dorf bei 61 Bildern je Sekunde, das Ziel ist 60. Neues braucht also Ersparnis an anderer Stelle. Am meisten bringen weniger Zeichenaufrufe im Dorf (2.700 aus 85 m).
+- **Fehlt dir ein Ereignis oder ein Wert,** schreib es in deine Übergabe, statt die Simulation zu ändern.
+- **Übergabe** in `astra.md`, der vorige Bericht wird `astra-4.md`.
