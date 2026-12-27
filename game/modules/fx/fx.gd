@@ -314,7 +314,10 @@ func _market(world: Node3D) -> void:
 	if not is_instance_valid(world) or world!=_root:
 		return
 	var town := Omg.mod("settlement")
-	if town:
+	if town and not town.towns.is_empty():
+		var ridge := preload("res://modules/fx/horizon.gd").new()
+		_root.add_child(ridge)
+		ridge.raise_at(town.towns[0].center)
 		for t in town.towns:
 			var flock := preload("res://modules/fx/hens.gd").new()
 			_root.add_child(flock)

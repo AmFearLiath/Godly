@@ -25,6 +25,16 @@ func _ready() -> void:
 		var map := Omg.mod("discovery")
 		map.reveal(town,490.)
 		cam.set_process(false)
+		var ridge: Node3D = Omg.mod("fx")._root.get_node("Ridges")
+		await get_tree().create_timer(3.2).timeout
+		for n in ridge.get_children():
+			print(n.name," ",n.position)
+			var off: Vector3 = n.basis.z*96.+Vector3.UP*18.+n.basis.x*26.
+			if n.name=="Aqueduct": off.y = 16.
+			_close(cam,n.position,off,8. if n.name!="Aqueduct" else -2.)
+			await _photo(n.name,1.62)
+		_close(cam,town,Vector3(10.,10.,39.),6.)
+		await _photo("street")
 		var stage := Node3D.new()
 		add_child(stage)
 		var base: Vector3 = ground.on(town.x+3.6,town.z+10.9)
