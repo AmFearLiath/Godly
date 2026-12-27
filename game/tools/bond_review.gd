@@ -1,0 +1,185 @@
+extends Node
+## Bildprobe in einer isolierten Partie. Stellt die Figur in der Lichtung auf.
+var _hand: OmgModule
+var _cam: OmgModule
+var _life: OmgModule
+var _c: OmgCreature
+var _here: Vector3
+var _shot := true
+var _previous := Vector2.ZERO
+
+
+func _move(where: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = where
+	e.relative = where-_previous
+	_hand._unhandled_input(e)
+	_previous = where
+
+
+func _press(on: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = on
+	e.position = _previous
+	if on: _hand._unhandled_input(e)
+	else: _hand._input(e)
+
+
+func _key(k: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.pressed = true
+	_life.menu._unhandled_input(e)
+
+
+func _wait(sec: float, title := "") -> void:
+	if sec>0.: await get_tree().create_timer(sec).timeout
+	if title=="" or not _shot: return
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	print(title," ",Engine.get_frames_drawn()," ",_hand.bond._mode)
+	img.save_png(Omg.data_dir().path_join(title+".png"))
+
+
+func _view(offset: Vector3, focus: Vector3) -> void:
+	_cam.jump(_here,offset.length()*_c.size(),atan2(offset.x,offset.z),.33)
+	_cam.node.global_position = _here+offset*_c.size()
+	_cam.node.look_at(_here+focus*_c.size())
+
+
+func _ready() -> void:
+	if OS.get_environment("OMG_DATA").is_empty():
+		get_tree().quit(2)
+		return
+	var menu := Omg.mod("shell")
+	Omg.args.menu = "1"
+	await menu.open()
+	await menu.play({"guide":false,"seed":7})
+	_life = Omg.mod("life")
+	_hand = Omg.mod("hand")
+	_cam = Omg.mod("camera")
+	var sky := Omg.mod("sky")
+	sky.frozen = true
+	sky.hour = 10.1
+	await _wait(2.4)
+	_shot = not Omg.args.has("movie")
+	var guide := Omg.mod("advisors")
+	guide.set_process(false)
+	for actor in guide.figures.values(): actor.hide()
+	Omg.mod("hud").shown = Omg.args.has("hud")
+	_cam.set_process(false)
+	_cam.set_process_unhandled_input(false)
+	_hand.set_process_unhandled_input(false)
+	_hand.set_process_input(false)
+	_c = _life.list.values()[0]
+	var ground := Omg.mod("terrain")
+	var town: Vector3 = ground.place("village")
+	_here = ground.on(town.x+95.,town.z+50.)
+	_c.pos = _here
+	_c.was = _here
+	_c.yaw = 0.
+	_c.yaw_was = 0.
+	_c.phase = "think"
+	_c.pause = 45.
+	_c.act = ""
+	_c.speed = 0.
+	_view(Vector3(3.96,3.54,-6.8),Vector3(0,1.71,-.81))
+	Omg.mod("discovery").reveal(_here,120.)
+	await _wait(.9)
+	_c.node.plant_feet()
+	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
+	if Omg.args.has("lift"):
+		_view(Vector3(5.2,5.1,-9.),Vector3(0,3.54,-.54))
+		_move(_cam.node.unproject_position(_here))
+		await _wait(.55)
+		Omg.actions.request("creature_lift",{"id":_c.id})
+		await _wait(1.44,"lift")
+		if _c.phase!="held" or _c.air<1.: push_error("Hochheben fehlgeschlagen")
+		Omg.actions.request("creature_drop",{"v":Vector3.ZERO,"view":_cam.dist})
+		await _wait(1.1,"land")
+		if _c.held!=0 or _c.air>.05: push_error("Absetzen fehlgeschlagen")
+	elif Omg.args.has("acts"):
+		_hand.enabled = false
+		Omg.speed = 0.
+		var selected := ["eat_gift","drink","sleep","dance","fight","comfort","build","plant","douse","spell_fire","spell_nature","spell_storm","spell_water"]
+		for act in (OmgMind.acts.keys() if Omg.args.has("all") else selected):
+			_c.act = act
+			_c.phase = "do"
+			_c.left = 1.5
+			_c.goal = {"kind":"self","pos":_here,"ref":0}
+			await _wait(.49 if act=="fight" else 1.05,act if act in selected else "")
+			if _c.node.acting.act!=act or not _c.node.carry.is_finite(): push_error("Haltung fehlt für "+act)
+		print("Haltungen ",OmgMind.acts.size() if Omg.args.has("all") else selected.size())
+		Omg.speed = 1.
+	else:
+		await _gestures()
+	await menu.quit()
+
+
+func _gestures() -> void:
+	var face: Vector2 = _cam.node.unproject_position(_here+Vector3(0,2.29,-1.59)*_c.size())
+	var reach := get_viewport().get_visible_rect().size.x*.056
+	_move(face)
+	await _wait(.66,"before")
+	print("Treffer ",_hand.target.get("type"),", Hand ",_hand.enabled)
+	if _hand.target.get("type")!="creature":
+		push_error("Kreatur nicht unter dem Zeiger")
+		return
+	print("Anfang ",Engine.get_frames_drawn())
+	print("Ziel am Druck ",_hand.target.get("type"),", Position ",_hand._mouse,", Kopf ",face," Tier ",_c.pos," Kamera ",_cam.node.position)
+	_press(true)
+	for i in 80:
+		_move(face+Vector2(sin(i*.125),sin(i*.233)*.42)*reach*smoothstep(0.,13.,i))
+		await get_tree().process_frame
+		if i in [17,39,55]:
+			if _hand.bond._mode!="pet": push_error("Langsames Streichen falsch erkannt")
+			await _wait(.0,"rub"+str(i))
+	_press(false)
+	await _wait(.49,"happy")
+	_move(face)
+	await _wait(.34)
+	print("Ziel am Druck ",_hand.target.get("type"),", Position ",_hand._mouse,", Kopf ",face," Tier ",_c.pos," Kamera ",_cam.node.position)
+	_press(true)
+	_move(face+Vector2.RIGHT*reach*2.7)
+	_press(false)
+	if _hand.bond._mode!="slap": push_error("Schneller Wisch nicht erkannt")
+	await _wait(.076,"wind")
+	await _wait(.073,"impact")
+	await _wait(.141,"flinch")
+	await _wait(.43,"shy")
+	await _wait(.93)
+	_move(face)
+	await _wait(.22)
+	_key(KEY_T)
+	await _wait(1.1,"menu")
+	if Omg.args.has("calm"):
+		for button in _life.menu._list.get_children():
+			if button is Button and button.text==OmgLoc.t("life.orders.lead"):
+				button.pressed.emit()
+				break
+		if _hand.bond.leading!=_c.id: push_error("Anleinen im Menü fehlgeschlagen")
+		_key(KEY_K)
+		if _hand.bond.leading!=0: push_error("Ableinen fehlgeschlagen")
+	else:
+		_life.menu.close()
+	_key(KEY_K)
+	await _wait(.25,"collar")
+	_view(Vector3(5.,5.3,-10.9),Vector3(-1.,1.26,-.95))
+	var to := _here+Vector3(-4.4,0,-2.8)*_c.size()
+	_move(_cam.node.unproject_position(to))
+	await _wait(.51,"held")
+	await _wait(.8,"lead")
+	print("Ziel ",_hand.spot," Hover ",get_viewport().gui_get_hovered_control()," Zeit ",_hand.bond._lead_age)
+	if _hand.bond.leading!=_c.id or _c.pos.distance_to(_here)<.1: push_error("Führen fehlgeschlagen")
+	print("Leine ",_hand.bond.leading,", Tat ",_c.act,", Strecke ",_c.pos.distance_to(_here))
+	_life.menu.open({"at":to,"type":"ground","id":0},_previous)
+	for button in _life.menu._list.get_children():
+		if button is Button and button.text==OmgLoc.t("life.order.guard"):
+			button.pressed.emit()
+			break
+	await _wait(.31,"point")
+	await _wait(.52,"look")
+	await _wait(.71,"after")
+	if _hand.bond.leading!=0 or _c.orders.is_empty(): push_error("Auftrag fehlgeschlagen")
+	print("Abschluss ",Engine.get_frames_drawn(),", Leine ",_hand.bond.leading,", Aufträge ",_c.orders.size())
