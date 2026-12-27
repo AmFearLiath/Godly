@@ -303,6 +303,16 @@ func _village(town: Vector3, cam: OmgModule, sky: OmgModule) -> void:
 	cam.set_process(false)
 	sky.hour = 9.
 	if Omg.args.has("trip"):
+		if Omg.args.has("island"):
+			var finds := Omg.mod("finds")
+			for f in finds.list.values():
+				Omg.mod("discovery").reveal(f.at,90.)
+			await get_tree().create_timer(2.5).timeout
+			for f in finds.list.values():
+				if finds._views.has(f.id):
+					var dist: float = finds.info[f.kind].size*2.35
+					await _follow(finds._views[f.id][0],cam,Vector3(.34,.59,1.)*dist,Vector3.UP*dist*.173,"find"+str(f.id))
+			return
 		await _trip(cam,sky,crowd)
 		return
 	if not Omg.args.has("work") and not Omg.args.has("trip"):
