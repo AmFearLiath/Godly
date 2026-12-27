@@ -39,12 +39,18 @@ void fragment() {
 		float shade = 1.-smoothstep(.87,1.31,sockets);
 		float muzzle = 1.-smoothstep(.4,1.14,length((v-vec3(.074,m+.04,-.566))/vec3(.153,.113,.148)));
 		float cap = smoothstep(1.48,1.79,rp.y);
-		fur *= mix(vec3(1.),light ? vec3(.57,.53,.49) : vec3(.56,.23,.14),.68*cap);
+		fur *= mix(vec3(1.),light ? vec3(.86,.88,.97) : vec3(.56,.23,.14),.68*cap);
 		fur = mix(fur,light ? vec3(.72,.32,.178) : vec3(.245,.039,.011),blush*.72);
 		fur = mix(fur,light ? vec3(.73,.596,.448) : vec3(.234,.068,.025),muzzle*.72);
-		fur *= 1.-shade*.32;
+		fur *= 1.-shade*(light?.064:.32);
 		fur = mix(fur,vec3(.36,.059,.038),zone.z*.53);
-		skin = mix(skin,light ? vec3(.275,.148,.089) : vec3(.035,.008,.003),shade*.78);
+		skin = mix(skin,light ? vec3(.74,.665,.575) : vec3(.035,.008,.003),shade*.78);
+		if(light){
+			float upper=smoothstep(.01,.115,v.y-eye.y);
+			// Das untere Lid geht ins Fell über. Nur die obere Wimper wirft Schatten.
+			skin=mix(skin,col*(1.-upper*.18),.84*shade);
+			fur=mix(fur,fur*vec3(.86,.80,.74),upper*shade);
+		}
 		// Feine Schnurrhaarpunkte auf den seitlichen Nasenpolstern.
 		vec2 pad = vec2(v.x,rp.y-m);
 		float spot = min(length(pad-vec2(.079,.045)),min(length(pad-vec2(.111,.065)),length(pad-vec2(.134,.046))));
@@ -56,6 +62,10 @@ void fragment() {
 		skin=mix(skin,cavity,zone.x);
 	}
 	ALBEDO = mix(skin, fur, smoothstep(0.002, 0.010, len)); ROUGHNESS = mix(0.45, 0.85, smoothstep(0.002, 0.010, len)); AO = COLOR.r * mix(mix(1.0, 0.42, deep), 1.0, tip); AO_LIGHT_AFFECT = 0.55;
+	if(zone.y<-.5 && zone.y> -1.5){
+		float under=1.-smoothstep(.0,.11,rp.y-1.405);
+		AO=mix(AO,1.,.51*under*(1.-smoothstep(.12,.22,length(vec3(abs(rp.x),rp.y,rp.z)-vec3(.183,1.405,-.412)))));
+	}
 	vec3 vd = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(o1 * 13.0, 0.0)).xyz + 1e-5); NORMAL = normalize(NORMAL - vd * tuft * 0.34 * rough * tip);
 	BACKLIGHT = col * 0.22 * tip;
 	EMISSION = coat_glow(coat_mark(rp + o1 * 0.4, COLOR.a), mix(0.25, 1.0, tip) * c2.a * 1.3);

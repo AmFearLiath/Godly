@@ -1,7 +1,8 @@
 extends RefCounted
 ## Lokale Oberflächen des Hausbaus. Werkzeuge und Vorräte behalten ihr eigenes Material.
-enum Surface { OAK, BEAM, LIME, TILE, STONE, GLASS, SIGN, WATER }
+enum Surface { OAK, BEAM, LIME, TILE, STONE, GLASS, SIGN, WATER, MARBLE, SPRAY }
 static var _palette := {}
+static var _hearths := {}
 
 
 static func finish(kind: int) -> ShaderMaterial:
@@ -13,7 +14,7 @@ static func finish(kind: int) -> ShaderMaterial:
 	m.set_shader_parameter("oak",preload("res://assets/tex/old_oak.png"))
 	m.set_shader_parameter("lime",preload("res://assets/tex/limewash.png"))
 	m.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
-	m.set_shader_parameter("relief",OmgMaterials.tex(["wood_n","wood_n","plaster_n","stone_n","rock_n","crystal_n","wood_n","crystal_n"][kind]))
+	m.set_shader_parameter("relief",OmgMaterials.tex(["wood_n","wood_n","plaster_n","stone_n","rock_n","crystal_n","wood_n","crystal_n","stone_n","crystal_n"][kind]))
 	_palette[kind] = m
 	return m
 
@@ -23,6 +24,28 @@ static func finish(kind: int) -> ShaderMaterial:
 static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
+	if type in ["decor_campfire","decor_brazier"]:
+		for i in mesh.get_surface_count():
+			if mesh.surface_get_material(i).resource_name=="glowing":
+				if _hearths.has(type):
+					mesh.surface_set_material(i,_hearths[type])
+					continue
+				var fire := ShaderMaterial.new()
+				_hearths[type] = fire
+				fire.shader = preload("res://shaders/hearth.gdshader")
+				fire.set_shader_parameter("base",.79 if type=="decor_brazier" else .09)
+				fire.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+				if not Omg.config.changed.is_connected(_calm):
+					Omg.config.changed.connect(_calm)
+				mesh.surface_set_material(i,fire)
+		return mesh
+	if type in ["decor_beastfount","decor_fountain"]:
+		for i in mesh.get_surface_count():
+			match mesh.surface_get_material(i).resource_name:
+				"marble": mesh.surface_set_material(i,finish(Surface.MARBLE))
+				"cut": mesh.surface_set_material(i,finish(Surface.STONE))
+				"glass","crystal": mesh.surface_set_material(i,finish(Surface.SPRAY))
+		return mesh
 	if type=="decor_signpost":
 		mesh.surface_set_material(0,finish(Surface.SIGN))
 		return mesh
@@ -38,3 +61,8 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 			"glass": mesh.surface_set_material(i,finish(Surface.WATER))
 			"pane": mesh.surface_set_material(i,finish(Surface.GLASS))
 	return mesh
+
+static func _calm(key: String, on: Variant) -> void:
+	if key=="access/reduced_motion":
+		for material in _hearths.values():
+			material.set_shader_parameter("calm",bool(on))

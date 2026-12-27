@@ -92,11 +92,25 @@ void fragment(){
 		base = mix(vec3(.177,.133,.107),vec3(.47,.39,.286),grain.r) * (.36+1.6*chips.r);
 		base *= .54+.46*weather.g+variation*.39;
 		base *= (.34+.74*ao)*(.38+min(.73,COLOR.r));
-	} else if(layer==7){
+	} else if(layer==8){
+		// Feine Kalkadern, abgesetzte Kanten und patinierter Fuß am Wasser.
+		uv=vec2(local.x+.6*local.z,local.y+.3*local.z)*.58;
+		float grainy=texture(stone,uv).r;
+		float veins=1.-smoothstep(.01,.058,abs(grain.g+grainy*.12-.53));
+		float damp=1.-smoothstep(.70,.99,local.y+grainy*.09);
+		float cut=1.-smoothstep(.0,.034,min(abs(local.y-.891),abs(local.y-.353)));
+		vec3 rock=mix(vec3(.146,.15,.163),vec3(.45,.412,.331),.52*grainy+.42*grain.r);
+		base=rock*(1.-veins*.24)*(1.-.23*damp);
+		base=mix(base,vec3(.177,.10,.045),cut*float(local.y<1.));
+		depth=.33;
+		ao=.91;
+	} else if(layer==7 || layer==9){
 		// Zwei Wasserbögen, dazu laufen konzentrische Ringe in der Brunnenschale.
 		float spray = step(.56,local.y);
+		if(layer==9) spray=step(.739,local.y);
 		float t = TIME*1.53;
 		float radius = length(vec2(abs(local.x)-.093,local.z-.232));
+		if(layer==9) radius=length(vec2(abs(local.x)-.4,local.z-1.72));
 		float ring = sin(radius*61.-t*8.+grain.r*2.);
 		float wave = texture(omg_noise,vec2(UV.x*.38,UV.y*.74-t*.21)).b;
 		float flicker = mix(.36+.2*ring+.4*grain.b,.24+.65*wave+.16*sin(UV.y*42.-t*12.),spray);

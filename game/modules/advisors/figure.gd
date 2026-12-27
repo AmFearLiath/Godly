@@ -59,10 +59,10 @@ func _build(shells: int) -> void:
 	wing.set_shader_parameter("tint", Color(0.96, 0.94, 0.9) if good else Color(0.42, 0.07, 0.05))
 	var v := body.view
 	v.set_surface_override_material(5, wing)
-	v.set_instance_shader_parameter("coat", Color(.651,.621,.601) if good else Color(.212,.108,.122))
-	v.set_instance_shader_parameter("belly", Color(.786,.747,.684) if good else Color(.49,.222,.12))
+	v.set_instance_shader_parameter("coat", Color(.93,.934,.96) if good else Color(.212,.108,.122))
+	v.set_instance_shader_parameter("belly", Color(.99,.976,.947) if good else Color(.49,.222,.12))
 	v.set_instance_shader_parameter("stripe", Color(0.98, 0.86, 0.62) if good else Color(0.045, 0.03, 0.035))
-	v.set_instance_shader_parameter("gene", Vector4(.824,1.22,.91,.2))
+	v.set_instance_shader_parameter("gene", Vector4(1.02,1.27,.52,.2) if good else Vector4(.824,1.22,.91,.2))
 	v.set_instance_shader_parameter("iris", Color(0.16, 0.42, 0.78) if good else Color(0.95, 0.30, 0.04))
 	v.set_instance_shader_parameter("disc", .699 if good else .77)
 	v.set_instance_shader_parameter("pupil", .641 if good else .538)

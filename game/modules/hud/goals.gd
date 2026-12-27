@@ -40,7 +40,10 @@ func _make(g: Dictionary) -> Button:
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
-	top.add_child(OmgGlyph.make("star" if not g.side else "leaf", 22, Color("f6c465")))
+	var emblem := OmgGlyph.make("star" if not g.side else "leaf",23)
+	emblem.follow_ink = true
+	top.add_child(emblem)
+	Omg.look.changed.connect(emblem.queue_redraw)
 	var t := OmgStyle.label("", "Strong")
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)

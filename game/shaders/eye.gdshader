@@ -26,7 +26,7 @@ void fragment() {
 		base = mix(base,vec3(.013,.009,.018),smoothstep(.81,.985,radial));
 		float inner = length(UV*vec2(1.+.42*ember,1.));
 		base = mix(base,vec3(.004,.004,.012),1.-smoothstep(pupil*R-.013,pupil*R+.015,inner));
-		vec3 sclera = mix(vec3(.84,.726,.55),vec3(.368,.17,.061),ember);
+		vec3 sclera = mix(vec3(.91,.891,.89),vec3(.368,.17,.061),ember);
 		ALBEDO = mix(base,sclera,smoothstep(.982,1.03,radial))*(1.-.69*smoothstep(.32,.79,UV.y));
 		float glint = 1.-smoothstep(.107,.155,length(UV-vec2(.208,.261)));
 		glint += .94*(1.-smoothstep(.034,.064,length(UV+vec2(.239,.155))));
@@ -34,5 +34,5 @@ void fragment() {
 		EMISSION = vec3(1.78,1.83,1.95)*glint+vec3(.36,.49,.79)*reflection+base*(.07+.25*ember);
 		ROUGHNESS=.116;
 	}
-	AO = mix(0.55, 1.0, smoothstep(1.0, 0.45, r)); AO_LIGHT_AFFECT = 0.6;
+	AO = mix(0.55, 1.0, smoothstep(1.0, 0.45, r)); AO_LIGHT_AFFECT = own>.5 && iris.b>iris.r ? .17 : .6;
 }

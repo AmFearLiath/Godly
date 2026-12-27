@@ -81,10 +81,10 @@ func world_begin(_p: Dictionary) -> void:
 		var f := OmgAdvisor.make(w[1], 14)
 		# Die Weltsonne ist wesentlich heller als das Licht der Titelbühne.
 		if w[0]=="good":
-			f.body.view.set_instance_shader_parameter("coat",Color(.42,.398,.392))
-			f.body.view.set_instance_shader_parameter("belly",Color(.62,.589,.554))
-			f.body.view.set_instance_shader_parameter("stripe",Color(.68,.492,.28))
-			f.body.view.get_surface_override_material(5).set_shader_parameter("tint",Color(.68,.628,.51))
+			f.body.view.set_instance_shader_parameter("coat",Color(.651,.659,.698))
+			f.body.view.set_instance_shader_parameter("belly",Color(.732,.718,.712))
+			f.body.view.set_instance_shader_parameter("stripe",Color(.841,.775,.646))
+			f.body.view.get_surface_override_material(5).set_shader_parameter("tint",Color(.78,.764,.725))
 		f.visible = false
 		f.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		cam.add_child(f)

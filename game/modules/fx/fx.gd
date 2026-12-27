@@ -575,7 +575,10 @@ func _update_fires(eye: Vector3) -> void:
 					if q.whole:
 						spots.append([q.xf.origin + Vector3.UP * 0.14, 0.8 + b.fire])
 			elif b.kind in ["brazier", "campfire"] and b.done:
-				spots.append([b.at.origin + Vector3.UP * (1.25 if b.kind == "brazier" else 0.3), 0.32])
+				# Das sichtbare Feuer sitzt direkt auf den Kohlen des Modells.
+				# Nur in der Nähe braucht es ein kleines Licht.
+				if b.at.origin.distance_squared_to(eye)<42.*42.:
+					spots.append([b.at.origin+Vector3.UP*(1.09 if b.kind=="brazier" else .45),.28])
 	var things := Omg.mod("things")
 	if things != null:
 		for t in things.list:
@@ -588,6 +591,9 @@ func _update_fires(eye: Vector3) -> void:
 		if on:
 			n.global_position = spots[i][0]
 			n.scale = Vector3.ONE * spots[i][1]
-		n.get_child(0).emitting = on
-		n.get_child(1).emitting = on and spots[i][1] > 0.5
-		n.get_child(2).light_energy = 2.6 * spots[i][1] if on else 0.0
+		var bonfire: bool = on and spots[i][1]<.5
+		n.get_child(0).emitting = on and not bonfire
+		n.get_child(1).emitting = on and not bonfire
+		var lamp: OmniLight3D = n.get_child(2)
+		lamp.omni_range = 3.2 if bonfire else 16.
+		lamp.light_energy = (.68 if bonfire else 2.6*spots[i][1]) if on else 0.
