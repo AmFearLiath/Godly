@@ -24,5 +24,12 @@
 	"settlement.trait.2": "Diligence",
 	"settlement.trait.3": "Sociability",
 	"settlement.trait.4": "Piety",
-	"settlement.trait.5": "Curiosity"
+	"settlement.trait.5": "Curiosity",
+	"settlement.job.8": "Soldier",
+	"settlement.act.11": "does chores",
+	"settlement.act.12": "fetches water",
+	"settlement.act.13": "fights",
+	"settlement.stock.0": "Food store",
+	"settlement.stock.1": "Wood store",
+	"settlement.stock.2": "Stone store"
 }

@@ -173,6 +173,23 @@ func _wreck(energy: float, r: float) -> void:
 	var hits := [0]
 	things.hit.connect(func(_a: Object, _b: RID, _c: Vector3, _d: float) -> void: hits[0] += 1)
 	print("Haus mit %d Teilen" % b.pieces.size())
+	if Omg.args.has("einzeln"):
+		var other: Object = build.list[town.towns[0].homes[2]]
+		var sum := [0.0, 0.0, 0.0, 0.0]
+		for i in 12:
+			var u := [Time.get_ticks_usec()]
+			var x: Object = other.pieces[other.pieces.size() - 1 - i]
+			build._unset(other, other.pieces.size() - 1 - i)
+			u.append(Time.get_ticks_usec())
+			things.make("piece", {"type": x.type, "style": x.style, "burn": 0.0}, x.xf, Vector3.UP)
+			u.append(Time.get_ticks_usec())
+			build._settle(other)
+			u.append(Time.get_ticks_usec())
+			build.changed.emit(other.id)
+			u.append(Time.get_ticks_usec())
+			for k in 4:
+				sum[k] += (u[k + 1] - u[k]) / 1000.0
+		print("12 Teile: austragen %.1f, Körper %.1f, Tragwerk %.1f, melden %.1f ms" % sum)
 	var vp := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	print("Körper: Bäume und Steine %d, Gebäude %d" % [Omg.mod("flora").list.size() if "list" in Omg.mod("flora") else -1, build.list.size()])
@@ -491,6 +508,12 @@ func _boxes(frames: int) -> void:
 
 func _find(what: String) -> Vector3:
 	var town := Omg.mod("settlement")
+	# stollen0 = Steinbruch, lager0-1 = Holzstapel am Lager des Dorfs 0
+	if what.begins_with("stollen"):
+		return town.town(int(what.substr(7))).quarry
+	if what.begins_with("lager"):
+		var e := what.substr(5).split("-")
+		return town.stock.spot(town.town(int(e[0])), int(e[1])).origin + Vector3.UP * 0.6
 	var life := Omg.mod("life")
 	match what:
 		"creature":

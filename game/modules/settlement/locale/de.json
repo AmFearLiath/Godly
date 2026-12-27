@@ -24,5 +24,12 @@
 	"settlement.trait.2": "Fleiß",
 	"settlement.trait.3": "Geselligkeit",
 	"settlement.trait.4": "Frömmigkeit",
-	"settlement.trait.5": "Neugier"
+	"settlement.trait.5": "Neugier",
+	"settlement.job.8": "Soldat",
+	"settlement.act.11": "erledigt Hausarbeit",
+	"settlement.act.12": "holt Wasser",
+	"settlement.act.13": "kämpft",
+	"settlement.stock.0": "Nahrungsvorrat",
+	"settlement.stock.1": "Holzvorrat",
+	"settlement.stock.2": "Steinvorrat"
 }

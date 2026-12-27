@@ -98,6 +98,7 @@ func _grab(e: Dictionary, who: int) -> bool:
 			if f != null and e.id >= 0 and e.id < f.alive.size() and f.alive[e.id]:
 				got = f.uproot(e.id)
 		"person": got = Omg.mod("settlement").lift(e.id) if Omg.mod("settlement") != null else null
+		"stock": got = Omg.mod("settlement").stock.grab(e.id) if Omg.mod("settlement") != null and e.id >= 0 else null
 		"building": got = Omg.mod("structures").tear(e.id, e.at) if Omg.mod("structures") != null and Omg.mod("structures").list.has(e.id) else null
 		"thing":
 			got = Omg.mod("things").by_id(e.id)

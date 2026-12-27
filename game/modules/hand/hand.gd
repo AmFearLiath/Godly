@@ -132,7 +132,7 @@ func _release() -> void:
 ## Greift ein Ziel. Liefert falsch, wenn dort nichts zu greifen ist.
 func grab(t: Dictionary) -> bool:
 	var kind: String = t.get("type", "")
-	if not kind in ["plant", "person", "building", "thing"] or kind == "thing" and not is_instance_valid(t.ref):
+	if not kind in ["plant", "person", "building", "thing", "stock"] or kind == "thing" and not is_instance_valid(t.ref):
 		return false
 	Omg.actions.request("grab", {"type": kind, "id": int(t.ref.id if kind == "thing" else t.id), "at": t.at})
 	# Im Netz kommt die Antwort einen Augenblick später; bis dahin gilt der Griff als versucht.
@@ -185,6 +185,10 @@ func look_under(screen: Vector2) -> Dictionary:
 			elif build != null and build.of_body(hit.rid) >= 0:
 				best = {"type": "building", "id": build.of_body(hit.rid), "at": hit.position}
 	var town := Omg.mod("settlement")
+	if town != null and best.type in ["ground", "building"] and _cam.dist < 160.0:
+		var pile: int = town.stock.under(from, dir)
+		if pile >= 0:
+			return {"type": "stock", "id": pile, "at": town.stock.spot(town.town(pile / 4), pile % 4).origin}
 	if town != null and best.type in ["ground", "building", "plant"] and _cam.dist < 260.0:
 		var id: int = town.people.pick(g.x, g.z, clampf(_cam.dist * 0.018, 0.9, 5.0))
 		if id > 0 and from.distance_to(g) <= reach + 2.5:
@@ -208,7 +212,10 @@ func label(t: Dictionary) -> String:
 				return Omg.loc.text("flora.kind." + str(o.data.kind))
 			if o.kind == "person":
 				return Omg.mod("settlement").full_name(int(o.data.id))
+			if o.kind == "goods":
+				return Omg.loc.text("settlement.stock.%d" % int(o.data.res))
 			return Omg.loc.text("things.kind." + o.kind)
+		"stock": return Omg.loc.text("settlement.stock.%d" % (int(t.id) % 4))
 		"creature": return Omg.mod("life").label(t.id)
 	return ""
 
@@ -308,6 +315,6 @@ func _choose() -> String:
 		return "fist"
 	match target.get("type", ""):
 		"person", "building": return "point"
-		"plant", "thing": return "open"
+		"plant", "thing", "stock": return "open"
 		"creature": return "flat"
 	return "rest"

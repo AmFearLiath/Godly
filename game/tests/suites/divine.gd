@@ -70,14 +70,18 @@ func test_fireball_is_a_real_body() -> void:
 
 
 func test_forest_and_food() -> void:
-	var at := Omg.mod("terrain").place("clearing") as Vector3
+	var village := Omg.mod("terrain").place("clearing") as Vector3
+	var at: Vector3 = _town._flat(village, 62.0, 100.0, 17.0)
 	var flora := Omg.mod("flora")
 	var n: int = flora.around(at, 18.0, "wood").size()
 	_m.cast("forest", at, true)
 	ok(flora.around(at, 18.0, "wood").size() >= n + 10, "Wäldchen gewachsen")
-	var food: float = _town.people.stock(0)[0]
-	_m.cast("food", at, true)
-	ok(_town.people.stock(0)[0] > food + 50.0, "Vorräte gestiegen")
+	var there: int = _town.town_at(village).id
+	var food: float = _town.people.stock(there)[0]
+	var home: float = _town.people.stock(0)[0]
+	_m.cast("food", village, true)
+	ok(_town.people.stock(there)[0] > food + 50.0, "Vorräte im beschenkten Dorf gestiegen")
+	ok(there != 0 and _town.people.stock(0)[0] < home + 1.0, "das Heimatdorf geht leer aus")
 
 
 func test_belief_becomes_power() -> void:

@@ -290,7 +290,7 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
-	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing"] and hand.enabled
+	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock"] and hand.enabled
 	if good:
 		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
 		_rest = _rest + 1 if same else 0
@@ -317,6 +317,11 @@ func _show_target() -> void:
 		"thing":
 			if is_instance_valid(t.ref) and t.ref.kind == "person":
 				_line(OmgLoc.t("hud.flying"))
+			elif is_instance_valid(t.ref) and t.ref.kind == "goods":
+				_line(OmgLoc.t("hud.amount", {"n": int(t.ref.data.amount)}))
+		"stock":
+			_line(OmgLoc.t("hud.amount", {"n": int(Omg.mod("settlement").people.stock(t.id / 4)[t.id % 4])}))
+			_line(OmgLoc.t("hud.stock_hint"))
 		"building":
 			var b: Object = Omg.mod("structures").list.get(t.id)
 			if b != null:

@@ -9,7 +9,7 @@ static var _table: Dictionary = {
 	"glowing": {"tex": "crystal", "glow": 3.2}, "gold": {"tex": "metal", "metallic": 1.0, "rough": 0.75}, "leather": {"tex": "leather"},
 	"marble": {"tex": "marble"}, "metal": {"tex": "metal", "metallic": 0.92}, "moss": {"tex": "moss"}, "paper": {"tex": "plaster", "bump": 0.3},
 	"plaster": {"tex": "plaster"}, "skin": {"tex": "plaster", "bump": 0.2, "rough": 0.7}, "rock": {"tex": "rock", "mossy": 0.8}, "slate": {"tex": "stone", "rough": 0.8},
-	"stone": {"tex": "stone", "mossy": 0.45}, "thatch": {"tex": "thatch"}, "wood": {"tex": "wood"}, "leaf": {"shader": "leaf"},
+	"stone": {"tex": "stone", "mossy": 0.45}, "cut": {"tex": "stone", "rough": 0.9, "base": Color(0.80, 0.77, 0.70)}, "thatch": {"tex": "thatch"}, "wood": {"tex": "wood"}, "leaf": {"shader": "leaf"},
 }
 static var _made: Dictionary = {}
 

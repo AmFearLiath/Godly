@@ -30,5 +30,7 @@
 	"hud.character.bad": "Charakter: grausam",
 	"hud.character.open": "Charakter: noch offen",
 	"hud.because": "Grund: {why}",
-	"hud.train": "Langsam streicheln lobt, ein schneller Hieb straft."
+	"hud.train": "Langsam streicheln lobt, ein schneller Hieb straft.",
+	"hud.amount": "Menge: {n}",
+	"hud.stock_hint": "Greifen, um etwas mitzunehmen"
 }

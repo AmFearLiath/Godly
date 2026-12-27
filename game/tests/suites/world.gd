@@ -133,3 +133,36 @@ func test_world_step_cost() -> void:
 	var ms := (Time.get_ticks_usec() - t) / 1000.0 / 200.0
 	note("Simulationsschritt der ganzen Welt: %.2f ms (10 je Sekunde), %d Bewohner, %d Gebäude" % [ms, _town.people.count(), _build.list.size()])
 	ok(ms < 8.0, "Schritt unter 8 ms, erhalten %.2f" % ms)
+
+
+func test_every_town_has_visible_stone() -> void:
+	var flora := Omg.mod("flora")
+	for t in _town.towns:
+		var stones: int = flora.around(t.quarry, 11.0, "stone").size()
+		ok(stones >= 20, "%s: %d Steine im Bruch" % [t.name, stones])
+		var d: float = t.quarry.distance_to(t.center)
+		ok(d < 145.0, "%s: Steinbruch in Reichweite, %.0f m" % [t.name, d])
+		var wall: float = Omg.mod("terrain").height(t.quarry.x + (t.quarry - t.center).normalized().x * 13.0, t.quarry.z + (t.quarry - t.center).normalized().z * 13.0)
+		ok(wall > t.quarry.y + 4.0, "%s: Felswand %.1f m hoch" % [t.name, wall - t.quarry.y])
+		var near := 0
+		for id in flora.around(t.center, 105.0, "stone"):
+			near += int(flora.pos[id].distance_to(t.quarry) > 12.0)
+		ok(near >= 6, "%s: %d Findlinge am Dorf" % [t.name, near])
+
+
+## Vorräte lassen sich greifen und in ein anderes Dorf tragen.
+func test_goods_travel_between_towns() -> void:
+	var people: Object = _town.people
+	var before: float = people.stock(0)[2]
+	var there: float = people.stock(1)[2]
+	var t: OmgThing = _town.stock.grab(2)
+	ok(t != null and is_equal_approx(people.stock(0)[2], before - 10.0), "zehn Stein vom Stapel genommen")
+	ok(int(t.data.from) == 0 and t.mass > 500.0, "ein schweres Bündel")
+	t.global_position = _town.stock.spot(_town.town(1), 0).origin + Vector3.UP
+	_town._on_rest(t)
+	ok(people.stock(1)[2] >= there + 10.0, "Stein liegt im anderen Lager")
+	eq(_town.stock.grab(999), null, "unbekannter Stapel gibt nichts her")
+	people.add_stock(0, 1, -people.stock(0)[1])
+	eq(_town.stock.grab(1), null, "leerer Stapel gibt nichts her")
+	people.add_stock(0, 1, 180.0)
+

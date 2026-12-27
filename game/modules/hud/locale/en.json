@@ -30,5 +30,7 @@
 	"hud.character.bad": "Character: cruel",
 	"hud.character.open": "Character: still open",
 	"hud.because": "Reason: {why}",
-	"hud.train": "Stroke slowly to praise, swipe fast to punish."
+	"hud.train": "Stroke slowly to praise, swipe fast to punish.",
+	"hud.amount": "Amount: {n}",
+	"hud.stock_hint": "Grab to take some along"
 }

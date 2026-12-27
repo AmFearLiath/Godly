@@ -147,3 +147,22 @@ func test_locale_files() -> void:
 func test_modules_loaded() -> void:
 	eq(Omg.modules.problems, [], "keine Modulprobleme")
 	ok(true, "")
+
+
+## Beim Angleichen an eine neue Gesinnung darf die Oberfläche nicht in jedem Bild neu entstehen.
+func test_look_changes_calmly() -> void:
+	OmgStyle.get_theme()
+	var calls := [0, 0]
+	var on_look := func() -> void: calls[0] += 1
+	var on_theme := func() -> void: calls[1] += 1
+	Omg.look.changed.connect(on_look)
+	OmgStyle.theme.changed.connect(on_theme)
+	Omg.look.aim(0.0, 1.0)
+	for i in 240:
+		Omg.look.advance(1.0 / 60.0)
+	ok(calls[0] >= 4 and calls[0] <= 17, "Meldungen in vier Sekunden: %d" % calls[0])
+	ok(calls[1] <= calls[0], "je Meldung höchstens ein Neuaufbau: %d" % calls[1])
+	ok(Omg.look.weights.z > 0.8, "die Welt gleicht sich trotzdem an: %.2f" % Omg.look.weights.z)
+	Omg.look.changed.disconnect(on_look)
+	OmgStyle.theme.changed.disconnect(on_theme)
+	Omg.look.aim(0.0, 0.0, true)

@@ -14,7 +14,7 @@
 	"structures.kind.barrel": "Barrel",
 	"structures.kind.crate": "Crate",
 	"structures.kind.haybale": "Hay bale",
-	"structures.kind.gardenbed": "Garden bed", "structures.kind.woodpile": "Woodpile",
+	"structures.kind.gardenbed": "Garden bed", "structures.kind.blockpile": "Cut stone", "structures.kind.rubble": "Rubble heap", "structures.kind.crane": "Crane", "structures.kind.workbench": "Workbench", "structures.kind.woodpile": "Woodpile",
 	"structures.kind.bench": "Bench",
 	"structures.kind.streetlamp": "Lamp post",
 	"structures.kind.brazier": "Brazier",

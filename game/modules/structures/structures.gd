@@ -40,6 +40,7 @@ class Building:
 	var yaw := 0.0
 	var seed_ := 0
 	var pieces: Array[Piece] = []
+	var spans: Array[AABB] = []         ## Maße der Teile in der Welt, bei Bedarf berechnet
 	var body: RID
 	var town := -1
 	var radius := 4.0
@@ -61,6 +62,7 @@ var _meshes: Dictionary = {}
 var _boxes: Dictionary = {}
 var _shapes: Dictionary = {}
 var _falls: Array = []                  ## [Zeit, Gebäude, Teil, Schwung]
+var _shaky: Dictionary = {}             ## Gebäude, deren Tragwerk im nächsten Takt geprüft wird
 var _time := 0.0
 var _links: Dictionary = {}
 var _glowing: Dictionary = {}
@@ -96,6 +98,7 @@ func world_end() -> void:
 	for d in [list, _bodies, _glowing]:
 		d.clear()
 	_falls.clear()
+	_shaky.clear()
 	draw = null
 	if root != null:
 		root.queue_free()
@@ -116,6 +119,14 @@ func box(type: String) -> AABB:
 		var m := mesh(type)
 		_boxes[type] = m.get_aabb() if m != null else AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
 	return _boxes[type]
+
+
+func _spans(b: Building) -> Array[AABB]:
+	if b.spans.size() != b.pieces.size():
+		b.spans.clear()
+		for p in b.pieces:
+			b.spans.append(p.xf * box(p.type))
+	return b.spans
 
 
 ## Kollisionsform und ihre Lage. Dachschrägen bekommen eine geneigte Platte.
@@ -304,11 +315,12 @@ func strike(at: Vector3, energy: float, r: float, push := Vector3.ZERO) -> int:
 		var b: Building = list[id]
 		var n := 0
 		var mat := "wood"
+		var spans := _spans(b)
 		for i in b.pieces.size():
 			var p := b.pieces[i]
 			if not p.whole:
 				continue
-			var d := (p.xf * box(p.type)).grow(0.05)
+			var d := spans[i].grow(0.05)
 			var away := at.distance_to(at.clamp(d.position, d.end))
 			if away > r:
 				continue
@@ -327,7 +339,7 @@ func strike(at: Vector3, energy: float, r: float, push := Vector3.ZERO) -> int:
 func _after(b: Building, at: Vector3, mat: String, n: int) -> void:
 	broke.emit(b.id, at, mat, n)
 	b.done = false
-	_settle(b)
+	_shaky[b.id] = true
 	changed.emit(b.id)
 
 
@@ -368,6 +380,11 @@ func _loose(d: Dictionary) -> Dictionary:
 
 ## Prüft das Tragwerk: Lasten laufen kostenlos nach oben, seitlich nur begrenzt weit.
 func _settle(b: Building) -> void:
+	var spans := _spans(b)
+	var going: Dictionary = {}
+	for f in _falls:
+		if f[1] == b.id:
+			going[f[2]] = true
 	var cost := PackedFloat32Array()
 	cost.resize(b.pieces.size())
 	cost.fill(1e9)
@@ -381,19 +398,19 @@ func _settle(b: Building) -> void:
 		var i := todo[k]
 		k += 1
 		var a := b.pieces[i]
-		var ya := (a.xf * box(a.type)).get_center().y
+		var ya := spans[i].get_center().y
 		for j in a.links:
 			var q := b.pieces[j]
 			if not q.whole:
 				continue
-			var dy := (q.xf * box(q.type)).get_center().y - ya
+			var dy := spans[j].get_center().y - ya
 			var c := cost[i] + (0.0 if dy > 0.25 else (1.0 if dy > -0.6 else 1.6))
 			if c < cost[j] - 0.01 and c <= STYLES[q.style].reach:
 				cost[j] = c
 				todo.append(j)
 	for i in b.pieces.size():
-		if b.pieces[i].whole and cost[i] > 1e8:
-			_falls.append([_time + 0.06 + _rng.f() * 0.35 + b.pieces[i].xf.origin.y * 0.0, b.id, i])
+		if b.pieces[i].whole and cost[i] > 1e8 and not going.has(i):
+			_falls.append([_time + 0.06 + _rng.f() * 0.35, b.id, i])
 
 
 func ignite(id: int, amount := 0.3) -> void:
@@ -410,6 +427,11 @@ func douse(at: Vector3, r: float, amount := 1.0) -> void:
 ## Teile ohne Halt stürzen nach; im Simulationstakt, damit alle Rechner dasselbe sehen.
 func _collapse(dt: float) -> void:
 	_time += dt
+	# Einmal je Takt und Gebäude genügt, auch wenn es Trümmer hagelt.
+	for id in _shaky:
+		if list.has(id):
+			_settle(list[id])
+	_shaky.clear()
 	var hit: Dictionary = {}
 	for f in _falls.duplicate():
 		if _time >= f[0]:
@@ -510,6 +532,7 @@ func _morph(b: Building) -> void:
 		_unset(b, pick)
 	p.type = fresh
 	p.style = b.aim
+	b.spans.clear()
 	var s := shape(p.type)
 	PhysicsServer3D.body_set_shape(b.body, pick, s[0].get_rid())
 	if stood:
@@ -531,7 +554,7 @@ func save_state() -> Dictionary:
 			burn.append(b.pieces[i].burn)
 			hp.append(b.pieces[i].hp)
 		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done})
-	return {"list": out, "next": _next, "rng": _rng.state, "time": _time, "falls": _falls}
+	return {"list": out, "next": _next, "rng": _rng.state, "time": _time, "falls": _falls, "shaky": _shaky.keys()}
 
 
 ## Gleicht nur Unterschiede an; stehende Gebäude bleiben stehen.
@@ -560,6 +583,7 @@ func load_state(s: Dictionary) -> void:
 					_unset(b, i)
 				p.type = e.types[i]
 				p.style = p.type.get_slice("_", 0)
+				b.spans.clear()
 				PhysicsServer3D.body_set_shape(b.body, i, shape(p.type)[0].get_rid())
 			if p.whole and gone.has(i):
 				_unset(b, i)
@@ -580,3 +604,6 @@ func load_state(s: Dictionary) -> void:
 	_rng.state = s.rng
 	_time = s.time
 	_falls = s.falls.duplicate(true)
+	_shaky.clear()
+	for id in s.get("shaky", []):
+		_shaky[id] = true

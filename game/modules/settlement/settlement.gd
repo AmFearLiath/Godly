@@ -29,6 +29,7 @@ const RES := ["food", "wood", "stone", "goods"]
 
 var people: Object
 var crowd: OmgCrowd
+var stock: OmgStock
 var names: Dictionary = {}
 var towns: Array[Dictionary] = []
 var fields: Array[Dictionary] = []
@@ -66,6 +67,10 @@ func world_begin(params: Dictionary) -> void:
 	people.set_heights(_ground.n, _ground.cell, -_ground.half, _ground.heights)
 	_block_water()
 	_things.makers.person = _loose
+	stock = OmgStock.new()
+	add_child(stock)
+	stock.setup(self, _build)
+	_things.makers.goods = stock.loose
 	if not _ground.changed.is_connected(_on_ground):
 		_things.settled.connect(_on_rest)
 		_things.splash.connect(func(t: OmgThing, _at: Vector3, speed: float) -> void: _bump(t, speed * 0.5))
@@ -92,6 +97,9 @@ func world_end() -> void:
 	if crowd != null:
 		crowd.queue_free()
 		crowd = null
+	if stock != null:
+		stock.queue_free()
+		stock = null
 	people = null
 	towns.clear()
 	fields.clear()
@@ -135,7 +143,7 @@ func site(type: int, at: Vector3, r: float, cap: int, work := 0.0, town := 0, id
 func found(spec: Dictionary, count: int) -> void:
 	var id := int(spec.id)
 	var mid: Vector3 = _ground.place(spec.place)
-	var town := {"id": id, "name": spec.name, "center": mid, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0}
+	var town := {"id": id, "name": spec.name, "center": mid, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0, "stone_seen": 0.0}
 	towns.append(town)
 	people.set_foreign(id, int(town.god != 0))
 	site(SQUARE, mid, 11.0, 14 if id else 22, 0.0, id)
@@ -164,9 +172,8 @@ func found(spec: Dictionary, count: int) -> void:
 	var wood := _densest(mid, 45.0, 170.0, "wood")
 	site(FOREST, wood, 26.0, 40, 1.0, id)
 	town.forest = wood
-	var quarry: Vector3 = _ground.place(spec.quarry) if spec.has("quarry") else _densest(mid, 40.0, 170.0, "stone")
-	site(QUARRY, quarry, 14.0, 24, 1.0, id)
-	town.quarry = quarry
+	_quarry(town)
+	_boulders(town)
 	if id == 0:
 		_bridge()
 	var share := count / 200.0
@@ -219,6 +226,73 @@ func _shrine(town: Dictionary, spec: Dictionary) -> void:
 	for k in [[-1, 1], [1, 1]]:
 		_place("brazier", temple + Basis(Vector3.UP, yaw) * Vector3(k[0] * 5.4, 0, 9.5), 0.0, town.id)
 	_place("statue", temple + Basis(Vector3.UP, yaw) * Vector3(0, 0, 13.0), yaw, town.id)
+
+
+## Steinbruch am Hang: Felswand, Sohle, Brocken, Kran und fertige Werksteine.
+func _quarry(town: Dictionary) -> void:
+	var mid: Vector3 = town.center
+	var at := mid + Vector3(80, 0, 0)
+	var low := 1e9
+	for i in 260:
+		var a := _rng.f() * TAU
+		var d := _rng.between(66.0, 135.0)
+		var q := _ground.on(mid.x + cos(a) * d, mid.z + sin(a) * d) as Vector3
+		var away := Vector3(cos(a), 0, sin(a))
+		var back := _ground.on(q.x + away.x * 15.0, q.z + away.z * 15.0) as Vector3
+		if not _ground.inside(back.x, back.z) or not _build.near(q + away * 8.0, 27.0).is_empty() or q.distance_to(town.forest) < 45.0 or people.passable(q.x, q.z) == 0:
+			continue
+		var wet := false
+		for k in 10:
+			var e := q + away * 6.0 + Vector3(cos(k * TAU / 10), 0, sin(k * TAU / 10)) * 21.0
+			wet = wet or _ground.is_wet(e.x, e.z) or _ground.ground_at("splat", e.x, e.z).g > 0.5 and k % 5 == 0
+		if wet or fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(q) < 34.0) or town.has("shrine") and town.shrine.distance_to(q) < 38.0:
+			continue
+		var score: float = absf(d - 88.0) * 0.12 - clampf(back.y - q.y, -4.0, 6.0) * 1.5 + _flora.around(q, 16.0, "wood").size() * 0.4
+		if score < low:
+			low = score
+			at = q
+	var out := Vector3(at.x - mid.x, 0, at.z - mid.z).normalized()
+	var side := out.cross(Vector3.UP)
+	for c in [[at, 20.0], [at + out * 12.0, 18.0]]:
+		for id in _flora.around(c[0], c[1]):
+			_flora.take(id)
+	var floor_: float = at.y - 0.5
+	_ground.sculpt(at + out * 12.0, 19.0, 9.5)
+	_ground.sculpt(at + out * 9.0 + side * 9.0, 12.0, 4.5)
+	_ground.sculpt(at + out * 9.0 - side * 9.0, 12.0, 3.5)
+	_ground.flatten(at + out * 10.5 + side * 5.5, 2.6, floor_ + 3.6, 1.5)
+	_ground.flatten(at, 8.6, floor_, 2.0)
+	at = _ground.on(at.x, at.z)
+	for p in [[Vector3.ZERO, 9.5, 0.75], [out * -7.0, 6.0, 0.8]]:
+		_ground.paint("splat", 1, at + p[0], p[1], p[2], 0.4)
+		_ground.paint("cover", 0, at + p[0], p[1], 0.0, 0.3)
+	_ground.paint("cover", 0, at + out * 11.0, 13.0, 0.0, 0.25)
+	for i in 15:
+		var a := lerpf(-1.75, 1.75, i / 14.0) + _rng.between(-0.08, 0.08)
+		var dir := out.rotated(Vector3.UP, a)
+		_flora.plant("rock_l" if i % 3 == 0 else "rock_m", at + dir * _rng.between(7.4, 9.0), _rng.between(0.34, 0.56) if i % 3 == 0 else _rng.between(0.7, 1.15), 1.0, _rng.f() * TAU)
+	for i in 14:
+		_flora.plant("rock_s", at + Vector3(_rng.between(-7, 7), 0, _rng.between(-7, 7)), _rng.between(0.7, 1.4), 1.0, _rng.f() * TAU)
+	var face := atan2(-out.x, -out.z)
+	for k in [["crane", 3.4, 3.0, 0.9], ["blockpile", -6.2, -5.2, 0.2], ["blockpile", -8.3, -1.8, 1.5], ["blockpile", 6.8, -5.4, 0.1], ["rubble", -3.6, 5.6, 0.0], ["rubble", 6.4, 2.2, 1.2], ["cart", 2.6, -8.4, 0.4], ["workbench", -1.6, -7.8, 0.1]]:
+		_place(k[0], at + side * k[1] + out * k[2], face + k[3], town.id)
+	site(QUARRY, at, 6.5, 24, 1.0, town.id)
+	town.quarry = at
+	_path_from(at - out * 9.0, mid)
+
+
+## Einzelne Findlinge rund ums Dorf: Baustoff zum Aufheben und Wurfgeschoss.
+func _boulders(town: Dictionary) -> void:
+	var left := 14 if town.id == 0 else 8
+	for i in 120:
+		if left == 0:
+			return
+		var a := _rng.f() * TAU
+		var d := _rng.between(24.0, 105.0)
+		var at := _ground.on(town.center.x + cos(a) * d, town.center.z + sin(a) * d) as Vector3
+		if _free(at, 3.0) and _ground.ground_at("cover", at.x, at.z).b < 0.2:
+			_flora.plant("rock_l" if left % 4 == 0 else "rock_m", at, _rng.between(0.3, 0.45) if left % 4 == 0 else _rng.between(0.7, 1.2), 1.0, _rng.f() * TAU)
+			left -= 1
 
 
 ## Brunnen mit Platz für ein paar Wartende.
@@ -579,16 +653,28 @@ func _watch_sites() -> void:
 		var left: float = people.site_work(FIXING + id)
 		_build.build_to(id, 1.0 - maxf(left, 0.0) / _projects[id])
 	for t in towns:
-		var stock: PackedFloat32Array = people.stock(t.id)
-		if stock[1] > t.wood_seen + 9.0 and t.has("forest"):
-			t.wood_seen = stock[1]
+		var have: PackedFloat32Array = people.stock(t.id)
+		if have[1] > t.wood_seen + 9.0 and t.has("forest"):
+			t.wood_seen = have[1]
 			var trees: PackedInt32Array = _flora.around(t.forest, 24.0, "wood")
 			if trees.size() > 0:
 				var n: int = _rng.pick(Array(trees))
 				var gone: Dictionary = _flora.take(n)
 				_flora.plant(gone.kind, gone.xform.origin, gone.size, 0.08, _rng.f() * TAU)
-		elif stock[1] < t.wood_seen:
-			t.wood_seen = stock[1]
+		elif have[1] < t.wood_seen:
+			t.wood_seen = have[1]
+		# Ein Brocken wird zerlegt, dafür bricht aus der Wand ein neuer.
+		if have[2] > t.stone_seen + 9.0 and t.has("quarry"):
+			t.stone_seen = have[2]
+			for n in _flora.around(t.quarry, 11.0, "stone"):
+				if _flora.kinds[_flora.kind[n]] == "rock_m":
+					_flora.take(n)
+					var a := _rng.f() * TAU
+					_flora.plant("rock_m", t.quarry + Vector3(cos(a), 0, sin(a)) * _rng.between(6.5, 8.8), _rng.between(0.7, 1.1), 1.0, _rng.f() * TAU)
+					break
+		elif have[2] < t.stone_seen:
+			t.stone_seen = have[2]
+	stock.refresh()
 
 
 ## Neubau, sobald Wohnraum knapp wird und Vorräte reichen.
@@ -603,8 +689,8 @@ func _plan_ahead() -> void:
 		for h in t.homes:
 			if _build.list.has(h):
 				room += int(_build.info[_build.list[h].kind].cap)
-		var stock: PackedFloat32Array = people.stock(t.id)
-		if people.summary(t.id)[0] > room * 0.88 and stock[1] > 20.0 and stock[2] > 8.0:
+		var have: PackedFloat32Array = people.stock(t.id)
+		if people.summary(t.id)[0] > room * 0.88 and have[1] > 20.0 and have[2] > 8.0:
 			var kind: String = _rng.pick(["house", "cottage", "house", "hut"])
 			var plot := _take_plot(t, 5.0)
 			if not plot.is_empty():
