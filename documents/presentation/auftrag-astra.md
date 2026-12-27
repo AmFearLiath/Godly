@@ -2,7 +2,34 @@
 
 Stand 27. Dezember 2026, gesichtet am laufenden Spiel (`495ba94`). Reihenfolge nach Wirkung: Was oben steht, fällt beim Spielen zuerst auf.
 
-## 1 · Effekte (am dringendsten)
+## 1 · Oberfläche, die sich mit dem Spieler wandelt (Wunsch des Projektgründers, zuerst)
+
+Die Oberfläche soll deutlich besser werden und sichtbar zeigen, was für ein Gott man ist. Heute sieht sie bei guter und böser Spielweise gleich aus: `modules/hud/ornament.gd` trägt Nachtblau und Gold als feste Farben ein, nur das Machtglas und einzelne Kanten im Menü folgen der Gesinnung. Verlangt ist der fließende Wandel, siehe Kapitel 07 und 19.
+
+| | Göttlich | Irdisch | Höllisch |
+|---|---|---|---|
+| Flächen | helles Elfenbein, Marmor, sanftes Leuchten | Pergament, Holz, Leder | schwarzer Stein, Risse mit Glut |
+| Rahmen | runde Bögen, Gold, Federn und Ranken | schlichte Beschläge, Nägel, Kordel | spitze Zacken, Eisen, Dornen und Hörner |
+| Symbole | hell gefasst, Strahlenkranz | wie geschnitzt | glühend eingebrannt |
+| Bewegung | schwebt und glänzt | ruhig, leicht federnd | flackert, zuckt, raucht |
+| Klang | Glöckchen, Harfe | Holz, Papier | Stein, Glut, Knurren |
+
+**Verhalten**
+
+- Der Wandel ist stufenlos. `Omg.look.weights` liefert die Anteile göttlich, irdisch, höllisch; sie ergeben zusammen 1. Auch gemischte Spieler bekommen ein stimmiges Bild, etwa Gold mit ersten Rissen.
+- Farben und Formwerte kommen aus `game/framework/appearance.json` über `Omg.look.color(…)` und `.value(…)`. Neue Werte dort ergänzen, keine festen Farben im Code.
+- Shader lesen `omg_divine`, `omg_infernal`, `omg_glow` und `omg_gold`; damit wandeln sich Flächen in jedem Bild, ohne neu aufgebaut zu werden. Alles Übrige hört auf `Omg.look.changed`.
+- Einzelne Taten zeigen sofort Wirkung: Eine gute Tat lässt den Rahmen kurz aufleuchten, eine böse zieht einen Riss, der wieder verheilt. Das Ereignis `alignment {deed, divine, infernal}` meldet sie.
+- Wer eine Schwelle überschreitet, bekommt einen kleinen Auftritt: Ranken wachsen oder Hörner brechen durch den Rahmen, Wappen und Mauszeiger verwandeln sich.
+- Anordnung, Größe und Bedienung bleiben immer gleich, nur das Aussehen wechselt.
+
+**Umfang:** Spielanzeige, Wunderleiste, Machtglas, Bauleiste mit Rubriken und Kacheln, Landformung, Auftragsmenü der Kreatur (T), Infokarten, Aufgabentafel, Sprechblasen, Meldungen, Inselkarte, Kapitelabschluss, Pause, Einstellungen und „Neues Spiel“ mit Inselvorschau.
+
+**Was sonst noch fehlt:** eigene Symbole für Rubriken und Kreaturenaufträge, ein Mauszeiger, der zeigt, was die Hand gerade tun kann, größere und klarere Kacheln in der Bauleiste, weiche Übergänge beim Öffnen und Schließen.
+
+**Fertig, wenn** dieselbe Ansicht bei Gesinnung 1, 0,5, 0, −0,5 und −1 fünf klar verschiedene, stimmige Bilder ergibt, Text überall gut lesbar bleibt (Kontrast mindestens 4,5 zu 1, auch bei Nacht und 140 Prozent Textgröße) und der Wechsel nicht ruckelt. Ansehen mit `plan="play,cmd:alignment_-1,wait:2,shot"`; im Spiel mit F10 und dem Befehl `alignment -1`.
+
+## 2 · Effekte
 
 | Was | Heute | Ziel | Ort |
 |---|---|---|---|
@@ -20,7 +47,7 @@ Stand 27. Dezember 2026, gesichtet am laufenden Spiel (`495ba94`). Reihenfolge n
 
 **Neu im Spiel, noch ohne Bild.** Zwei Wunder am selben Ort verbinden sich. Das Ereignis `combo {kind, pos, radius}` meldet `storm` (Unwetter mit mehreren Blitzen), `firestorm` (Funkenregen), `steam` (Dampfwolke), `jungle` (Urwald), `harvest` (goldener Segensregen), `banquet` (gedeckte Tafel) und `grove` (leuchtender Heilhain).
 
-## 2 · Animationen der Bewohner
+## 3 · Animationen der Bewohner
 
 Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten und Hämmern.
 
@@ -31,14 +58,14 @@ Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten 
 - **Kampf:** ausholen, abwehren, taumeln, fallen.
 - **Übergänge:** heute 0,3 Sekunden Überblendung. Weicher beim Losgehen, Anhalten und Drehen.
 
-## 3 · Kreatur
+## 4 · Kreatur
 
 - **Gesicht:** Zunge, Lachen, Staunen, schlechtes Gewissen, Zähnefletschen, Blinzeln passend zur Stimmung.
 - **Handlungen mit eigener Bewegung:** fressen, trinken, schlafen, tanzen, trösten, pflanzen, löschen, kämpfen, trainieren am Übungsplatz, vorführen in der Arena, schmollen, Pfote geben. Die Liste steht in `modules/life/acts.json`.
 - **Fell:** Strähnen wirken unter zehn Metern wie Bänder; nasses, verrußtes und glänzendes Fell je nach Erlebnis.
 - **Weitere Arten:** Entwürfe mit klar anderer Gestalt, etwa ein gepanzertes und ein gefiedertes Tier. Bitte dasselbe Skelettschema verwenden, damit Vererbung und Verhalten passen.
 
-## 4 · Gebäude
+## 5 · Gebäude
 
 - **Meine 36 Modelle** (`art/staetten.py`, `game/assets/models/decor/`) sind Rohfassungen: Altar, Orakel, Monument, Schmiede, Backofen, Webstuhl, Teleskop, Windmühlenflügel, Kreaturenhort, Futtertrog, Brunnen, Marktstand. Bitte in deinem Stil ersetzen, Dateinamen und Abmessungen behalten.
 - **Bauphasen** mit Gerüst, Balkenstapel und arbeitenden Leuten, statt schwebender Teile.
@@ -47,7 +74,7 @@ Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten 
 - **Leben:** Rauch aus Schornsteinen, Schattenrisse hinter Fenstern, drehende Mühlenflügel, wehende Wäsche.
 - **Felder** mit sichtbarer Frucht in vier Stufen, vom Keimling bis zur Garbe.
 
-## 5 · Landschaft und Stimmung
+## 6 · Landschaft und Stimmung
 
 - Dunst, Gegenlicht, tiefere Schatten, Lichtstrahlen am Morgen, Glühwürmchen in der Nacht. Die Nacht muss lesbar bleiben.
 - Baumkronen mit feinerem Laub, Wind in Gras und Ästen, fallende Blätter.
@@ -55,12 +82,6 @@ Vorhanden sind 16 allgemeine Bewegungen. Alle Berufe teilen sich Hacken, Ernten 
 - Mittel- und Hintergrund: Terrassen, Ruinen, Brücken, Türme am Horizont.
 - Nutz- und Wildtiere: Schafe, Rinder, Hunde, Rehe, Vögel als reine Kulisse wie die Hühner.
 - Vier Jahreszeiten als Farb- und Laubfassungen.
-
-## 6 · Oberfläche
-
-- Auftragsmenü der Kreatur (T), Infokarten, Aufgabentafel, Kapitelabschluss und „Neues Spiel“ mit Inselvorschau.
-- Symbole für die Rubriken der Bauleiste und für die Kreaturenaufträge.
-- Mauszeiger und Hinweise, was die Hand gerade tun kann.
 
 ## Spielregeln für die Zusammenarbeit
 

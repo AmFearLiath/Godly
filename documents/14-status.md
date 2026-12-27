@@ -15,7 +15,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Regen, Gewitter |
 | Hand mit Wurfphysik | erfüllt, Jolt, mehrere Hände zugleich |
 | Gebäudezerstörung | erfüllt, Tragwerk je Bauteil, Bewohner reparieren |
-| Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand, Oberfläche, Gebäudestil |
+| Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand und Gebäudestil; die neue Spieloberfläche folgt noch nicht |
 | Netztest mit zwei Spielern | erfüllt, siehe Kapitel 17 |
 | Über 10.000 abstrakte Agenten | erfüllt, 10.000 in 3 bis 11 ms je Simulationsschritt, zehn Schritte je Sekunde |
 
@@ -76,7 +76,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
 | Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; es fehlen Bauten in der Tiefe, Wildtiere und dichtere Gassen, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
-| Oberfläche | 2− | eigenständige Gestaltung mit Wappen, Inselkarte und gefassten Wundern; kein Gamepad, Texte noch nicht mit Spielern erprobt |
+| Oberfläche | 3+ | eigenständig und lesbar, wandelt sich aber noch nicht mit der Gesinnung; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
 | Spielspaß, Balance, Einstieg | keine | keine Spieltests mit Menschen |
 
@@ -91,6 +91,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Handlungen wirken im Netz erst nach 0,2 bis 0,3 Sekunden, weil sie auf den nächsten Takt warten.
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu vier Sekunden später.
 - Erzeugte Inseln haben noch keine Ruinen, Brücken und Ereignisorte.
+- Die Spieloberfläche folgt der Gesinnung derzeit kaum, ihre Farben sind fest; der Wandel ist beauftragt, siehe [Auftrag](presentation/auftrag-astra.md).
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.
 - Ob Windows und Linux dieselbe Insel errechnen, ist nicht geprüft.
