@@ -45,6 +45,7 @@ var plan := ""                          ## Pflegeplan: "", slim, round oder stro
 var fuel := 0.0                         ## Baustoff für Muskeln aus Fleisch und Fisch, 0..1
 var side := "mid"                       ## zuletzt gemeldete Seite beim Fressen, siehe OmgDiet
 var lead: Dictionary = {}               ## Leine, siehe OmgLeash; leer heißt frei
+var soul: Dictionary = {}               ## Lieblinge, Ängste, Freunde, Schätze, Erinnerungen, siehe OmgSoul
 var made := 0.0                         ## Größe, für die die Hülle gebaut ist
 
 const YOUNG := 0.62
@@ -74,7 +75,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side, "soul": soul}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -95,6 +96,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.fuel = d.get("fuel", 0.0)
 	c.side = d.get("side", OmgDiet.side(c.mind.moral))
 	c.craft.merge(d.get("craft", {}), true)
+	c.soul = OmgSoul.of(c, d.get("soul", {}))
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	return c

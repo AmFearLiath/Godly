@@ -77,6 +77,10 @@
 	"book.tasks.count": "{n} von {all} erfüllt",
 	"book.tasks.hidden": "Noch verborgen",
 	"book.tasks.beside": "NEBENBEI",
+	"book.creature.traits": "Was du über {name} weißt",
+	"book.creature.more": "Es gibt noch mehr zu entdecken. Beobachte, was {name} von selbst tut.",
+	"book.creature.none": "Du kennst {name} noch kaum. Beobachte, was es liebt, meidet und sammelt.",
+	"book.creature.past": "Weißt du noch?",
 	"book.creature.visit": "Zu ihm fliegen",
 	"book.creature.next": "Nächstes Tier"
 }

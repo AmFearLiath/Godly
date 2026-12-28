@@ -33,6 +33,7 @@ var book: Dictionary = {}
 var orders := OmgOrders.new(self)
 var magic := OmgMagic.new(self)
 var lift := OmgLift.new(self)
+var soul := OmgSoul.new(self)            ## Wesen jedes Tiers
 var leash := OmgLeash.new(self)          ## Führen und Anbinden
 var tethers: Node3D                     ## sichtbare Leinen am Pflock und in fremder Hand
 var menu: OmgOrderMenu
@@ -62,6 +63,9 @@ func setup() -> void:
 	Omg.events.define("creature_body", {"id": TYPE_INT, "what": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("order_done", {"id": TYPE_INT, "kind": TYPE_STRING, "tone": TYPE_STRING})
 	Omg.events.define("order_refused", {"id": TYPE_INT, "kind": TYPE_STRING, "why": TYPE_STRING})
+	Omg.events.define("creature_known", {"id": TYPE_INT, "what": TYPE_STRING})
+	Omg.events.define("creature_memory", {"id": TYPE_INT, "what": TYPE_STRING, "args": TYPE_DICTIONARY, "pos": TYPE_VECTOR3})
+	Omg.events.define("prank", {"id": TYPE_INT, "what": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("leash", {"id": TYPE_INT, "state": TYPE_STRING})
 	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
 
@@ -113,6 +117,13 @@ func start() -> void:
 			list[e.id].attend = 1.2
 		praise(e.id, clampf(e.amount / 900.0, 0.0, 0.5)))
 	Omg.events.on("slap", func(e: Dictionary) -> void: praise(e.id, -clampf(e.power, 0.2, 1.0)))
+	Omg.events.on("miracle", func(e: Dictionary) -> void:
+		var what: String = {"fireball": "fire", "lightning": "storm"}.get(e.kind, "")
+		for c: OmgCreature in list.values() if what != "" else []:
+			if c.pos.distance_to(e.pos) < 16.0 + 2.0 * c.made:
+				soul.frighten(c, what, 0.3))
+	if Omg.mod("settlement") != null:
+		Omg.events.on("person_died", func(e: Dictionary) -> void: soul.lost(int(e.id)))
 	# Taten des Gottes, die Kreaturen in der Nähe abschauen
 	if Omg.mod("settlement") != null:
 		Omg.events.on("gift", func(e: Dictionary) -> void: _show(e.pos, "bring_wood" if e.what == "wood" else "help_field"))
@@ -177,6 +188,7 @@ func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
 	c.age = float(o.get("age", 1.2))
 	c.pos = _ground.on(at.x, at.z)
 	c.was = c.pos
+	c.soul = OmgSoul.born(c, _rng, [c.mother, c.father].map(func(p: int) -> Dictionary: return list[p].soul if list.has(p) else {}))
 	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind}
 	_enter(c)
 	hatched.emit(c)
@@ -192,6 +204,9 @@ func inherit(d: Dictionary) -> OmgCreature:
 	var p := d.duplicate(true)
 	p.merge({"id": was.id, "pos": was.pos, "yaw": was.yaw, "mother": 0, "father": 0, "wooed": 0, "orders": [], "lead": {}}, true)
 	p.mind.merge({"recent": [], "episodes": []}, true)
+	# Freunde, Schätze und Lieblingsplatz bleiben auf der alten Insel, die Erinnerung an sie nicht.
+	if p.has("soul"):
+		p.soul.merge({"spot": Vector3.INF, "den": Vector3.INF, "hoard": [], "friends": {}, "stash": 0, "sulk": 0.0, "grief": {}, "scared": ""}, true)
 	var c := OmgCreature.unpack(p)
 	if c == null:
 		Omg.log.error("life", "Mitgebrachte Kreatur mit ungültigem Erbgut, es bleibt bei der neuen")
@@ -201,6 +216,7 @@ func inherit(d: Dictionary) -> OmgCreature:
 	was.shell.queue_free()
 	list.erase(was.id)
 	c.was = c.pos
+	soul.recall(c, "voyage")
 	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind}, true)
 	_enter(c)
 	return c
@@ -343,6 +359,10 @@ func _brood() -> void:
 			var fx := Omg.mod("fx")
 			if fx != null:
 				fx.burst("magic", at + Vector3.UP, 1.2)
+			for p in [c.mother, c.father]:
+				if list.has(p):
+					soul.like(list[p], "c", c.id, 0.5)
+					soul.recall(list[p], "child", {"who": c.name})
 			Omg.events.send("hatched", {"id": c.id, "mother": c.mother, "father": c.father})
 
 
@@ -446,6 +466,7 @@ func praise(id: int, amount: float) -> void:
 	var c: OmgCreature = list.get(id)
 	if c == null or absf(amount) < 0.005:
 		return
+	soul.praised(c, amount)
 	c.mind.reward(amount, c.pos, 1.6 if Omg.mod("works") != null and Omg.mod("works").spot("teach", c.pos, 80.0) != null else 1.0)
 	if c.phase == "do" and amount < -0.2 and c.act != "sleep":
 		_end(c)
@@ -508,7 +529,7 @@ func _options(c: OmgCreature) -> Array:
 					add.call("eat_tree", "tree", _flora.pos[id], id)
 	if _things != null:
 		for t in _things.list:
-			if is_instance_valid(t) and not t.held and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.spot.distance_to(c.pos) < SIGHT * 0.6:
+			if is_instance_valid(t) and not t.held and not t.data.has("hoard") and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.spot.distance_to(c.pos) < SIGHT * 0.6:
 				var food := OmgDiet.edible(c, t, _flora.info[t.data.kind] if t.kind == "plant" else {})
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.spot, t.id)
@@ -576,10 +597,14 @@ func _options(c: OmgCreature) -> Array:
 			add.call("chase", "wolf", wild.pack_at(pack), pack)
 			out[-1].push = ["wolves", 0.3]
 	out.append_array(magic.options(c, here, _build))
+	soul.options(c, func(act: String, kind: String, pos: Vector3, ref: int, push: Array) -> void:
+		add.call(act, kind, pos, ref)
+		out[-1].push = push)
 	out = out.filter(func(o: Dictionary) -> bool: return OmgDiet.eats(c, o.act))
 	OmgDiet.guide(c, out)
 	out.append_array(orders.options(c))
-	if c.mind.mood.fear > 0.35:
+	soul.color(c, out)
+	if c.mind.mood.fear > 0.35 and c.soul.scared == "":
 		var away := (c.pos - _scare_from(c)).normalized()
 		add.call("flee", "danger", _ground.on(c.pos.x + away.x * 45.0, c.pos.z + away.z * 45.0))
 	return out
@@ -593,7 +618,7 @@ func heavy(c: OmgCreature, at: Vector3, r: float, want := -1) -> Dictionary:
 			# Was es eben abgesetzt hat, rollt vielleicht noch. Darauf wartet es, statt das Nächste auszureißen.
 			if is_instance_valid(t) and t.spot == Vector3.INF and t.data.get("by", 0) == c.id and Omg.tick < int(t.data.get("until", 0)):
 				return {}
-			if is_instance_valid(t) and not t.held and t.kind == "plant" and t.mass > 60.0 and t.mass < most and _flora.info[t.data.kind].has("solid") and t.spot.distance_to(at) < r:
+			if is_instance_valid(t) and not t.held and not t.data.has("hoard") and t.kind == "plant" and t.mass > 60.0 and t.mass < most and _flora.info[t.data.kind].has("solid") and t.spot.distance_to(at) < r:
 				return {"kind": "toy", "pos": t.spot, "ref": t.id}
 	if _flora == null:
 		return {}
@@ -709,6 +734,7 @@ func sim_tick(dt: float) -> void:
 		_brood()
 		for id in list:
 			orders.tick(list[id])
+			soul.tick(list[id])
 			_watch_side(list[id])
 
 
@@ -839,6 +865,9 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 			c.load_.data["until"] = Omg.tick + 300
 			c.load_ = null
 			c.left = 0.8
+		elif c.act == "treasure" and c.load_ != null:
+			soul.store(c)
+			c.left = 1.6
 		return
 	var dir := to / d
 	while not c.way.is_empty() and Vector2(c.way[0].x - c.pos.x, c.way[0].z - c.pos.z).length() < 0.7 * size + 1.0:
@@ -1026,6 +1055,12 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"heave":
 			if not c.goal.has("home"):
 				return _heave(c)
+		"treasure":
+			if c.goal.has("home"):
+				return _end(c)               # liegt schon, siehe OmgSoul.store
+			if not soul.act(c):
+				_end(c)
+			return
 		"cure":
 			c.health = minf(c.health + 0.35, 1.0)
 			c.mind.mood.stress = maxf(c.mind.mood.stress - 0.35, 0.0)
@@ -1083,6 +1118,8 @@ func _effect(c: OmgCreature, size: float) -> void:
 				c.best = 1e9
 				c.stuck = 0.0
 				return
+	if ok and c.act != "treasure":
+		ok = soul.act(c)
 	if ok:
 		var hunger: float = c.mind.need.hunger
 		var fills: float = OmgDiet.FARES[kost].fills if c.act == "feed" else -float(a.needs.get("hunger", 0.0))
@@ -1156,6 +1193,12 @@ func _show_at(c: OmgCreature, alpha: float) -> void:
 	c.node.global_transform = Transform3D((Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tilt * 0.7)).scaled(Vector3.ONE * s), at)
 
 
+## Haltung zu einer Tat. Eigene Gesten (`show`) gelten, sobald die Puppe sie beherrscht.
+func _pose(act: String) -> String:
+	var a: Dictionary = OmgMind.acts[act]
+	return str(a.show) if OmgPuppet.POSES.has(a.get("show", "")) else str(a.pose)
+
+
 ## Die Höhle erscheint, sobald ihr Platz geräumt ist.
 func _show_lair() -> void:
 	if _lair == null and _cleared and Omg.mod("structures") != null and Omg.mod("structures").near(_ground.place("nest"), 6.0).is_empty():
@@ -1186,7 +1229,7 @@ func _process(_delta: float) -> void:
 		n.anger = c.mind.mood.anger
 		n.fear = c.mind.mood.fear
 		n.build(c.fat, c.might)
-		n.pose = str(OmgMind.acts[c.act].pose) if c.phase == "do" else ("cower" if c.mind.mood.fear > 0.75 else "stand")
+		n.pose = _pose(c.act) if c.phase == "do" else ("cower" if c.mind.mood.fear > 0.75 else "stand")
 		var hand := Omg.mod("hand")
 		if c.phase == "do" and c.goal.kind != "self":
 			n.look_at_ = c.goal.pos
@@ -1211,7 +1254,7 @@ func dismiss() -> bool:
 	return false
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "held", "air", "air_was", "fly", "patience", "from"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "held", "air", "air_was", "fly", "patience", "from", "soul"]
 
 
 func sync_extra() -> bool:

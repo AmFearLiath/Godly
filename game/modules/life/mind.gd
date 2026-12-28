@@ -128,6 +128,10 @@ func decide(options: Array) -> Dictionary:
 		if not push.is_empty():
 			why.append(push)
 			ask += float(push[1])
+		# Eigenheiten dieses einen Tiers, siehe OmgSoul.color
+		for e: Array in o.get("soul", []):
+			why.append(e)
+			ask += float(e[1])
 		o.total = sum + l + c + s + g + d + again + ask
 		o.why = why
 		last.append(o)

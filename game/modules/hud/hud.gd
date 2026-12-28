@@ -912,9 +912,10 @@ func _person(p: Dictionary) -> void:
 func _creature(c: OmgCreature) -> void:
 	if c == null:
 		return
+	var t := OmgSoul.thought(c)
+	_line(OmgLoc.t("life.think.quote", {"what": OmgLoc.t(t[0], t[1])}))
 	_line(OmgLoc.t("life.act." + c.act) if c.act != "" else OmgLoc.t("hud.thinking"))
 	_line(OmgLoc.t("life.body." + OmgPhysique.word(c)))
-	_line(OmgLoc.t("life.diet." + OmgDiet.side(c.mind.moral)))
 	if c.plan != "":
 		_line(OmgLoc.t("life.plan.line", {"what": OmgLoc.t("life.plan." + c.plan)}))
 	_meter("life.why.mood.bond", c.mind.mood.bond)

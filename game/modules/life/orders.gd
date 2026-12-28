@@ -259,12 +259,21 @@ func tick(c: OmgCreature) -> void:
 			o.wait = 0
 			continue
 		o.wait += 1
-		if o.wait == PATIENCE:
+		# Wer schmollt, sagt es gleich. Sonst wartet ein Auftrag erst eine Weile.
+		if o.wait == (6 if c.soul.sulk > 0.0 else PATIENCE):
 			var why := "need.fatigue" if c.act == "sleep" else "learned"
 			if c.act != "sleep" and c.mind.last.size() > 0 and c.mind.last[0].has("why") and c.mind.last[0].why.size() > 0:
 				var w: Array = c.mind.last[0].why.duplicate()
 				w.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
 				why = w[0][0]
+				# Steht dem Auftrag selbst etwas im Weg, ist das der ehrlichere Grund.
+				for e in c.mind.last:
+					if e.get("order", "") == o.kind:
+						for r: Array in e.get("soul", []):
+							if float(r[1]) < -0.2:
+								why = r[0]
+								if r[0] in ["stubborn", "yuck", "shy"]:
+									life.soul.reveal(c, r[0])
 			if not c.lead.is_empty() and Vector2(o.at.x - c.lead.at.x, o.at.z - c.lead.at.z).length() > life.leash.room(c):
 				why = "leash"
 			o.wait = -60
