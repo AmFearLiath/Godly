@@ -500,8 +500,9 @@ func _build_band() -> void:
 ## Gesichtsausdruck zu einem Satz des Rivalen.
 static func mood_of(key: String) -> String:
 	match key.get_slice(".",2):
-		"punish","raid","hit","truce_no","tribute_no","betrayed","refused","mock": return "angry"
-		"losing","raid_lost","truce_yes","tribute_yes","paid","helped","bet_lost","gift","ask_help","ask_peace": return "impressed"
+		"ask_help","mock","helped","betrayed": return key.get_slice(".",2)
+		"punish","raid","hit","truce_no","tribute_no","refused": return "angry"
+		"losing","raid_lost","truce_yes","tribute_yes","paid","bet_lost","gift","ask_peace": return "impressed"
 		"beaten": return "beaten"
 		"talk": return "angry" if key.ends_with("furious") else "impressed" if key.ends_with("friendly") else "mocking"
 	return "mocking"

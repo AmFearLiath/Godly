@@ -1,6 +1,8 @@
 extends PanelContainer
 ## Grollmars Sprechbühne läuft nur bei sichtbarem Sprechband.
 const Cut = preload("res://modules/fx/chisel.gd")
+var audience := false
+var _throne: Control
 var _view: SubViewport
 var _head := Node3D.new()
 var _jaw: MeshInstance3D
@@ -29,9 +31,24 @@ func _ready() -> void:
 	stage.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	stage.custom_minimum_size = Vector2(151,134)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(stage)
+	if audience:
+		var velvet := StyleBoxFlat.new()
+		velvet.bg_color = Color("201830")
+		velvet.border_color = Color("dbac61")
+		velvet.set_border_width_all(3)
+		velvet.set_corner_radius_all(7)
+		velvet.content_margin_right = 21.
+		add_theme_stylebox_override("panel",velvet)
+		_throne = preload("res://modules/hud/throne.gd").new()
+		_throne.custom_minimum_size = Vector2(342,222)
+		_throne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(_throne)
+		_throne.add_child(stage)
+		stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		row.add_child(stage)
 	_view = SubViewport.new()
-	_view.size = Vector2i(302,268)
+	_view.size = Vector2i(512,444) if audience else Vector2i(302,268)
 	_view.transparent_bg = true
 	_view.own_world_3d = true
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -40,11 +57,20 @@ func _ready() -> void:
 	stage.texture = _view.get_texture()
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)
 	var title := OmgStyle.label("faith.rival","Strong")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if audience:
+		title.add_theme_font_size_override("font_size",34)
+		title.add_theme_color_override("font_color",Color("ffcf72"))
+		title.add_theme_color_override("font_shadow_color",Color("5f2c30"))
+		v.add_theme_constant_override("separation",14)
 	v.add_child(title)
 	_line = OmgStyle.label("")
+	if audience:
+		_line.add_theme_font_size_override("font_size",23)
+		_line.add_theme_color_override("font_color",Color("ffefda"))
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_line)
@@ -74,6 +100,7 @@ func _ready() -> void:
 func _option(key: String,v: Variant) -> void:
 	if key=="access/reduced_motion":
 		_calm = v
+		if _throne: _throne.still = _calm
 		_refresh()
 
 
@@ -82,23 +109,30 @@ func _refresh() -> void:
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE if is_processing() and _calm else (SubViewport.UPDATE_ALWAYS if is_processing() else SubViewport.UPDATE_DISABLED)
 
 
+func lighting(attitude: String) -> void:
+	if _throne and _throne.mood!=attitude:
+		_throne.mood = attitude
+		_throne.queue_redraw()
+
+
 func speak(text: String, mood: String) -> void:
 	_mood = mood
 	_line.text = text
 	_line.custom_minimum_size.x = minf(clampf(text.length()*9.5,209.,445.),maxf(155.,get_viewport_rect().size.x-245.))
+	if audience: _line.custom_minimum_size.x = 360.
 	_time = .0
 	_life = clampf(2.5+text.length()*.06,3.5,8.)
 	_syllables.clear()
 	for ch in text.to_lower():
 		_syllables.append(.91 if ch in "oaäöu" else (.54 if ch in "eiyü" else (.08 if ch in "pmfb .,!" else .3)))
-	_mat.set_shader_parameter("wrath",1. if mood=="angry" else .0)
+	_mat.set_shader_parameter("wrath",1. if mood in ["angry","betrayed"] else .0)
 	show()
 	_refresh()
 	_animate()
 
 
 func _process(dt: float) -> void:
-	_life -= dt
+	if not audience: _life -= dt
 	if _life<=.0:
 		hide()
 		return
@@ -109,10 +143,14 @@ func _process(dt: float) -> void:
 
 func _animate() -> void:
 	var t := .0 if _calm else _time
-	var angry := _mood=="angry"
+	var furious := _mood=="betrayed"
+	var bashful := _mood=="ask_help"
+	var miffed := _mood=="mock"
+	var moved := _mood=="helped"
+	var angry := _mood=="angry" or furious
 	var hurt := _mood=="beaten"
 	var awed := _mood=="impressed"
-	var smirk := not angry and not hurt and not awed
+	var smirk := _mood=="mocking"
 	var voice := .0
 	if not _calm and not _syllables.is_empty():
 		var i := t*15.3
@@ -122,6 +160,18 @@ func _animate() -> void:
 	var blink := 1.-.94*maxf(0.,1.-absf(fmod(t+1.,2.8)-2.5)*12.)
 	_head.rotation = Vector3((.15 if awed else (-.22 if hurt else -.025))+bob,-.12+sin(2.7*t)*.1,(-.122 if smirk else (.086 if hurt else 0.))+bob*.52)
 	_head.position.y = (-.15 if hurt else .0)+bob*.55
+	_head.position.x = .0
+	if furious:
+		_head.rotation.x = .087+voice*.146
+		_head.position.x = .0 if _calm else sin(t*37.)*.027
+	elif bashful:
+		_head.rotation += Vector3(-.25,.25,-.145)
+		_head.position.y -= .133
+	elif miffed:
+		_head.rotation += Vector3(.26,-.45,.09)
+	elif moved:
+		_head.rotation += Vector3(-.04,.17,.24)
+		_head.position.y += .077*sin(t*4.8)
 	for i in 2:
 		var side := 2*i-1
 		var squint := .67 if angry or hurt or (i==1 and smirk) else (1.14 if awed else .96)
@@ -129,8 +179,23 @@ func _animate() -> void:
 		_brows[i].position.y = .436+(.14 if awed or (smirk and i==0) else (-.103 if angry else .0))+bob
 		_brows[i].rotation.z = side*(.41 if angry else (-.48 if hurt else (-.13 if awed else (.26 if i==1 else -.25))))
 		_whiskers[i].rotation.z = side*((-.57 if hurt else (-.28 if angry else .02))+voice*.14+(.24 if smirk and i==1 else .0))
+		if bashful or moved:
+			_brows[i].rotation.z = -.36*side
+			_brows[i].position.y += .049
+			_eyes[i].scale.y = blink*(1.22 if moved else .79)
+			_whiskers[i].rotation.z = side*(.35 if moved else -.51)
+		elif miffed:
+			_brows[i].rotation.z = .14 if i==0 else .51
+			_eyes[i].scale.y = blink*(.52 if i==1 else 1.08)
+			_whiskers[i].rotation.z = -.39*side
+		elif furious:
+			_brows[i].rotation.z = .66*side
+			_eyes[i].scale.y = blink*1.28
+			_whiskers[i].rotation.z = side*(.41+voice*.29)
 	_mouth.scale = Vector3(.54 if awed else 1.,(.94 if awed else .41)+voice*.74,1.)
-	_jaw.position.y = -.092*voice
+	if furious: _mouth.scale = Vector3(1.11,.98+voice*.92,1.)
+	if miffed or bashful: _mouth.scale.x = .57
+	_jaw.position.y = -.092*voice-(.084 if furious else .0)
 	_mat.set_shader_parameter("pulse",.52+sin(t*3.)*.28)
 
 

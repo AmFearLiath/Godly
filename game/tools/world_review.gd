@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("court"):
+		await _court9(town)
+		await menu.quit()
+		return
 	if Omg.args.has("meter"):
 		await _meter9(sky,cam,town)
 		await menu.quit()
@@ -1450,3 +1454,51 @@ func _meter9(sky: OmgModule,cam: OmgModule,town: Vector3) -> void:
 	print("28m GPU ohne/mit ",series)
 	for a in series: a.sort()
 	print("Mehrkosten ms ",(series[1][2]+series[1][3]-series[0][2]-series[0][3])*.5)
+
+
+func _court9(town: Vector3) -> void:
+	var faith := Omg.mod("faith")
+	var p: OmgParley = faith.parley
+	faith.wake()
+	for t in Omg.mod("settlement").towns: Omg.mod("discovery").reveal(t.center,180.)
+	Omg.speed = .0
+	Omg.mod("camera").jump(town,38.,.4)
+	await get_tree().create_timer(.6).timeout
+	p.open()
+	await _photo("calm",1.3)
+	p._ask("help",60)
+	faith._say("ask_help")
+	await _photo("help")
+	p.say("yes")
+	await _photo("helped")
+	p.deal().respect = .68
+	faith.foe.anger = .0
+	p.say("mock")
+	await _photo("mock")
+	p._make_peace()
+	faith._say("truce_yes")
+	await _photo("peace",.84)
+	await _photo("pact",2.)
+	p.broke()
+	await _photo("broken",.87)
+	Omg.mod("miracles").power = 300.
+	faith.foe.power = 300.
+	print("Wette ",p.say("bet"))
+	await _photo("bet",1.01)
+	var escape := InputEventAction.new()
+	escape.action = "ui_cancel"
+	escape.pressed = true
+	faith._unhandled_input(escape)
+	await get_tree().process_frame
+	assert(not p.is_shown())
+	Omg.mod("hud").shown = false
+	if not p.deal().bet.is_empty():
+		var prize: Dictionary = Omg.mod("settlement").town(p.deal().bet.town)
+		Omg.mod("camera").jump(prize.center,59.,.4)
+		await _photo("stakes",1.61)
+	p._make_peace()
+	var cam := Omg.mod("camera")
+	cam.set_process(false)
+	var b: Object = Omg.mod("structures").list[Omg.mod("settlement").town(0).temple]
+	_close(cam,b.at.origin,b.at.basis*Vector3(3.,7.,19.),3.)
+	await _photo("sash",1.5)
