@@ -88,6 +88,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 | tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
 | campaign | sechs Kapitel in `chapters.json`, `params(kapitel)`, `is_open(kapitel)`, Signal `passed`; Ereignis `chapter_done` |
 | chronicle | `note(art, werte, ort, dorf, tier)`, `book(tier, nur_sagen)`, `truth(e)`, `told(e)`, `holidays(dorf)`; Ereignisse `chronicle`, `saga`, `holiday`; Regeln in `chronicle.json` |
+| customs | `ways(dorf, "dishes"/"signs"/"feasts")`, `mood(dorf)`, `dread(dorf)`, `begin(dorf, fest)`, `describe(dorf)`; Ereignisse `custom`, `omen`, `custom_learned`; Regeln je Volk in `settlement/folks.json` |
 | year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
 | alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |

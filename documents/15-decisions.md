@@ -82,6 +82,10 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-76 | Lebensalter (`lived`) und Wachstum (`age`) sind getrennt | die Weltregel für schnelleres Wachstum verkürzt so nicht das Leben | ältere Stände übernehmen das Wachstum als Alter |
 | E-77 | Nachfolger ist der älteste lebende Nachkomme; ohne Nachkommen bleibt ein letztes Ei am Nest | die Linie des Spielers reißt nie ganz ab | der Spieler darf jederzeit ein anderes Tier erwählen |
 | E-78 | Der Stammbaum ist ein Sternbild am Himmel des Göttersaals, keine Tabelle | passt zur Göttersimulation, Verstorbene haben dort einen Platz | gezeigt werden höchstens 28 Tiere, die nächsten Verwandten zuerst |
+| E-79 | Sitten stehen je Volk in `folks.json`, das Modul `customs` kennt keine Volksnamen | ein drittes Volk braucht nur Daten, Texte und einen Bau | neue Wünsche und Quellen für Zeichen brauchen Code |
+| E-80 | Dasselbe Ereignis deuten die Völker gegensätzlich | Wetter wird zur Entscheidung: Nebel gewinnt das eine Dorf und erschreckt das andere | Vorlieben und Zeichen dürfen sich nicht widersprechen |
+| E-81 | Ein Fest verlangt einen Wunsch, den der Gott mit vorhandenen Mitteln erfüllt; von selbst erfüllt zählt er halb | keine neue Bedienung, und der Spieler merkt, dass er gemeint ist | während der ersten Aufgaben feiert das eigene Dorf nicht |
+| E-82 | Module lesen Kataloge über `use_content` aus der Inhaltsschicht | Entwürfe aus dem Studio wirken sofort, eine Quelle für Spiel und Editor | wer Kataloge direkt aus Dateien liest, umgeht das Studio |
 
 ## Widersprüche in den Vorgaben
 

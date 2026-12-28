@@ -40,12 +40,28 @@ Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusamm
 
 ## Stand
 
-Schritte 1 bis 4 sind umgesetzt und geprüft, alles Weitere steht aus.
+Schritte 1 bis 6 sind umgesetzt und geprüft, bei Schritt 6 fehlen noch Astras Bilder und Klänge. Alles Weitere steht aus.
 
 - **Wesen:** fertig (`life/soul.gd`, Test `soul`). Dreizehn Gesten je Art und Gedankenzeichen stammen aus Astras Runde 10.
 - **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Jede Stufe hat eigene Bauteile in drei Gestalten (Runde 10), Pfleger füttern, bürsten und fliehen. Rätsel sind noch schlicht.
-- **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). 33 Tuschebilder und ein Fries begleiten sie. Musik, Tanz und Schutzzeichen unterscheiden sich je Volk im Bild; Bräuche mit Wirkung im Spiel gehören zu Schritt 6, ebenso Denkmäler aus Astras einzelnen Sockeln und Statuen.
+- **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). 33 Tuschebilder und ein Fries begleiten sie. Musik, Tanz und Schutzzeichen unterscheiden sich je Volk im Bild. Denkmäler aus Astras einzelnen Sockeln und Statuen fehlen noch.
 - **Generationen:** Lebensalter, Fürsorge, Partnerwahl, Erschöpfung, Abschied, Nachfolge und Stammbaum (Test `kin`). Familiengesten, Kinder- und Altersgestalt, Abschied und Gedenkbäume kamen mit Astras Runde 11.
+- **Völker:** neues Modul `customs`, Inhalt je Volk in `settlement/folks.json` (Test `customs`). Siehe [Sitten der Völker](#sitten-der-völker).
+
+### Sitten der Völker
+
+| | Talvolk | Nebelvolk |
+|---|---|---|
+| Küche | sechs Gerichte, Lieblingsessen Brot | sechs Gerichte, Lieblingsessen Nebelsuppe |
+| Zeichen | Nebel, Donner, Blitz und Wolfsgeheul machen Angst; Sonne, Regenbogen und eine standfeste Braut bringen Glück | Nebel und Wolfsgeheul sind ein Gruß; Sonne, Regenbogen, Donner und eine Hochzeit ohne Tränen sind verdächtig |
+| Feste | Maitanz (Wunsch: Sonne), Erntetanz (Essen vom Gott) | Lichternacht (Nebel), Eulenrat (zwei Minuten Stille) |
+| Eigener Bau | Tanzlinde: Feste wirken anderthalbfach, Tanz auf Zuruf | Eulenwarte: Schutz, und die Eule beantwortet nachts eine Frage |
+
+- **Küche:** Mittags kocht das Dorf, was es am längsten nicht gab und wofür es Feld, Bau oder Jahreszeit hat. Abwechslung hebt die Laune, dreimal dasselbe drückt sie. Die Karte am Lager nennt das Gericht und den Bau, der ein neues brächte.
+- **Aberglaube:** Ein schlechtes Zeichen macht unruhig, bis es verblasst oder der Gott etwas Gutes tut. Trifft es ein, glaubt das Dorf beim nächsten Mal fester daran.
+- **Feste:** einmal im Jahr zur festen Stunde. Ein erfüllter Wunsch bringt Laune, Liebe, Kraft und in fremden Dörfern Glauben; Nebel zur Lichternacht ist der kürzeste Weg zum Nebelvolk, erschreckt aber das Talvolk. Hat das Wetter von selbst mitgespielt, zählt der Wunsch halb.
+- **Vermischung:** Stammen 15 von 100 Leuten eines Dorfs aus dem anderen Volk, übernimmt es dessen Sitten für immer und darf dessen Bau errichten.
+- **Offen:** alle Zahlen sind geschätzt und brauchen einen Spieltest. Bis Astras Runde 12 fertig ist, stehen Maibaum und Fernrohr an der Stelle der neuen Bauten, und es tanzt die vorhandene Festgruppe.
 
 ## Reihenfolge
 

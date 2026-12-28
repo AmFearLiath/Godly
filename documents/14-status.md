@@ -37,16 +37,16 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
 | G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge`; Wetter für die ganze Insel, Test `weather` |
 | G-014 | umgesetzt | sechs Achsen, Test `divine`; spürbare Folgen für Preise, Zuzug, Kraft und fremde Dörfer, erklärt in der Startsequenz und im Fenster „Dein Weg“, Test `ascent` |
-| G-015 | teilweise | 81 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
+| G-015 | teilweise | 105 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 2666 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 2821 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
 | G-021 | teilweise | ein gegnerischer Gott mit Gesicht, eigener Kraft, Wundern und Überfällen, Test `faith`; Verhandlungen mit Geschenk, Waffenruhe, Tribut, Wette, eigenen Forderungen und Wortbruch, Test `parley`; keine Heere, nur ein Gegner |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
-| G-024 | teilweise | zwei Kreaturenarten, vor dem Spiel gewählt; zwei Völker mit eigener Baukunst, Tracht, Namen und Vorlieben, das Nebelvolk als Nachbar oder als eigenes Volk, Test `folk`; seine Häuser ändern sich noch nicht mit der Gesinnung |
+| G-024 | teilweise | zwei Kreaturenarten, vor dem Spiel gewählt; zwei Völker mit eigener Baukunst, Tracht, Namen und Vorlieben, das Nebelvolk als Nachbar oder als eigenes Volk, Test `folk`; eigene Küche, Aberglaube, vier Feste mit Wunsch an den Gott und je ein eigener Bau, Test `customs`; seine Häuser ändern sich noch nicht mit der Gesinnung |
 | G-025 | teilweise | Genom, Gesinnung, Berater, Wunder; Welt, Quests, Kultur fehlen |
 | G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner und die Kreatur (Umschalt und Klick), Test `lift` |
 | G-027 bis G-031 | offen | Optionen |
@@ -54,7 +54,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
-| G-042 | umgesetzt | 42 baubare Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
+| G-042 | umgesetzt | 44 baubare Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
 | G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash`; Jagd auf Wild und Vertreiben von Wölfen, Test `wild` |

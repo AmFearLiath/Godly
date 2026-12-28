@@ -6,7 +6,7 @@ Stand 28. Dezember 2026. Runde 11 ist vollständig übernommen: Kinder und Alte,
 
 ## Worum es geht
 
-Tal- und Nebelvolk unterscheiden sich bisher in Häusern, Tracht und Namen. Jetzt bekommen sie eine Kultur, die man spielt: eigene Feste mit einem Wunsch an den Gott, Aberglauben, eine Küche und je einen eigenen Bau. Die Regeln baue ich gerade im neuen Modul `customs`, Beschreibung in `settlement/folks.json`. Du gibst dem Ganzen Gesicht und Klang.
+Tal- und Nebelvolk unterscheiden sich bisher in Häusern, Tracht und Namen. Jetzt bekommen sie eine Kultur, die man spielt: eigene Feste mit einem Wunsch an den Gott, Aberglauben, eine Küche und je einen eigenen Bau. Die Regeln stehen im neuen Modul `customs`, Beschreibung in `settlement/folks.json`; ein Überblick steht in [Kapitel 20](../20-living-world.md#sitten-der-völker). Du gibst dem Ganzen Gesicht und Klang.
 
 **Beide Seiten arbeiten gleichzeitig.** Die Namen unten stehen fest. Solange ein Modell, Bild oder Klang fehlt, zeigt das Spiel etwas Vorhandenes; sobald deine Datei da ist, wird sie benutzt.
 
@@ -30,7 +30,7 @@ Dekormodelle wie bei den Höfen: Einzelteile, die einzeln brechen, je mit `_ligh
 | `folk_owlwatch_base` | steinerner Sockel mit Tür und Eulenrelief, 4 × 4 m, 3,2 m hoch |
 | `folk_owlwatch_tower` | schmaler Schindelturm mit umlaufender Stiege, steht auf 3,2 m, 6 m hoch |
 | `folk_owlwatch_perch` | Aussicht mit Sitzstange, geschwungenem Dach und Glaslaternen, steht auf 9,2 m |
-| `folk_owlwatch_owl` | die Eule selbst, 2,4 m hoch, sehr müde, ein Auge halb offen. Nullpunkt an den Krallen. Der **Kopf** ist ein eigenes Teil `folk_owlwatch_head` (Nullpunkt Halsansatz, y = 1,5 m über den Krallen): Ich drehe ihn zu allem, was sie wach macht, auch weiter als einer Eule guttut |
+| `folk_owlwatch_owl` | die Eule selbst, 2,4 m hoch, sehr müde, ein Auge halb offen. Nullpunkt an den Krallen. Der **Kopf** ist ein eigenes Teil `folk_owlwatch_head` (Nullpunkt Halsansatz, y = 1,5 m über den Krallen): Er dreht sich zu allem, was sie wach macht, auch weiter als einer Eule guttut |
 
 ## 2 · Vier Feste
 
@@ -89,4 +89,11 @@ Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-
 - **Leistung:** Das Dorf aus 85 m liegt auf „hoch“ bei 90, die Kreatur aus 16 m bei 75 Bildern je Sekunde. Abwehrzauber, Kessel und Laternen zusammen dürfen höchstens eine halbe Millisekunde kosten.
 - **Übergabe** in `astra.md`, der vorige Bericht wird `astra-11.md`.
 
-Zum Ansehen, sobald mein Teil auf `entwicklung` liegt: `cmd:custom feast maydance`, `cmd:custom omen` und `cmd:custom build` in `sh tools/bild.sh ablauf`. Bis dahin genügen deine Prüfszenen.
+**Mein Teil liegt auf `entwicklung` und läuft.** Zum Ansehen: `sh tools/bild.sh ablauf <name> plan="play,custom:build,custom:feast maydance:20,wait:5,shot"`, für das Nebelvolk `welt:5:folk=1` statt `play`, dazu `custom:omen greyday`. Alles auch auf der Seite „Sitten“ im Entwicklerfenster.
+
+**So löst dein Teil meinen Ersatz ab:**
+
+- **Bauten:** `works.json` nennt unter `with` schon deine Teile samt Höhen, unter `until` den Ersatz. Sobald alle Dateien da sind, erscheinen sie von selbst. Aufstellung ändern: bitte in der Übergabe nennen.
+- **Feste und Rituale:** Lege in `fx/fx.gd` eine Funktion `custom(e: Dictionary)` an und melde sie auf das Ereignis `custom` an. Solange es sie nicht gibt, spielt die alte Festgruppe. `what` kann auch `owl` sein (`step`: `yes`, `no`, `annoyed`), wenn jemand die Eule fragt.
+- **Eulenkopf:** Bitte selbst drehen, etwa bei `custom`, `omen`, `miracle` und Donner; das Teil heißt `decor_folk_owlwatch_head`.
+- **Zeichen:** Das Ereignis `omen` trägt `{town, sign, step, pos, tone}` mit `step` `start`, `true`, `calmed` oder `faded`.
