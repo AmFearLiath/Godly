@@ -83,6 +83,8 @@ func start() -> void:
 				best = maxf(best, c.mind.mood.bond)
 			return best,
 		"pact": func(_o: Dictionary) -> float: return float(Omg.mod("faith").parley.peace() > 0),
+		# Geteilter Thron: Waffenruhe mit Grollmar, und mindestens zwei Dörfer folgen dir.
+		"accord": func(_o: Dictionary) -> float: return float(Omg.mod("faith").parley.peace() > 0 and _own().size() >= 2),
 		"foe_out": func(_o: Dictionary) -> float: return float(Omg.mod("faith").foe.get("beaten", false)),
 	}
 	var heard := {}
@@ -153,6 +155,11 @@ func sim_tick(_dt: float) -> void:
 		_call_next()
 	for id in open.keys():
 		var o: Dictionary = open[id]
+		if _moot(id):
+			open.erase(id)
+			done[id] = "skipped"
+			changed.emit()
+			continue
 		var s: Dictionary = data[id].steps[o.step]
 		for k in ["check", "show", "reach"]:
 			if s.has(k):
@@ -179,7 +186,7 @@ func upcoming() -> String:
 func _call_next() -> void:
 	var id := upcoming()
 	# Fehlt dieser Welt das Dorf oder der Gegenspieler, geht die Geschichte ohne diese Aufgabe weiter.
-	while id != "" and (data[id].has("town") and _town(int(data[id].town)).is_empty() or data[id].has("rule") and not Omg.rule(data[id].rule, true)):
+	while id != "" and (data[id].has("town") and _town(int(data[id].town)).is_empty() or data[id].has("rule") and not Omg.rule(data[id].rule, true) or _moot(id)):
 		done[id] = "skipped"
 		later.erase(id)
 		id = upcoming()
@@ -189,6 +196,13 @@ func _call_next() -> void:
 	if _due[id] <= 0:
 		_due.erase(id)
 		_begin(id)
+
+
+## Aufgaben gegen Grollmar (`foe`) sind hinfällig, wenn er geschlagen ist; ein Überfall auch, solange Waffenruhe herrscht.
+func _moot(id: String) -> bool:
+	if not data[id].get("foe", false) or Omg.mod("faith") == null:
+		return false
+	return Omg.mod("faith").foe.get("beaten", false) or data[id].get("start", "") == "raid" and not open.has(id) and Omg.mod("faith").parley.peace() > 0
 
 
 ## Sind es noch die ersten Schritte? Solange kommt sonst nichts dazwischen.
@@ -367,6 +381,7 @@ func _set_stage(what: String, o: Dictionary) -> bool:
 			Omg.mod("faith").wake()
 		"raid":
 			var f := Omg.mod("faith")
+			f.wake()
 			if f.foe.raid.is_empty() and not f._raid():
 				return false
 			o.house = f.foe.raid.house
@@ -443,6 +458,11 @@ func mark(id: String) -> Vector3:
 	match m[0]:
 		"store": return _store(n)
 		"quarry": return _town(n).quarry
+		"fields": return Omg.mod("terrain").place("fields")
+		"festival":
+			for b in Omg.mod("structures").list.values():
+				if b.kind == "festival" and b.done and _town(b.town).get("god", -1) == 0:
+					return b.at.origin
 		"center": return _town(n).center if not _town(n).is_empty() else Vector3.INF
 		"nest": return Omg.mod("terrain").place("nest")
 		"who":

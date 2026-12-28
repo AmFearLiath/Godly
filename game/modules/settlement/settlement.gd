@@ -123,10 +123,12 @@ func world_ready() -> void:
 	_round_rocks()
 	if Omg.world.get("people", 200) > 0:
 		var called := {}
-		var specs := OmgFolks.assign(_ground.info.get("towns", _specs), str(Omg.world.get("folk", "vale")))
+		var specs := OmgFolks.assign(_ground.info.get("towns", _specs), str(Omg.world.get("folk", "vale")), Omg.world.get("kin", {}))
+		# Ein Kapitel der Kampagne kann einzelne Dörfer auslassen.
+		specs = specs.filter(func(s: Dictionary) -> bool: return not int(s.id) in Omg.world.get("without", []))
 		for spec in specs:
-			called[{0: "own", 2: "foe"}.get(int(spec.id), "free")] = str(spec.name)
-		Omg.loc.names = called.merged({"own": "Morgenthal", "free": "Erlenbruch", "foe": "Rabenfels"})
+			called[{0: "own", 1: "free", 2: "foe", 3: "third"}.get(int(spec.id), "far")] = str(spec.name)
+		Omg.loc.names = called.merged({"own": "Morgenthal", "free": "Erlenbruch", "foe": "Rabenfels", "third": "Krummfurt"})
 		for spec in specs:
 			if int(spec.id) == 0 or Omg.world.get("others", true):
 				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))

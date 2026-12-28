@@ -61,6 +61,28 @@ func _ready() -> void:
 				while shell.state != "arrival":
 					await get_tree().process_frame
 				continue
+			"stars":
+				# stars[:kapitel] öffnet den Sternenpfad; ein zweites Mal geht er zu diesem Kapitel
+				if shell._path == null:
+					shell.star_path(p[1] if p.size() > 1 else "")
+				elif p.size() > 1:
+					shell._path.go(Omg.mod("campaign").order.find(p[1]))
+				await get_tree().create_timer(0.3).timeout
+				continue
+			"chapter":
+				# chapter:<id> beginnt ein Kapitel ohne Tierwahl mit seinem Vorspann
+				shell.play(Omg.mod("campaign").params(p[1]))
+				while shell.state != "arrival":
+					await get_tree().process_frame
+				continue
+			"ending":
+				# ending:<good|even|bad>[:<good|bad>] zeigt das Ende des laufenden Kapitels
+				var closing := {"end": p[1], "how": p[2] if p.size() > 2 else "", "days": 14, "folk": 63, "good": 5, "bad": 2, "heir": {}}
+				shell._on_passed(Omg.world.campaign, closing)
+				while shell.state != "ending":
+					await get_tree().process_frame
+				await get_tree().create_timer(4.0).timeout
+				continue
 			"scene":
 				# scene:<nummer>[:<sekunden>] springt in der Startsequenz zu einem Bild und lässt es so lange laufen
 				while shell._arrival._at < int(p[1]):

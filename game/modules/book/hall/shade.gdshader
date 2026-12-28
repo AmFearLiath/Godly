@@ -3,12 +3,13 @@ shader_type canvas_item;
 uniform vec4 sides = vec4(0.);     // links, rechts, oben, unten: Tiefe als Anteil des Bildes
 uniform vec3 night : source_color = vec3(.030, .028, .095);
 uniform float veil = 0.;           // Wolkenweiß beim Auf- und Zugehen
+uniform float solid = .42;         // so weit bleibt der Schatten an den Seiten voll
 uniform float clock;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 void fragment() {
 	vec2 u = UV; float d = 0.; vec4 s = max(sides, vec4(.0001));
-	d = max(d, (1. - smoothstep(.42, 1., u.x / s.x)) * step(.001, sides.x));
-	d = max(d, (1. - smoothstep(.42, 1., (1. - u.x) / s.y)) * step(.001, sides.y));
+	d = max(d, (1. - smoothstep(solid, 1., u.x / s.x)) * step(.001, sides.x));
+	d = max(d, (1. - smoothstep(solid, 1., (1. - u.x) / s.y)) * step(.001, sides.y));
 	d = max(d, (1. - smoothstep(.0, 1., u.y / s.z)) * step(.001, sides.z));
 	d = max(d, (1. - smoothstep(.0, 1., (1. - u.y) / s.w)) * step(.001, sides.w));
 	float n = texture(noise, u * vec2(1.1, .62) + clock * .01).r * .6 + texture(noise, u * vec2(2.7, 1.5) - clock * .02).g * .4;

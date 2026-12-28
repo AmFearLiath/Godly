@@ -26,6 +26,8 @@
 	"book.tasks.prize": "Reward",
 	"book.tasks.show": "Show me the place",
 	"book.tasks.map": "Open the map",
+	"book.tasks.do.air": "Open the sky",
+	"book.tasks.do.parley": "Talk to Grollmar",
 	"book.tasks.do.build": "Choose a building",
 	"book.tasks.do.land": "Shape the land",
 	"book.tasks.later": "Later",

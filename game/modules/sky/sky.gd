@@ -41,6 +41,9 @@ var night := 0.0
 ## Jahreszeit als Zahl: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, dazwischen fließend. Ohne die Regel `seasons` bleibt es Sommer.
 var season := 1.0
 var snow_cover := 0.
+## Bis zu dieser Jahreszeit darf das Jahr laufen, solange eine Geschichte es anhält; unter 0 läuft es frei.
+var brake := -1.0
+var lag := 0.0                          ## Tage, die das Jahr dadurch hinter dem Kalender liegt
 var _fixed := -1.0                      ## vom Werkzeug festgehalten
 ## Richtung zur Sonne.
 var sun_dir := Vector3.UP
@@ -81,7 +84,9 @@ func setup() -> void:
 func world_begin(params: Dictionary) -> void:
 	_rng = OmgRng.new(int(params.seed) + 77)
 	hour = float(params.get("hour", 8.5))
-	day = 1
+	day = int(params.get("day", 1))
+	brake = -1.0
+	lag = 0.0
 	season = _year()
 	set_weather(str(params.get("weather", "clear")), true)
 	if not Omg.is_headless():
@@ -135,7 +140,11 @@ func sim_tick(dt: float) -> void:
 		if hour >= 24.0:
 			hour -= 24.0
 			day += 1
-		season = _year()
+		var next := _year()
+		if brake >= 0.0 and next > brake and next < brake + 1.0:
+			lag += (next - brake) * length() / 4.0
+			next = _year()
+		season = next
 	_left -= dt
 	if _left <= 0.0:
 		set_weather(_rng.pick(TURNS[quarter()][weather]))
@@ -155,7 +164,7 @@ func calendar_visible() -> bool:
 func _year() -> float:
 	if _fixed >= 0.0:
 		return fposmod(_fixed, 4.0)
-	return fposmod((day - 1 + hour / 24.0) / length() * 4.0, 4.0) if Omg.rule("seasons", true) else 1.0
+	return fposmod((day - 1 + hour / 24.0 - lag) / length() * 4.0, 4.0) if Omg.rule("seasons", true) else 1.0
 
 
 ## Tage je Jahr.
@@ -391,7 +400,7 @@ func _rain() -> GPUParticles3D:
 
 
 func save_state() -> Dictionary:
-	return {"hour": hour, "day": day, "weather": weather, "left": _left, "rng": _rng.state, "now": [cloud, rain, storm, wind, fog], "called": called}
+	return {"hour": hour, "day": day, "weather": weather, "left": _left, "rng": _rng.state, "now": [cloud, rain, storm, wind, fog], "called": called, "brake": brake, "lag": lag}
 
 
 func load_state(s: Dictionary) -> void:
@@ -406,4 +415,6 @@ func load_state(s: Dictionary) -> void:
 	wind = s.now[3]
 	fog = s.now[4] if s.now.size() > 4 else 0.0
 	called = s.get("called", "")
+	brake = s.get("brake", -1.0)
+	lag = s.get("lag", 0.0)
 	season = _year()

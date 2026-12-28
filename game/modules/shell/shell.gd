@@ -35,6 +35,8 @@ var _intro: OmgIntro
 var _auto := AUTOSAVE
 var _arrival: OmgArrival                ## Startsequenz einer neuen Welt
 var _choice: OmgChoice                  ## Bühne, auf der man sein Tier wählt
+var _path: OmgStarPath                  ## Sternenpfad der Kampagne
+var _ending: OmgEpilogue                ## Ende eines Kapitels
 var _pending: Dictionary = {}           ## Weltangaben, solange die Wahl läuft
 var _new := {"creature_name": "", "guide": true, "world": {}}
 var _busy := false
@@ -60,6 +62,8 @@ func start() -> void:
 	if Omg.is_headless():
 		return
 	Omg.config.changed.connect(func(k: String, _v: Variant) -> void: if k.begins_with("graphics/") or k.begins_with("access/"): _apply())
+	if Omg.mod("campaign") != null:
+		Omg.mod("campaign").passed.connect(_on_passed)
 	_net = Omg.mod("net")
 	if _net != null:
 		_net.joined.connect(_on_joined)
@@ -152,6 +156,8 @@ func world_end() -> void:
 		_intro.free()
 	if is_instance_valid(_arrival):
 		_arrival.free()
+	if is_instance_valid(_ending):
+		_ending.free()
 	stage = null
 
 
@@ -311,11 +317,95 @@ func choose(params: Dictionary) -> void:
 	_choice.cancelled.connect(func() -> void:
 		_choice.queue_free()
 		_choice = null
+		for behind: CanvasLayer in [_path, _ending]:
+			if is_instance_valid(behind):
+				behind.show()
+				return
 		_shade.show()
 		_page.show())
+	for behind: CanvasLayer in [_path, _ending]:
+		if is_instance_valid(behind):
+			behind.hide()
 	_page.hide()
 	_shade.hide()
 	_choice.open()
+
+
+# ---------------------------------------------------------------- Kampagne
+
+## Öffnet den Sternenpfad über dem Hauptmenü.
+func star_path(focus := "") -> void:
+	if _path != null or _choice != null:
+		return
+	_path = OmgStarPath.new()
+	add_child(_path)
+	_path.layer = layer.layer - 1
+	_path.chosen.connect(chapter)
+	_path.resumed.connect(load_game.bind(OmgCampaign.SLOT))
+	_path.closed.connect(func() -> void:
+		_drop_path()
+		_build_menu()
+		_menu.modulate.a = 1.0)
+	_menu.hide()
+	_language.hide()
+	_version.hide()
+	_sub.hide()
+	_path.open(focus)
+
+
+func _drop_path() -> void:
+	if _path != null:
+		_path.queue_free()
+		_path = null
+
+
+## Beginnt ein Kapitel. Ohne mitgebrachtes Tier sucht man sich zuerst eines aus.
+func chapter(id: String) -> void:
+	var p: Dictionary = Omg.mod("campaign").params(id)
+	if p.has("creature_kind"):
+		play(p)
+	else:
+		choose(p)
+
+
+## Das Ziel eines Kapitels ist erreicht: kurz feiern lassen, dann erzählt die Insel ihr Ende.
+func _on_passed(id: String, result: Dictionary) -> void:
+	var here := Omg.world
+	await get_tree().create_timer(6.0).timeout
+	while state != "game" or _busy or Omg.mod("advisors").talking():
+		if not is_same(here, Omg.world):
+			return
+		await get_tree().create_timer(0.3).timeout
+	if not is_same(here, Omg.world) or is_instance_valid(_ending):
+		return
+	for m in Omg.modules.ordered():
+		m.dismiss()
+	_autosave()
+	state = "ending"
+	_steer(false)
+	_ending = OmgEpilogue.new()
+	add_child(_ending)
+	_ending.picked.connect(_leave_ending.bind(id))
+	_ending.open(id, result)
+
+
+func _leave_ending(what: String, id: String) -> void:
+	if _busy:
+		return
+	var camp := Omg.mod("campaign")
+	match what:
+		"next":
+			chapter(camp.after(id))
+		"path":
+			await to_main()
+			star_path(camp.upcoming())
+		_:
+			_ending.queue_free()
+			if Omg.mod("alignment") != null:
+				Omg.mod("alignment").envision(0.0, 2.2)
+				Omg.mod("alignment").wake_up()
+			state = "game"
+			_steer(true)
 
 
 ## Beginnt ein Spiel in einer neuen Welt.
@@ -332,12 +422,16 @@ func play(params: Dictionary = {}) -> void:
 	if _choice != null:
 		_choice.queue_free()
 		_choice = null
+	_drop_path()
 	# Die Startsequenz beginnt im ersten Licht und endet am Morgen, wenn das Dorf an die Arbeit geht.
 	var opening: bool = p.get("arrival", false) and Omg.mod("ascent") != null and int(p.get("people", 0)) > 0
 	if opening and not p.has("hour"):
 		p.hour = 5.6
 	p.arrival = opening
 	Omg.begin_world(p)
+	if p.has("campaign"):
+		Omg.mod("campaign").enter(p.campaign)
+		_autosave()                          # sonst läge im Platz der Kampagne noch das vorige Kapitel
 	_enter_game()
 	var cam := Omg.mod("camera")
 	var at: Vector3 = Omg.mod("terrain").place("village")
@@ -362,7 +456,13 @@ func _open_world() -> void:
 	_steer(false)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	state = "arrival"
-	_arrival = OmgArrival.new()
+	var camp := Omg.mod("campaign")
+	var id := str(Omg.world.get("campaign", ""))
+	if camp != null and camp.chapters.get(id, {}).has("prologue"):
+		_arrival = OmgPrologue.new()
+		_arrival.chapter = id
+	else:
+		_arrival = OmgArrival.new()
 	add_child(_arrival)
 	_arrival.begin()
 	_fade_to(0.0, 1.6)
@@ -379,6 +479,7 @@ func load_game(slot: String) -> void:
 	_loading.show()
 	await _fade_to(1.0, 0.35)
 	if Omg.saves.load_slot(slot):
+		_drop_path()
 		_enter_game()
 		Omg.mod("advisors").resume()
 	else:
@@ -669,7 +770,7 @@ func _build_menu() -> void:
 				save("welt_%d" % int(Time.get_unix_time_from_system()))
 				_open_page("load"))
 			_entry("shell.menu.load", _open_page.bind("load"))
-		if _net != null:
+		if _net != null and not Omg.world.has("campaign"):
 			_entry("shell.menu.host" if Omg.authority else "shell.menu.players", _open_page.bind("host"))
 		_entry("shell.menu.settings", _open_page.bind("settings"))
 		_entry("shell.menu.main", to_main)
@@ -678,6 +779,8 @@ func _build_menu() -> void:
 		var slots := Omg.saves.slots()
 		if slots.size() > 0:
 			_entry("shell.menu.continue", load_game.bind(slots[0].slot))
+		if Omg.mod("campaign") != null:
+			_entry("shell.menu.campaign", star_path)
 		_entry("shell.menu.new", _open_page.bind("new"))
 		if slots.size() > 0:
 			_entry("shell.menu.load", _open_page.bind("load"))
@@ -771,7 +874,7 @@ func _page_load(v: VBoxContainer) -> void:
 	for s in slots:
 		var b := Button.new()
 		var d := Time.get_datetime_dict_from_unix_time(int(s.time) + int(Time.get_time_zone_from_system().bias) * 60)
-		var label_: String = OmgLoc.t("shell.load.auto") if s.slot == "auto" else (OmgLoc.t("shell.load.quick") if s.slot == "quick" else OmgLoc.t("shell.load.manual", {"n": n}))
+		var label_: String = OmgLoc.t("shell.load.auto") if s.slot == "auto" else (OmgLoc.t("shell.load.quick") if s.slot == "quick" else OmgLoc.t("shell.load.campaign") if s.slot == OmgCampaign.SLOT else OmgLoc.t("shell.load.manual", {"n": n}))
 		b.text = "%s    %02d.%02d.%d  %02d:%02d" % [label_, d.day, d.month, d.year, d.hour, d.minute]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(load_game.bind(s.slot))
@@ -786,7 +889,7 @@ func _online() -> bool:
 ## Als Gast gehört die Welt jemand anderem; der eigene Spielstand bleibt unberührt.
 func _autosave() -> void:
 	if Omg.authority:
-		Omg.saves.save("auto")
+		Omg.saves.save(OmgCampaign.SLOT if Omg.world.has("campaign") else "auto")
 
 
 func _notice(key: String, tone: String, args := {}) -> void:

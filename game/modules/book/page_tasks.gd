@@ -210,10 +210,7 @@ func _fill_main(q: Object, open_: String) -> void:
 		elif act != "":
 			OmgKit.rune(foot, "book.tasks.do." + act, func() -> void:
 				book.close()
-				if act == "build":
-					Omg.mod("hud").open_plans(true)
-				elif Omg.mod("land") != null:
-					Omg.mod("land").bar.open(true))
+				Omg.mod("hud").act(act))
 		if q.way(id).is_finite():
 			OmgKit.rune(foot, "book.tasks.show", func() -> void: book.visit(q.way(id), 55.0))
 		if q.can_wait(id):

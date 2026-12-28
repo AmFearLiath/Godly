@@ -69,6 +69,8 @@
 	"hud.triumph.rise": "Your rank rises",
 	"hud.triumph.rise.good": "{what}",
 	"hud.folk": "Believers until the next rank",
+	"hud.goal.air": "Click: open the sky",
+	"hud.goal.parley": "Click: talk to Grollmar",
 	"hud.goal.way": "Click or J: fly there",
 	"hud.goal.map": "Click or M: open the map",
 	"hud.goal.build": "Click or B: choose a building",

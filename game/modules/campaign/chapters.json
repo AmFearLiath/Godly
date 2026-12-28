@@ -1,0 +1,120 @@
+{
+	"order": ["call", "clouds", "wolves", "grollmar", "mist", "throne"],
+	"chapters": {
+		"call": {
+			"sign": "sun",
+			"guide": true,
+			"world": {"seed": "ruf6", "points": 769, "shape": 0, "relief": 0.35, "climate": 0, "forest": 0.5, "rich": 0.8, "volcano": false, "river": true, "towns": 2, "people": 24, "rival": false, "finds": false, "tales": false, "wolves": false},
+			"with": {"others": false},
+			"tasks": [
+				"offer",
+				"stone",
+				{"id": "thirst", "sign": "rain", "intro": [["good", "think"], ["bad", "shrug"]], "steps": [{"event": "miracle", "where": {"kind": "rain"}, "n": 2, "mark": "fields"}], "outro": [["good", "cheer"]], "reward": {"power": 40}},
+				"homes",
+				"pet",
+				"child",
+				"fire",
+				{"id": "crowd", "sign": "people", "intro": [["good", "point"], ["bad", "talk"]], "steps": [{"reach": ["folk"], "n": 40, "mark": "center:0"}], "outro": [["good", "cheer"], ["bad", "laugh"]], "reward": {"power": 60}}
+			]
+		},
+		"clouds": {
+			"sign": "cloud",
+			"world": {"seed": "wolken4", "points": 1025, "shape": 1, "relief": 0.5, "climate": 1, "forest": 0.5, "rich": 0.7, "volcano": false, "river": true, "towns": 4, "rival": false, "wolves": false},
+			"with": {"people": 40, "without": [2], "kin": {"1": "vale", "3": "vale"}, "hour": 7.0},
+			"prologue": [
+				{"for": 6, "at": "village", "far": [420, 300], "turn": [0.4, 0.9], "tilt": [0.42, 0.38], "head": true, "sound": "gong"},
+				{"for": 3, "at": "village", "far": [96, 74], "turn": [1.3, 1.0], "tilt": [0.36, 0.34], "say": [["good", "talk"], ["bad", "laugh"]]},
+				{"for": 7, "at": "village", "far": [330, 470], "turn": [2.2, 2.6], "tilt": [0.3, 0.42], "tell": true},
+				{"for": 3, "at": "pet", "say": [["good", "point"], ["bad", "think"]]},
+				{"for": 3, "at": "village", "far": [88, 70], "turn": [-0.4, -0.1], "tilt": [0.38, 0.42], "say": [["good", "cheer"], ["bad", "shrug"]]}
+			],
+			"tasks": [
+				"scout",
+				{"id": "smoke", "sign": "house", "intro": [["good", "point"], ["bad", "think"]], "steps": [{"check": ["met", 1], "open": "map"}], "outro": [["good", "cheer"], ["bad", "shrug"]], "reward": {"power": 40}},
+				"finds",
+				"egg",
+				"tasks",
+				"grove"
+			]
+		},
+		"wolves": {
+			"sign": "snow",
+			"world": {"seed": "winter6", "points": 769, "shape": 0, "relief": 0.65, "climate": 2, "forest": 0.85, "rich": 0.5, "volcano": false, "river": true, "towns": 2, "rival": false, "finds": false, "tales": false, "stock": 0.7, "year": 6},
+			"with": {"people": 60, "others": false, "day": 3, "hour": 8.0},
+			"brake": [2.42, "pack"],
+			"prologue": [
+				{"for": 6, "at": "village", "far": [360, 270], "turn": [1.0, 1.5], "tilt": [0.34, 0.32], "head": true, "sound": "gong"},
+				{"for": 3, "at": "village", "far": [86, 66], "turn": [0.2, 0.5], "tilt": [0.34, 0.3], "say": [["good", "think"], ["bad", "shrug"]]},
+				{"for": 7, "at": "nest", "far": [150, 110], "turn": [0.6, 1.0], "tilt": [0.42, 0.34], "tell": true, "mood": -0.4, "play": "wolfruf"},
+				{"for": 3, "at": "pet", "say": [["good", "cheer"], ["bad", "talk"]]},
+				{"for": 3, "at": "village", "far": [92, 74], "turn": [-1.2, -0.9], "tilt": [0.36, 0.42], "say": [["good", "point"], ["bad", "laugh"]]}
+			],
+			"tasks": [
+				{"id": "lodge", "sign": "deer", "intro": [["good", "point"], ["bad", "talk"]], "steps": [{"event": "planned", "where": {"kind": "lodge"}, "n": 1, "open": "build"}, {"check": ["built", "lodge"], "mark": "center:0"}], "outro": [["good", "cheer"]], "reward": {"power": 30}},
+				{"id": "logs", "sign": "wood", "intro": [["good", "think"], ["bad", "laugh"]], "steps": [{"event": "gift", "where": {"what": "wood"}, "sum": "amount", "n": 60, "mark": "store:0", "fetch": "wood"}], "outro": [["bad", "torch"]], "reward": {"power": 30}},
+				{"id": "larder", "sign": "food", "intro": [["good", "point"], ["bad", "shrug"]], "steps": [{"reach": ["stock", "food"], "n": 300, "mark": "store:0"}], "outro": [["good", "cheer"]], "reward": {"power": 40}},
+				{"id": "pack", "sign": "paw", "urgent": true, "start": "wolves", "intro": [["good", "shock"], ["bad", "cheer"]], "steps": [{"mark": "wolves"}], "ends": {"good": {"event": "wolves_over", "where": {"beaten": true}, "n": 1, "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 50}}, "bad": {"event": "wolves_over", "where": {"beaten": false}, "n": 1, "outro": [["bad", "laugh"], ["good", "facepalm"]], "reward": {"power": 20}}}},
+				{"id": "snow", "sign": "snow", "intro": [["good", "think"], ["bad", "talk"]], "steps": [{"check": ["winter"]}, {"event": "miracle", "where": {"kind": ["food", "heal"]}, "n": 3, "mark": "center:0"}], "outro": [["good", "cheer"], ["bad", "shrug"]], "reward": {"power": 60}},
+				{"id": "thaw", "sign": "leaf", "intro": [["good", "talk"], ["bad", "think"]], "steps": [{"check": ["spring"], "mark": "center:0"}], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 60}}
+			]
+		},
+		"grollmar": {
+			"sign": "horns",
+			"world": {"seed": "grollmar8", "points": 1025, "shape": 0, "relief": 0.8, "climate": 3, "forest": 0.3, "rich": 0.5, "volcano": true, "river": true, "towns": 3, "wolves": false},
+			"with": {"people": 80, "kin": {"1": "vale"}, "reveal": [2], "hour": 7.0},
+			"prologue": [
+				{"for": 6, "at": "village", "far": [440, 320], "turn": [0.2, 0.7], "tilt": [0.38, 0.36], "head": true, "sound": "gong"},
+				{"for": 3, "at": "village", "far": [90, 70], "turn": [0.9, 0.6], "tilt": [0.34, 0.34], "mood": 0.7, "say": [["good", "cheer"], ["bad", "point"]]},
+				{"for": 7, "at": "town:2", "far": [170, 120], "turn": [0.4, 0.9], "tilt": [0.38, 0.32], "tell": true, "mood": -1.0, "sound": "thunder"},
+				{"for": 3, "at": "town:2", "far": [90, 80], "turn": [1.6, 1.8], "tilt": [0.34, 0.38], "mood": -1.0, "say": [["bad", "talk"], ["good", "think"]]},
+				{"for": 3, "at": "village", "far": [92, 74], "turn": [-0.6, -0.3], "tilt": [0.38, 0.42], "say": [["good", "talk"], ["bad", "cheer"]]}
+			],
+			"tasks": [
+				"rival",
+				{"id": "tower", "sign": "watch", "intro": [["good", "think"], ["bad", "shrug"]], "steps": [{"event": "planned", "where": {"kind": "watchtower"}, "n": 1, "open": "build"}, {"check": ["built", "watchtower"], "mark": "center:0"}], "outro": [["bad", "cheer"]], "reward": {"power": 40}},
+				"raid",
+				{"id": "words", "foe": true, "sign": "horns", "intro": [["good", "talk"], ["bad", "torch"]], "steps": [{"open": "parley", "mark": "rival"}], "ends": {"good": {"check": ["pact"], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 60}}, "bad": {"event": "rival_hit", "n": 3, "outro": [["bad", "laugh"], ["good", "facepalm"]], "reward": {"power": 60}}}},
+				"grove",
+				"raven"
+			]
+		},
+		"mist": {
+			"sign": "moon",
+			"world": {"seed": "nebel8", "points": 1025, "shape": 3, "relief": 0.55, "climate": 2, "forest": 0.95, "rich": 0.6, "volcano": false, "river": true, "towns": 4, "rival": false, "wolves": false},
+			"with": {"people": 100, "without": [2], "kin": {"1": "mist", "3": "mist"}, "reveal": [1], "hour": 18.6, "weather": "fog"},
+			"prologue": [
+				{"for": 6, "at": "village", "far": [420, 300], "turn": [0.8, 1.2], "tilt": [0.44, 0.38], "head": true, "sound": "gong"},
+				{"for": 8, "at": "town:1", "far": [130, 92], "turn": [0.5, 0.9], "tilt": [0.34, 0.3], "tell": true},
+				{"for": 3, "at": "town:1", "far": [70, 60], "turn": [2.0, 2.2], "tilt": [0.32, 0.34], "say": [["good", "talk"], ["bad", "laugh"]]},
+				{"for": 3, "at": "pet", "say": [["good", "think"], ["bad", "shrug"]]},
+				{"for": 3, "at": "village", "far": [92, 76], "turn": [-0.2, 0.1], "tilt": [0.38, 0.42], "say": [["good", "point"], ["bad", "torch"]]}
+			],
+			"tasks": [
+				{"id": "veil", "sign": "cloud", "intro": [["good", "point"], ["bad", "think"]], "steps": [{"event": "deed", "where": {"kind": "weather_fog"}, "n": 1, "open": "air"}], "outro": [["good", "cheer"], ["bad", "shrug"]], "reward": {"power": 80}},
+				{"id": "owl", "sign": "moon", "town": 1, "intro": [["good", "talk"], ["bad", "torch"]], "steps": [{"show": ["grip", 1], "mark": "center:1"}], "ends": {"good": {"check": ["loved", 1], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 80}}, "bad": {"check": ["feared", 1], "outro": [["bad", "cheer"], ["good", "facepalm"]], "reward": {"power": 80}}}},
+				{"id": "table", "sign": "food", "intro": [["good", "cheer"], ["bad", "laugh"]], "steps": [{"event": "planned", "where": {"kind": "festival"}, "n": 1, "open": "build"}, {"check": ["built", "festival"], "mark": "center:0"}, {"event": "feast", "n": 1, "mark": "festival"}], "outro": [["good", "cheer"], ["bad", "cheer"]], "reward": {"power": 80}},
+				{"id": "echo", "sign": "moon", "town": 3, "intro": [["good", "point"], ["bad", "talk"]], "steps": [{"check": ["met", 3], "open": "map"}, {"show": ["grip", 3], "mark": "center:3"}], "ends": {"good": {"check": ["loved", 3], "outro": [["good", "cheer"], ["bad", "think"]], "reward": {"power": 100}}, "bad": {"check": ["feared", 3], "outro": [["bad", "cheer"], ["good", "facepalm"]], "reward": {"power": 100}}}}
+			]
+		},
+		"throne": {
+			"sign": "star",
+			"two_ends": true,
+			"world": {"seed": "thron1", "points": 1281, "shape": 0, "relief": 1.0, "climate": 0, "forest": 0.6, "rich": 0.8, "volcano": true, "river": true, "towns": 4, "rival_power": 1.3},
+			"with": {"people": 130, "reveal": [2], "hour": 6.4},
+			"prologue": [
+				{"for": 6, "at": "village", "far": [520, 380], "turn": [0.0, 0.5], "tilt": [0.36, 0.34], "head": true, "sound": "gong"},
+				{"for": 7, "at": "temple", "far": [120, 80], "turn": [1.0, 1.4], "tilt": [0.34, 0.28], "tell": true, "mood": 1.0, "sound": "sigil_bless"},
+				{"for": 3, "at": "town:2", "far": [130, 100], "turn": [0.4, 0.7], "tilt": [0.36, 0.34], "mood": -1.0, "say": [["bad", "talk"], ["good", "think"]], "sound": "thunder"},
+				{"for": 3, "at": "pet", "say": [["good", "talk"], ["bad", "laugh"]]},
+				{"for": 3, "at": "village", "far": [100, 82], "turn": [-0.5, -0.2], "tilt": [0.38, 0.42], "say": [["good", "point"], ["bad", "shrug"]]}
+			],
+			"tasks": [
+				{"id": "signs", "sign": "star", "intro": [["good", "point"], ["bad", "shrug"]], "steps": [{"check": ["built", "altar"], "open": "build"}, {"check": ["built", "oracle"], "open": "build"}], "outro": [["good", "shock"], ["bad", "think"]], "reward": {"power": 60}},
+				"grove",
+				{"id": "answer", "foe": true, "sign": "sword", "urgent": true, "town": 2, "start": "raid", "intro": [["good", "shock"], ["bad", "torch"]], "steps": [{"mark": "house"}], "ends": {"good": {"event": "raid_over", "where": {"beaten": true}, "n": 1, "outro": [["good", "cheer"], ["bad", "cheer"]], "reward": {"power": 80}}, "bad": {"event": "raid_over", "where": {"beaten": false}, "n": 1, "outro": [["good", "facepalm"], ["bad", "scold"]], "reward": {"food": 150}}}},
+				{"id": "wonder", "sign": "star", "intro": [["good", "cheer"], ["bad", "think"]], "steps": [{"event": "planned", "where": {"kind": "wonder"}, "n": 1, "open": "build"}, {"check": ["built", "wonder"], "mark": "center:0"}], "outro": [["good", "shock"], ["bad", "talk"]], "reward": {"power": 100}},
+				{"id": "seat", "sign": "horns", "town": 2, "start": "wake_rival", "intro": [["good", "talk"], ["bad", "torch"]], "steps": [{"open": "parley", "mark": "center:2"}], "ends": {"good": {"check": ["accord"], "outro": [["good", "cheer"], ["bad", "facepalm"]], "reward": {"power": 200}}, "bad": {"check": ["foe_out"], "outro": [["bad", "cheer"], ["good", "think"]], "reward": {"power": 200}}}}
+			]
+		}
+	}
+}

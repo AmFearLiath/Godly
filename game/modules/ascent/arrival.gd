@@ -49,6 +49,7 @@ var _shrine: Vector3                    ## Vorplatz, auf dem sie beten
 var _front: Vector3                     ## Blickrichtung des Tempels
 var _small_place := false               ## kein Tempel, nur ein Schrein
 var _pet: OmgCreature
+var _vigil := true                      ## das Dorf betet und bekommt Antwort
 
 
 func _init() -> void:
@@ -75,10 +76,15 @@ func begin() -> void:
 	Omg.loc.names.pet = _pet.name if _pet != null else ""
 	_build()
 	_cast()
-	_scenes = [
+	_scenes = _script()
+	_next()
+
+
+## Die Bilder der Reihe nach: [Mindestdauer in Sekunden, Aufbau]. Der Vorspann der Kampagne hat eigene.
+func _script() -> Array:
+	return [
 		[6.5, _dawn], [6.5, _prayer], [5.0, _answer], [3.0, _advisors],
 		[4.0, _power], [3.0, _creature], [5.0, _good], [5.0, _evil], [3.0, _choice], [6.5, _order]]
-	_next()
 
 
 # ---------------------------------------------------------------- Bilder
@@ -424,7 +430,7 @@ func _glow(delta: float) -> void:
 		_petals.material_override.set_shader_parameter("promise",_omens)
 	if _petals.visible and not _calm:
 		_petals.material_override.set_shader_parameter("clock",_t)
-	if _at<=2:
+	if _at<=2 and _vigil:
 		var answer := smoothstep(.0,.72,_t) if _at==2 else .0
 		var knee := (1.-smoothstep(.96,2.58,_t)) if _at==2 else (smoothstep(.0,1.36,_t) if _at==1 else .0)
 		if _calm: knee=1. if _at==1 else .0
@@ -437,7 +443,7 @@ func _glow(delta: float) -> void:
 	var index := floori(_t*3.)
 	if not _calm and index!=_beat and Omg.mod("fx"):
 		_beat=index
-		if _at==2 and _t<3.:
+		if _at==2 and _t<3. and _vigil:
 			Omg.mod("fx").burst("magic",_shrine+Vector3(sin(index)*2.,.41,cos(index)*2.),1.24,Color("ffca4d"))
 		elif absf(_omens)>.13:
 			var p:=_village+Vector3(sin(index*2.39),0,cos(index*2.39))*(7.+index%8*3.)

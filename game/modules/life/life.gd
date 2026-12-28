@@ -183,6 +183,29 @@ func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
 	return c
 
 
+## Setzt ein mitgebrachtes Tier an die Stelle des ersten: Erbgut, Wesen, Gelerntes und Körper bleiben,
+## Ort, Aufträge und Erinnerungen an die alte Insel nicht.
+func inherit(d: Dictionary) -> OmgCreature:
+	if list.is_empty():
+		return null
+	var was: OmgCreature = list.values()[0]
+	var p := d.duplicate(true)
+	p.merge({"id": was.id, "pos": was.pos, "yaw": was.yaw, "mother": 0, "father": 0, "wooed": 0, "orders": [], "lead": {}}, true)
+	p.mind.merge({"recent": [], "episodes": []}, true)
+	var c := OmgCreature.unpack(p)
+	if c == null:
+		Omg.log.error("life", "Mitgebrachte Kreatur mit ungültigem Erbgut, es bleibt bei der neuen")
+		return was
+	if was.node != null:
+		was.node.queue_free()
+	was.shell.queue_free()
+	list.erase(was.id)
+	c.was = c.pos
+	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind}, true)
+	_enter(c)
+	return c
+
+
 func _enter(c: OmgCreature) -> void:
 	list[c.id] = c
 	c.shell = AnimatableBody3D.new()

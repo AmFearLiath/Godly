@@ -139,6 +139,11 @@ static func _insignia(b: Control, kind: String, c: Color) -> void:
 				var p := Vector2(8*i,-5-abs(i)*2)
 				b.draw_circle(p,4,c,true,-1,true)
 				b.draw_arc(p+Vector2(0,12),4,PI,TAU,18,c,5,true)
+		"campaign":
+			var star := PackedVector2Array()
+			for i in 10:
+				star.append(Vector2.from_angle(-PI*.5+i*PI*.2)*(14. if i%2==0 else 5.6))
+			b.draw_colored_polygon(star,c)
 		"credits":
 			b.draw_circle(v,11,c,true,-1,true)
 			b.draw_circle(Vector2(0,-5),2,NIGHT)
