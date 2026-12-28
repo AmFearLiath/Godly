@@ -79,11 +79,56 @@ static func _roof(mesh: Mesh) -> Mesh:
 	return roof
 
 
+## Unter dem sichtbaren Kranz liegen fünf Lagen im Erdreich. Die abgeschrägten
+## Decksteine bleiben. Darunter schließen vier Mauerflächen den Sockel am Hang.
+static func _footing(mesh: Mesh) -> Mesh:
+	var bounds := mesh.get_aabb()
+	var result := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var tris: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_material(mesh.surface_get_material(i))
+		var map := {}
+		for j in range(0,tris.size(),3):
+			if points[tris[j]].y<-.225 or points[tris[j+1]].y<-.225 or points[tris[j+2]].y<-.225: continue
+			for k in range(j,j+3):
+				var n := tris[k]
+				if not map.has(n):
+					map[n]=map.size()
+					st.set_uv(a[Mesh.ARRAY_TEX_UV][n])
+					st.set_normal(a[Mesh.ARRAY_NORMAL][n])
+					st.set_color(a[Mesh.ARRAY_COLOR][n])
+					st.add_vertex(points[n])
+				st.add_index(map[n])
+		if i==0:
+			var block := BoxMesh.new()
+			block.size = Vector3(bounds.size.x,-.20-bounds.position.y,bounds.size.z)
+			var box := block.get_mesh_arrays()
+			for j in box[Mesh.ARRAY_VERTEX].size():
+				var p: Vector3 = box[Mesh.ARRAY_VERTEX][j]+Vector3(bounds.get_center().x,bounds.position.y+block.size.y*.5,bounds.get_center().z)
+				st.set_uv(box[Mesh.ARRAY_TEX_UV][j]*2.)
+				st.set_normal(box[Mesh.ARRAY_NORMAL][j])
+				st.set_color(Color(.69,.66,.63))
+				st.add_vertex(p)
+			for index in box[Mesh.ARRAY_INDEX]: st.add_index(map.size()+index)
+		if i==0 or not map.is_empty():
+			st.generate_tangents()
+			st.commit(result)
+	# Die Bauplanung und Abnahme der Nebelmodelle nutzen exakt dieselben Maße.
+	if not result.get_aabb().is_equal_approx(bounds): return mesh
+	result.resource_name = mesh.resource_name
+	return result
+
+
 ## Die aus den GLB-Dateien importierten Teile werden nur optisch eingekleidet.
 ## Kollision und Abmessungen liest die Simulation weiterhin vom Original.
 static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
+	if type.ends_with("_found"): mesh = _footing(mesh)
 	if type.begins_with("mist_"):
 		if not _mist:
 			_mist = ShaderMaterial.new()

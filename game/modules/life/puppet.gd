@@ -150,11 +150,11 @@ func _figure() -> void:
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
 func detail(dist: float) -> void:
 	var d := dist / maxf(size * 3.0, 0.5)
-	var lod := 5 if d < 2.4 else (4 if d < 3.8 else (3 if d < 10.0 else (2 if d < 23.0 else 1)))
+	var lod := 5 if d < .81 else (4 if d < 1.14 else (3 if d < 2.61 else (2 if d < 12.0 else 1)))
 	if lod != _lod:
 		_lod = lod
 		OmgFur.dress(body.view, lod)
-	body.fell.visible = d < 90.0
+	body.fell.visible = d < 55.0
 
 
 ## Setzt alle Füße unter den Körper, z. B. nach einem Sprung an einen neuen Ort.

@@ -208,13 +208,13 @@ func _build() -> void:
 
 ## Grafikstufe 0 (sparsam) bis 3 (sehr hoch).
 func quality(q: int) -> void:
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], q < 2)
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], q < 3)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	# Zwei große Ausschnitte decken Dorf und Umland ab. Die höchste
 	# Stufe behält vier fein gestaffelte Kaskaden mit Überblendung.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_blend_splits = q > 2
-	get_viewport().mesh_lod_threshold = [1.3, 1.1, 1.0, 0.7][q]
+	get_viewport().mesh_lod_threshold = [1.9, 1.7, 1.48, 0.7][q]
 	env.ssao_enabled = q > 0
 	env.ssao_radius = 2.4
 	env.ssao_intensity = 2.2
