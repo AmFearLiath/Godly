@@ -14,11 +14,11 @@ global uniform vec4 omg_glow : source_color;
 varying vec3 wp; varying vec3 st;
 void vertex() { VERTEX+=mount; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; st = INSTANCE_CUSTOM.xyz; }
 void fragment() {
-	vec2 uv=bark ? UV*vec2(1.74,1.33):UV;
+	vec2 uv=bark ? UV*vec2(2.61,1.794):UV;
 	vec4 a = texture(tex_a, uv); vec4 n = texture(tex_n, uv); vec3 c = a.rgb * COLOR.rgb * base * mix(0.92, 1.08, st.z); float ao = COLOR.a * n.a, r = n.b * rough; vec2 sp = spread(wp.xz);
 	NORMAL_MAP = vec3(n.rg, 1.0); NORMAL_MAP_DEPTH = bump; vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	if(bark){
-		c=c*vec3(1.29,1.33,1.37)+vec3(.018,.012,.008)*a.a;
+		c=c*vec3(1.46,1.48,1.51)+vec3(.023,.016,.009)*a.a;
 		NORMAL_MAP_DEPTH*=.59;
 	}
 	if (rocky > 0.0) {

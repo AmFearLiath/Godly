@@ -50,6 +50,7 @@ var _root: Node3D
 var _sky: ShaderMaterial
 var _drops: GPUParticles3D
 var _drift: MultiMeshInstance3D
+var _mist: MultiMeshInstance3D
 var _rng := OmgRng.new()
 var _left := 120.0
 var _flash := 0.0
@@ -198,6 +199,8 @@ func _build() -> void:
 	_root.add_child(_drops)
 	_drift = preload("res://modules/sky/drift.gd").new()
 	_root.add_child(_drift)
+	_mist = preload("res://modules/sky/river_mist.gd").new()
+	_root.add_child(_mist)
 	quality(int(Omg.config.get_value("graphics/quality", 2)))
 	apply(0.0)
 
@@ -238,6 +241,9 @@ func apply(delta: float) -> void:
 	var e := sun_dir.y
 	var light := smoothstep(-0.10, 0.22, e)
 	var dusk := smoothstep(-0.16, 0.02, e) * smoothstep(0.42, 0.06, e)
+	var morning := smoothstep(4.93,6.53,hour)*(1.-smoothstep(6.9,9.24,hour))
+	var evening := smoothstep(16.1,18.65,hour)*(1.-smoothstep(19.8,20.45,hour))*(1.-storm)
+	_mist.morning(morning*(1.-.73*storm))
 	var moon := Vector3(cos(a) * 0.7, maxf(-sin(a), 0.0) * 0.9 + 0.22, -0.55).normalized()
 	night = 1.0 - smoothstep(-0.06, 0.14, e)
 	var w := Omg.look.weights
@@ -250,8 +256,8 @@ func apply(delta: float) -> void:
 	_sky.set_shader_parameter("storm", storm)
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
-		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.744, 0.53), dusk) * Omg.look.color("sun").lerp(Color(1.,.925,.889),w.z*.74)
-		sun.light_energy = 2.85 * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
+		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.695, 0.41), maxf(dusk,evening*.86)) * Omg.look.color("sun").lerp(Color(1.,.925,.889),w.z*.74)
+		sun.light_energy = (2.85+.52*evening) * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(.77,.68,.85), w.z * .7)
 		sun.light_energy = 0.88 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
@@ -289,13 +295,13 @@ func apply(delta: float) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if w.z>.01 else Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.-.61*w.z
 	env.ambient_light_color = Color(.46,.51,.635)
-	env.ambient_light_energy = lerpf(3.2, 0.82, light) + _flash * 3.0
+	env.ambient_light_energy = lerpf(3.43, 0.82, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
-	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.18)
+	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.18+.28*evening)
 	fog = fog.lerp(Color(.374,.319,.381) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
-	env.fog_light_color = fog
+	env.fog_light_color = fog.lerp(Color("f3c59a"),.24*morning)
 	env.fog_light_energy = lerpf(0.75, 0.85, light)
 	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
 	env.fog_height = 3.0

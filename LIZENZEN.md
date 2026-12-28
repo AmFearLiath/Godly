@@ -28,6 +28,7 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Mühle, Terrassen, Aussichtstürme und Steinbrücke | Eigene KI-unterstützte Gestaltung in hillside.gd und art/bogen.py, mit Bauteilen aus horizon.gd und form.py. | eigen |
 | Winterufer und Schnee auf den Bauwerken | Eigene KI-unterstützte Gestaltung von Eisfront, Rissen und Schneeverwehungen auf Grundlage der vorhandenen Materialien. | eigen |
 | Hühner und Hofkatze | Eigene KI-unterstützte Gestaltung und Animation aus hens.gd, hens.gdshader und kitten.gdshader. | eigen |
+| Morgenstimmung am Fluss | Eigene KI-unterstützte Gestaltung von Dunst, Gegenlicht und Blattgruppen mit bestehenden Texturen. | eigen |
 | Bergwege | Eigene KI-unterstützte Gestaltung von Trockenmauern und Geländern aus climb.gd, dazu Bänke und Laternen aus dem Bestand. | eigen |
 | Heilung und Regen | Eigene KI-unterstützte Gestaltung von Licht, Heilgesten, Wolken, Regenvorhängen, Ringen, Pfützen, Dampf und Regenbogen in Godot. | eigen |
 | Fischerei | Eigene KI-unterstützte Gestaltung von Kleidung, Rute, Fangnetz, Trockenständer, Korb und Fischschwarm in portraits.gd, art/fischmarkt.py und shoal.gd. Drei neue Bewegungen auf der vorhandenen Grundhaltung in work_pose.gd. Bildproben aus Godot. | eigen |
