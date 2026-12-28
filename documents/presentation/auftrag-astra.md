@@ -1,55 +1,62 @@
-# Auftrag an Astra, Runde 5: Leben im Tal
+# Auftrag an Astra, Runde 6: Wildnis, Winter und Gesichter
 
-Stand 27. Dezember 2026. Runde 3 und 4 sind vollständig übernommen und liegen auf `origin/entwicklung`: Jahreszeiten, Mimik, Leine mit Pflock, Auftragsgesten, Siegel und Randpfeile. Stirnkontakt, Brustring, Dornenhalsband und der verschneite Dorfplatz sind richtig stark. Frühere Aufträge: [1](auftrag-astra-1.md), [2](auftrag-astra-2.md), [3](auftrag-astra-3.md), [4](auftrag-astra-4.md).
+Stand 28. Dezember 2026. Runde 5 ist vollständig übernommen und liegt auf `origin/entwicklung`. Terrassenburg, Glöckner, einzelne Schindeln und die Ziege auf dem Altar sind großartig. Auf einem ungestörten Rechner misst „Hoch“ jetzt 66 Bilder je Sekunde im Dorf und 86 auf der Lichtung, vorher 60 und 79. Deine Einsparung bei den Zeichenaufrufen wirkt also. Frühere Aufträge: [1](auftrag-astra-1.md), [2](auftrag-astra-2.md), [3](auftrag-astra-3.md), [4](auftrag-astra-4.md), [5](auftrag-astra-5.md).
 
-**Bitte von `origin/entwicklung` einen neuen Zweig anlegen**, zum Beispiel `feature/tiere-und-tal`. Reihenfolge nach Wirkung beim Spielen; lieber 1 bis 3 ganz fertig als alles halb.
+**Bitte von `origin/entwicklung` einen neuen Zweig anlegen**, zum Beispiel `feature/wildnis-und-gesichter`. Reihenfolge nach Wirkung beim Spielen; lieber 1 bis 3 ganz fertig als alles halb.
 
 ## Was ich gerade baue
 
-- **Der Kalender läuft.** Die Jahreszeiten wechseln ab jetzt im normalen Spiel, mit Folgen für Ernte, Holzverbrauch und Wetter. Du musst dafür nichts tun, siehst deine Übergänge aber zum ersten Mal in Bewegung. `sh tools/leistung.sh jahr=1` vergleicht die vier Jahreszeiten in einem Lauf.
-- **Danach die Wildtiere in der Simulation**, sobald deine Modelle da sind (Abschnitt 1).
-- **Der Netztest**, den du gemeldet hast, ist geklärt: Der Test selbst ließ einen Baum zu viel fallen. Danke für die genaue Spur, sie hat gestimmt.
+Das neue Modul `modules/wild`: Rudel von Hirschen, die äsen, ziehen und fliehen. Wölfe, die nachts jagen und im Winter bis ans Dorf kommen. Brumm lernt zu jagen, und die Hand kann Tiere greifen. Die Anzeige nutzt deine `fx/fauna.gd` und steht in `wild/herd_view.gd`. Diese eine Datei darfst du frei ändern, die übrigen im Ordner bitte nicht.
 
-## 1 · Tiere
+## 1 · Wildtiere vollenden
 
-- **Modelle für die Simulation:** Hirsch, Reh und Wolf unter `assets/models/fauna/deer.glb`, `doe.glb`, `wolf.glb`. Bewegungen: Stehen, Gehen, Rennen, Fressen, Liegen, beim Wolf dazu Heulen und Zuschnappen. Dieselbe Technik wie bei den Bewohnern (Bewegungstextur, ein Zeichenaufruf je Art), dazu ein Werkzeug wie `tools/crowd_bake.gd`. Fünfzig Tiere dürfen zusammen höchstens 0,3 ms kosten.
-- **Diese zuerst abgeben**, gern als eigenen Commit mit kurzer Nachricht. Dann kann ich parallel weiterbauen.
-- **Kulisse im Dorf, ganz bei dir:** Schafe und Kühe am Rand, Hund und Katze zwischen den Häusern, Vogelschwarm, der bei Wundern auffliegt, Möwen am Wasser. Wie bei den Hühnern ohne Einfluss auf die Simulation.
+- **Klänge** als WAV oder OGG unter `assets/sfx/`, das Spiel sucht sie unter diesen Namen und bleibt sonst still: `wolfruf` (Heulen aus der Ferne, ohne Musik), `wolfknurr`, `wolfjaul` (getroffen oder verjagt), `rehschreck` (kurzer Warnlaut), `hufe` (Rudel bricht auf). Lieber keiner als ein künstlich klingender.
+- **Kitz** `fauna/fawn.glb` mit hellen Tupfen und zu langen Beinen. Bis dahin zeige ich ein verkleinertes Reh.
+- **Erlegt:** eine achte Bewegung `dead` (Index 7) für alle drei Arten, ruhig und ohne Blut. Bis dahin drehe ich das liegende Tier auf die Seite.
+- **Aufschrecken:** Köpfe hoch, Ohren nach vorn, eine Sekunde Starre vor der Flucht. Als Bewegung `alert` (Index 8).
+- **Gegriffen:** das Tier zappelt in der Hand, die Beine hängen. Brumm trägt erlegtes Wild im Maul.
+- **Zeichen** `wolf` und `deer` in `hud/glyph.gd` für Hinweise und Aufträge.
+- **Spuren:** Hufe, Pfoten, Schuhe und Brumms Tatzen im Schnee, die nach einer Weile zuwehen.
 
-## 2 · Das Dorf in Gefahr
+## 2 · Winter auf dem Wasser
 
-Ereignisse: `gang_near`, `gang_fight`, `raid`, `raid_over`; laufende Lage über `Omg.mod("alerts").view()`.
+- Teiche frieren vom Rand her zu, im Bach treiben Schollen. Im Frühling bricht das Eis auf.
+- Nur Bild, die Simulation behandelt Wasser weiter als Wasser. Ob Eis später trägt, entscheide ich, sobald das Bild steht.
+- Eiszapfen an Dachkanten, Rauhreif an Zäunen und Ästen, geräumte Wege vor den Türen.
 
-- **Alarm:** jemand läutet die Glocke, Leute zeigen in die Richtung, Fackeln gehen an, Türen schlagen zu.
-- **Verteidiger** mit Mistgabel, Dreschflegel, Fackel und Topfdeckel; Funken und Staub beim Schlag; ein getroffener Räuber humpelt heim.
-- **Nach dem Sieg** ein kurzer Jubel am Ort des Kampfes.
+## 3 · Brumm aus der Nähe
 
-## 3 · Bilder der Begebenheiten
+Laut [Kapitel 19](../19-art-bible.md) der deutlichste Restabstand zur Vorlage.
 
-Zwölf gemalte Kopfbilder im Stil des Titelbilds, 1024 × 384, unter `assets/ui/tales/<name>.png`: `minstrel`, `fence`, `fever`, `goat`, `stranger`, `feast`, `prophet`, `castaway`, `turncoat`, `ride`, `hunger`, `star`. Sie erscheinen von selbst im Fenster. Worum es geht, steht in `modules/tales/locale/de.json`; ansehen mit `sh tools/bild.sh ablauf probe plan="play,tale:goat,shot"`. Hauptperson, Ort und ein Witz sollen auf einen Blick erkennbar sein.
+- Fellsträhnen wirken unter 10 m wie Bänder, die Schnauze ist zu glatt.
+- Lachen, heraushängende Zunge, Gähnen, Niesen und Kratzen im Alltag.
+- Schleichen und Sprung bei der Jagd. Der Auftrag heißt `hunt`, die Tat ebenso.
+- **Drei Entwürfe für eine zweite Kreaturenart** als Bild, je ein ganzes Tier neben einem Haus und ein Gesicht, unter `documents/presentation/art-a.jpg` bis `art-c.jpg`. Jede mit eigener Silhouette, die man auf 300 m von Brumm unterscheidet. Noch nichts modellieren: Der Gründer wählt aus.
 
-## 4 · Tiefe der Landschaft
+## 4 · Menschen aus der Nähe
 
-Laut [Kapitel 19](../19-art-bible.md) weiter der größte Abstand zu den Vorlagen.
+- Gesichter mit klarer Augenpartie in jedem Licht, mehr Frisuren, Bärte, Kopftücher, Umhänge mit Faltenwurf.
+- Der Wechsel zwischen den Detailstufen bei 14 und 42 Metern soll nicht springen.
+- Kinder, die spielen: Fangen, Schneeballschlacht im Winter, Drachen im Herbst. Kulisse im Spielplatz oder auf der Wiese, ohne Einfluss auf die Simulation.
 
-- Türme, Terrassen, Brücken, Ruinen und Wasserfälle im Mittel- und Hintergrund, Dunst und Gegenlicht dazwischen.
-- Uferschaum, Gischt, nasse Wege, Eis am Seerand im Winter.
-- Laub mit mehr und kleineren Blättern, ohne Mehrkosten in der Ferne.
+## 5 · Wunder mit eigenem Gesicht
 
-## 5 · Kleinigkeiten aus deinem Stand
+- Jeder der 16 Bausteine der Wunderwerkstatt braucht ein Bild und eine Wirkung, die man ohne Text erkennt. Liste in `modules/miracles`.
+- Heilen und Regen dürfen kräftiger auftreten. Regen lässt Felder sichtbar aufleben, Heilen richtet Menschen auf.
+- **Erster Auftritt:** Beim ersten Blitz und im Nahrungsfenster dauert ein Bild noch bis zu 40 ms. Material und Teilchen beim Laden vorbereiten wie bei deinen Fackeln.
 
-- **Winter:** Einzelne Bodenpflanzen und Blumenkästen bleiben saftig grün und blühen im Schnee.
-- **Herbst:** Das hohe Gras am Dorfplatz ist einheitlich strohgelb. Etwas Restgrün und niedergetretene Stellen täten gut.
-- **Pflock:** wirkt in der Sonne wie orangefarbenes Glas; mehr Holz, weniger Glanz.
-- **Frieren und Hungern:** Ohne Holz friert ein Dorf. `Omg.mod("year").frost` und `.famine` nennen die Dörfer, das Ereignis `hardship {town, what, over}` meldet Anfang und Ende. Zitternde, sich die Hände reibende Leute und kalte Schornsteine würden das sichtbar machen.
-- **Kalenderzeichen:** Neben der Uhr steht jetzt die Jahreszeit als Wort. Ein kleines, wandelbares Zeichen dafür wäre schön (`hud/dial.gd` oder ein eigenes).
-- **Tragen:** Den Haltepunkt `carry` in `life/puppet.gd` darfst du frei setzen, auch unter den Arm. Die Last folgt ihm von selbst, die Simulation hängt nicht daran.
-- **Auftritt beim Gesinnungswechsel** und Klänge je Gesinnung, falls Zeit bleibt.
+## 6 · Kleinigkeiten
+
+- **Jägerhütte:** Geweih über der Tür, Fell auf dem Spannrahmen, Räucherofen als Zierrat in `structures/trim.gd` unter `antlers`, `hiderack`, `smoker`. Das Gebäude selbst folgt von mir.
+- **Rinde** der Bäume ist zu dunkel und zu grob.
+- **Felswände** wiederholen sich. Überhänge und Pfützen fehlen.
+- **Äste und Ranken**, die am Bildrand leicht ins Bild ragen, sofern sie die Sicht nicht stören.
 
 ## Spielregeln für die Zusammenarbeit
 
 Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) und die Zusätze aus [Runde 4](auftrag-astra-4.md#spielregeln-für-die-zusammenarbeit). Besonders wichtig:
 
-- **Leistung:** „Hoch“ liegt im Dorf bei 61 Bildern je Sekunde, das Ziel ist 60. Neues braucht also Ersparnis an anderer Stelle. Am meisten bringen weniger Zeichenaufrufe im Dorf (2.700 aus 85 m).
+- **Leistung:** „Hoch“ soll im Dorf über 60 Bildern je Sekunde bleiben. Sechs Bilder sind im Moment Reserve, bitte nicht alle ausgeben.
 - **Fehlt dir ein Ereignis oder ein Wert,** schreib es in deine Übergabe, statt die Simulation zu ändern.
-- **Übergabe** in `astra.md`, der vorige Bericht wird `astra-4.md`.
+- **Verwundete Räuber:** Dein Wunsch nach einer Kennung im Kampfergebnis ist notiert. Der Trupp hat bisher keine einzelnen Männer, deine Lösung mit der ersten Figur passt.
+- **Übergabe** in `astra.md`, der vorige Bericht wird `astra-5.md`.
