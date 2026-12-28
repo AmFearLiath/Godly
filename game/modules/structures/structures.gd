@@ -139,7 +139,7 @@ func mesh(type: String) -> Mesh:
 	if not _meshes.has(type):
 		var path := "res://assets/models/%s.glb" % (("decor/" + type.trim_prefix("decor_")) if type.begins_with("decor_") else "build/" + type)
 		var base: Mesh = OmgMaterials.meshes(path).values()[0] if ResourceLoader.exists(path) else null
-		_meshes[type] = preload("res://modules/structures/joinery.gd").dress(type,base)
+		_meshes[type] = OmgLods.refine(preload("res://modules/structures/joinery.gd").dress(type,base), type)
 	return _meshes[type]
 
 
@@ -217,6 +217,9 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 		q.type = p.k
 		q.style = p.k.get_slice("_", 0)
 		q.xf = b.at * Transform3D(Basis(Vector3.UP, deg_to_rad(p.y)), p.p)
+		if p.k == "decor_rowboat":
+			# Das Boot liegt auf dem Strand oder schwimmt, je nachdem, wo das Ufer verläuft.
+			q.xf.origin.y = maxf(Omg.mod("terrain").height(q.xf.origin.x, q.xf.origin.z), -0.15)
 		b.pieces.append(q)
 		b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
 		b.top = maxf(b.top, p.p.y + 2.5)
