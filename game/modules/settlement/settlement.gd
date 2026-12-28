@@ -30,6 +30,7 @@ const RES := ["food", "wood", "stone", "goods"]
 
 var people: Object
 var crowd: OmgCrowd
+var stairs: OmgStairs
 var stock: OmgStock
 var names: Dictionary = {}
 var towns: Array[Dictionary] = []
@@ -43,6 +44,7 @@ var _rng := OmgRng.new()
 var _site_no := 0
 var _specs: Array = []
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
+var _lanes: Dictionary = {}              ## Dorf -> OmgLanes; Dörfer aus älteren Spielständen haben keine
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
 var _tide := -1                          ## Wasserstand, den die Wegsuche kennt (terrain.tide)
 var _heads := false                     ## Führen Wege an beide Brückenköpfe?
@@ -101,6 +103,8 @@ func world_ready() -> void:
 	if not Omg.is_headless():
 		crowd = OmgCrowd.new()
 		add_child(crowd)
+		stairs = OmgStairs.new()
+		add_child(stairs)
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
 	if Omg.world.get("people", 200) > 0:
@@ -111,12 +115,16 @@ func world_ready() -> void:
 		for spec in _ground.info.get("towns", _specs):
 			if int(spec.id) == 0 or Omg.world.get("others", true):
 				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))
+	_step_ways()
 
 
 func world_end() -> void:
 	if crowd != null:
 		crowd.queue_free()
 		crowd = null
+	if stairs != null:
+		stairs.queue_free()
+		stairs = null
 	if stock != null:
 		stock.queue_free()
 		stock = null
@@ -124,6 +132,7 @@ func world_end() -> void:
 	towns.clear()
 	fields.clear()
 	_trodden.clear()
+	_lanes.clear()
 	_projects.clear()
 	_worn.clear()
 	_site_no = 0
@@ -172,6 +181,7 @@ func found(spec: Dictionary, count: int) -> void:
 	var town := {"id": id, "name": spec.name, "center": mid, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0, "stone_seen": 0.0}
 	towns.append(town)
 	people.set_foreign(id, int(town.god != 0))
+	_streets(town, count, int(spec.rings))
 	site(SQUARE, mid, 11.0, 14 if id else 22, 0.0, id)
 	var stuff := [["stall", -8.5, 3.0, 1.9], ["cart", 8.0, 6.5, 0.7], ["bench", 5.5, -4.5, 2.4], ["streetlamp", 5.0, 2.8, 0.0], ["signpost", 1.0, 9.5, 0.4], ["barrel", -9.6, 0.6, 0.0], ["crate", -9.7, 1.4, 0.4]]
 	if id == 0:
@@ -184,10 +194,10 @@ func found(spec: Dictionary, count: int) -> void:
 		else:
 			stuff.append_array([["bench", 5.5, -4.5, 2.4], ["lantern", 5.0, 3.2, 0.0], ["bannerpole", -4.0, -6.0, 0.4]])
 	for k in stuff:
-		_place(k[0], mid + Vector3(k[1], 0, k[2]), k[3], id)
-	_well(mid + (Vector3(-3.0, 0, 13.5) if works_plaza(id) else Vector3(2.5, 0, -1.5)), id)
-	_streets(town)
-	_find_plots(town, int(spec.rings))
+		var aside := _aside(mid, Vector3(k[1], 0, k[2]))
+		_place(k[0], mid + aside[0], k[3] + aside[1], id)
+	_well(mid + (_aside(mid, Vector3(-3.0, 0, 13.5), 2.6)[0] if works_plaza(id) else Vector3(2.5, 0, -1.5)), id)
+	_find_plots(town)
 	town.store = _raise_at(town, _take_plot(town, 5.6), "store")
 	# Ein kleiner Anfang: sechs Hütten, ein Brunnen, eine Werkstatt. Der Rest ist Sache der Bewohner.
 	var small := count < 60 and id == 0
@@ -262,7 +272,12 @@ func _shrine(town: Dictionary, spec: Dictionary) -> void:
 	town.shrine = temple
 	for k in [[-1, 1], [1, 1]]:
 		_place("brazier", temple + Basis(Vector3.UP, yaw) * Vector3(k[0] * 5.4, 0, 9.5), 0.0, town.id)
-	_place("statue", temple + Basis(Vector3.UP, yaw) * Vector3(0, 0, 13.0), yaw, town.id)
+	# Die Statue steht vor dem Tempel, aber neben dem Weg, der dort endet.
+	for x: float in [0.0, 4.0, -4.0, 5.6, -5.6]:
+		var at := temple + Basis(Vector3.UP, yaw) * Vector3(x, 0, 13.0)
+		if absf(x) > 5.0 or not way_under(at, 1.4):
+			_place("statue", at, yaw, town.id)
+			break
 
 
 ## Womit ein Dorf anfängt: der kleine Anfang mit Dorfhalle und Kreaturenhort, größere Dörfer mit ihrem Handwerk.
@@ -294,8 +309,8 @@ func _quarry(town: Dictionary) -> void:
 		var wet := false
 		for k in 10:
 			var e := q + away * 6.0 + Vector3(cos(k * TAU / 10), 0, sin(k * TAU / 10)) * 21.0
-			wet = wet or _ground.is_wet(e.x, e.z) or _ground.ground_at("splat", e.x, e.z).g > 0.5 and k % 5 == 0
-		if wet or fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(q) < 34.0) or town.has("shrine") and town.shrine.distance_to(q) < 38.0:
+			wet = wet or _ground.is_wet(e.x, e.z)
+		if wet or way_under(q + away * 6.0, 21.0) or fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(q) < 34.0) or town.has("shrine") and town.shrine.distance_to(q) < 38.0:
 			continue
 		var score: float = absf(d - 88.0) * 0.12 - clampf(back.y - q.y, -4.0, 6.0) * 1.5 + _flora.around(q, 16.0, "wood").size() * 0.4
 		if score < low:
@@ -398,12 +413,12 @@ func _yard(town: Dictionary, id: int) -> void:
 	if what == "garden" and not _build.near(at, 1.6).filter(func(o: int) -> bool: return o != id).is_empty():
 		what = "planter"
 		at = b.at * Vector3(side * (k.w + 1.1), 0, 1.4)
-	if _build.near(at, 0.6).size() <= 1 and not _ground.is_wet(at.x, at.z):
+	if _build.near(at, 0.6).size() <= 1 and not _ground.is_wet(at.x, at.z) and not on_way(at, 2.6 if what == "garden" else 1.3) and not way_under(at, 0.8):
 		_place(what, at, b.yaw + _rng.between(-0.2, 0.2), town.id)
 	_path_from(b.at * Vector3(0, 0, k.d + 1.2), town.center)
 
 
-## Pfad vom Haus zum nächsten schon vorhandenen Weg.
+## Pfad von einer Tür zum nächsten schon vorhandenen Weg. Weite Wege schlängeln sich und weichen Häusern aus.
 func _path_from(door: Vector3, mid: Vector3) -> void:
 	var from := Vector2(door.x, door.z)
 	var to := Vector2(mid.x, mid.z)
@@ -412,45 +427,215 @@ func _path_from(door: Vector3, mid: Vector3) -> void:
 		if from.distance_to(p) < near:
 			near = from.distance_to(p)
 			to = p
-	var bend := (to - from).orthogonal() * _rng.between(-0.12, 0.12)
-	var n := maxi(int(near / 1.4), 1)
-	for i in n + 1:
-		var t := float(i) / n
-		var q := from.lerp(to, t) + bend * sin(t * PI)
+	var line := PackedVector2Array()
+	if near > 14.0:
+		var lay := OmgLanes.new(to, near)
+		lay.free = _open_ground
+		line = lay.curve(from, to, _rng)
+	else:
+		var bend := (to - from).orthogonal() * _rng.between(-0.12, 0.12)
+		var n := maxi(int(near / 1.4), 1)
+		for i in n + 1:
+			line.append(from.lerp(to, float(i) / n) + bend * sin(float(i) / n * PI))
+	for i in line.size():
+		var q := line[i]
 		if _build.near(Vector3(q.x, 0, q.y), -1.4).size() > 0:
 			continue
 		_ground.paint("splat", 1, Vector3(q.x, 0, q.y), 1.35, 0.62, 0.7)
 		_ground.paint("cover", 0, Vector3(q.x, 0, q.y), 1.2, 0.0, 0.5)
+		_clear_way(q, 1.0)
 		people.mark_road(q.x, q.y, 0.5, 1)
 		if i % 3 == 0:
 			_trodden.append(q)
 
+## Legt das Gassennetz des Dorfs an. Landstraßen enden am Dorfrand; innen ersetzt das Netz den Stern aus
+## Straßen, der sich früher auf dem Dorfplatz traf.
+func _streets(town: Dictionary, count: int, rings: int) -> void:
+	var mid := Vector2(town.center.x, town.center.z)
+	var net := OmgLanes.new(mid, 28.0 + rings * 9.0)
+	_lanes[town.id] = net
+	net.free = _open_ground
+	var gates := {}
+	var green := _meadow_tone(mid, net.reach)
+	var e: Array = _ground.info.get("bridge", [54.4, 202.6, 78.0, 207.2])
+	var span := Vector2(e[0] + e[2], e[1] + e[3]) * 0.5 if e.size() == 4 else Vector2.INF
+	# Die Zufahrt zur Brücke bleibt, wie sie ist; das Dorf schließt dahinter an.
+	var within := func(q: Vector2) -> bool: return q.distance_to(mid) < net.reach and q.distance_to(span) > 27.0
+	for path in _ground.info.paths:
+		if town.id == 0:
+			_level_road(path, within, span)
+		for i in path.size():
+			var q := Vector2(path[i][0], path[i][1])
+			var inside: bool = within.call(q)
+			var last := Vector2(path[i - 1][0], path[i - 1][1]) if i > 0 else q
+			if inside:
+				for k in maxi(ceili(last.distance_to(q) / 1.5), 1):
+					var c := q.lerp(last, k * 1.5 / maxf(last.distance_to(q), 1.5))
+					_ground.paint("splat", 1, Vector3(c.x, 0, c.y), 4.6, 0.0, 0.25)
+					_ground.paint("cover", 0, Vector3(c.x, 0, c.y), 3.8, green, 0.4)
+			elif town.id == 0:
+				# Auch zwischen den Stützpunkten: Auf dem Weg wächst weder Baum noch Gras.
+				for k in maxi(ceili(last.distance_to(q) / 2.0), 1):
+					var c := q.lerp(last, k * 2.0 / maxf(last.distance_to(q), 2.0))
+					_clear_way(c, OmgLanes.MAIN + 0.6)
+					if _ground.ground_at("splat", c.x, c.y).g > 0.3:
+						_ground.paint("cover", 0, Vector3(c.x, 0, c.y), 2.4, 0.0, 0.4)
+				people.mark_road(q.x, q.y, 1.0, 1)
+			if i > 0 and inside != within.call(last):
+				var gate := last if inside else q
+				if gates.keys().all(func(o: Vector2) -> bool: return o.distance_to(gate) > 7.0):
+					gates[gate] = (q - last).normalized() if inside else (last - q).normalized()
+	net.grow(gates, 120.0 + count * 3.3, _rng)
+	for i in net.lines.size():
+		_pave(net, i)
 
-## Vorhandene Wege der Karte gelten als Straßen; abgelegene Dörfer bekommen eigene.
-func _streets(town: Dictionary) -> void:
-	var mid: Vector3 = town.center
-	if town.id == 0:
-		for path in _ground.info.paths:
-			for p in path:
-				people.mark_road(p[0], p[1], 1.0, 1)
-				if Vector2(p[0] - mid.x, p[1] - mid.z).length() < 110.0:
-					_trodden.append(Vector2(p[0], p[1]))
-		return
-	var start := _rng.f() * TAU
-	for k in 3:
-		var a := start + k * TAU / 3.0
-		var at := Vector2(mid.x, mid.z)
-		for i in 34:
-			a += _rng.between(-0.07, 0.07)
-			at += Vector2(cos(a), sin(a)) * 1.8
-			if _ground.is_wet(at.x, at.y) or _ground.normal(at.x, at.y).y < 0.8:
-				break
-			_ground.paint("splat", 1, Vector3(at.x, 0, at.y), 1.9, 0.75, 0.7)
-			_ground.paint("cover", 0, Vector3(at.x, 0, at.y), 1.7, 0.0, 0.6)
-			people.mark_road(at.x, at.y, 0.5, 1)
-			if i % 2 == 0:
-				_trodden.append(at)
 
+## Ebnet die Landstraße außerhalb des Dorfs und abseits der Brücke, wo sie steil oder schräg am Hang liegt.
+func _level_road(path: Array, within: Callable, bridge: Vector2) -> void:
+	var line := PackedVector2Array()
+	for i in path.size() + 1:
+		var q := Vector2(path[i][0], path[i][1]) if i < path.size() else Vector2.INF
+		if i < path.size() and not within.call(q) and q.distance_to(bridge) > 26.0 and not _ground.is_wet(q.x, q.y):
+			if not line.is_empty():
+				for k in range(1, 3):
+					line.append(line[-1].lerp(q, 1.0 / (4 - k)))
+			line.append(q)
+			continue
+		if line.size() > 3:
+			_level(line, OmgLanes.MAIN + 0.4)
+		line.clear()
+
+
+## Färbt eine Gasse, räumt sie frei und meldet sie der Wegsuche.
+func _pave(net: OmgLanes, i: int) -> void:
+	var w: float = net.widths[i]
+	_level(net.lines[i], w + 0.3)
+	for k in net.lines[i].size():
+		var q := net.lines[i][k]
+		if _ground.is_wet(q.x, q.y):
+			continue
+		_ground.paint("splat", 1, Vector3(q.x, 0, q.y), w + 0.35, 0.85, 0.6)
+		_ground.paint("cover", 0, Vector3(q.x, 0, q.y), w + 0.1, 0.0, 0.6)
+		_clear_way(q, w)
+		people.mark_road(q.x, q.y, 0.5, 1)
+		_trodden.append(q)
+
+
+## Ebnet einen Weg quer zur Laufrichtung, damit er am Hang nicht kippt und Treppen gerade liegen.
+func _level(line: PackedVector2Array, half: float) -> void:
+	var floor_ := PackedVector3Array()
+	for k in line.size():
+		var sum := 0.0
+		for o in range(-2, 3):
+			var q := line[clampi(k + o, 0, line.size() - 1)]
+			sum += _ground.height(q.x, q.y)
+		floor_.append(Vector3(line[k].x, sum / 5.0, line[k].y))
+	_ground.grade(floor_, half)
+
+
+## Nimmt weg, was auf dem Weg wächst oder liegt oder mit der Krone hineinragt.
+func _clear_way(q: Vector2, w: float) -> void:
+	for id: int in _flora.around(_ground.on(q.x, q.y), w + 2.2):
+		var f: Dictionary = _flora.props(id)
+		var far: float = w + (1.9 if f.has("wood") else (1.5 if f.has("stone") else 0.4)) * _flora.size[id]
+		if Vector2(_flora.pos[id].x, _flora.pos[id].z).distance_to(q) < far:
+			_flora.take(id)
+
+
+## Trocken, begehbar und unbebaut: Hier darf eine Gasse verlaufen.
+func _open_ground(q: Vector2) -> bool:
+	return _ground.inside(q.x, q.y) and not _ground.is_wet(q.x, q.y) and _ground.normal(q.x, q.y).y > 0.84 and _build.near(Vector3(q.x, 0, q.y), 2.0).is_empty()
+
+
+## Alle Wege der Welt, außen wie im Dorf: [[Linie, halbe Breite], …].
+func all_ways() -> Array:
+	var out := []
+	for path in _ground.info.paths:
+		var line := PackedVector2Array()
+		for q in path:
+			line.append(Vector2(q[0], q[1]))
+		out.append([line, 1.9])
+	for id in _lanes:
+		var net: OmgLanes = _lanes[id]
+		for i in net.lines.size():
+			out.append([net.lines[i], net.widths[i]])
+	return out
+
+
+## Steile Wege bekommen Treppen, siehe OmgStairs.
+func _step_ways() -> void:
+	if stairs != null:
+		stairs.lay(_ground, all_ways(), steppable)
+
+
+## Liegt hier wirklich Weg und kein Wasser? Die Brücke hat ihre eigenen Rampen.
+func steppable(x: float, z: float) -> bool:
+	if _ground.ground_at("splat", x, z).g < 0.35 or _ground.is_wet(x, z):
+		return false
+	var e: Array = _ground.info.get("bridge", [54.4, 202.6, 78.0, 207.2])
+	return e.size() < 4 or Vector2(x - (e[0] + e[2]) * 0.5, z - (e[1] + e[3]) * 0.5).length() > 18.0
+
+
+## Übliche Grasdichte rund um einen Ort, um alte Wege wieder zuwachsen zu lassen.
+func _meadow_tone(mid: Vector2, r: float) -> float:
+	var all: Array[float] = []
+	for i in 40:
+		var q := mid + Vector2.from_angle(i * 2.4) * r * sqrt((i + 0.5) / 40.0)
+		if _ground.ground_at("splat", q.x, q.y).g < 0.1 and not _ground.is_wet(q.x, q.y):
+			all.append(_ground.ground_at("cover", q.x, q.y).r)
+	all.sort()
+	return all[all.size() / 2] if not all.is_empty() else 0.6
+
+
+## Verläuft in diesem Abstand ein Weg oder eine Gasse?
+func on_way(at: Vector3, r: float) -> bool:
+	for id in _lanes:
+		var net: OmgLanes = _lanes[id]
+		if net.mid.distance_to(Vector2(at.x, at.z)) < net.reach + 12.0 and net.distance(Vector2(at.x, at.z), r + 0.1) < r:
+			return true
+	return _ground.ground_at("splat", at.x, at.z).g > 0.5
+
+
+## Führt irgendwo in diesem Kreis ein Weg hindurch? Darauf darf nichts gebaut, gepflanzt oder abgestellt werden.
+func way_under(at: Vector3, r: float) -> bool:
+	if on_way(at, r):
+		return true
+	for ring in range(1, ceili(r / 1.6) + 1):
+		var far := minf(ring * 1.6, r)
+		var n := maxi(int(far * TAU / 2.2), 6)
+		for i in n:
+			if _ground.ground_at("splat", at.x + cos(i * TAU / n) * far, at.z + sin(i * TAU / n) * far).g > 0.6:
+				return true
+	return false
+
+
+## Dreht einen Gegenstand um den Platz, bis er keiner Gasse im Weg steht: [Abstand zur Mitte, Drehung].
+func _aside(mid: Vector3, off: Vector3, r := 1.7) -> Array:
+	for k in 24:
+		var turn := (k + 1) / 2 * 0.13 * (1.0 if k % 2 else -1.0)
+		var to := off.rotated(Vector3.UP, turn)
+		var net: OmgLanes = _lanes.get(town_at(mid).get("id", 0))
+		if net == null or net.distance(Vector2(mid.x + to.x, mid.z + to.z), r + 0.1) >= r:
+			return [to, turn]
+	return [off, 0.0]
+
+
+## Das Dorf wächst: neue Gassen mit neuen Bauplätzen, sobald die alten vergeben sind.
+func _extend(town: Dictionary) -> bool:
+	var net: OmgLanes = _lanes.get(town.id)
+	if net == null or net.reach > 125.0:
+		return false
+	net.reach += 7.0
+	net.free = _open_ground
+	var fresh := net.extend(net.length() + 70.0, _rng)
+	for i in fresh:
+		_pave(net, i)
+		for p in net.lots(i, _rng):
+			p.at = _ground.on(p.at.x, p.at.y)
+			town.plots.append(p)
+	town.plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.get("rank", a.ring) < b.get("rank", b.ring))
+	_step_ways()
+	return not fresh.is_empty()
 
 ## Ebener, freier Platz im Umkreis.
 func _flat(mid: Vector3, near_: float, far: float, r: float) -> Vector3:
@@ -460,7 +645,7 @@ func _flat(mid: Vector3, near_: float, far: float, r: float) -> Vector3:
 		var a := _rng.f() * TAU
 		var d := _rng.between(near_, far)
 		var at := _ground.on(mid.x + cos(a) * d, mid.z + sin(a) * d) as Vector3
-		if not _ground.inside(at.x, at.z) or not _build.near(at, r).is_empty():
+		if not _ground.inside(at.x, at.z) or not _build.near(at, r).is_empty() or way_under(at, r):
 			continue
 		var lo := 1e9
 		var hi := -1e9
@@ -511,20 +696,17 @@ func _place(kind: String, at: Vector3, yaw: float, town := 0) -> int:
 	return _build.raise(kind, _ground.on(at.x, at.z), yaw, {"style": "decor", "town": town})
 
 
-## Bauplätze: Ringe um den Dorfplatz, frei von Wegen, Wasser und Steilhang.
-func _find_plots(town: Dictionary, rings: int) -> void:
-	var mid: Vector3 = town.center
-	for ring in [22.0, 36.0, 50.0, 64.0, 78.0, 92.0].slice(0, rings):
-		var n := int(TAU * ring / 13.5)
-		for i in n:
-			var a := TAU * (i + 0.5 * int(ring / 14.0)) / n + _rng.between(-0.05, 0.05)
-			var r: float = ring + _rng.between(-2.0, 2.0)
-			var at := _ground.on(mid.x + cos(a) * r, mid.z + sin(a) * r) as Vector3
-			town.plots.append({"at": at, "yaw": atan2(mid.x - at.x, mid.z - at.z) + _rng.between(-0.35, 0.35), "ring": ring})
-
+## Bauplätze zu beiden Seiten der Gassen, von der Dorfmitte nach außen.
+func _find_plots(town: Dictionary) -> void:
+	var net: OmgLanes = _lanes[town.id]
+	for i in net.lines.size():
+		for p in net.lots(i, _rng):
+			p.at = _ground.on(p.at.x, p.at.y)
+			town.plots.append(p)
+	town.plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rank < b.rank)
 
 ## Freier Bauplatz, von der Dorfmitte nach außen gesucht. `edge` nimmt den Rand des bewohnten Dorfs.
-func _take_plot(town: Dictionary, size: float, edge := false) -> Dictionary:
+func _take_plot(town: Dictionary, size: float, edge := false, again := true) -> Dictionary:
 	var plots: Array = town.plots
 	if edge:
 		var rim := 24.0
@@ -537,6 +719,8 @@ func _take_plot(town: Dictionary, size: float, edge := false) -> Dictionary:
 		if not p.get("used", false) and _free(p.at, size):
 			p.used = true
 			return p
+	if again and _extend(town):
+		return _take_plot(town, size, edge, false)
 	return {}
 
 
@@ -551,6 +735,8 @@ func _free(at: Vector3, r: float) -> bool:
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
 	if hi - lo > r * 0.62 or lo < 1.5:
+		return false
+	if way_under(at, r * 0.72):
 		return false
 	for id in _build.near(at, r * 0.8):
 		return false
@@ -735,7 +921,7 @@ func _join(head: Vector2, out: Vector2, mid: Vector2) -> PackedVector2Array:
 		for p in path:
 			var q := Vector2(p[0], p[1])
 			var d := (q - head - out * 18.0).length()
-			if (q - head).dot(out) > 11.0 and d < low:
+			if (q - head).dot(out) > 11.0 and d < low and not _lanes.values().any(func(l: OmgLanes) -> bool: return l.mid.distance_to(q) < l.reach):
 				low = d
 				goal = q
 	var knots := PackedVector2Array([head - out, head + out * 4.0, head + out * 9.0])
@@ -1092,7 +1278,14 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads}
+	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads, "lanes": _pack_lanes()}
+
+
+func _pack_lanes() -> Dictionary:
+	var out := {}
+	for id in _lanes:
+		out[id] = _lanes[id].pack()
+	return out
 
 
 func load_state(s: Dictionary) -> void:
@@ -1100,6 +1293,10 @@ func load_state(s: Dictionary) -> void:
 	people.load(s.people)
 	# Ältere Stände kennen manche Angaben noch nicht; dann gelten die der frisch angelegten Dörfer.
 	_trodden = s.get("trodden", _trodden)
+	_lanes.clear()
+	var lanes: Dictionary = s.get("lanes", {})
+	for id in lanes:
+		_lanes[id] = OmgLanes.unpack(lanes[id])
 	var fresh: Dictionary = {}
 	for t in towns:
 		fresh[t.id] = t
@@ -1118,6 +1315,7 @@ func load_state(s: Dictionary) -> void:
 	_heads = s.get("heads", false)
 	if not _heads:
 		_approach()
+	_step_ways()
 
 
 ## Hinweise in der Welt: Brände in eigenen Dörfern, je Dorf einer am stärksten Feuer, siehe OmgAlerts.

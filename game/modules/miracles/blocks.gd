@@ -189,13 +189,14 @@ func _plant(e: Dictionary, at: Vector3, r: float, _f: float) -> void:
 	var build := Omg.mod("structures")
 	if flora == null:
 		return
+	var town := Omg.mod("settlement")
 	var kinds: Array = PLANTS[e.what][0]
 	var n := int(e.n)
 	for i in n:
 		var a := i * 2.4 + fmod(absf(at.x * 7.31 + at.z * 3.17), TAU)
 		var d := r * sqrt((i + 0.5) / n)
 		var p := ground.on(at.x + cos(a) * d, at.z + sin(a) * d) as Vector3
-		if not ground.is_wet(p.x, p.z) and build.near(p, 1.0).is_empty():
+		if not ground.is_wet(p.x, p.z) and build.near(p, 1.0).is_empty() and not (town != null and town.way_under(p, 1.6)):
 			flora.plant(kinds[i % kinds.size()], p, 0.85 + fmod(i * 0.37, 0.4) + (0.2 if e.what == "jungle" else 0.0), PLANTS[e.what][1], a)
 
 

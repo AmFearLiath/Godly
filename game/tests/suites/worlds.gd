@@ -15,10 +15,11 @@ func test_same_seed_same_world() -> void:
 	var two: Dictionary = w._make(a.gen)
 	eq(hash([one.height, one.splat, one.cover, one.plants]), hash([two.height, two.splat, two.cover, two.plants]), "Startwert 77 ist wiederholbar")
 	# Feste Prüfsumme: Ändert sich der Generator, braucht er eine neue Fassungsnummer, sonst passen alte Spielstände nicht mehr.
-	eq([int(a.gen.v), "%x" % hash(one.height.to_byte_array())], [2, "34d4318d"], "Fassung 2 liefert dieselbe Landschaft wie bisher")
-	# Spielstände der ersten Fassung bekommen genau ihre alte Landschaft samt Pflanzen zurück.
-	var first: Dictionary = w._make(a.gen.merged({"v": 1}, true))
-	eq("%x" % hash(first.height.to_byte_array()), "4a593d4c", "Fassung 1 bleibt, wie sie war")
+	eq([int(a.gen.v), "%x" % hash(one.height.to_byte_array())], [3, "461574e"], "Fassung 3 liefert dieselbe Landschaft wie bisher")
+	# Spielstände früherer Fassungen bekommen genau ihre alte Landschaft samt Pflanzen zurück.
+	for old: Array in [[1, "4a593d4c"], [2, "34d4318d"]]:
+		var first: Dictionary = w._make(a.gen.merged({"v": old[0]}, true))
+		eq("%x" % hash(first.height.to_byte_array()), old[1], "Fassung %d bleibt, wie sie war" % old[0])
 	var other: Dictionary = w._make(_pick({"seed": "78"}).gen)
 	ok(hash(other.height) != hash(one.height), "ein anderer Startwert gibt eine andere Welt")
 	eq(w.seed_of("Schnabeltier"), w.seed_of("  schnabeltier "), "Text als Startwert")

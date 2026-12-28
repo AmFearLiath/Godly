@@ -169,6 +169,35 @@ func flatten(at: Vector3, radius: float, y: float, soft := 4.0) -> void:
 		return lerpf(y, h, smoothstep(radius, radius + soft, Vector2(x - at.x, z - at.z).length())))
 
 
+## Legt den Boden entlang einer Linie quer zur Laufrichtung eben, wie bei einem richtig gebauten Weg.
+func grade(line: PackedVector3Array, half_width: float, soft := 1.8) -> void:
+	var near := {}
+	var r := half_width + soft
+	var lo := Vector2i(n, n)
+	var hi := Vector2i(-1, -1)
+	for i in line.size() - 1:
+		var from := Vector2(line[i].x, line[i].z)
+		var way := Vector2(line[i + 1].x, line[i + 1].z) - from
+		var a := _index(minf(from.x, from.x + way.x) - r, minf(from.y, from.y + way.y) - r)
+		var b := _index(maxf(from.x, from.x + way.x) + r, maxf(from.y, from.y + way.y) + r)
+		lo = lo.min(a)
+		hi = hi.max(b)
+		for y in range(a.y, b.y + 1):
+			for x in range(a.x, b.x + 1):
+				var q := Vector2(x * cell - half, y * cell - half) - from
+				var t := clampf(q.dot(way) / maxf(way.length_squared(), 0.01), 0.0, 1.0)
+				var d := q.distance_to(way * t)
+				var k := y * n + x
+				if d < r and (not near.has(k) or d < near[k].x):
+					near[k] = Vector2(d, lerpf(line[i].y, line[i + 1].y, t))
+	if near.is_empty():
+		return
+	for k in near:
+		heights[k] = lerpf(near[k].y, heights[k], smoothstep(half_width, r, near[k].x))
+	_touched(lo, hi)
+	_dirty_h = true
+
+
 func _edit(at: Vector3, radius: float, fn: Callable) -> void:
 	var a := _index(at.x - radius, at.z - radius)
 	var b := _index(at.x + radius, at.z + radius)

@@ -127,6 +127,8 @@ void vertex() {
 		respond=(1.-smoothstep(41.,55.,d))*notice.z;
 		if(mood==2) respond=notice.z*(1.-smoothstep(10.,17.,distance(MODEL_MATRIX[3].xz,alarm_at.xz)));
 	}
+	// Anteil der Schrittbewegung, damit auch das Wippen des Körpers mit dem Übergang ein- und ausklingt.
+	float gait=(code==1 || code==2 || code==26)?1.:0.;
 	mat4 m;
 	if(calm && code==27) m=pose(pb,pw,int(clips[27].x));
 	else m=play(clips[act],pb,pw,look,phase);
@@ -134,6 +136,7 @@ void vertex() {
 		float k=left*left*left*(10.+left*(-15.+6.*left));
 		if(gear!=0 && upper) k*=smoothstep(.72,1.,left);
 		m = m*(1.-k)+play(clips[hunter && before==20?0:before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
+		gait = mix(gait,(before==1 || before==2 || before==26)?1.:0.,k);
 	}
 	if(respond>.0 && upper && mood==2) m=m*(1.-respond)+play(clips[9],pb,pw,look,phase)*respond;
 	lp=VERTEX;
@@ -224,10 +227,10 @@ void vertex() {
 		VERTEX=(t<0. || t>1.)?vec3(0.):lp+shot;
 	}
 	if(pb.z!=0 && !held) VERTEX=mix(m[3].xyz,VERTEX,smoothstep(.0,.32,1.-left));
-	if(!calm && load==0 && (code==1 || code==2 || code==26)) {
+	if(!calm && load==0 && gait>.0) {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
-		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
-		VERTEX.x += .033*sin(stride)*smoothstep(.75,1.68,lp.y);
+		VERTEX.y += (1.-cos(stride*2.))*.019*gait*smoothstep(.22,1.,lp.y);
+		VERTEX.x += .033*gait*sin(stride)*smoothstep(.75,1.68,lp.y);
 	}
 	if(injured && code==2 && !calm){
 		float hitch=pow(max(0.,sin(phase*6.283)),2.);

@@ -18,7 +18,8 @@ namespace {
 // Jede Änderung, die eine Landschaft anders ausfallen lässt, bekommt eine neue Nummer. Welten aus
 // Spielständen nennen ihre Nummer und werden damit genau wie damals gebaut.
 // 1: erste Fassung. 2: Ein Weg führt an beiden Enden gerade auf die Brücke, Furten nur noch im Notfall.
-const int GEN_VERSION = 2;
+// 3: Wege bilden ein verzweigtes Netz statt eines Sterns, schlängeln sich, und nichts wächst darauf.
+const int GEN_VERSION = 3;
 enum Set { POINTS, SHAPE, LAND, RELIEF, VOLCANO, RIVER, CLIMATE, FOREST, RICH, TOWNS, APART, SETTINGS };
 enum Shape { ISLAND, CRESCENT, ISLES, BROAD };
 enum Climate { MILD, WARM, COOL, DRY };
@@ -189,9 +190,9 @@ struct World {
 		bridge.clear(); if (river.empty()) return; const Place &v = spots[0]; float best = 1e8f; int at = -1; for (int i = 20; i + 20 < (int)river.size(); i++) { const Point &q = river[i]; if (q.y < .5f || q.w > 8.4f || std::fabs(river[i - 8].y - river[i + 8].y) > 1.6f) continue; float dx = q.x - v.x, dz = q.z - v.z, d = std::sqrt(dx * dx + dz * dz); if (d < 74 || d > 330) continue; bool ok = true; for (auto &s : spots) if (s.kind != VILLAGE && s.r > 0) { float ex_ = q.x - s.x, ez = q.z - s.z; if (ex_ * ex_ + ez * ez < (s.r + 20) * (s.r + 20)) ok = false; } if (has_lake) { float ex_ = q.x - lake[0], ez = q.z - lake[2]; if (ex_ * ex_ + ez * ez < 70 * 70) ok = false; } if (!ok) continue; float tx = river[i + 5].x - river[i - 5].x, tz = river[i + 5].z - river[i - 5].z, l = std::sqrt(tx * tx + tz * tz) + 1e-4f, nx = -tz / l, nz = tx / l, ya = get(h, q.x + nx * 12, q.z + nz * 12), yb = get(h, q.x - nx * 12, q.z - nz * 12); float s = d * .1f + std::fabs(ya - yb) * 6 + q.w; if (s < best) { best = s; at = i; } }
 		if (at < 0) return; const Point &q = river[at]; float tx = river[at + 5].x - river[at - 5].x, tz = river[at + 5].z - river[at - 5].z, l = std::sqrt(tx * tx + tz * tz) + 1e-4f, nx = -tz / l, nz = tx / l; if ((v.x - q.x) * nx + (v.z - q.z) * nz > 0) { nx = -nx; nz = -nz; } bridge.push_back({q.x - nx * 12, q.z - nz * 12, 0, 0}); bridge.push_back({q.x + nx * 12, q.z + nz * 12, 0, 0});
 	}
-	std::vector<Point> route(float x0, float z0, float x1, float z1, const std::vector<float> &cost) const {
+	std::vector<Point> route(float x0, float z0, float x1, float z1, const std::vector<float> &cost, double climb = 60) const {
 		int s = gc(x0, z0), t = gc(x1, z1); typedef std::pair<double, int> Q; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> q; std::vector<double> d((size_t)M * M, 1e18); std::vector<i32> from((size_t)M * M, -1); d[s] = 0; q.push({0, s}); int tx = t % M, tz = t / M;
-		while (!q.empty()) { Q e = q.top(); q.pop(); int k = e.second; if (k == t) break; int x = k % M, z = k / M; double here = d[k]; if (e.first - 1e-9 > here + .35 * std::sqrt((double)((x - tx) * (x - tx) + (z - tz) * (z - tz)))) continue; for (int c = 0; c < 8; c++) { static const int DX[8] = {1, 0, -1, 0, 1, 1, -1, -1}, DZ[8] = {0, 1, 0, -1, 1, -1, 1, -1}; int X_ = x + DX[c], Z_ = z + DZ[c]; if (X_ < 1 || Z_ < 1 || X_ >= M - 1 || Z_ >= M - 1) continue; int m = Z_ * M + X_; if (cost[m] <= 0) continue; double l = c < 4 ? 1 : 1.4142135623730951, sl = std::fabs(low[m] - low[k]) / (l * cg), nd = here + l * (cost[m] + sl * sl * 60); if (nd < d[m] - 1e-12) { d[m] = nd; from[m] = k; q.push({nd + .35 * std::sqrt((double)((X_ - tx) * (X_ - tx) + (Z_ - tz) * (Z_ - tz))), m}); } } }
+		while (!q.empty()) { Q e = q.top(); q.pop(); int k = e.second; if (k == t) break; int x = k % M, z = k / M; double here = d[k]; if (e.first - 1e-9 > here + .35 * std::sqrt((double)((x - tx) * (x - tx) + (z - tz) * (z - tz)))) continue; for (int c = 0; c < 8; c++) { static const int DX[8] = {1, 0, -1, 0, 1, 1, -1, -1}, DZ[8] = {0, 1, 0, -1, 1, -1, 1, -1}; int X_ = x + DX[c], Z_ = z + DZ[c]; if (X_ < 1 || Z_ < 1 || X_ >= M - 1 || Z_ >= M - 1) continue; int m = Z_ * M + X_; if (cost[m] <= 0) continue; double l = c < 4 ? 1 : 1.4142135623730951, sl = std::fabs(low[m] - low[k]) / (l * cg), nd = here + l * (cost[m] + sl * sl * climb); if (nd < d[m] - 1e-12) { d[m] = nd; from[m] = k; q.push({nd + .35 * std::sqrt((double)((X_ - tx) * (X_ - tx) + (Z_ - tz) * (Z_ - tz))), m}); } } }
 		std::vector<Point> p; if (from[t] < 0 && s != t) return p; for (int k = t; k >= 0; k = from[k]) p.push_back({GX(k % M), GX(k / M), 0, 0}); std::reverse(p.begin(), p.end()); std::vector<Point> o; o.push_back({x0, z0, 0, 0}); for (size_t i = 5; i + 4 < p.size(); i += 5) o.push_back(p[i]); o.push_back({x1, z1, 0, 0}); return o;
 	}
 	// Lage zur Brücke: `al` längs ab der Mitte, drüben positiv, `ac` quer dazu.
@@ -204,10 +205,17 @@ struct World {
 		for (size_t i = 0; i < p.size(); i++) { float al, ac; at_bridge(p[i].x, p[i].z, al, ac); if (std::fabs(ac) < 5 && std::fabs(al) < 15) y[i] = std::max(al < -12 || al > 12 ? y[i] : 0.0f, mix(a, b, cl((al + 12) / 24))); }
 	}
 	// Führt ein Weg über die Brücke, läuft er an beiden Ufern ein Stück gerade auf die Planken zu.
+	// Vom Brückenkopf `e` geht es in Richtung (ux, uz) hinaus und dann in einem Bogen auf den Weg `q` ein statt um eine Ecke.
+	std::vector<Point> swing(const Point &e, float ux, float uz, const std::vector<Point> &q) const {
+		size_t k = 0; while (k + 1 < q.size() && gap2(q[k], e) < 40 * 40) k++; const Point t = q[k]; const float R = 14; float side = (t.x - e.x) * -uz + (t.z - e.z) * ux > 0 ? 1.0f : -1.0f, cx = e.x - uz * side * R, cz = e.z + ux * side * R; std::vector<Point> o; o.push_back(e);
+		if (gap2({cx, cz, 0, 0}, t) > R * R * 1.1f) for (int i = 1; i < 24; i++) { double a = i * .28 * side; float c = (float)cs(a), s = (float)sn(a), hx = ux * c - uz * s, hz = uz * c + ux * s, x = cx + hz * side * R, z = cz - hx * side * R; if (((t.x - o.back().x) * -hz + (t.z - o.back().z) * hx) * side <= 0 && (t.x - x) * hx + (t.z - z) * hz > 0) break; if (wet(x, z) < 4) break; o.push_back({x, z, 0, 0}); }
+		for (size_t i = k; i < q.size(); i++) o.push_back(q[i]); return o;
+	}
 	bool over(std::vector<Point> &p, const std::vector<float> &cost) const {
 		int first = -1; bool there = false; for (size_t i = 0; i + 1 < p.size() && first < 0; i++) for (int k = 0; k < 8; k++) { float al, ac, bl, bc, t = k / 8.0f; at_bridge(mix(p[i].x, p[i + 1].x, t), mix(p[i].z, p[i + 1].z, t), al, ac); at_bridge(p[i + 1].x, p[i + 1].z, bl, bc); if (std::fabs(al) < 7 && std::fabs(ac) < 9) { first = (int)i; at_bridge(p[0].x, p[0].z, bl, bc); there = bl < 0; break; } }
 		if (first < 0) return false;
 		const Point &a = bridge[there ? 0 : 1], &b = bridge[there ? 1 : 0]; float ux = (b.x - a.x) / 24, uz = (b.z - a.z) / 24; std::vector<Point> in = route(p[0].x, p[0].z, a.x - ux * 13, a.z - uz * 13, cost), out = route(b.x + ux * 13, b.z + uz * 13, p.back().x, p.back().z, cost); if (in.size() < 2 || out.size() < 2) return false;
+		if (version > 2) { std::reverse(in.begin(), in.end()); in = swing({a.x - ux * 11, a.z - uz * 11, 0, 0}, -ux, -uz, in); out = swing({b.x + ux * 11, b.z + uz * 11, 0, 0}, ux, uz, out); std::reverse(in.begin(), in.end()); p = in; for (float t : {-5.0f, 0.0f, 8.0f, 16.0f, 24.0f, 29.0f}) p.push_back({a.x + ux * t, a.z + uz * t, 0, 0}); p.insert(p.end(), out.begin(), out.end()); return true; }
 		// Punkte dicht an der Einmündung weglassen, sonst schlägt der Bogen einen Haken.
 		auto thin = [&](std::vector<Point> &q, bool end) { const Point m = end ? q.back() : q.front(); std::vector<Point> o; for (size_t i = 0; i < q.size(); i++) { float dx = q[i].x - m.x, dz = q[i].z - m.z; if (i == (end ? q.size() - 1 : 0) || i == (end ? 0 : q.size() - 1) || dx * dx + dz * dz > 14 * 14) o.push_back(q[i]); } q = o; }; thin(in, true); thin(out, false);
 		p = in; for (float t : {-6.0f, 0.0f, 8.0f, 16.0f, 24.0f, 30.0f}) p.push_back({a.x + ux * t, a.z + uz * t, 0, 0}); p.insert(p.end(), out.begin(), out.end()); return true;
@@ -219,9 +227,71 @@ struct World {
 		if (best > 1e7f) for (int i = -3; i <= 3; i++) for (float d : {34.0f, 46.0f, 58.0f}) { double t = i * .35; float x = sx + (ux * (float)cs(t) - uz * (float)sn(t)) * d, z = sz + (uz * (float)cs(t) + ux * (float)sn(t)) * d, lo, hi; if (std::fabs(x) > H - 90 || std::fabs(z) > H - 90) continue; span(x, z, 9, lo, hi); float s = (hi - lo) + std::fabs(get(h, x, z) - get(h, sx, sz)) * .2f + std::abs(i) * .3f; if (lo < 1.5f || wet(x, z) < 14 || s > best) continue; best = s; gx_ = x; gz_ = z; }
 		std::vector<Point> p; if (best > 1e7f) return p; p = route(spots[0].x, spots[0].z, a.x, a.z, cost); std::vector<Point> q = route(b.x, b.z, gx_, gz_, cost); if (p.size() < 2 || q.size() < 2) return {}; p.insert(p.end(), q.begin(), q.end()); return p;
 	}
+	// ------------------------------------------------------------------ Wegenetz ab Fassung 3
+	std::vector<Point> net, knots; Map aside;   // alle Wegpunkte, alle Einmündungen, Abstand jeder Stelle zum nächsten Weg
+	static float gap2(const Point &a, const Point &b) { return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z); }
+	int closest(const Point &q, float clear, float *d) const {
+		int at = -1; float best = 1e18f; for (size_t i = 0; i < net.size(); i++) { float e = gap2(net[i], q); if (e >= best) continue; bool ok = true; if (clear > 0) for (auto &k : knots) if (gap2(k, net[i]) < clear * clear) { ok = false; break; } if (ok) { best = e; at = (int)i; } } if (d) *d = std::sqrt(best); return at;
+	}
+	// Rundet Ecken zu Bögen. Die Brücke samt Auffahrt und beide Enden bleiben, wo sie sind, und kein Punkt rutscht ans Wasser.
+	std::vector<Point> round(std::vector<Point> p, int times) const {
+		int n = (int)p.size(); std::vector<char> fix(n, 0); for (int i = 0; i < n; i++) { fix[i] = i < 1 || i > n - 2; if (bridge.size() == 2) { float al, ac; at_bridge(p[i].x, p[i].z, al, ac); if (std::fabs(al) < 23 && std::fabs(ac) < 3) fix[i] = 1; } }
+		for (int go = 0; go < times; go++) { std::vector<Point> o = p; for (int i = 1; i + 1 < n; i++) if (!fix[i]) { float x = p[i].x * .5f + (p[i - 1].x + p[i + 1].x) * .25f, z = p[i].z * .5f + (p[i - 1].z + p[i + 1].z) * .25f; if (wet(x, z) > std::min(5.0f, wet(p[i].x, p[i].z) - .01f)) { o[i].x = x; o[i].z = z; } } p = o; } return p;
+	}
+	// Macht aus groben Stützpunkten einen Weg, der sich windet. Vor der Brücke und an den Enden bleibt er gerade.
+	std::vector<Point> meander(std::vector<Point> p) const {
+		for (int go = 0; go < 2; go++) { std::vector<Point> o; o.push_back(p[0]); for (size_t i = 0; i + 1 < p.size(); i++) { const Point &a = p[i], &b = p[i + 1]; o.push_back({mix(a.x, b.x, .25f), mix(a.z, b.z, .25f), 0, 0}); o.push_back({mix(a.x, b.x, .75f), mix(a.z, b.z, .75f), 0, 0}); } o.push_back(p.back()); p = o; }
+		p = round(spline(p), 70); int n = (int)p.size(); std::vector<Point> o = p; for (int i = 1; i + 1 < n; i++) {
+			float x = p[i].x, z = p[i].z, k = st(0, 14, (float)std::min(i, n - 1 - i)); if (bridge.size() == 2) { float al, ac; at_bridge(x, z, al, ac); k *= st(22, 46, std::sqrt(al * al + ac * ac)); } int a = std::max(i - 3, 0), b = std::min(i + 3, n - 1); float tx = p[b].x - p[a].x, tz = p[b].z - p[a].z, l = std::sqrt(tx * tx + tz * tz) + 1e-4f, off = (val(x, z, .021f, 173) * 9 + val(x, z, .05f, 174) * 3) * k;
+			for (int go = 0; go < 3; go++, off *= .4f) { float X_ = x - tz / l * off, Z_ = z + tx / l * off; if (wet(X_, Z_) > 6 && std::fabs(get(h, X_, Z_) - get(h, x, z)) < 1.3f + std::fabs(off) * .12f) { o[i].x = X_; o[i].z = Z_; break; } } }
+		return round(spline(o), 6);
+	}
+	// Schneidet einen Weg dort ab, wo er auf das Netz trifft, und führt ihn quer in eine freie Stelle. So trifft nie mehr als ein Weg auf denselben Punkt.
+	void join(std::vector<Point> &p) {
+		if (net.empty()) return; int c = -1; for (size_t i = 0; i < p.size() && c < 0; i++) { float d; closest(p[i], 0, &d); if (d < 10) c = (int)i; } if (c < 0) return; if (c < 4) { p.clear(); return; }
+		int s = std::max(c - 11, 1); float d; int t = closest(p[std::min(s + 5, c)], 24, &d); if (t < 0 || d > 60) t = closest(p[c], 0, &d); Point b = net[t]; const Point a = p[s]; for (auto &w : paths) if (gap2(w[0], b) < 16 * 16) { b = w[0]; break; }   // kein Stummel gleich neben einem Wegende
+		float ax = a.x - p[s - 1].x, az = a.z - p[s - 1].z, al = std::sqrt(ax * ax + az * az) + 1e-4f, L = std::sqrt(gap2(a, b)), bx = (b.x - a.x) / (L + 1e-4f), bz = (b.z - a.z) / (L + 1e-4f); ax *= L / al; az *= L / al; bx *= L; bz *= L; p.resize(s); int n = std::max((int)(L / 2), 1);
+		for (int i = 0; i <= n; i++) { float u = (float)i / n, u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = 3 * u2 - 2 * u3, h3 = u3 - u2; p.push_back({a.x * h0 + ax * h1 + b.x * h2 + bx * h3, a.z * h0 + az * h1 + b.z * h2 + bz * h3, 0, 0}); } knots.push_back(b);
+	}
+	void lay(const std::vector<Point> &p, float wide, std::vector<float> &cost) {
+		Map D; std::vector<i32> ix; int n = (int)p.size(); if (n < 6) return; std::vector<float> y(n), s(n); for (int i = 0; i < n; i++) y[i] = get(h, p[i].x, p[i].z); if (bridge.size() == 2) deck(p, y); for (int i = 0; i < n; i++) { float a = 0, w = 0; for (int o = -12; o <= 12; o++) { int m = std::min(std::max(i + o, 0), n - 1); float g_ = ex(-o * o / 72.0); a += y[m] * g_; w += g_; } s[i] = a / w; }
+		near(p, 13, D, ix); par(N, [&](int a, int b) { for (int j = a; j < b; j++) for (int i = 0; i < N; i++) { size_t m = (size_t)j * N + i; if (D[m] > 1e8f) continue; aside[m] = std::min(aside[m], D[m]); float x = X(i), z = X(j), wt = wet(x, z), dryk = st(.5f, 3, wt), k = st(wide + 2.4f, wide - .8f, D[m]) * dryk * .85f; h[m] = mix(h[m], std::max(s[ix[m]], .8f), k); road[m] = std::max(road[m], st(wide + .5f, wide - 1.3f, D[m] + val(x, z, .12f, 143) * .6f) * dryk); } });
+		for (auto &q : p) { int c = gc(q.x, q.z); if (cost[c] > 0 && cost[c] < 100) cost[c] = .4f; net.push_back(q); } paths.push_back(p);
+	}
+	void network(std::vector<float> &cost) {
+		net.clear(); knots.clear(); aside.assign((size_t)N * N, 1e9f); const Place &v = spots[0]; Rng r(seed * 11 + salt + 55); auto away = [&](const Point &q) { return std::sqrt((q.x - v.x) * (q.x - v.x) + (q.z - v.z) * (q.z - v.z)); };
+		// Launen des Bodens: Um zähe Stellen führt ein Weg herum, deshalb läuft er nicht schnurgerade.
+		for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { size_t k = (size_t)j * M + i; if (cost[k] <= 0 || cost[k] >= 100) continue; float x = GX(i), z = GX(j); cost[k] *= 1 + 1.7f * st(-.1f, .4f, val(x, z, .017f, 171)) + .7f * st(0, .5f, val(x, z, .043f, 172)); for (auto &q : spots) if (q.r > 0 && (q.kind == FIELDS || q.kind == TEMPLE || q.kind == QUARRY || q.kind == NEST)) { float dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz < q.r * q.r * .8f) cost[k] *= 3; } }
+		// Direkt vor der Brücke mündet nichts ein.
+		if (bridge.size() == 2) for (int k = 0; k < 2; k++) { const Point &a = bridge[k], &b = bridge[1 - k]; knots.push_back({a.x + (a.x - b.x) * .5f, a.z + (a.z - b.z) * .5f, 0, 0}); }
+		std::vector<Place> goals; for (auto &q : spots) if (q.r > 0 && q.kind != VILLAGE && q.kind != CRATER) goals.push_back(q); std::stable_sort(goals.begin(), goals.end(), [&](const Place &a, const Place &b) { return away({a.x, a.z, 0, 0}) < away({b.x, b.z, 0, 0}); });
+		bool crossed = false; int gates = 0; auto tie = [&](std::vector<Point> p, float wide) {
+			p = meander(p); join(p); if (p.size() < 6) return false; bool in = false; for (auto &q : p) in |= away(q) < 80; lay(p, wide, cost);
+			// Drei Straßen dürfen ins Dorf, alle weiteren münden draußen ein.
+			if (in && ++gates == 3) for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { size_t k = (size_t)j * M + i; if (cost[k] > .5f && cost[k] < 100 && away({GX(i), GX(j), 0, 0}) < 104) cost[k] *= 5; }
+			return true; };
+		for (auto &g_ : goals) {
+			std::vector<Point> p = route(g_.x, g_.z, v.x, v.z, cost); if (p.size() < 2) continue; if (bridge.size() == 2) crossed |= over(p, cost);
+			// Vor Tempel, Nest, Steinbruch und Feldern endet der Weg, statt unter ihnen hindurchzulaufen.
+			float stop = g_.kind == TEMPLE ? 14 : g_.kind == FIELDS ? g_.r * .8f : g_.kind == QUARRY || g_.kind == NEST ? g_.r * .6f : 0; if (stop > 0) { std::vector<Point> q = spline(p); size_t i = 0; while (i + 8 < q.size() && gap2(q[i], {g_.x, g_.z, 0, 0}) < stop * stop) i++; std::vector<Point> o; for (size_t k = i; k < q.size(); k += 3) o.push_back(q[k]); if (gap2(o.back(), q.back()) > 1) o.push_back(q.back()); p = o; }
+			tie(p, 2.4f);
+		}
+		if (bridge.size() == 2 && !crossed) { std::vector<Point> p = beyond(cost); if (p.size() > 1) { over(p, cost); std::reverse(p.begin(), p.end()); tie(p, 2.4f); } }
+		// Der Bergpfad steigt geradewegs zu einem Aussichtspunkt hinauf. Wo es steil wird, legt das Spiel Treppen an.
+		{ Point from = {0, 0, 0, 0}, to = from; float best = -1e9f; for (int go = 0; go < 700; go++) { const Point a = net[r.n((int)net.size())]; double t = r.f() * 2 * PI; float d = r.in(45, 120), x = a.x + (float)cs(t) * d, z = a.z + (float)sn(t) * d; if (away(a) < 100 || std::fabs(x) > H - 100 || std::fabs(z) > H - 100) continue; float up = get(h, x, z) - get(h, a.x, a.z); if (up < 11 || up > 46 || wet(x, z) < 9 || !clear_of(x, z, 10)) continue; bool ok = true; for (auto &k : knots) ok &= gap2(k, a) > 34 * 34; for (auto &q : bridge) ok &= gap2(q, a) > 50 * 50; for (auto &q : spots) if (q.r > 0) ok &= gap2(a, {q.x, q.z, 0, 0}) > (q.r + 12) * (q.r + 12); if (!ok) continue; float lo, hi, near_; span(x, z, 6, lo, hi); closest({x, z, 0, 0}, 0, &near_); if (near_ < 34) continue; float s = std::min(up, 30.0f) - (hi - lo) * 1.6f - std::fabs(up / d - .38f) * 40; if (s > best) { best = s; from = a; to = {x, z, 0, 0}; } }
+			if (best > -1e8f) { std::vector<Point> p = route(to.x, to.z, from.x, from.z, cost, 9); bool dry_ = p.size() > 1; for (auto &q : p) dry_ &= wet(q.x, q.z) > 4; if (dry_) tie(p, 1.9f); } }
+		// Nebenwege: zweigen unterwegs ab, führen zu einer Kuppe oder ans Wasser und verbinden manchmal zwei Straßen.
+		int want = 4 + r.n(4), links = 2; for (int go = 0; go < 90 && want > 0; go++) {
+			const Point a = net[r.n((int)net.size())]; if (away(a) < 130) continue; bool ok = true; for (auto &k : knots) ok &= gap2(k, a) > 40 * 40; for (auto &q : bridge) ok &= gap2(q, a) > 50 * 50; for (auto &q : spots) if (q.r > 0) ok &= gap2(a, {q.x, q.z, 0, 0}) > (q.r + 12) * (q.r + 12); if (!ok) continue;
+			Point to = {0, 0, 0, 0}; float best = -1e9f; for (int i = 0; i < 14; i++) { double t = r.f() * 2 * PI; float d = r.in(50, 125), x = a.x + (float)cs(t) * d, z = a.z + (float)sn(t) * d; if (std::fabs(x) > H - 100 || std::fabs(z) > H - 100 || wet(x, z) < 9 || !clear_of(x, z, 8)) continue; float y = get(h, x, z), lo, hi; span(x, z, 6, lo, hi); if (lo < 1.6f || hi - lo > 5) continue; float near_; closest({x, z, 0, 0}, 0, &near_); if (near_ < 38) continue; float s = cl((y - get(h, a.x, a.z)) * .5f, -4, 12) + (inland[cell(x, z)] < 45 ? 6 : 0) + near_ * .06f; if (s > best) { best = s; to = {x, z, 0, 0}; } }
+			if (best < -1e8f) continue; std::vector<Point> p = route(to.x, to.z, a.x, a.z, cost); if (p.size() < 2) continue; bool dry_ = true; for (auto &q : p) dry_ &= wet(q.x, q.z) > 4; if (!dry_ || !tie(p, 1.9f)) continue; want--;
+			if (links > 0 && r.f() < .6f) { const Point e = {to.x, to.z, 0, 0}; int at = -1; float low_ = 1e9f; for (size_t i = 0; i < net.size(); i += 6) { float d = std::sqrt(gap2(net[i], e)), back = std::sqrt(gap2(net[i], a)); if (d < 60 || d > 190 || back < 90 || away(net[i]) < 120 || d > low_) continue; bool free_ = true; for (auto &k : knots) free_ &= gap2(k, net[i]) > 30 * 30; if (free_) { low_ = d; at = (int)i; } } if (at >= 0) { const Point b = net[at]; std::vector<Point> q = route(e.x, e.z, b.x, b.z, cost); dry_ = q.size() > 1; for (auto &o : q) dry_ &= wet(o.x, o.z) > 4; if (dry_) { q = meander(q); size_t skip = 0; while (skip + 8 < q.size() && gap2(q[skip], e) < 12 * 12) skip++; std::vector<Point> tail(q.begin() + skip, q.end()); size_t had = tail.size(); join(tail); if (tail.size() >= 6 && had) { tail.insert(tail.begin(), q.begin(), q.begin() + skip); lay(tail, 1.9f, cost); links--; } } } }
+		}
+	}
 	void ways() {
 		paths.clear(); road.assign((size_t)N * N, 0); bridges(); coarse(); std::vector<float> cost((size_t)M * M, 1); for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { size_t k = (size_t)j * M + i; float x = GX(i), z = GX(j), w = wet(x, z); cost[k] = low[k] < .5f ? 0.0f : w < 3 ? (version > 1 ? 400.0f : 45.0f) : w < 9 ? 3.0f : 1.0f; }
 		if (bridge.size() == 2) for (int i = 0; i <= 20; i++) { float t = (i / 20.0f) * 1.3f - .15f; int c = gc(mix(bridge[0].x, bridge[1].x, t), mix(bridge[0].z, bridge[1].z, t)); for (int o : {0, 1, M}) if (cost[c + o] > 1) cost[c + o] = 1; }
+		if (version > 2) { network(cost); shore(); return; }
 		const Place *v = &spots[0]; std::vector<std::pair<const Place *, const Place *>> legs; auto leg = [&](int a, int b) { const Place *p = spot(a), *q = spot(b); if (p && q && q->r > 0) legs.push_back({p, q}); }; leg(VILLAGE, FIELDS); leg(FIELDS, HARBOUR); leg(VILLAGE, TEMPLE); leg(VILLAGE, QUARRY); leg(VILLAGE, CLEARING); leg(VILLAGE, NEST); leg(VILLAGE, RUIN); leg(VILLAGE, HAMLET); leg(VILLAGE, OUTPOST); leg(VILLAGE, HIDEOUT); (void)v; Map D; std::vector<i32> ix;
 		bool heads = version > 1 && bridge.size() == 2, crossed = false; Place far_ = {-1, 0, 0, 0}; if (heads) legs.push_back({&spots[0], &far_});
 		for (auto &e : legs) {
@@ -234,7 +304,10 @@ struct World {
 			near(p, 13, D, ix); par(N, [&](int a, int b) { for (int j = a; j < b; j++) for (int i = 0; i < N; i++) { size_t m = (size_t)j * N + i; if (D[m] > 1e8f) continue; float x = X(i), z = X(j), wt = wet(x, z), dryk = st(.5f, 3, wt), k = st(5.2f, 1.6f, D[m]) * dryk * .8f; h[m] = mix(h[m], std::max(s[ix[m]], .8f), k); road[m] = std::max(road[m], st(3.2f, 1.1f, D[m] + val(x, z, .12f, 143) * .8f) * dryk); } });
 			for (auto &q : p) { int c = gc(q.x, q.z); if (cost[c] == 1) cost[c] = .55f; } paths.push_back(p);
 		}
-		// Kartenrand immer im Meer
+		shore();
+	}
+	// Kartenrand immer im Meer
+	void shore() {
 		par(N, [&](int a, int b) { for (int j = a; j < b; j++) for (int i = 0; i < N; i++) { size_t m = (size_t)j * N + i; float x = X(i), z = X(j), e = std::max(std::fabs(x), std::fabs(z)) + fbm(x, z, .012f, 3, 191) * 14, y = h[m]; if (inland[m] < -190) y = std::min(y, -30.0f); float t = st(H - 78, H - 33, e); y = y * (1 - t) - 32 * t; h[m] = std::floor(y * 1024 + .5f) / 1024; } });
 	}
 
@@ -255,8 +328,8 @@ struct World {
 		const Put list[] = {{ROCK_L, 210 * rich, 15, .6f, 1.5f}, {ROCK_M, 700 * rich, 6, .6f, 1.4f}, {LOG, 110 * many, 7, .7f, 1.2f}, {STUMP, 150 * many, 6, .7f, 1.2f}, {PINE, 2300 * many * cl_, 3.4f, .75f, 1.45f}, {SNOWPINE, 420 * area, 4, .7f, 1.2f}, {OAK, 2500 * many * (c == COOL ? .5f : 1), 4.6f, .7f, 1.35f}, {BIRCH, 1500 * many, 3.6f, .75f, 1.25f}, {GOLD, 260 * many * (c == DRY ? 3.0f : 1), 4.6f, .7f, 1.2f}, {BLOSSOM, 60 * area, 6, .7f, 1.1f}, {DEAD, (volcano.r > 0 ? 160.0f : 0.0f) + (c == DRY ? 120 : 0), 7, .7f, 1.2f}, {PALM, 90 * area * (c == WARM ? 3.5f : c == DRY ? 2.0f : c == COOL ? 0 : 1), 6, .8f, 1.25f},
 			{BUSH, 2300 * many, 2.2f, .7f, 1.5f}, {BERRY, 420 * rich, 3, .8f, 1.2f}, {FERN, 5200 * many, .9f, .7f, 1.7f}, {HERB, 2600 * area, .8f, .7f, 1.4f}, {FLAX, 700 * rich, .8f, .8f, 1.3f}, {REED, 1500 * area, .7f, .8f, 1.5f}, {MUSHROOM, 420 * many, 1.5f, .8f, 1.6f}, {ROCK_S, 1700 * rich, 1.8f, .5f, 1.6f}};
 		struct Plant { float x, z, s, yaw; int k; }; std::vector<Plant> all_; int G = (int)(2 * H / 4) + 2; std::vector<i32> head((size_t)G * G, -1), next; std::vector<Ring> used; std::vector<double> sum(T);
-		for (const Put &p : list) { double s = 0; const std::vector<float> &q = P[p.k]; for (size_t m = 0; m < T; m++) { s += q[m] > 0 ? q[m] : 0; sum[m] = s; } int n = (int)p.n; if (s <= 0 || n <= 0) continue; float gap = std::max(p.gap, .6f); int done = 0;
-			for (int t = 0; t < n * 3 && done < n; t++) { double u = ((double)r.u() + r.u() / 4294967296.0) / 4294967296.0 * s; size_t m = std::upper_bound(sum.begin(), sum.end(), u) - sum.begin(); if (m >= T) m = T - 1; float x = X((int)(m % N)) + r.in(-.7f, .7f), z = X((int)(m / N)) + r.in(-.7f, .7f), big = r.in(p.a, p.b), yaw = r.in(0, 6.283f); int kx = (int)((x + H) / 4), kz = (int)((z + H) / 4), e = (int)(gap / 4) + 1; bool ok = true;
+		for (const Put &p : list) { double s = 0; const std::vector<float> &q = P[p.k]; for (size_t m = 0; m < T; m++) { s += q[m] > 0 ? q[m] : 0; sum[m] = s; } int n = (int)p.n; if (s <= 0 || n <= 0) continue; float gap = std::max(p.gap, .6f); int done = 0; const float off = version < 3 ? 0 : p.k == ROCK_L ? 6.5f : p.k == ROCK_M || p.k <= PALM ? 4 : p.k == BUSH || p.k == BERRY || p.k == LOG || p.k == STUMP ? 3.4f : 2.5f;   // so weit bleibt der Weg frei
+			for (int t = 0; t < n * 3 && done < n; t++) { double u = ((double)r.u() + r.u() / 4294967296.0) / 4294967296.0 * s; size_t m = std::upper_bound(sum.begin(), sum.end(), u) - sum.begin(); if (m >= T) m = T - 1; if (off > 0 && aside[m] < off) continue; float x = X((int)(m % N)) + r.in(-.7f, .7f), z = X((int)(m / N)) + r.in(-.7f, .7f), big = r.in(p.a, p.b), yaw = r.in(0, 6.283f); int kx = (int)((x + H) / 4), kz = (int)((z + H) / 4), e = (int)(gap / 4) + 1; bool ok = true;
 				for (int J = std::max(kz - e, 0); J <= std::min(kz + e, G - 1) && ok; J++) for (int I = std::max(kx - e, 0); I <= std::min(kx + e, G - 1) && ok; I++) for (int o = head[(size_t)J * G + I]; o >= 0; o = next[o]) { float dx = x - used[o].x, dz = z - used[o].z, g_ = std::max(gap, used[o].r); if (dx * dx + dz * dz < g_ * g_) { ok = false; break; } }
 				if (!ok) continue; next.push_back(head[(size_t)kz * G + kx]); head[(size_t)kz * G + kx] = (i32)used.size(); used.push_back({x, z, p.gap * .6f}); all_.push_back({x, z, big, yaw, p.k}); done++; } }
 		std::stable_sort(all_.begin(), all_.end(), [](const Plant &a, const Plant &b) { int az = (int)std::floor(a.z / 48), bz = (int)std::floor(b.z / 48); if (az != bz) return az < bz; int ax = (int)std::floor(a.x / 48), bx = (int)std::floor(b.x / 48); return ax != bx ? ax < bx : a.k < b.k; }); plants.clear(); for (auto &p : all_) { plants.push_back((float)p.k); plants.push_back(p.x); plants.push_back(p.z); plants.push_back(p.s); plants.push_back(p.yaw); }

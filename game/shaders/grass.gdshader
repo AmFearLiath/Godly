@@ -12,6 +12,7 @@ void vertex() {
 	float h = textureLod(omg_height, u, 0.0).r; float rnd = fract(dot(xz, vec2(12.9898, 78.233)) * 0.37); float d = distance(cam, vec3(xz.x, h, xz.y));
 	float keep = step(rnd, cv.r * (1.0 - cv.b) * (1.0 - cv.a) * 1.35) * smoothstep(radius, radius * 0.70, d + rnd * 14.0) * step(1.3, d + rnd * 0.8);
 	vec4 fl = textureLod(omg_noise, xz * 0.0085 + 0.17, 0.0); if (flower) keep *= step(rnd, clamp(smoothstep(0.38, 0.56, fl.r) * 0.95 + 0.07 + sp.x * 0.7 + omg_year.x*.33, 0.0, 1.0)) * (1.0 - sp.y);
+	keep *= step(textureLod(omg_splat,u,0.).g, .5);   // auf Wegen wächst nichts
 	keep *= step(rnd*.97,flower?1.-max(omg_year.y*.94,omg_year.z):1.-.7*omg_year.z);
 	// Ausgedünnte Instanzen außerhalb des Blickfelds überspringen alle
 	// weiteren Berechnungen für Wind, Hand und Bodenfarben.
