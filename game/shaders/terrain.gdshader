@@ -113,6 +113,7 @@ void fragment() {
 	float w_snow = smoothstep(omg_map.w - 10.0, omg_map.w + 8.0, wp.y + nz.r * 18.0) * smoothstep(0.42, 0.22, slope) * (1.0 - sp.y * 0.8); w_rock = max(w_rock, smoothstep(76.0, 100.0, wp.y + nz.g * 18.0) * 0.92);
 	float w_sand = max(s.b, smoothstep(0.5, -0.6, wp.y)); float w_road = s.g * smoothstep(0.2, 0.55, s.g + nf.r * 0.5 - 0.1); float w_for = s.r * smoothstep(0.1, 0.6, s.r + nf.g * 0.5 - 0.2);
 	float w_ash = max(s.a, sp.y * 0.55 * smoothstep(0.35, 0.7, nz.b)) * smoothstep(0.15, 0.6, s.a + nf.g * 0.4 + sp.y * 0.3); w_road = max(w_road, cv.b * 0.9);
+	w_ash *= 1.-smoothstep(.06,.68,w_road);
 	float w_grass = 1.0 - w_for * 0.92; w_sand *= 1.0 - w_rock; w_grass *= 1.0 - clamp(w_sand * 1.2, 0.0, 1.0); w_for *= 1.0 - w_sand; w_grass *= 1.0 - w_road; w_for *= 1.0 - w_road; w_road *= 1.0 - w_sand * 0.6;
 	float soft = (1.0 - w_rock) * (1.0 - w_ash); w_grass *= soft; w_for *= soft; w_road *= soft; float ns = 1.0 - w_snow; w_grass *= ns; w_for *= ns; w_road *= ns; w_rock *= mix(1.0, 0.30, w_snow); w_ash *= (1.0 - w_rock) * ns;
 	w_scree *= ns * (1.0 - w_road) * (1.0 - w_sand * 0.7); w_rock *= 1.0 - w_scree * 0.85; w_grav = max(w_grav * ns, w_sand * smoothstep(0.55, 0.72, nz.b + nf.g * 0.2) * smoothstep(3.0, 1.0, wp.y) * 0.9) * (1.0 - w_road * 0.7);
@@ -130,6 +131,7 @@ void fragment() {
 			a.c *= 1.+ridge*furrow*.23;
 			a.n.x -= cos(wp.x*13.09+nf.g+nf.b*.61)*furrow*.31;
 		}
+		a.c*=mix(vec3(1.),vec3(1.07,1.19,1.24),sp.y*(1.-cv.b));
 		add(c, n, r, a, w_road * 1.2); }
 	if (w_sand > 0.01) { Lay a = smp(wp.xz * 0.21, 3.0); float wt = smoothstep(0.8, 0.1, wp.y); a.c *= mix(1.0, 0.62, wt); a.r = mix(a.r, 0.35, wt); a.c = mix(a.c, a.c * vec3(0.42, 0.34, 0.34), sp.y); add(c, n, r, a, w_sand); }
 	if (w_ash > 0.01) { Lay a = smp(wp.xz * 0.19, 4.0); Lay b = smp(rot * wp.xz * 0.06, 2.0); a.c = mix(vec3(0.050, 0.044, 0.044), vec3(0.13, 0.105, 0.095), a.h * nz.r) * (0.6 + b.h); add(c, n, r, a, w_ash * 1.1); }

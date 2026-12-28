@@ -362,7 +362,6 @@ void vertex() {
 	rough = .8;
 	back = vec3(0.);
 	vec2 pos = MODEL_MATRIX[3].xz;
-	vec2 sp = omg_infernal>.02 ? spread(pos) : vec2(0.);
 	if(reg==0) {
 		col *= mix(vec3(1.12,1.05,1.),vec3(.39,.30,.27),pow(r1,1.65));
 		rough = .6;
@@ -376,7 +375,7 @@ void vertex() {
 		if(job==2) dye = mix(vec3(.104,.048,.019),vec3(.149,.038,.024),r1);
 		if(job==3) dye = mix(vec3(.037,.061,.092),vec3(.087,.068,.084),r1);
 		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
-		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
+		if(job==5) dye = vec3(.045,.088,.027);
 		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
 		if(job==9) dye = mix(vec3(.039,.133,.052),vec3(.094,.14,.026),r1);
 		if(angler) dye = mix(vec3(.015,.106,.152),vec3(.034,.25,.227),r2);

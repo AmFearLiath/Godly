@@ -256,7 +256,7 @@ func apply(delta: float) -> void:
 	_sky.set_shader_parameter("storm", storm)
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
-		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.695, 0.41), maxf(dusk,evening*.86)) * Omg.look.color("sun").lerp(Color(1.,.925,.889),w.z*.74)
+		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.695, 0.41), maxf(dusk,evening*.86)) * Omg.look.color("sun").lerp(Color(1.,.979,.965),w.z*.96)
 		sun.light_energy = (2.85+.52*evening) * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(.77,.68,.85), w.z * .7)
@@ -293,9 +293,9 @@ func apply(delta: float) -> void:
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
 	# Kaltes Streulicht im Schatten lässt Kupfer, Holz und Glut unterscheidbar.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if w.z>.01 else Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 1.-.61*w.z
-	env.ambient_light_color = Color(.46,.51,.635)
-	env.ambient_light_energy = lerpf(3.43, 0.82, light) + _flash * 3.0
+	env.ambient_light_sky_contribution = 1.-.96*w.z
+	env.ambient_light_color = Color(.52,.61,.759)
+	env.ambient_light_energy = lerpf(3.43, 0.82+.34*w.z, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
