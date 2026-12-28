@@ -1,6 +1,6 @@
 class_name OmgChart
 extends Control
-## Große Inselkarte aus denselben Texturen wie das Gelände, mit allem, was das Volk kennt.
+## Zeichen und Eingaben über dem Weltenbecken: alles, was das Volk kennt, liegt auf dem Relief der Insel.
 
 signal picked(at: Vector3, known: bool)
 
@@ -8,24 +8,20 @@ const Gold = preload("res://modules/shell/regalia.gd")
 const HUE := {"own": Color("f6c465"), "free": Color("f4ead2"), "foe": Color("f46547"), "find": Color("8fe07a"), "cave": Color("ffb25a"), "creature": Color("73deff"), "scout": Color("8fe07a"), "goal": Color("ffe27a")}
 const SIGN := {"own": "hut", "free": "hut", "foe": "horns", "find": "star", "cave": "heal", "creature": "paw", "scout": "people", "goal": "plus"}
 
-var _extent := 1.0
+var hall: OmgHall
 var _mouse := Vector2.INF
 var _flash: Array = []                  ## [Ort, Beginn, geglückt]
-var _font := preload("res://assets/fonts/Inter-fett.ttf")
+var _font := preload("res://assets/fonts/CrimsonText.ttf")
 
 
 func _ready() -> void:
-	_extent = Omg.mod("terrain").half
-	var relief := ColorRect.new()
-	relief.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	relief.show_behind_parent = true
-	relief.mouse_filter = MOUSE_FILTER_IGNORE
-	relief.material = ShaderMaterial.new()
-	relief.material.shader = preload("res://shaders/atlas.gdshader")
-	add_child(relief)
-	clip_contents = true
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	mouse_exited.connect(func() -> void: _mouse = Vector2.INF)
+
+
+## Nur das Becken nimmt Klicks an.
+func _has_point(p: Vector2) -> bool:
+	return to_world(p).is_finite()
 
 
 func _process(_delta: float) -> void:
@@ -33,17 +29,18 @@ func _process(_delta: float) -> void:
 
 
 func to_map(p: Vector3) -> Vector2:
-	return (Vector2(p.x, p.z) / _extent + Vector2.ONE) * size * 0.5
+	return hall.on_screen(hall.to_bowl(p))
 
 
 func to_world(p: Vector2) -> Vector3:
-	var q := (p / size * 2.0 - Vector2.ONE) * _extent
-	return Omg.mod("terrain").on(q.x, q.y)
+	return hall.to_island(p)
 
 
 ## Land unter einem Punkt der Karte; Küste zählt dazu, offenes Meer ist INF.
 func land_at(p: Vector2) -> Vector3:
 	var at := to_world(p)
+	if not at.is_finite():
+		return at
 	return at if Omg.mod("discovery") == null else Omg.mod("discovery").landfall(at)
 
 
@@ -83,7 +80,7 @@ func hover() -> Vector3:
 
 ## Was unter dem Zeiger liegt und was ein Klick dort bewirkt.
 func about() -> String:
-	if not _mouse.is_finite():
+	if not _mouse.is_finite() or not to_world(_mouse).is_finite():
 		return ""
 	for e in places():
 		if to_map(e[1]).distance_to(_mouse) < 20.0:
@@ -121,11 +118,16 @@ func _draw() -> void:
 	_goal(clock)
 	for e in places():
 		var p := to_map(e[1])
-		var big: float = {"own": 17.0, "free": 16.0, "foe": 16.0}.get(e[0], 12.0)
+		if e[0] in ["own", "free", "foe"]:
+			# Fähnchen: ein Lichtfaden verbindet das Zeichen mit seinem Ort
+			draw_line(p, p - Vector2(0, 30), Color(HUE[e[0]], 0.9), 2.0, true)
+			draw_circle(p, 3.5, HUE[e[0]], true, -1.0, true)
+			p.y -= 30.0
+		var big: float = {"own": 19.0, "free": 17.0, "foe": 17.0}.get(e[0], 13.0)
 		var over := _mouse.is_finite() and p.distance_to(_mouse) < 20.0
 		stamp(self, p, big * (1.18 if over else 1.0), e[0])
 		if big > 14.0 or over:
-			_name(p + Vector2(0, big + 16.0), e[2])
+			_name(p - Vector2(0, big + 9.0), e[2])
 	var cam := Omg.mod("camera")
 	if cam != null:
 		var c := to_map(cam.focus)
@@ -134,9 +136,6 @@ func _draw() -> void:
 		draw_arc(c, 13.0, 0.0, TAU, 40, Color.WHITE, 2.0, true)
 		draw_colored_polygon(PackedVector2Array([c + dir * 14.0 + dir.orthogonal() * 6.0, c + dir * 24.0, c + dir * 14.0 - dir.orthogonal() * 6.0]), Color.WHITE)
 	_pointer(clock)
-	var rim := Omg.look.color("metal_edge")
-	draw_rect(Rect2(Vector2.ZERO, size), rim, false, 6.0)
-	draw_rect(Rect2(Vector2.ZERO, size).grow(-7.0), Color(Omg.look.color("jewel"), 0.7), false, 1.0)
 
 
 ## Rundes Zeichen in der Farbe seiner Art.
@@ -162,10 +161,10 @@ static func stamp(c: Control, p: Vector2, r: float, kind: String) -> void:
 
 
 func _name(p: Vector2, words: String) -> void:
-	var w := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var w := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
 	var at := Vector2(clampf(p.x - w * 0.5, 8.0, size.x - w - 8.0), minf(p.y, size.y - 10.0))
-	draw_string_outline(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 7, Color(Gold.NIGHT, 0.9))
-	draw_string(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Gold.IVORY)
+	draw_string_outline(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, 7, Color(Gold.NIGHT, 0.9))
+	draw_string(_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Gold.IVORY)
 
 
 ## Kundschafter: gestrichelter Weg, Ziel und wo sie gerade sind.

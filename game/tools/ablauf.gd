@@ -484,6 +484,22 @@ func _ready() -> void:
 							off += got.position.distance_to(at) / pet.size() / 8.0
 					print("FACE %s %s %s: %d von 8, Hülle %.2f vor dem Knochen, Haltung %s" % [pet.genome.kind, part, (pet.shell.global_transform.affine_inverse() * at / pet.size()).snapped(Vector3.ONE * 0.01), hit, off, pet.node.pose])
 				continue
+			"being":
+				# being:<-1..1> stellt die Gesinnung des Spielers ein, samt Aussehen
+				for k in Omg.mod("alignment").axes:
+					Omg.mod("alignment").axes[k] = float(p[1])
+				Omg.look.aim(maxf(float(p[1]), 0.0), maxf(-float(p[1]), 0.0), true)
+				continue
+			"fps":
+				# fps[:sekunden] misst das Bildtempo an dieser Stelle
+				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+				await get_tree().create_timer(1.0).timeout
+				var n0 := Engine.get_frames_drawn()
+				var t1 := Time.get_ticks_usec()
+				await get_tree().create_timer(float(p[1]) if p.size() > 1 else 2.0).timeout
+				var n := Engine.get_frames_drawn() - n0
+				print("SAY %d Bilder/s, %.1f ms je Bild, Fenster %s" % [n * 1000000 / (Time.get_ticks_usec() - t1), (Time.get_ticks_usec() - t1) / 1000.0 / maxi(n, 1), get_window().size])
+				continue
 			"cursor":
 				# cursor meldet, ob an dieser Stelle der Mauszeiger oder die Hand zeigt
 				await get_tree().create_timer(0.2).timeout

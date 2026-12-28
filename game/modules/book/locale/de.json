@@ -1,7 +1,7 @@
 {
-	"book.name": "Götterbuch",
-	"book.command": "book [map|tasks|power|being]: schlägt eine Seite auf, ohne Angabe schließt es",
-	"book.close": "Schließen (Esc)",
+	"book.name": "Göttersaal",
+	"book.command": "book [map|tasks|power|being|creature]: betritt eine Station des Göttersaals, ohne Angabe verlässt es ihn",
+	"book.close": "Zurück zur Insel (Esc)",
 	"book.page.map": "Karte",
 	"book.page.tasks": "Aufträge",
 	"book.page.power": "Macht",
@@ -64,5 +64,16 @@
 	"book.effect.dread": "Kraft aus Furcht",
 	"book.effect.terror": "Schrecken überzeugt Fremde",
 	"book.map.more": "{n|one=Ein weiteres Dorf liegt noch unter den Wolken.|other=Noch # Dörfer liegen unter den Wolken.}",
-	"book.map.sea": "Offenes Meer"
+	"book.map.sea": "Offenes Meer",
+	"book.map.sent": "Ein Kundschafter ist unterwegs. Er deckt auf, was er sieht.",
+	"book.page.creature": "Ebenbild",
+	"book.hall.map": "DAS WELTENBECKEN",
+	"book.hall.power": "DIE HIMMELSTREPPE",
+	"book.hall.being": "DIE SEELENWAAGE",
+	"book.hall.creature": "DEIN EBENBILD",
+	"book.tasks.count": "{n} von {all} erfüllt",
+	"book.tasks.hidden": "Noch verborgen",
+	"book.tasks.beside": "NEBENBEI",
+	"book.creature.visit": "Zu ihm fliegen",
+	"book.creature.next": "Nächstes Tier"
 }

@@ -37,7 +37,7 @@ func _ready() -> void:
 func _fit() -> void:
 	if _view == null:
 		return
-	_view.size = Vector2i(size.clamp(Vector2(64, 64), Vector2(1100, 620)))
+	_view.size = Vector2i(size.clamp(Vector2(64, 64), Vector2(1100, 1100)))
 	material.set_shader_parameter("extent", size)
 	queue_redraw()
 

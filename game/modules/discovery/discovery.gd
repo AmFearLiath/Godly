@@ -303,7 +303,7 @@ func send(at: Vector3) -> bool:
 	if who == 0:
 		_say("discovery.none_free", {}, "bad")
 		return false
-	var pts: PackedFloat32Array = _town.people.route(from.x, from.z, at.x, at.z)
+	var pts := _road(from, at)
 	if pts.size() < 6 or not _town.people.hold(who):
 		_say("discovery.no_way", {}, "bad")
 		return false
@@ -316,6 +316,25 @@ func send(at: Vector3) -> bool:
 	_say("discovery.sent", {"name": _town.full_name(who)}, "good")
 	Omg.events.send("scout_sent", {"id": s.id, "who": who})
 	return true
+
+
+## Weg zum Ziel. Liegt es auf einer Klippe oder in einer Schlucht, zählt der nächste erreichbare Punkt.
+func _road(from: Vector3, at: Vector3) -> PackedFloat32Array:
+	for k in 60:
+		var q := at + Vector3.BACK.rotated(Vector3.UP, k * 2.39996) * (0.0 if k == 0 else 10.0 * sqrt(float(k)))
+		if not _ground.inside(q.x, q.z) or _ground.is_wet(q.x, q.z):
+			continue
+		var pts: PackedFloat32Array = _town.people.route(from.x, from.z, q.x, q.z)
+		if pts.size() >= 6:
+			return pts
+	# Eine Insel vor der Küste: so weit in ihre Richtung, wie Füße tragen
+	for k in range(1, 20):
+		var q := at.lerp(from, k * 0.05)
+		if not _ground.is_wet(q.x, q.z):
+			var pts: PackedFloat32Array = _town.people.route(from.x, from.z, q.x, q.z)
+			if pts.size() >= 6:
+				return pts
+	return PackedFloat32Array()
 
 
 func _say(key: String, args: Dictionary, tone: String) -> void:
