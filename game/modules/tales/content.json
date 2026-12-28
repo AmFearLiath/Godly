@@ -1,0 +1,100 @@
+{
+	"tales": {
+		"file": "tales.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": [
+				"tales.{id}.title",
+				"tales.{id}.good",
+				"tales.{id}.bad",
+				{
+					"from": "steps",
+					"as": "step",
+					"then": [
+						"tales.{id}.{step}",
+						{
+							"from": ".",
+							"as": "choice",
+							"then": [
+								"tales.{id}.{step}.{choice}",
+								"tales.{id}.{step}.{choice}.end"
+							]
+						}
+					]
+				}
+			]
+		},
+		"entry": {
+			"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+			"cast": {
+				"type": "row",
+				"fields": {
+					"place": {"type": "pick", "of": ["square", "who", "creature", "temple", "store"], "std": "square"},
+					"who": {"type": "pick", "of": ["adult", "child", "given"]},
+					"harm": {"type": "tuple", "of": [{"type": "int", "min": 1}, {"type": "float", "min": 0, "max": 1}]}
+				}
+			},
+			"needs": {
+				"type": "row",
+				"fields": {
+					"people": {"type": "int", "min": 1},
+					"day": {"type": "int", "min": 1},
+					"food": {"type": "float", "min": 0},
+					"stone": {"type": "float", "min": 0},
+					"food_below": {"type": "float", "min": 0},
+					"temple": {"type": "bool"},
+					"miracles": {"type": "bool"},
+					"creature": {"type": "bool"},
+					"night": {"type": "bool"}
+				}
+			},
+			"on": {
+				"type": "row",
+				"fields": {
+					"find": {"type": "ref", "must": true, "to": "finds/finds"},
+					"use": {"type": "text", "must": true, "non_empty": true},
+					"after": {"type": "float", "must": true, "min": 0, "unit": "s"}
+				}
+			},
+			"steps": {
+				"type": "map",
+				"must": true,
+				"min": 1,
+				"of": {
+					"type": "map",
+					"min": 1,
+					"of": {
+						"type": "row",
+						"fields": {
+							"food": {"type": "float"},
+							"wood": {"type": "float"},
+							"stone": {"type": "float"},
+							"power": {"type": "float"},
+							"love": {"type": "float", "min": -1, "max": 1},
+							"belief": {"type": "float", "min": -1, "max": 1},
+							"push": {"type": "float", "min": -1, "max": 1},
+							"harm": {"type": "tuple", "of": [{"type": "int", "min": 1}, {"type": "float", "min": 0, "max": 1}]},
+							"heal": {"type": "float", "min": 0, "max": 1},
+							"brave": {"type": "float", "min": 0, "max": 1},
+							"join": {"type": "tuple", "of": [{"type": "int", "min": 1}, {"type": "int", "min": 0}]},
+							"leave": {"type": "int", "min": 1},
+							"away": {"type": "bool", "std": false},
+							"weather": {"type": "pick", "of": ["clear", "cloudy", "rain", "storm", "fog"]},
+							"fire": {"type": "float", "min": 0, "max": 1},
+							"trees": {"type": "int", "min": 1},
+							"calm_raids": {"type": "int", "min": 1, "unit": "ticks"},
+							"bond": {"type": "float", "min": -1, "max": 1},
+							"might": {"type": "float", "min": 0, "max": 1},
+							"beast": {"type": "bool", "std": false},
+							"deed": {"type": "ref", "to": "alignment/deeds.deeds"},
+							"next": {"type": "text", "non_empty": true},
+							"in": {"type": "float", "min": 1, "std": 60, "unit": "s"},
+							"tone": {"type": "pick", "of": ["", "good", "bad"], "std": "good"}
+						}
+					}
+				}
+			}
+		}
+	}
+}

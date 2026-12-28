@@ -20,7 +20,7 @@ Ein Vertrag legt Schnittstelle und Datenformat fest, bevor jemand baut. Änderun
 - Module liegen in `game/atelier/<name>/` mit `module.json` wie in [Kapitel 16](../16-sdk.md). Kennungen beginnen mit `atelier_`, nur das Fenster selbst heißt `atelier`. `side` ist `client`, beim Rechenkern `both`.
 - Geladen werden sie nur mit dem Startparameter `atelier` (`OmgModules.ATELIER`, `OmgModules.folders(args)`).
 - `without=hud,shell` lässt Module für diesen Start weg. Im Studio: `without=hud,shell,book,alerts,advisors,hand,quests,campaign`. Wer Aufgaben oder Kapitel bearbeitet, lädt `quests` und `campaign` mit und blendet deren Anzeige aus.
-- Tests liegen in `game/atelier/tests/<reihe>.gd`, Aufruf `DIR=atelier/tests sh tools/test.sh [reihe]`. Die Reihe `texts` des Spiels prüft die Sprachdateien des Studios mit.
+- Tests liegen in `game/atelier/tests/<reihe>.gd`, Aufruf `sh tools/atelier_test.sh [reihe]`. Die Reihe `texts` des Spiels prüft die Sprachdateien des Studios mit.
 
 ## V-02 · Inhaltsschicht
 

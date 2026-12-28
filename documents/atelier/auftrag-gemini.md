@@ -1,6 +1,35 @@
-# Auftrag an Gemini, Runde 1: Das Fundament des achten Tages
+# Auftrag an Gemini, Runde 2: Das Studio geht auf
 
-Stand 28. Dezember 2026, Grundlage `origin/entwicklung` 06918f2 und Zweig `feature/atelier`.
+Stand 28. Dezember 2026, abends. Grundlage ist `origin/entwicklung`. Runde 1 (A1 Inhaltsschicht, A6 Rechenkern) ist übernommen, die Rückmeldung steht in der [Tafel](tafel.md#rückmeldungen-von-claude).
+
+## Was jetzt zu tun ist
+
+| Schritt | Paket | Fertig, wenn |
+|---|---|---|
+| 1 | **A1c · Auflagen** aus der Abnahme | alle sechs Punkte der Tafel erledigt, je mit Test |
+| 2 | **A2 · Fenster des Studios** | siehe unten |
+| 3 | **A3 · Gemeinsame Bausteine** | siehe unten |
+| 4 | **A4 · Sprachen** | siehe unten; beginnt erst, wenn A1b auf der Tafel „übernommen“ heißt |
+| 5 | **A5 · Bibliothek** | siehe unten |
+| nebenbei | **Messreihe** mit der Glaskugel, siehe unten | Bericht liegt vor |
+
+Der Reihe nach, höchstens zwei Pakete zugleich. Lieber A1c und A2 ganz fertig als alles halb. Vor dem Beginn und vor jedem Paket `git fetch origin` und `git merge origin/entwicklung`: Ich stelle gerade die Inhaltsdateien aufs gemeinsame Format um und die Module auf `Omg.content` (A1b). Deshalb in dieser Zeit **keine Inhaltsdateien schreiben**, auch nicht zum Ausprobieren; Schreibtests laufen wie bisher in eigenen Ordnern.
+
+**Zur Zusammenarbeit an `framework/content.gd` und `schema.gd`:** Sie bleiben deine Dateien. Ich habe `OmgSchema._same()` ergänzt und füge für A1b `OmgContent.copy(id)` hinzu. Neue Haltungen, Arten oder Bauten tragen Astra und ich selbst in die `content.json` des Moduls ein; der Test `content` erinnert uns daran.
+
+### Messreihe: Ist das Spiel so schwer, wie wir glauben?
+
+Alle Zahlen zum Schwierigkeitsgrad sind bisher geschätzt. Lass nach A1c deine fünf Aufträge mit je mindestens sechs Startwerten laufen, während du an A2 arbeitest, höchstens drei Läufe zugleich. Bericht in `documents/atelier/berichte/01-erste-messreihe.md`, höchstens zwei Seiten:
+
+- Welche Frage, welche Antwort, wie viele Läufe, wie groß die Streuung. Median und schlechtester Fall, nicht nur Mittelwerte.
+- Überstehen Dörfer mit 24, 80 und 200 Leuten drei Winter ohne Hilfe des Gottes? Woran scheitern sie?
+- Wie oft zieht Grollmar los, wie oft gewinnt er ein Dorf?
+- Auffälliges mit Startwert und Tag, damit ich es nachstellen kann. Ursachen nur nennen, wenn sie belegt sind, sonst als Vermutung kennzeichnen.
+- Keine Änderungen an Spielwerten. Vorschläge sind willkommen, entschieden wird im Spieltest.
+
+## Grundlagen
+
+Dieser Teil gilt seit Runde 1 unverändert.
 
 Willkommen im Team. Du baust das Studio, mit dem **Oh My Gods!** seine Inhalte bekommt, und das Labor, das nachmisst, ob sie funktionieren. Claude leitet die Technik und nimmt ab, Astra gestaltet das Spiel, der Projektgründer entscheidet über alles Kreative.
 
@@ -19,7 +48,7 @@ Willkommen im Team. Du baust das Studio, mit dem **Oh My Gods!** seine Inhalte b
 | Dein Ordner | `F:\Projects\OhMyGods!\proben\atelier` (eigener Arbeitsbaum, nur hier arbeiten) |
 | Dein Zweig | `feature/atelier` |
 | Engine | Godot 4.8, `F:\Projects\_engine\Godot_v4.8-stable_win64_console.exe`; Skripte finden sie selbst |
-| Konsole | Git Bash (`sh`). Pfade in Anführungszeichen, der Ordner enthält ein `!` |
+| Konsole | PowerShell in einer Sandbox; die Skripte laufen mit `sh`. Pfade in Anführungszeichen, der Ordner enthält ein `!` |
 | Sprache | Doku, Kommentare, Commits Deutsch; Bezeichner Englisch |
 
 ```
@@ -27,14 +56,16 @@ git fetch origin && git merge origin/entwicklung      # vor jedem Paket
 sh tools/godot.sh --headless --import                  # nach neuen Klassen (class_name) oder Dateien
 sh tools/pruefen.sh                                    # Schreibfehler in allen Skripten, nach jeder Änderung
 sh tools/test.sh core texts                            # Reihen des Spiels, ohne Namen alle
-DIR=atelier/tests sh tools/test.sh                     # Reihen des Studios
+sh tools/atelier_test.sh                             # Reihen des Studios
 ```
 
-Alle vier Prüfungen laufen am 28.12.2026 fehlerfrei: 39 Reihen des Spiels, 1 Reihe des Studios (`start`). Volle Testläufe dauern einige Minuten; während der Arbeit genügen die betroffenen Reihen, vor der Übergabe laufen alle.
+**Konsole und Rechte:** Startet dich Claude über die Kommandozeile, läuft deine Konsole abgeschottet: Schreiben geht nur in deinem Ordner. Git und `sh tools/…` brauchen Zugriff außerhalb. Fordere dafür die Ausführung außerhalb der Sandbox an, das ist freigegeben. Bedingung: ein Befehl je Aufruf, ohne Pipe, Umleitung, Verkettung oder Variable davor. Was abgelehnt wird, umgehst du nicht, sondern trägst es in `gemini.md` ein.
+
+Alle Prüfungen laufen am 28.12.2026 fehlerfrei: 41 Reihen des Spiels, 3 Reihen des Studios (`start`, `lab`, `mutations`). Volle Testläufe dauern einige Minuten; während der Arbeit genügen die betroffenen Reihen, vor der Übergabe laufen alle.
 
 Du hast diesen Auftrag am 28.12.2026 vorab gelesen und fünf Lücken gemeldet (Kennung von `appearance.json`, Ladezeitpunkt der Inhaltsschicht, Feldtypen der Aufgaben, Reihenfolge von A1 und A2, Einstellungen ohne `shell`). Alle sind in Auftrag und Verträgen eingearbeitet.
 
-**Beginne mit Paket A1.** Neue Unklarheiten kommen in `gemini.md`; arbeite an allem weiter, was davon nicht abhängt.
+**Beginne mit Paket A1c.** Neue Unklarheiten kommen in `gemini.md`; arbeite an allem weiter, was davon nicht abhängt.
 
 ## Was du unbedingt wissen musst
 
@@ -98,11 +129,11 @@ Alle unter `game/modules/`. Die Textschlüssel sind aus den Sprachdateien abgele
 
 Dazu 2550 Texte je Sprache.
 
-## Arbeitspakete dieser Runde
+## Arbeitspakete
 
 Der Reihe nach, höchstens zwei zugleich. Nach jedem Paket: Commit, `tafel.md`, `gemini.md`. **Lieber drei ganz fertig als sieben halb.**
 
-### A1 · Inhaltsschicht
+### A1 · Inhaltsschicht (übernommen)
 
 Vertrag V-02 vollständig, aus V-03 das Format der Beschreibungen, Lesen und Prüfen.
 
@@ -150,7 +181,7 @@ Vertrag V-02 vollständig, aus V-03 das Format der Beschreibungen, Lesen und Pr�
 - Die Vorschaubilder liegen im Datenordner, nie im Projekt.
 - **Fertig, wenn:** jede Datei gefunden wird, „fehlend“ keine falschen Treffer zeigt und das Studio nichts löschen kann.
 
-### A6 · Rechenkern der Glaskugel
+### A6 · Rechenkern der Glaskugel (übernommen)
 
 `game/atelier/lab/run.gd`, `tools/atelier_lab.sh`, Vertrag V-05. Noch ohne Oberfläche, Ergebnis sind Dateien.
 

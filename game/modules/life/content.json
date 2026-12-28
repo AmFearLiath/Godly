@@ -1,0 +1,132 @@
+{
+	"acts": {
+		"file": "acts.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["life.act.{id}"],
+			"may": [{"key": "life.think.{id}", "when": {"show": {"!=": "treasure"}}}],
+			"own_prefix": "life.act."
+		},
+		"entry": {
+			"needs": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "pick", "of": ["hunger", "thirst", "fatigue", "lonely", "bored", "comfort"]},
+				"of": {"type": "float", "min": -1, "max": 1}
+			},
+			"base": {"type": "float", "must": true},
+			"time": {"type": "float", "must": true, "min": 0.1, "unit": "s"},
+			"pose": {"type": "pick", "must": true, "of": ["stand", "sit", "lie", "sniff", "eat", "nuzzle", "dance", "roar", "swipe", "toss", "dig", "look", "cower", "treasure", "admire", "hide", "sulk", "refuse", "mimic", "tease", "bathe", "fuss", "greet_friend", "mourn", "cradle", "startle", "teach", "trail", "vigil", "weary", "limp", "farewell"]},
+			"show": {"type": "pick", "of": ["treasure", "admire", "hide", "sulk", "refuse", "mimic", "tease", "bathe", "fuss", "greet_friend", "mourn", "cradle", "startle", "teach", "trail", "vigil", "weary", "limp", "farewell"]},
+			"kinds": {"type": "picks", "must": true, "of": ["arena", "bath", "bush", "cattle", "creature", "danger", "deer", "den", "desk", "field", "gang", "gift", "grave", "hand", "hoard", "house", "person", "place", "ring", "self", "spot", "square", "store", "toy", "toys", "tree", "trough", "water", "wolf", "yard"], "unique": true},
+			"moral": {"type": "float", "min": -1, "max": 1, "std": 0},
+			"deed": {
+				"type": "tuple",
+				"of": [
+					{"type": "ref", "to": "alignment/deeds.deeds"},
+					{"type": "float", "min": -1, "max": 1},
+					{"type": "float", "min": 0, "max": 1},
+					{"type": "float", "min": 0, "max": 1}
+				]
+			},
+			"trait": {
+				"type": "map",
+				"key": {"type": "ref", "to": "life/genes.genes"},
+				"of": {"type": "float", "min": -1, "max": 1}
+			},
+			"mood": {
+				"type": "map",
+				"key": {"type": "pick", "of": ["fear", "anger", "joy", "bond", "stress"]},
+				"of": {"type": "float", "min": -2, "max": 2}
+			}
+		}
+	},
+	"genes": {
+		"file": "genes.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "genes",
+		"parts": {
+			"chromosomes": {
+				"type": "list",
+				"must": true,
+				"min": 1,
+				"unique_flat": true,
+				"of": {"type": "refs", "to": "life/genes.genes", "unique": true}
+			},
+			"genes": {
+				"shape": "map",
+				"must": true,
+				"texts": {
+					"must": ["life.gene.{id}"],
+					"own_prefix": "life.gene."
+				},
+				"entry": {
+					"min": {"type": "float", "must": true},
+					"max": {"type": "float", "must": true},
+					"mean": {"type": "float", "must": true},
+					"sd": {"type": "float", "must": true, "min": 0.001}
+				}
+			}
+		}
+	},
+	"species": {
+		"file": "species.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["life.species.{id}", "shell.choice.{id}"],
+			"own_prefix": "life.species."
+		},
+		"entry": {
+			"name": {"type": "text", "must": true, "non_empty": true},
+			"puppet": {"type": "file", "must": true, "kind": "script"},
+			"bulk": {
+				"type": "list",
+				"must": true,
+				"min": 3,
+				"max": 3,
+				"of": {
+					"type": "tuple",
+					"of": [
+						{"type": "float"},
+						{"type": "float"},
+						{"type": "float"},
+						{"type": "float", "min": 0.05}
+					]
+				}
+			},
+			"hull": {
+				"type": "tuple",
+				"must": true,
+				"of": [
+					{"type": "float", "min": 0.05},
+					{"type": "float", "min": 0.1},
+					{"type": "float"},
+					{"type": "float"}
+				]
+			},
+			"genes": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "life/genes.genes"},
+				"of": {"type": "float", "min": -1, "max": 1}
+			},
+			"likes": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "life/acts"},
+				"of": {"type": "float", "min": -1, "max": 1}
+			},
+			"names": {
+				"type": "tuple",
+				"must": true,
+				"of": [
+					{"type": "list", "min": 1, "unique": true, "of": {"type": "text", "non_empty": true}},
+					{"type": "list", "min": 1, "unique": true, "of": {"type": "text", "non_empty": true}}
+				]
+			}
+		}
+	}
+}

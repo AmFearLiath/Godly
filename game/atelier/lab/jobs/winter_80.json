@@ -1,0 +1,14 @@
+{
+	"name": "winter_80",
+	"question": "Übersteht ein Dorf mit 80 Bewohnern drei Winter?",
+	"world": {"map": "random", "people": 80, "year": 8},
+	"more": {"hour": 9},
+	"seeds": [77, 78, 79],
+	"days": 24,
+	"every": 0.5,
+	"gauges": ["people.count", "people.own", "people.hunger", "stock.food", "stock.wood", "year.frost", "year.famine", "sky.season"],
+	"events": ["hardship", "season_changed", "chronicle"],
+	"do": [],
+	"stop": [{"gauge": "people.own", "below": 1}],
+	"without": []
+}

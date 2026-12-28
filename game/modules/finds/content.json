@@ -1,0 +1,62 @@
+{
+	"finds": {
+		"file": "finds.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": [
+				{"key": "finds.kind.{id}", "when": {"!has": "is"}},
+				{"key": "finds.about.{id}", "when": {"!has": "is"}},
+				{"key": "finds.found.{id}", "when": {"!has": "is"}},
+				{"key": "finds.talk.{id}.#", "count": 2, "when": {"!has": "is"}},
+				{
+					"from": "uses",
+					"as": "use",
+					"when": {"!has": "is"},
+					"then": [
+						"finds.use.{use}",
+						"finds.use.{use}.tip",
+						"finds.done.{use}",
+						"finds.after.{use}.1",
+						"chronicle.find.{use}"
+					]
+				}
+			]
+		},
+		"entry": {
+			"type": "either",
+			"of": [
+				{
+					"type": "row",
+					"fields": {
+						"is": {"type": "ref", "must": true, "to": "finds/finds"}
+					}
+				},
+				{
+					"type": "row",
+					"fields": {
+						"model": {"type": "file", "must": true, "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb"},
+						"size": {"type": "float", "must": true, "min": 0.5, "unit": "m"},
+						"shore": {"type": "bool", "std": false},
+						"uses": {
+							"type": "map",
+							"must": true,
+							"min": 1,
+							"of": {
+								"type": "row",
+								"fields": {
+									"deed": {"type": "ref", "must": true, "to": "alignment/deeds.deeds"},
+									"power": {"type": "float"},
+									"food": {"type": "float"},
+									"wood": {"type": "float"},
+									"stone": {"type": "float"},
+									"gone": {"type": "bool", "std": false}
+								}
+							}
+						}
+					}
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,121 @@
+{
+	"miracles": {
+		"file": "miracles.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["miracles.kind.{id}", "miracles.info.{id}"],
+			"own_prefix": ["miracles.kind.", "miracles.info."]
+		},
+		"entry": {
+			"cost": {"type": "float", "must": true, "min": 0},
+			"radius": {"type": "float", "must": true, "min": 1, "unit": "m"},
+			"tint": {"type": "color", "must": true},
+			"deed": {
+				"type": "tuple",
+				"of": [
+					{"type": "ref", "to": "alignment/deeds.deeds"},
+					{"type": "float", "min": -1, "max": 1},
+					{"type": "float", "min": 0, "max": 1},
+					{"type": "float", "min": 0, "max": 1}
+				]
+			},
+			"burst": {"type": "pick", "of": ["", "dust", "rubble", "splinters", "chips", "leaves", "earth", "splash", "spark", "magic", "heal", "blast", "smoke"], "std": "magic"},
+			"held": {"type": "bool", "std": false},
+			"sign": {"type": "pick", "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+			"element": {"type": "ref", "to": "miracles/miracles"},
+			"effects": {
+				"type": "list",
+				"must": true,
+				"of": {
+					"type": "row",
+					"fields": {
+						"do": {"type": "ref", "must": true, "to": "miracles/blocks"},
+						"power": {"type": "float", "min": 0},
+						"seconds": {"type": "float", "min": 0, "unit": "s"},
+						"n": {"type": "int", "min": 1},
+						"what": {"type": "pick", "of": ["wood", "berry", "blossom", "jungle", "food", "stone"]},
+						"wide": {"type": "float", "min": 0.1, "std": 1.0},
+						"reach": {"type": "float", "min": 1, "unit": "m"}
+					}
+				}
+			}
+		}
+	},
+	"blocks": {
+		"file": "blocks.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["miracles.block.{id}"],
+			"own_prefix": "miracles.block."
+		},
+		"entry": {
+			"args": {
+				"type": "map",
+				"must": true,
+				"of": {
+					"type": "either",
+					"of": [
+						{"type": "tuple", "of": [{"type": "float"}, {"type": "float"}, {"type": "float"}, {"type": "float", "min": 0.001}]},
+						{"type": "list", "min": 1, "of": {"type": "text", "non_empty": true}}
+					]
+				}
+			},
+			"price": {"type": "float", "must": true, "min": 0},
+			"ref": {"type": "float", "min": 1, "unit": "m"},
+			"element": {"type": "ref", "must": true, "to": "miracles/miracles"},
+			"deed": {
+				"type": "tuple",
+				"must": true,
+				"of": [
+					{"type": "ref", "to": "alignment/deeds.deeds"},
+					{"type": "float", "min": -1, "max": 1},
+					{"type": "float", "min": 0, "max": 1},
+					{"type": "float", "min": 0, "max": 1}
+				]
+			}
+		}
+	},
+	"pairs": {
+		"file": "pairs.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["miracles.combo.{entry_id}"],
+			"own_prefix": "miracles.combo."
+		},
+		"entry": {
+			"id": {"type": "text", "must": true, "non_empty": true, "unique": true},
+			"radius": {"type": "float", "min": 1, "unit": "m"},
+			"wide": {"type": "float", "min": 0.1, "std": 1.0},
+			"tint": {"type": "color", "must": true},
+			"deed": {
+				"type": "tuple",
+				"of": [
+					{"type": "ref", "to": "alignment/deeds.deeds"},
+					{"type": "float", "min": -1, "max": 1},
+					{"type": "float", "min": 0, "max": 1},
+					{"type": "float", "min": 0, "max": 1}
+				]
+			},
+			"effects": {
+				"type": "list",
+				"must": true,
+				"min": 1,
+				"of": {
+					"type": "row",
+					"fields": {
+						"do": {"type": "ref", "must": true, "to": "miracles/blocks"},
+						"power": {"type": "float", "min": 0},
+						"seconds": {"type": "float", "min": 0, "unit": "s"},
+						"n": {"type": "int", "min": 1},
+						"what": {"type": "pick", "of": ["wood", "berry", "blossom", "jungle", "food", "stone"]},
+						"wide": {"type": "float", "min": 0.1, "std": 1.0},
+						"reach": {"type": "float", "min": 1, "unit": "m"}
+					}
+				}
+			}
+		}
+	}
+}

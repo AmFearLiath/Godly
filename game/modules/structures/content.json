@@ -1,0 +1,47 @@
+{
+	"buildings": {
+		"file": "buildings.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["structures.kind.{id}"]
+		},
+		"entry": {
+			"model": {"type": "file", "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb"},
+			"form": {"type": "pick", "of": ["house", "hall", "bridge", "court", "church", "arena", "aqueduct", "yard"], "std": "house"},
+			"w": {"type": "int", "min": 1},
+			"d": {"type": "int", "min": 1},
+			"style": {"type": "pick", "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"storeys": {"type": "int", "min": 1, "std": 1},
+			"roof": {"type": "pick", "of": ["gable", "hip", "flat", "battle", "none"], "std": "gable"},
+			"win": {"type": "float", "min": 0, "max": 1, "std": 0.45},
+			"chimney": {"type": "bool", "std": true},
+			"steps": {"type": "int", "min": 1, "std": 2},
+			"deep": {"type": "float", "min": 0, "std": 5.0},
+			"pillars": {"type": "bool", "std": false},
+			"tower": {"type": "int", "min": 1, "std": 4},
+			"role": {"type": "pick", "of": ["home", "store", "temple", "workshop", "square", "field", "camp", "lodge", "bridge"]},
+			"cap": {"type": "int", "min": 1, "std": 5},
+			"work": {"type": "float", "must": true, "min": 1},
+			"yard": {"type": "point", "dims": 2},
+			"open": {"type": "bool", "std": false},
+			"plain": {"type": "bool", "std": false},
+			"room": {"type": "float", "min": 0, "std": 0, "unit": "m"},
+			"solid": {"type": "float", "min": 0, "unit": "m"},
+			"since": {"type": "int", "min": 1, "std": 1},
+			"with": {
+				"type": "list",
+				"of": {
+					"type": "tuple",
+					"of": [
+						{"type": "file", "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb", "variants": true, "allow_kit": true},
+						{"type": "float"},
+						{"type": "float"},
+						{"type": "float"},
+						{"type": "float"}
+					]
+				}
+			}
+		}
+	}
+}

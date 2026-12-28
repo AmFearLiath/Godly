@@ -1,0 +1,24 @@
+{
+	"kinds": {
+		"file": "kinds.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["flora.kind.{id}"],
+			"own_prefix": "flora.kind."
+		},
+		"entry": {
+			"wood": {"type": "int", "min": 1},
+			"food": {"type": "int", "min": 1},
+			"stone": {"type": "int", "min": 1},
+			"solid": {"type": "float", "min": 0.05, "unit": "m"},
+			"tall": {"type": "float", "min": 0.1, "unit": "m"},
+			"mass": {"type": "float", "min": 1, "unit": "kg"},
+			"cards": {"type": "int", "min": 0, "std": 0},
+			"near": {"type": "float", "min": 1, "std": 55, "unit": "m"},
+			"far": {"type": "float", "min": 1, "std": 140, "unit": "m"},
+			"round": {"type": "bool", "std": false},
+			"lean": {"type": "float", "min": 0, "max": 1, "std": 0}
+		}
+	}
+}

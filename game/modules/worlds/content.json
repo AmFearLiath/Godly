@@ -1,0 +1,46 @@
+{
+	"settings": {
+		"file": "settings.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": [
+				"worlds.{id}",
+				"worlds.{id}.tip",
+				{"from": "of", "as": "opt", "only_type": "text", "key": "worlds.{id}.{opt}"}
+			]
+		},
+		"entry": {
+			"group": {"type": "pick", "must": true, "of": ["start", "land", "rules"]},
+			"std": {"type": "either", "must": true, "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}]},
+			"of": {"type": "list", "min": 2, "of": {"type": "either", "of": [{"type": "text"}, {"type": "int"}]}},
+			"from": {"type": "float"},
+			"to": {"type": "float"},
+			"step": {"type": "float", "min": 0.001},
+			"gen": {"type": "bool", "std": false},
+			"rule": {"type": "bool", "std": false}
+		}
+	},
+	"presets": {
+		"file": "presets.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["worlds.preset.{id}"],
+			"own_prefix": "worlds.preset."
+		},
+		"entry": {
+			"type": "map",
+			"key": {"type": "ref", "to": "worlds/settings"},
+			"of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}]}
+		}
+	},
+	"names": {
+		"file": "names.json",
+		"version": 1,
+		"shape": "list",
+		"min": 6,
+		"unique": true,
+		"entry": {"type": "text", "non_empty": true}
+	}
+}

@@ -1,0 +1,46 @@
+{
+	"faith": {
+		"file": "faith.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "impress",
+		"parts": {
+			"impress": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "alignment/deeds.deeds"},
+				"of": {"type": "float", "min": 0, "max": 1}
+			},
+			"rival": {
+				"type": "row",
+				"must": true,
+				"fields": {
+					"reach": {"type": "float", "must": true, "min": 0.1},
+					"power": {"type": "float", "must": true, "min": 0},
+					"limit": {"type": "float", "must": true, "min": 1},
+					"first": {"type": "int", "must": true, "min": 1},
+					"pause": {"type": "tuple", "must": true, "of": [{"type": "int", "min": 1}, {"type": "int", "min": 1}]},
+					"raid": {
+						"type": "row",
+						"must": true,
+						"fields": {
+							"min": {"type": "int", "must": true, "min": 1},
+							"max": {"type": "int", "must": true, "min": 1},
+							"rest": {"type": "int", "must": true, "min": 0},
+							"time": {"type": "int", "must": true, "min": 1},
+							"hits": {"type": "int", "must": true, "min": 1}
+						}
+					},
+					"says": {
+						"type": "map",
+						"must": true,
+						"of": {"type": "int", "min": 1},
+						"texts": {
+							"must": [{"key": "faith.say.{id}.#", "count_self": true}]
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"name": "storm_shock",
+	"question": "Wie schnell erholt sich ein Dorf von einem gerufenen Sturm am dritten Tag?",
+	"world": {"map": "random", "people": 80, "year": 8, "awaken": false},
+	"more": {"hour": 9},
+	"seeds": [77, 78],
+	"days": 8,
+	"every": 0.25,
+	"gauges": ["people.own", "people.love", "people.fear", "stock.food", "stock.wood", "structures.done", "miracles.power", "sky.weather"],
+	"events": ["weather", "hardship", "chronicle"],
+	"do": [{"day": 3, "action": "weather", "args": {"kind": "storm"}}],
+	"stop": [{"gauge": "people.own", "below": 1}],
+	"without": []
+}

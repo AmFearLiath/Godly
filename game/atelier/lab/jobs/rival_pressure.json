@@ -1,0 +1,14 @@
+{
+	"name": "rival_pressure",
+	"question": "Wie verteilen sich Dörfer, Glaubenskraft und Wildtiere auf einer dichten Insel mit Rivalen über zwei Jahre?",
+	"world": {"map": "random", "people": 80, "towns": 4, "year": 8},
+	"more": {"hour": 9},
+	"seeds": [31, 32, 33],
+	"days": 16,
+	"every": 0.5,
+	"gauges": ["people.count", "people.own", "people.own_towns", "ascent.rank", "miracles.power", "faith.foe_power", "faith.foe_awake", "wild.deer", "wild.wolves", "chronicle.count", "chronicle.sagas"],
+	"events": ["converted", "raid", "raid_over", "wolves_near", "wolves_over", "ascended", "saga"],
+	"do": [],
+	"stop": [{"gauge": "people.own", "below": 1}],
+	"without": []
+}

@@ -1,0 +1,354 @@
+{
+	"chapters": {
+		"file": "chapters.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "chapters",
+		"parts": {
+			"order": {"type": "refs", "must": true, "to": "campaign/chapters.chapters", "unique": true},
+			"chapters": {
+				"shape": "map",
+				"must": true,
+				"texts": {
+					"must": [
+						"campaign.{id}.title",
+						"campaign.{id}.motto",
+						"campaign.{id}.about",
+						{"key": "campaign.{id}.end.good", "when": {"two_ends": false}},
+						{"key": "campaign.{id}.end.even", "when": {"two_ends": false}},
+						{"key": "campaign.{id}.end.bad", "when": {"two_ends": false}},
+						{"key": "campaign.{id}.end.shared.good", "when": {"two_ends": true}},
+						{"key": "campaign.{id}.end.shared.even", "when": {"two_ends": true}},
+						{"key": "campaign.{id}.end.shared.bad", "when": {"two_ends": true}},
+						{"key": "campaign.{id}.end.alone.good", "when": {"two_ends": true}},
+						{"key": "campaign.{id}.end.alone.even", "when": {"two_ends": true}},
+						{"key": "campaign.{id}.end.alone.bad", "when": {"two_ends": true}},
+						{
+							"from": "prologue",
+							"as": "shot",
+							"then": [
+								{"key": "campaign.{id}.pro.{shot}", "when": {"tell": true}},
+								{"from": "say", "key": "campaign.{id}.pro.{shot}.#"}
+							]
+						},
+						{
+							"from": "tasks",
+							"only_type": "row",
+							"as": "tid",
+							"then": [
+								"campaign.task.{tid}.title",
+								{"from": "steps", "key": "campaign.task.{tid}.step.#"},
+								{"from": "intro", "key": "campaign.task.{tid}.intro.#"},
+								{"from": "outro", "when": {"!has": "ends"}, "key": "campaign.task.{tid}.outro.#"},
+								{"from": "ends", "as": "end", "then": [{"from": "outro", "key": "campaign.task.{tid}.outro.{end}.#"}]}
+							]
+						}
+					]
+				},
+				"entry": {
+					"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+					"guide": {"type": "bool", "std": false},
+					"two_ends": {"type": "bool", "std": false},
+					"brake": {"type": "tuple", "of": [{"type": "float", "min": 0, "max": 4}, {"type": "text", "non_empty": true}]},
+					"world": {
+						"type": "map",
+						"must": true,
+						"key": {
+							"type": "either",
+							"of": [
+								{"type": "ref", "to": "worlds/settings"},
+								{"type": "pick", "of": ["seed", "map"]}
+							]
+						},
+						"of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}
+					},
+					"with": {
+						"type": "row",
+						"fields": {
+							"people": {"type": "int", "min": 1},
+							"others": {"type": "bool", "std": true},
+							"without": {"type": "list", "of": {"type": "int", "min": 0}},
+							"kin": {"type": "map", "of": {"type": "ref", "to": "settlement/folks"}},
+							"reveal": {"type": "list", "of": {"type": "int", "min": 0}},
+							"day": {"type": "int", "min": 1, "std": 1},
+							"hour": {"type": "float", "min": 0, "max": 24, "std": 8.5},
+							"weather": {"type": "pick", "of": ["clear", "cloudy", "rain", "storm", "fog"], "std": "clear"}
+						}
+					},
+					"prologue": {
+						"type": "list",
+						"of": {
+							"type": "row",
+							"fields": {
+								"for": {"type": "float", "must": true, "min": 0.5, "unit": "s"},
+								"at": {"type": "tag", "must": true, "of": ["village", "temple", "nest", "pet", "town"], "tail": {"type": "int", "min": 0}},
+								"far": {"type": "tuple", "of": [{"type": "float", "min": 10}, {"type": "float", "min": 10}]},
+								"turn": {"type": "tuple", "of": [{"type": "float"}, {"type": "float"}]},
+								"tilt": {"type": "tuple", "of": [{"type": "float", "min": 0, "max": 1.5}, {"type": "float", "min": 0, "max": 1.5}]},
+								"head": {"type": "bool", "std": false},
+								"tell": {"type": "bool", "std": false},
+								"mood": {"type": "float", "min": -1, "max": 1, "std": 0},
+								"sound": {"type": "file", "kind": "sound", "base": "res://assets/sfx/", "ext": [".ogg", ".wav", "_1.ogg", "_1.wav"]},
+								"play": {"type": "file", "kind": "sound", "base": "res://assets/sfx/", "ext": [".ogg", ".wav", "_1.ogg", "_1.wav"]},
+								"say": {
+									"type": "list",
+									"of": {
+										"type": "tuple",
+										"of": [
+											{"type": "pick", "of": ["good", "bad"]},
+											{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+										]
+									}
+								}
+							}
+						}
+					},
+					"tasks": {
+						"type": "list",
+						"must": true,
+						"min": 1,
+						"unique_by": "id",
+						"of": {
+							"type": "either",
+							"of": [
+								{"type": "ref", "to": "quests/quests"},
+								{
+									"type": "row",
+									"fields": {
+										"id": {"type": "text", "must": true, "non_empty": true},
+										"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+										"after": {"type": "int", "min": 0, "unit": "s", "std": 8},
+										"start": {"type": "pick", "of": ["berries", "lose_child", "set_fire", "place_egg", "wake_rival", "raid", "wolves"]},
+										"side": {"type": "bool", "std": false},
+										"urgent": {"type": "bool", "std": false},
+										"foe": {"type": "bool", "std": false},
+										"town": {"type": "int", "min": 0},
+										"rule": {"type": "ref", "to": "worlds/settings"},
+										"text": {"type": "text"},
+										"intro": {
+											"type": "list",
+											"of": {
+												"type": "tuple",
+												"of": [
+													{"type": "pick", "of": ["good", "bad"]},
+													{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+												]
+											}
+										},
+										"steps": {
+											"type": "list",
+											"must": true,
+											"min": 1,
+											"of": {
+												"type": "row",
+												"fields": {
+													"event": {"type": "text", "non_empty": true},
+													"where": {
+														"type": "map",
+														"of": {
+															"type": "either",
+															"of": [
+																{"type": "bool"},
+																{"type": "int"},
+																{"type": "float"},
+																{"type": "text"},
+																{"type": "list", "of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}}
+															]
+														}
+													},
+													"sum": {"type": "text", "non_empty": true},
+													"n": {"type": "int", "min": 1},
+													"check": {
+														"type": "call",
+														"of": {
+															"grip": [{"type": "int", "min": 0}],
+															"loved": [{"type": "int", "min": 0}],
+															"feared": [{"type": "int", "min": 0}],
+															"child_home": [],
+															"child_gone": [],
+															"fire_out": [],
+															"house_lost": [],
+															"egg_home": [],
+															"egg_warm": [],
+															"found": [],
+															"offspring": [],
+															"folk": [],
+															"towns": [],
+															"stock": [{"type": "pick", "of": ["food", "wood", "stone"]}],
+															"met": [{"type": "int", "min": 0}],
+															"built": [{"type": "ref", "to": ["works/works.kinds", "structures/buildings"]}],
+															"spring": [],
+															"winter": [],
+															"bond": [],
+															"pact": [],
+															"accord": [],
+															"foe_out": []
+														}
+													},
+													"show": {
+														"type": "call",
+														"of": {
+															"grip": [{"type": "int", "min": 0}],
+															"loved": [{"type": "int", "min": 0}],
+															"feared": [{"type": "int", "min": 0}],
+															"child_home": [],
+															"child_gone": [],
+															"fire_out": [],
+															"house_lost": [],
+															"egg_home": [],
+															"egg_warm": [],
+															"found": [],
+															"offspring": [],
+															"folk": [],
+															"towns": [],
+															"stock": [{"type": "pick", "of": ["food", "wood", "stone"]}],
+															"met": [{"type": "int", "min": 0}],
+															"built": [{"type": "ref", "to": ["works/works.kinds", "structures/buildings"]}],
+															"spring": [],
+															"winter": [],
+															"bond": [],
+															"pact": [],
+															"accord": [],
+															"foe_out": []
+														}
+													},
+													"reach": {
+														"type": "call",
+														"of": {
+															"grip": [{"type": "int", "min": 0}],
+															"loved": [{"type": "int", "min": 0}],
+															"feared": [{"type": "int", "min": 0}],
+															"child_home": [],
+															"child_gone": [],
+															"fire_out": [],
+															"house_lost": [],
+															"egg_home": [],
+															"egg_warm": [],
+															"found": [],
+															"offspring": [],
+															"folk": [],
+															"towns": [],
+															"stock": [{"type": "pick", "of": ["food", "wood", "stone"]}],
+															"met": [{"type": "int", "min": 0}],
+															"built": [{"type": "ref", "to": ["works/works.kinds", "structures/buildings"]}],
+															"spring": [],
+															"winter": [],
+															"bond": [],
+															"pact": [],
+															"accord": [],
+															"foe_out": []
+														}
+													},
+													"mark": {
+														"type": "tag",
+														"of": ["store", "quarry", "fields", "festival", "center", "nest", "who", "house", "egg", "creature", "wolves", "rival", "temple", "find"],
+														"tail": {"type": "int", "min": 0}
+													},
+													"fetch": {"type": "text", "non_empty": true},
+													"open": {"type": "pick", "of": ["map", "build", "air", "land", "parley"]}
+												}
+											}
+										},
+										"outro": {
+											"type": "list",
+											"of": {
+												"type": "tuple",
+												"of": [
+													{"type": "pick", "of": ["good", "bad"]},
+													{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+												]
+											}
+										},
+										"reward": {
+											"type": "row",
+											"fields": {
+												"power": {"type": "int", "min": 0},
+												"food": {"type": "int", "min": 0},
+												"wood": {"type": "int", "min": 0},
+												"stone": {"type": "int", "min": 0},
+												"deed": {"type": "ref", "to": "alignment/deeds.deeds"}
+											}
+										},
+										"chapter": {"type": "int", "min": 1},
+										"ends": {
+											"type": "map",
+											"key": {"type": "pick", "of": ["good", "bad"]},
+											"of": {
+												"type": "row",
+												"fields": {
+													"event": {"type": "text", "non_empty": true},
+													"where": {
+														"type": "map",
+														"of": {
+															"type": "either",
+															"of": [
+																{"type": "bool"},
+																{"type": "int"},
+																{"type": "float"},
+																{"type": "text"},
+																{"type": "list", "of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}}
+															]
+														}
+													},
+													"n": {"type": "int", "min": 1},
+													"check": {
+														"type": "call",
+														"of": {
+															"grip": [{"type": "int", "min": 0}],
+															"loved": [{"type": "int", "min": 0}],
+															"feared": [{"type": "int", "min": 0}],
+															"child_home": [],
+															"child_gone": [],
+															"fire_out": [],
+															"house_lost": [],
+															"egg_home": [],
+															"egg_warm": [],
+															"found": [],
+															"offspring": [],
+															"folk": [],
+															"towns": [],
+															"stock": [{"type": "pick", "of": ["food", "wood", "stone"]}],
+															"met": [{"type": "int", "min": 0}],
+															"built": [{"type": "ref", "to": ["works/works.kinds", "structures/buildings"]}],
+															"spring": [],
+															"winter": [],
+															"bond": [],
+															"pact": [],
+															"accord": [],
+															"foe_out": []
+														}
+													},
+													"outro": {
+														"type": "list",
+														"of": {
+															"type": "tuple",
+															"of": [
+																{"type": "pick", "of": ["good", "bad"]},
+																{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+															]
+														}
+													},
+													"reward": {
+														"type": "row",
+														"fields": {
+															"power": {"type": "int", "min": 0},
+															"food": {"type": "int", "min": 0},
+															"wood": {"type": "int", "min": 0},
+															"stone": {"type": "int", "min": 0},
+															"deed": {"type": "ref", "to": "alignment/deeds.deeds"}
+														}
+													},
+													"chapter": {"type": "int", "min": 1}
+												}
+											}
+										}
+									}
+								}
+							]
+						}
+					}
+				}
+			}
+		}
+	}
+}
