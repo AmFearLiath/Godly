@@ -6,7 +6,7 @@ Stand 28. Dezember 2026. Runde 6 ist übernommen und liegt auf `origin/entwicklu
 
 **Entschieden:** Die zweite Kreaturenart wird **C · Ringelschweif**.
 
-**Neu seit dem 28. Dezember, morgens:** der [Nachtrag](#nachtrag-weiter-nach-punkt-5) mit den Punkten 6 bis 11. Wer 1 bis 5 fertig hat, macht dort auf demselben Zweig weiter.
+**Neu seit dem 28. Dezember, morgens:** der [Nachtrag](#nachtrag-weiter-nach-punkt-5) mit den Punkten 6 bis 11 und der [zweite Nachtrag](#zweiter-nachtrag-wenn-6-bis-11-fertig-sind) mit den Punkten 12 bis 17. Wer etwas fertig hat, macht auf demselben Zweig mit dem nächsten Punkt weiter.
 
 ## 1 · Die Anzeige im Spiel wird göttlich
 
@@ -109,6 +109,51 @@ Die Häuser stehen jetzt an Gassen, haben aber überall dieselben Grundformen.
 ## 11 · Klang und Bild je Baustein der Werkstatt
 
 Ein selbst gebautes Wunder soll man ohne Text erkennen. Die 16 Zeichen sind da, es fehlen je Baustein ein kurzer Klang und ein eigener Akzent im Effekt. Bausteine und Farben stehen in `miracles/blocks.gd`.
+
+## So sind Felder und Fischer jetzt im Spiel
+
+- **Felder:** `settlement.fields[i]` trägt `kind`, `ripe` (0 bis 1) und neu `cut`. Bei `ripe = 1` beginnt die Ernte, `cut` läuft von 0 bis 1, danach fallen beide auf 0. `settlement.crops.under(ort)` liefert das Feld unter einem Punkt. Regen und Nahrungswunder lassen es wachsen, Feuer und Blitz leeren es, Hirsche und Kreatur fressen davon.
+- **Fischer:** Beruf Nummer 10. Die Plätze 32, 33 und 34 rufen `fish-cast`, `fish-wait` und `net-haul` auf. Etwa die Hälfte arbeitet mit dem Netz. `works.fishers.spots(id)` nennt alle Angelplätze eines Hafens mit Blickrichtung, `works.fishers.bite(id)` sagt, wie gut es gerade beißt (etwa 0,4 bis 1,4). Daraus lässt sich ableiten, wie oft ein Fisch springt.
+- **Füße auf Stufen:** Bewohner stehen jetzt auf den Stufen. Bleiben Tiefe, Höhe oder Lage der Stufe nicht wie vereinbart, schweben sie.
+- **Ferne Bauteile:** Häuser und Gegenstände haben Zwischenstufen für die Ferne (`framework/lods.gd`). Nach neuen oder geänderten Modellen in `models/build` und `models/decor` bitte einmal `sh tools/stufen.sh` laufen lassen, sonst rechnet das Spiel sie beim ersten Auftritt neu und stockt kurz.
+- In `crowd.gd` und `crowd.gdshader` habe ich nur die 48 Plätze und die Zuordnung der drei Bewegungen ergänzt. Bei einem Konflikt gilt deine Fassung plus die Zeile `32: …, 33: …, 34: …` in `WISHES`.
+
+# Zweiter Nachtrag: wenn 6 bis 11 fertig sind
+
+Wieder nach Wirkung sortiert.
+
+## 12 · Die Wahl der Kreatur
+
+Vor einer neuen Partie wählt der Spieler künftig zwischen Brumm und Ringelschweif. Das soll ein Moment sein, kein Auswahlfeld.
+
+- **Bild:** zwei Nester im Morgenlicht auf einer Klippe. Beide Tiere sind jung, neugierig und buhlen auf ihre Art um Aufmerksamkeit: Brumm stolpert und winkt, Ringelschweif klettert und klaut etwas. Fährt die Maus darüber, schaut das Tier zurück; bei der Wahl hüpft es dem Spieler entgegen, das andere schmollt.
+- **Schnittstelle:** eine Bühne `shell/choice.gd` mit `signal chosen(kind: String)` für `"brumm"` und `"ringel"` sowie `open()` und `close()`. Namensfeld, Erbgut, Spielstand und Netz baue ich.
+- Ohne Maus bedienbar, verständlich bei reduzierter Bewegung.
+
+## 13 · Etwas zwischen Dorf und Horizont
+
+Den Vorlagen am nächsten bringt uns ein belebter Mittelgrund.
+
+- **Steinbogenbrücke** als zweite Brückenform: `decor/bridge_stone.glb`, 26 m lang entlang X, 5 m breit, Gehfläche eben bei y = 0, Pfeiler bis −6 m, Brüstung höchstens 1 m hoch.
+- **Terrassen und Stützmauern** an Hängen neben Dörfern, verfallene Wachtürme auf Kuppen, eine Wassermühle am Fluss. Alles nur Bild, auf freien Stellen, nie auf Wegen (`settlement.way_under`).
+
+## 14 · Winter, den man spürt
+
+- Der Fluss friert vom Rand her zu, mit Rissen und verwehtem Schnee. Ich baue dazu die Regel, dass Eis trägt.
+- Schnee liegt auf Stufen, Stegen, Booten und Zäunen. Fußspuren bleiben eine Weile, Atem dampft, an Traufen hängen Eiszapfen.
+
+## 15 · Hühner und Kleinvieh
+
+Hühner scharren vor den Häusern, flattern vor der Kreatur und vor Wölfen davon, eine Katze schleicht hinterher. Nur Bild, das ganze Kleinvieh eines Dorfs in höchstens zwei Zeichenaufrufen.
+
+## 16 · Licht und Laub
+
+- Baumkronen aus mehr und kleineren Blättern, mit durchscheinendem Gegenlicht. Die Rinde darf heller und feiner werden.
+- Tageszeiten mit deutlicherer Stimmung: Dunst über dem Fluss am Morgen, warme Streiflichter am Abend. Die Nacht bleibt gut lesbar.
+
+## 17 · Luft schaffen
+
+Das Dorf aus 85 m braucht rund 1.970 Zeichenaufrufe. Ziel sind 1.400 bei gleichem Eindruck. `sh tools/leistung.sh teile=1` zeigt jetzt, was jeder Spielteil auf der Grafikkarte kostet, `teile=2 nur=structures` schlüsselt einen davon weiter auf, `netze=1` nennt die Dreiecke je Netz. Lohnend sind Zierrat an fernen Häusern und die beiden Berater, die zusammen rund 200.000 Dreiecke zeichnen, sobald sie zu sehen sind.
 
 ## Spielregeln für die Zusammenarbeit
 

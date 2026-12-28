@@ -181,6 +181,17 @@ Landstraßen kommen aus dem Weltgenerator und stehen in `terrain.info.paths`. Im
 - Treppen (`settlement/stairs.gd`) entstehen von selbst ab 30 % Steigung und mindestens 0,9 m Höhe. Modelle: `decor/step.glb` und `decor/step_post.glb`, Nullpunkt an der Vorderkante oben, die Stufe reicht nach −Z.
 - Grundriss von oben, ohne Grafikkarte: `sh tools/godot.sh --headless res://tools/grundriss.tscn -- out=<datei.png> map=random seed=77 span=240 at=village`; `span=0` zeigt die ganze Insel, `paths=1` nennt die Steigungen, Treppen sind violett.
 
+## Felder und Fischer
+
+- `settlement.fields` ist die Liste aller Felder: `at`, `site`, `town`, `kind` (`wheat`, `cabbage`, `pumpkin`), `ripe` (0 bis 1) und `cut` (0 bis 1, wie weit ein reifes Feld abgeerntet ist).
+- `settlement.crops` (`settlement/fields.gd`): `tend(ort, r, menge)` lässt wachsen oder frisst weg, `burn(ort, r)` vernichtet, `under(ort)` und `find(stätte)` suchen.
+- `works.fishers` (`works/fishers.gd`): `spots(hafen)` nennt die Angelplätze mit Blickrichtung, `bite(hafen)` die Laune der Fische. Ein Bauwerk mit `"does": "fish"` und einem Steg (`decor_pier`) bekommt alles von selbst.
+- Neuer Beruf: Nummer in `enum Job` am Ende ergänzen, `job_site`, `WORKERS`, Bedarf in `administrate` und den Fall in `WORK` eintragen, dazu `settlement.job.<nummer>` in beiden Sprachen. Alte Spielstände füllt `EarlierTown` auf.
+
+## Modelle in der Ferne
+
+`OmgLods.refine(netz, name)` ergänzt Zwischenstufen, ohne das Modell zu verändern. Für alles unter `models/build` und `models/decor` liegen sie fertig in `models/lods.res`; nach Änderungen dort `sh tools/stufen.sh` aufrufen. Fehlt ein Eintrag oder passt er nicht mehr, rechnet das Spiel beim ersten Auftritt nach (bis 50 ms je Netz).
+
 ## Fassungen der Landschaft
 
 Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Ergebnis von `native/worldgen.cpp` braucht eine neue `GEN_VERSION` und eine Abzweigung `version >= n`, damit ältere Welten gleich bleiben. Der Test `worlds` vergleicht die Prüfsumme jeder Fassung.

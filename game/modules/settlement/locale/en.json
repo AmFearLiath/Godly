@@ -32,5 +32,13 @@
 	"settlement.stock.0": "Food store",
 	"settlement.stock.1": "Wood store",
 	"settlement.stock.2": "Stone store",
-	"settlement.job.9": "Hunter"
+	"settlement.job.9": "Hunter",
+	"settlement.field.wheat": "Wheat field",
+	"settlement.field.cabbage": "Cabbage field",
+	"settlement.field.pumpkin": "Pumpkin field",
+	"settlement.field.ripe": "Ripeness",
+	"settlement.field.cut": "Brought in",
+	"settlement.field.hint": "Rain and busy farmers make it ripen faster.",
+	"settlement.field.reap": "All ripe! This is when the field yields most.",
+	"settlement.job.10": "Fisher"
 }

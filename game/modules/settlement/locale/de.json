@@ -32,5 +32,13 @@
 	"settlement.stock.0": "Nahrungsvorrat",
 	"settlement.stock.1": "Holzvorrat",
 	"settlement.stock.2": "Steinvorrat",
-	"settlement.job.9": "Jäger"
+	"settlement.job.9": "Jäger",
+	"settlement.field.wheat": "Weizenfeld",
+	"settlement.field.cabbage": "Kohlfeld",
+	"settlement.field.pumpkin": "Kürbisfeld",
+	"settlement.field.ripe": "Reife",
+	"settlement.field.cut": "Eingebracht",
+	"settlement.field.hint": "Regen und fleißige Bauern lassen es schneller reifen.",
+	"settlement.field.reap": "Alles reif! Jetzt bringt das Feld am meisten.",
+	"settlement.job.10": "Fischer"
 }

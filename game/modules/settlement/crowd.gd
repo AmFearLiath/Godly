@@ -11,6 +11,7 @@ const RINGS := [0.0, 14.0, 42.0, 900.0]
 const WISHES := {
 	16: ["work-farmer", 4], 17: ["work-mason", 5], 18: ["work-crafter", 5], 19: ["work-priest", 6], 20: ["work-guard", 3],
 	21: ["carry-food", 11], 22: ["carry-wood", 11], 23: ["carry-stone", 11], 24: ["draw-water", 4], 25: ["strike", 3], 26: ["panic-run", 2],
+	32: ["fish-cast", 4], 33: ["fish-wait", 0], 34: ["net-haul", 4],
 }
 
 static var _mats: Array[ShaderMaterial] = []
@@ -88,12 +89,12 @@ static func throwing(arms: PackedVector4Array) -> void:
 ## Schrittlängen und Zuordnung der Bewegungen für die Simulation, gelesen aus clips.json.
 static func moves() -> Array:
 	var strides := PackedFloat32Array()
-	var use := PackedInt32Array(range(32))
+	var use := PackedInt32Array(range(64))
 	var names: Dictionary = {}
 	for c in JSON.parse_string(FileAccess.get_file_as_string("res://assets/crowd/clips.json")):
 		names[c[3]] = strides.size()
 		strides.append(c[4] if c[4] > 0.5 else 0.0)
-	strides.resize(32)
+	strides.resize(64)
 	for k in WISHES:
 		use[k] = names.get(WISHES[k][0], WISHES[k][1])
 	return [strides, use]

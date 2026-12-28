@@ -140,5 +140,11 @@
 	"works.use.hunt_all": "Allow all hunting",
 	"works.use.hunt_all.tip": "More game: fawns, small herds and spring too. The herds may vanish.",
 	"works.use.hunt_spare": "Demand restraint",
-	"works.use.hunt_spare.tip": "Fawns, small herds and the spring are spared."
+	"works.use.hunt_spare.tip": "Fawns, small herds and the spring are spared.",
+	"works.fish.none": "Nobody is fishing here yet.",
+	"works.fish.one": "One person is fishing for the village.",
+	"works.fish.many": "{n} people are fishing for the village.",
+	"works.fish.good": "They are biting like mad today!",
+	"works.fish.fair": "They are biting quite well.",
+	"works.fish.poor": "The fish are not in the mood today."
 }

@@ -644,7 +644,7 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
-	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find", "beast"] and hand.enabled
+	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find", "beast", "field"] and hand.enabled
 	if good:
 		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
 		_rest = _rest + 1 if same else 0
@@ -684,6 +684,9 @@ func _show_target() -> void:
 				_meter("hud.condition", Omg.mod("structures").whole(t.id), "good")
 				if b.fire > 0.02:
 					_meter("hud.fire", b.fire, "bad")
+				if b.kind == "harbour" and b.done and Omg.mod("works") != null:
+					for text in Omg.mod("works").fishers.about(t.id):
+						_line(text)
 				if b.kind == "lodge" and Omg.mod("wild") != null:
 					for text in Omg.mod("wild").hunters.about(t.id):
 						_line(text)
@@ -691,6 +694,14 @@ func _show_target() -> void:
 			_creature(Omg.mod("life").list.get(t.id))
 		"beast":
 			_line(Omg.mod("wild").doing(t.id))
+		"field":
+			var f: Dictionary = Omg.mod("settlement").crops.find(t.id)
+			if not f.is_empty():
+				if f.ripe < 1.0:
+					_meter("settlement.field.ripe", f.ripe, "good")
+				else:
+					_meter("settlement.field.cut", f.cut, "accent")
+				_line(OmgLoc.t("settlement.field.hint" if f.ripe < 1.0 else "settlement.field.reap"))
 			_line(OmgLoc.t("wild.hint"))
 		"find":
 			var finds := Omg.mod("finds")

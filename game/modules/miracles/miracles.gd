@@ -273,6 +273,8 @@ func cast(k: String, at: Vector3, free := false, god := 0, force := 1.0) -> bool
 				c.mind.watch({"food": "help_field", "forest": "bring_wood", "heal": "greet", "rain": "help_field"}.get(element(k), "smash"))
 	cast_done.emit(k, at)
 	Omg.events.send("miracle", {"kind": k, "pos": at, "god": god})
+	if element(k) == "food" and Omg.mod("settlement") != null:
+		Omg.mod("settlement").crops.tend(at, r, 1.0)     # was hier wächst, wird auf der Stelle reif
 	if god == 0:
 		_combine(k, at, r)
 	return true
@@ -367,6 +369,7 @@ func strike(at: Vector3, energy: float, r: float) -> void:
 			flora.ignite(id)
 	if town != null:
 		town.people.impact(at.x, at.z, r * 0.8, 0.9)
+		town.crops.burn(at, r * 0.6)
 	if Omg.mod("life") != null:
 		Omg.mod("life").hurt(at, r, energy * 0.006)
 	if Omg.mod("wild") != null:
@@ -451,6 +454,7 @@ func sim_tick(dt: float) -> void:
 				for f in town.fields:
 					if f.at.distance_to(c[0]) < c[1] + 8.0:
 						town.people.add_stock(f.town, 0, 3.0)
+				town.crops.tend(c[0], c[1], 0.012)
 		if c[2] <= 0.0:
 			clouds.erase(c)
 

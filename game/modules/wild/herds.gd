@@ -301,6 +301,7 @@ func _deer(h: Dictionary, all: Array) -> void:
 			_graze(h, all)
 			if h.seen and Omg.tick % 20 < 10:
 				w._town.people.add_stock(h.town, 0, -0.06 * all.size())
+				w._town.crops.tend(Vector3(h.mid.x, 0, h.mid.y), 9.0, -0.0005 * all.size())
 			if Omg.tick >= h.until:
 				_choose(h)
 

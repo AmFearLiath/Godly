@@ -3,6 +3,8 @@ extends Node
 ## Aufruf: sh tools/leistung.sh [stufen=0,1,2,3] [orte=village:85,creature:16,storm:85,...] ; schreibt eine Tabelle.
 ## Mit wunder=1 misst sie stattdessen das längste Bild nach jedem Wunder, beim ersten und beim zweiten Mal.
 ## Mit jahr=1 vergleicht sie die vier Jahreszeiten reihum in einem Lauf; das verträgt auch Störungen von außen.
+## Mit teile=1 schaltet sie reihum Module und Effekte ab und zeigt, wie viel GPU-Zeit jeder Teil kostet;
+## teile=2 nur=structures,hand schlüsselt einzelne Module nach ihren Unterknoten auf, teile=3 nach Bauteilen.
 ## spitzen=1 ergänzt den Aufruf, die Ressourcenbilanz und den Zeitpunkt des langsamsten Bildes.
 
 
@@ -35,6 +37,10 @@ func _ready() -> void:
 	print("Auflösung %d x %d, %s, Bewohner %d" % [size.x, size.y, RenderingServer.get_video_adapter_name(), Omg.mod("settlement").people.count()])
 	if a.has("wunder"):
 		await _miracles()
+		shell.quit()
+		return
+	if a.has("teile"):
+		await _parts(rid)
 		shell.quit()
 		return
 	if a.has("jahr"):
@@ -77,6 +83,107 @@ func _ready() -> void:
 				Omg.mod("sky").set_weather("clear", true)
 	shell.quit()
 
+
+
+## Kosten je Teil: abwechselnd mit und ohne, der Median der Unterschiede zählt.
+func _parts(rid: RID) -> void:
+	var sky := Omg.mod("sky")
+	var q := int(Omg.args.get("stufe", "2"))
+	Omg.config.set_value("graphics/quality", q)
+	Omg.config.set_value("graphics/grass", q)
+	var env: Environment = sky.env
+	var view := get_viewport()
+	for o in str(Omg.args.get("orte", "village:85")).split(","):
+		var p := o.split(":")
+		Omg.mod("camera").jump(Omg.mod("terrain").place(p[0]), float(p[1]), 0.4)
+		await get_tree().create_timer(1.5).timeout
+		var tests: Array = [
+			["Schatten", func(on: bool) -> void: sky.sun.shadow_enabled = on],
+			["Umgebungsverdeckung", func(on: bool) -> void: env.ssao_enabled = on],
+			["Dunst im Raum", func(on: bool) -> void: env.volumetric_fog_enabled = on],
+			["Leuchten", func(on: bool) -> void: env.glow_enabled = on],
+			["Kantenglättung", func(on: bool) -> void: view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_DISABLED],
+			["halbe Pixelzahl", func(on: bool) -> void: view.scaling_3d_scale = 1.0 if on else 0.707]]
+		var only: PackedStringArray = str(Omg.args.get("nur", "")).split(",", false)
+		if not only.is_empty():
+			tests.clear()
+		for m: Node in Omg.get_children():
+			if not only.is_empty() and not str(m.name) in only:
+				continue
+			var groups := {}
+			for n: Node in m.find_children("*", "GeometryInstance3D", true, false):
+				if n.visible:
+					var top: Node = n
+					while top.get_parent() != m and top.get_parent().get_parent() != m and Omg.args.teile != "1":
+						top = top.get_parent()
+					var key: String = str(m.name) + ("" if Omg.args.teile == "1" else "/" + str(top.name) + (top.get_script().resource_path.get_file() if top.get_script() else ""))
+					if Omg.args.teile == "3" and n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh != null:
+						key = str(n.multimesh.mesh.resource_path.get_file().get_slice(".", 0).get_slice("_", 1)) if n.multimesh.mesh.resource_path != "" else "Zierrat"
+					if not groups.has(key):
+						groups[key] = []
+					groups[key].append(n)
+			for key: String in groups:
+				tests.append([key, func(on: bool) -> void:
+					for n in groups[key]:
+						if is_instance_valid(n):
+							n.visible = on])
+		var got: Array = tests.map(func(_t: Array) -> Array: return [])
+		var base: Array[float] = []
+		for turn in int(Omg.args.get("runden", "3")):
+			for i in tests.size():
+				var with: float = await _gpu(rid)
+				base.append(with)
+				tests[i][1].call(false)
+				got[i].append(with - await _gpu(rid))
+				tests[i][1].call(true)
+		base.sort()
+		print("| %s | gesamt %.1f ms |" % [o, base[base.size() / 2]])
+		if Omg.args.has("netze"):
+			_meshes(only)
+		var rows: Array = []
+		for i in tests.size():
+			got[i].sort()
+			rows.append([got[i][got[i].size() / 2], tests[i][0]])
+		rows.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+		for row in rows:
+			if absf(row[0]) > 0.04:
+				print("| %s | %.2f ms |" % [row[1], row[0]])
+
+
+## Dreiecke je Netz, wie oft es gezeichnet wird und ob es Schatten wirft.
+func _meshes(only: PackedStringArray) -> void:
+	var rows: Array = []
+	for m: Node in Omg.get_children():
+		if not only.is_empty() and not str(m.name) in only:
+			continue
+		var sum := {}
+		for n: Node in m.find_children("*", "GeometryInstance3D", true, false):
+			var mesh: Mesh = n.multimesh.mesh if n is MultiMeshInstance3D and n.multimesh != null else (n.mesh if n is MeshInstance3D else null)
+			if mesh == null or not n.is_visible_in_tree():
+				continue
+			var count: int = 1 if n is MeshInstance3D else (n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count)
+			var tris := 0
+			for k in mesh.get_surface_count():
+				tris += (mesh.surface_get_array_index_len(k) if mesh.surface_get_array_index_len(k) > 0 else mesh.surface_get_array_len(k)) / 3 if mesh is ArrayMesh else 0
+			var key: String = "%s %s r%d%s" % [m.name, mesh.resource_path.get_file() if mesh.resource_path != "" else str(mesh.get_meta("ornament", mesh.resource_name)), int(n.visibility_range_end), " Schatten" if n.cast_shadow != 0 else ""]
+			var row: Array = sum.get(key, [0, 0, tris, mesh.get_surface_count()])
+			sum[key] = [row[0] + count, row[1] + count * tris, tris, mesh.get_surface_count()]
+		for key in sum:
+			rows.append([key] + sum[key])
+	rows.sort_custom(func(x: Array, y: Array) -> bool: return x[2] > y[2])
+	for row in rows.slice(0, 40):
+		print("| %s | %d mal | %d Dreiecke | je %d | %d Flächen |" % row)
+
+
+func _gpu(rid: RID) -> float:
+	for i in 8:
+		await get_tree().process_frame
+	var sum: Array[float] = []
+	for i in 14:
+		await get_tree().process_frame
+		sum.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+	sum.sort()
+	return sum[7]
 
 
 ## Reihum statt nacheinander: Erwärmung und fremde Last treffen so alle Jahreszeiten gleich.
