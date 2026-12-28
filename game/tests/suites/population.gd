@@ -248,3 +248,64 @@ func test_earlier_saves_still_load() -> void:
 	_run(q, 60)
 	ok(q.count() > 0, "und das Leben geht weiter")
 	eq(_world(3).load(old.slice(0, old.size() - 5)), 0, "beschädigte Stände werden abgelehnt")
+
+
+## Übergänge im Bild: Kein Bein springt beim Anhalten, niemand dreht sich in einem Bild um, kein Übergang reißt ab.
+func test_movements_flow_into_each_other() -> void:
+	var p := _world()
+	_village(p, 60)
+	p.set_focus(0, 0, 500)
+	var strides := PackedFloat32Array()
+	strides.resize(32)
+	strides[1] = 1.275
+	strides[2] = 2.779
+	for i in [21, 22, 23]:
+		strides[i] = 1.192
+	var same := PackedInt32Array(range(32))
+	p.set_moves(strides, same)
+	_run(p, 30.0)
+	var last := {}
+	var frames := 0
+	var spun := 0
+	var leaped := 0
+	var torn := 0
+	var changes := 0
+	var jolts := 0
+	for i in 1500:
+		p.run(0.1)
+		for sub in 6:
+			p.set_alpha((sub + 1) / 6.0)
+			var now := {}
+			for body in 3:
+				var d: PackedFloat32Array = p.render(0.0, 0.0, 0.0, 4000.0, body)
+				for j in range(0, d.size(), 16):
+					var key := body * 1000 + int(fposmod(d[j + 14], 1.0) * 256.0)
+					now[key] = [Vector2(d[j + 3], d[j + 11]), atan2(d[j + 2], d[j]), int(d[j + 12]), fposmod(d[j + 12], 1.0), d[j + 13], int(d[j + 15]) >> 4]
+			for key in now:
+				var a: Array = now[key]
+				var b: Array = last.get(key, [])
+				if b.is_empty() or a[0].distance_to(b[0]) > 0.5:
+					continue
+				frames += 1
+				if absf(angle_difference(a[1], b[1])) > 0.2:
+					spun += 1
+				# Zählt nur, wenn die laufende oder die ausklingende Bewegung aus Schritten besteht.
+				var walks: bool = strides[a[2]] > 0.0 or (a[3] > 0.05 and strides[a[5]] > 0.0)
+				if walks and absf(wrapf(a[4] - b[4], -0.5, 0.5)) > 0.08:
+					leaped += 1
+				if a[2] != b[2] and b[3] > 0.35 and a[5] != b[2]:
+					torn += 1
+				elif a[2] != b[2] and b[3] > 0.35 and absf(a[3] - (1.0 - b[3])) > 0.2:
+					torn += 1
+				if a[2] != b[2]:
+					changes += 1
+				# Tempo dieses Bilds gegen das vorige.
+				a.append(a[0].distance_to(b[0]) * 60.0)
+				if b.size() > 6 and absf(a[6] - b[6]) > 0.9:
+					jolts += 1
+			last = now
+	note("%d Bilder: %d ruckartige Drehungen, %d Sprünge im Schritt, %d von %d Übergängen reißen ab, %d Rucke im Tempo" % [frames, spun, leaped, torn, changes, jolts])
+	eq(spun, 0, "niemand dreht sich ruckartig")
+	eq(leaped, 0, "kein Bein springt")
+	ok(torn * 12 <= changes, "Übergänge laufen aus: %d von %d reißen ab" % [torn, changes])
+	ok(jolts * 10 <= changes, "Anfahren und Anhalten sind weich: %d Rucke" % jolts)

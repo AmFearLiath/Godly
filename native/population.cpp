@@ -27,6 +27,7 @@ enum Trait { COURAGE, KINDNESS, DILIGENCE, SOCIABLE, PIETY, CURIOSITY, TRAITS };
 enum Ev { E_BIRTH = 1, E_DEATH, E_WEDDING, E_FRIENDS, E_QUARREL, E_LEGEND, E_ADULT, E_STARVE, E_REPAIR, E_JOB, E_ASSAULT };
 enum Cause { C_AGE = 1, C_HUNGER, C_WOUND };
 // Zustände außerhalb des eigenen Willens
+static constexpr float BLEND = .42f;   // Dauer eines Übergangs zwischen zwei Bewegungen in Sekunden
 enum Mode { FREE, HELD, HIDDEN, LOST };   // LOST: verirrt, sitzt weinend da, bis Hilfe kommt
 
 struct Memory { i16 kind, hops; i32 event; float valence, strength; };
@@ -217,7 +218,7 @@ struct Population {
 	Town &town(int s) { if ((int)t.size() <= s) { size_t o = t.size(); t.resize(s + 1); for (size_t i = o; i < t.size(); i++) { memset(&t[i], 0, sizeof(Town)); for (int j = 0; j < JOBS; j++) t[i].want[j] = 1; } } return t[s]; }
 	i32 add(int settlement, float x, float z, float age, int female, int first, int family) {
 		Citizen q; memset(&q, 0, sizeof q); q.id = next_id++; q.alive = 1; q.female = (u8)(female != 0); q.first = (i16)first; q.family = (i16)family; q.settlement = (u8)settlement; q.x = x; q.z = z; q.age = age; q.span = rng.in(58, 88);
-		q.home = q.site = q.talk = -1; q.partner = q.mother = q.father = 0; q.job = age < 14 ? CHILD : NONE; q.hunger = rng.in(.1f, .4f); q.energy = rng.in(.6f, 1); q.social = rng.in(.4f, .9f); q.health = 1; q.mood = .6f; q.belief = .25f; q.speed = rng.in(1.15f, 1.55f); q.look = rng.f(); q.yaw = rng.in(0, 6.28f); q.spot = rng.u();
+		q.home = q.site = q.talk = -1; q.partner = q.mother = q.father = 0; q.job = age < 14 ? CHILD : NONE; q.hunger = rng.in(.1f, .4f); q.energy = rng.in(.6f, 1); q.social = rng.in(.4f, .9f); q.health = 1; q.mood = .6f; q.belief = .25f; q.speed = rng.in(1.15f, 1.55f); q.look = rng.f(); q.yaw = q.pyaw = rng.in(0, 6.28f); q.spot = rng.u(); q.phase = std::fmod(q.id * .618034f, 1.0f);
 		for (float &v : q.trait) v = cl((rng.f() + rng.f() + rng.f()) / 1.5f - 1, -1, 1); town(settlement);
 		int k = -1; for (size_t i = 0; i < c.size(); i++) if (!c[i].alive) { k = (int)i; break; } if (k < 0) { k = (int)c.size(); c.push_back(q); } else c[k] = q;
 		if ((int)slot.size() <= q.id) slot.resize(q.id + 256, -1); slot[q.id] = k; return q.id;
@@ -336,16 +337,27 @@ struct Population {
 		if (k > 0) { const Place &b = p[k - 1]; float ox = q.x - b.x, oz = q.z - b.z, d = std::hypot(ox, oz) + 1e-4f, r = body(b); ox /= d; oz /= d; if (d < r + .4f && dx * ox + dz * oz < .1f) { q.jam = was + v; float side = dx * oz - dz * ox > 0 ? 1.f : -1.f; float push = d < r ? .9f : .15f; dx = oz * side + ox * push; dz = -ox * side + oz * push; l = std::hypot(dx, dz) + 1e-5f; dx /= l; dz /= l; } }
 		q.x += dx * v; q.z += dz * v; q.moving = 1; q.dphase += v;
 	}
+	// Niemand rennt aus dem Stand los: anfahren, in der Kehre bremsen, vor dem eigenen Platz auslaufen. Ferne rechnen zu grob dafür.
+	float ease(const Citizen &q, float dx, float dz, float d, float dt) const {
+		if (dt > .3f) return 1; float e = strides[q.shown] <= 0 ? .4f : strides[q.before] > 0 ? 1 : std::min(1.0f, .5f + 1.6f * q.since), ahead = std::cos(std::atan2(dx, dz) - q.yaw);
+		return std::min(e * (.55f + .45f * std::max(0.0f, ahead)), .28f + .5f * d);
+	}
+	// Blickrichtung im Bild. Sie folgt der gerechneten mit höchstens einer halben Drehung in einem Drittel Sekunde, auch wenn jemand herumfährt.
+	static float facing(const Citizen &q) { float m = .9f * std::max(1, q.every); return q.pyaw + std::clamp(std::remainder(q.yaw - q.pyaw, 6.2831853f), -m, m); }
 	bool walk(Citizen &q, float dt) {
 		Place &s = p[q.site]; float tx, tz; stand(q, s, tx, tz); float dx = tx - q.x, dz = tz - q.z, d = std::hypot(dx, dz); if (d < .35f || (q.jam > 5 && d < 9)) { q.jam = 0; return true; }   // liegt der Platz hinter einer Wand, genügt es davor
 		// Das Feld führt zur Ortsmitte; im Ort selbst geht es geradewegs zum eigenen Standplatz.
 		if (std::hypot(s.x - q.x, s.z - q.z) > s.r * 1.6f + gs * 1.5f) { int f = field_for(q.site); if (field_age[f] >= 0) { int k = cell(q.x, q.z); u8 e = fields[f][k]; if (cross(q, fields[f], ((q.spot >> 18) & 255) / 255.0f - .5f, dx, dz)) {} else if (e < 8) { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; int m = k + DZ[e] * gn + DX[e]; u8 e2 = fields[f][m]; float cx = (m % gn) + .5f, cz = (m / gn) + .5f; if (e2 < 8) { cx += DX[e2] * .5f; cz += DZ[e2] * .5f; } float off = ((q.spot >> 18) & 255) / 255.0f - .5f; dx = go + (cx + off * .5f) * gs - q.x; dz = go + (cz - off * .5f) * gs - q.z; } else if (e == 255) { int m = refuge(fields[f], q.x, q.z); if (m < 0) { q.act = IDLE; leave(q); q.timer = 3; return false; } dx = go + ((m % gn) + .5f) * gs - q.x; dz = go + ((m / gn) + .5f) * gs - q.z; } } }
-		float v = q.speed * (trotting(q) ? 1.85f : q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt; stride(q, dx, dz, std::min(v, d), d); turn(q, std::atan2(dx, dz), dt); return false;
+		float v = q.speed * (trotting(q) ? 1.85f : q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt * ease(q, dx, dz, d, dt); stride(q, dx, dz, std::min(v, d), d); turn(q, std::atan2(dx, dz), dt); return false;
 	}
 	// Jäger traben hinaus und gehen auf den letzten Metern leise.
 	bool trotting(const Citizen &q) const { return q.job == HUNTER && q.act == WORK && q.site >= 0 && p[q.site].type == S_HUNT && std::hypot(p[q.site].x - q.x, p[q.site].z - q.z) > 25; }
 	void turn(Citizen &q, float yaw, float dt) { float d = std::remainder(yaw - q.yaw, 6.2831853f); q.yaw += d * std::min(1.0f, dt * 7); }
-	void drift(Citizen &q, float v, float dt) { float X = q.x + std::sin(q.yaw) * v * dt, Z = q.z + std::cos(q.yaw) * v * dt; if (gn && ((!cost[cell(X, Z)] && cost[cell(q.x, q.z)]) || (depth(X, Z) > .3f && depth(q.x, q.z) <= .3f))) { q.yaw += 2.4f; return; } stride(q, std::sin(q.yaw), std::cos(q.yaw), v * dt); }
+	// Läuft in Blickrichtung; aus der Nähe in einem Bogen dorthin, wohin sich der Körper gerade dreht.
+	void drift(Citizen &q, float v, float dt) {
+		if (dt < .3f) v *= strides[q.shown] <= 0 ? .3f : strides[q.shown] < 2 ? .6f : std::min(1.0f, (strides[q.before] > 0 ? .7f : .4f) + 1.6f * q.since);   // aus dem Gehen ins Laufen, aus dem Stand langsamer
+		 const float way = dt < .3f ? facing(q) : q.yaw, X = q.x + std::sin(way) * v * dt, Z = q.z + std::cos(way) * v * dt; if (gn && ((!cost[cell(X, Z)] && cost[cell(q.x, q.z)]) || (depth(X, Z) > .3f && depth(q.x, q.z) <= .3f))) { q.yaw += 2.4f; return; } stride(q, std::sin(way), std::cos(way), v * dt);
+	}
 	// Nächster Gegner einer anderen Siedlung im Umkreis.
 	int foe(const Citizen &q, float r) const { int b = -1; float bd = r * r; int g = cell(q.x, q.z), m = (int)(r / gs) + 1; for (int dz = -m; dz <= m; dz++) for (int dx = -m; dx <= m; dx++) { int k = g + dz * gn + dx; if (k < 0 || k >= gn * gn) continue; for (int i = cell_head[k]; i >= 0; i = cell_next[i]) { const Citizen &o = c[i]; if (!o.alive || o.settlement == q.settlement || o.inside || o.mode != FREE || o.age < 14 || o.act == FLEE || (q.job != SOLDIER && o.act != FIGHT)) continue; float d = (o.x - q.x) * (o.x - q.x) + (o.z - q.z) * (o.z - q.z); if (d < bd) { bd = d; b = i; } } } return b; }
 	// Beherzte eilen an einen Ort, an dem es zu kämpfen gilt (Stätte vom Typ S_NONE); wer daneben steht und keinen Mut hat, rennt weg.
@@ -374,13 +386,15 @@ struct Population {
 	// Kampf: aufeinander zu, zuschlagen; wer angegriffen wird, wehrt sich oder flieht.
 	void battle(Citizen &q, float dt) {
 		int k = foe(q, 9); if (k < 0) { if (q.site < 0 || !p[q.site].used || (q.job == SOLDIER && !town(q.settlement).target)) { q.site = -1; q.gesture = 0; decide(q); return; } if (!q.timer && !walk(q, dt)) return; q.gesture = 3; q.timer += dt; if (p[q.site].type == S_NONE) { turn(q, std::atan2(p[q.site].x - q.x, p[q.site].z - q.z), dt); return; } if (q.timer > 4) { q.timer = .01f; emit(E_ASSAULT, q.id, p[q.site].id, q.settlement); } return; }
-		Citizen &o = c[k]; float dx = o.x - q.x, dz = o.z - q.z, d = std::hypot(dx, dz); turn(q, std::atan2(dx, dz), dt); if (d > 1.1f) { stride(q, dx, dz, std::min(d - .9f, q.speed * 1.6f * dt)); return; }
+		Citizen &o = c[k]; float dx = o.x - q.x, dz = o.z - q.z, d = std::hypot(dx, dz); turn(q, std::atan2(dx, dz), dt); if (d > 1.1f) { stride(q, dx, dz, std::min(d - .9f, q.speed * 1.6f * dt * ease(q, dx, dz, d - 1.1f, dt))); return; }
 		q.gesture = 3; o.health -= dt * (q.job == SOLDIER ? .11f : .05f) * (1 + .3f * q.trait[COURAGE]); o.fear = cl(o.fear + dt * .05f); if (o.act != FIGHT) { if (o.job == SOLDIER || o.trait[COURAGE] > .1f) { leave(o); o.act = FIGHT; o.timer = 0; } else { leave(o); o.act = FLEE; o.timer = 6; o.yaw = std::atan2(dx, dz); } }
 	}
 	void step(Citizen &q, float dt) {
 		q.moving = 0; q.dphase = 0; act(q, dt); if (!q.alive) return;
-		int k = clip(q); if (k != q.shown) { q.before = q.shown; q.shown = (u8)k; q.since = 0; } else q.since = std::min(q.since + dt, 9.0f);
-		float len = strides[k] * scale(q); q.dphase = len > .1f ? q.dphase / len : 0; q.phase = std::fmod(q.phase + q.dphase, 1.0f);
+		// Wechsel der Bewegung: Zurück zur vorigen läuft der Übergang rückwärts, ein dritter wartet das Ende ab. Nur Anhalten und Losgehen dulden keinen Aufschub, sonst rutschten die Füße.
+		int k = clip(q); if (k == q.shown) q.since = std::min(q.since + dt, 9.0f); else if (k == q.before && q.since < BLEND) { std::swap(q.shown, q.before); q.since = BLEND - q.since; }
+		else if (q.since < BLEND * .8f && dt < .3f && (strides[k] > 0) == (strides[q.shown] > 0)) q.since += dt; else { q.before = q.shown; q.shown = (u8)k; q.since = 0; }
+		float len = strides[q.shown] * scale(q); q.dphase = len > .1f ? q.dphase / len : 0; q.phase = std::fmod(q.phase + q.dphase, 1.0f);
 	}
 	static float scale(const Citizen &q) { return q.age < 14 ? .52f + .42f * q.age / 14 : .95f + .1f * q.look; }
 	static bool gazing(const Citizen &q) { return q.react > 0 && q.react <= q.show && !q.inside && q.act != FLEE && q.act != FIGHT; }
@@ -392,7 +406,7 @@ struct Population {
 		float want = gw[G_CHEER] - (frost ? .35f * cold * hide : 0) + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (frost) q.health = std::max(std::min(q.health, .35f), q.health - days * .5f * cold * hide); else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
 		if (q.health <= 0) { die(q, q.hunger >= 1 ? C_HUNGER : C_WOUND); return; } if (q.age > q.span) { die(q, C_AGE); return; } if (q.job == CHILD && q.age >= 14) { q.job = NONE; emit(E_ADULT, q.id); }
 		if (q.react < 0) q.react = std::min(0.0f, q.react + dt); else if (q.react > 0) { if ((q.react -= dt) <= 0) q.react = -10; else if (gazing(q)) { turn(q, q.face, dt); return; } }
-		if (q.act == FLEE) { drift(q, 3.4f, dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
+		if (q.act == FLEE) { drift(q, 3.4f * std::min(1.0f, .25f + q.timer), dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
 		if (q.act == SLEEP && q.site < 0) { q.energy = cl(q.energy + days * 2.4f); if (q.energy > .95f && hour > 5.5f) decide(q); return; }
 		if (q.site < 0 || !p[q.site].used) { q.site = -1; decide(q); return; } if (!q.inside && q.timer == 0 && !walk(q, dt)) return; const bool door = q.act == SLEEP || q.act == EAT || q.act == HAUL;
 		Place &s = p[q.site]; Town &w = town(q.settlement); const float *g = gift[q.settlement & 63]; q.timer += dt; if (!door && q.act != SOCIAL && q.act != PLAY && q.act != WANDER) turn(q, s.type == S_HUNT && s.work <= 0 ? s.face : std::atan2(s.x - q.x, s.z - q.z), dt); else if (door && s.type != S_HOME) turn(q, s.face + 3.1416f, dt);
@@ -409,8 +423,8 @@ struct Population {
 			case CHORE: q.mood = cl(q.mood + days * .5f); if (q.timer > 14 + (q.spot >> 24) * .05f) decide(q); break;
 			case FETCH: if (q.timer > 7) { q.mood = cl(q.mood + .01f); decide(q); } break;
 			case WANDER: if (q.timer > 3 + (q.spot >> 24) * .02f) decide(q); break;
-			case PLAY: q.social = cl(q.social + days * 5); drift(q, 1.9f, dt); if (std::hypot(s.x - q.x, s.z - q.z) > s.r) q.yaw = std::atan2(s.x - q.x, s.z - q.z) + rng.in(-.8f, .8f); if (q.timer > 25) decide(q); break;
-			case SOCIAL: q.social = cl(q.social + days * 11 * (1 + g[G_SOCIAL])); if (q.talk > 0) { int k = find(q.talk); if (k >= 0) { float dx = c[k].x - q.x, dz = c[k].z - q.z, d = std::hypot(dx, dz); turn(q, std::atan2(dx, dz), dt); if (d > 1.5f && d < 12) stride(q, dx, dz, std::min(d - 1.3f, q.speed * .8f * dt)); } } if (q.timer > 3 && q.talk < 0) talk(q); if (q.timer > 18) { q.talk = -1; decide(q); } break; }
+			case PLAY: q.social = cl(q.social + days * 5); drift(q, 1.9f * std::clamp(.2f + (25 - q.timer) * 1.2f, .2f, 1.0f), dt); if (std::hypot(s.x - q.x, s.z - q.z) > s.r && std::sin(q.yaw) * (s.x - q.x) + std::cos(q.yaw) * (s.z - q.z) < 0) q.yaw = std::atan2(s.x - q.x, s.z - q.z) + rng.in(-.8f, .8f); if (q.timer > 25) decide(q); break;
+			case SOCIAL: q.social = cl(q.social + days * 11 * (1 + g[G_SOCIAL])); if (q.talk > 0) { int k = find(q.talk); if (k >= 0) { float dx = c[k].x - q.x, dz = c[k].z - q.z, d = std::hypot(dx, dz); turn(q, std::atan2(dx, dz), dt); if (d > 1.5f && d < 12) stride(q, dx, dz, std::min(d - 1.3f, q.speed * .8f * dt * ease(q, dx, dz, d - 1.5f, dt))); } } if (q.timer > 3 && q.talk < 0) talk(q); if (q.timer > 18) { q.talk = -1; decide(q); } break; }
 	}
 	// Gespräch: verändert Beziehungen und trägt Erinnerungen weiter, die dabei verblassen oder sich verdrehen.
 	void talk(Citizen &q) {
@@ -453,7 +467,7 @@ struct Population {
 	void run(float dt) {
 		tick++; hour += dt / day_len * 24; if (hour >= 24) hour -= 24; if (dirty) { for (auto &a : field_age) a = -1; want.clear(); dirty = false; } computed = 0; if (solid_old && gn) find_solids(); for (int i = 0; i < 1 && !want.empty(); i++) { int f = want.front(); want.erase(want.begin()); compute(f); }
 		if (gn) { cell_head.assign((size_t)gn * gn, -1); cell_next.assign(c.size() + 64, -1); for (size_t i = 0; i < c.size(); i++) if (c[i].alive && !c[i].inside && c[i].mode == FREE) { int k = cell(c[i].x, c[i].z); cell_next[i] = cell_head[k]; cell_head[k] = (i32)i; } }
-		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD || q.mode == LOST) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = q.yaw; q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
+		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD || q.mode == LOST) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = facing(q); q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
 		if (tick % 20 == 0) for (size_t s = 0; s < t.size(); s++) administrate((int)s); if (tick % 100 == 50) families(); if (tick % 200 == 0) find_legends();
 	}
 
@@ -475,8 +489,9 @@ struct Population {
 	// Beruf + 16 * vorige Bewegung, +0,5 im Alter. Die Grafikkarte rechnet mit halber Genauigkeit, größere Zahlen verlören die Nachkommastellen.
 	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) {
 		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || (q.mode != FREE && q.mode != LOST)) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
-			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + std::remainder(q.yaw - q.pyaw, 6.2831853f) * k;
-			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / .3f, 0, .996f), ph = strides[q.shown] > 0 ? q.phase - q.dphase * (1 - k) : std::fmod(q.id * .618034f, 1.0f); ph -= std::floor(ph);
+			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + (facing(q) - q.pyaw) * k;
+			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / BLEND, 0, .996f), ph = q.phase - q.dphase * (1 - k); ph -= std::floor(ph);   // im Stand bleibt die letzte Schrittphase stehen, sonst spränge das Bein beim Anhalten
+			
 			float v[16] = {C, 0, S, X, 0, s, 0, ground(X, Z), -S, 0, C, Z, (float)(q.shown & 31) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 31)) + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
