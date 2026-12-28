@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+uniform sampler2D riverbank : filter_linear_mipmap, repeat_disable;
 uniform sampler2D vista : source_color, filter_linear_mipmap;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 global uniform float omg_divine;
@@ -54,6 +55,7 @@ vec3 weather(vec2 uv,vec3 land,float t) {
 
 vec3 currents(vec2 uv,vec3 base,float t) {
 	vec2 m = uv*vec2(1024.,576.);
+	float river=smoothstep(.15,.83,textureLod(riverbank,uv,1.56).r);
 	if(uv.x<.39 && uv.y>.37 && uv.y<.69){
 		float pours=channel(m,vec2(155.,243.),vec2(159.,313.),17.)
 			+channel(m,vec2(292.,234.),vec2(299.,291.),13.)
@@ -63,25 +65,27 @@ vec3 currents(vec2 uv,vec3 base,float t) {
 		float striae=texture(noise_tex,q*vec2(.071,.011)-vec2(0.,t*.82)).g;
 		float drops=texture(noise_tex,q*vec2(.25,.023)-vec2(0.,t*1.95)).r;
 		float jet=clamp(.65*striae+.65*drops,0.,1.);
-		base=mix(base,vec3(.14,.37,.467)+vec3(1.08,1.22,1.39)*smoothstep(.39,.89,jet),pours*.78);
+		base=mix(base,vec3(.14,.37,.467)+vec3(1.08,1.22,1.39)*smoothstep(.39,.89,jet),pours*river*.78);
 		float mist=channel(m,vec2(134.,307.),vec2(182.,317.),19.)+channel(m,vec2(245.,354.),vec2(289.,351.),18.)+channel(m,vec2(305.,289.),vec2(329.,295.),16.);
 		float spray=texture(noise_tex,uv*vec2(6.7,5.4)+vec2(-.126,.21)*t).b;
-		base+=vec3(.87,.99,1.)*mist*smoothstep(.31,.73,spray)*.76;
+		base+=vec3(.87,.99,1.)*mist*river*smoothstep(.31,.73,spray)*.76;
 	}
-	if(uv.y>.53){
-		float reach=channel(m,vec2(556.,309.),vec2(663.,396.),26.)+channel(m,vec2(646.,399.),vec2(531.,515.),69.)+channel(m,vec2(454.,483.),vec2(630.,489.),58.);
-		float body=clamp(reach,0.,1.)*smoothstep(.027,.121,base.b);
-		float wave=texture(noise_tex,uv*vec2(6.,88.)-vec2(.084,.69)*t).r;
-		float chop=texture(noise_tex,uv*vec2(10.,156.)+vec2(.21,-1.34)*t).g;
-		float foam=smoothstep(.604,.763,wave*.66+chop*.42);
-		base*=1.+body*(wave-.5)*.8;
-		base+=mix(vec3(.53,1.1,1.42),vec3(1.52,.72,.23),smoothstep(.51,.647,uv.x))*body*foam;
+	if(uv.y>.53 && river>.001){
+		float depth=smoothstep(.52,1.,uv.y);
+		float flow=log(max(.048,uv.y-.493));
+		vec2 q=vec2(uv.x*mix(41.,10.,depth),flow*14.);
+		vec2 swell=texture(noise_tex,q*.29-vec2(0.,t*.38)).rg-.5;
+		vec2 small=texture(noise_tex,q*.65+swell*.39-vec2(0.,t*.85)).gb-.5;
+		vec2 ripple=(swell+.46*small)*vec2(.0021,.0087)*(.11+.89*depth);
+		vec3 reflection=textureLod(vista,uv+ripple*river,0.).rgb;
+		float spark=smoothstep(.384,.55,small.x+swell.y*.61)*smoothstep(.06,.32,base.b);
+		base=mix(base,reflection+vec3(.39,.335,.248)*spark*(.23+depth),river*.89);
 	}
 	if(uv.x>.62 && uv.y>.12){
 		// Das Abendrot hat dieselbe Farbe wie die Lava. Den Himmel ausnehmen.
 		float volcano=1.-smoothstep(.056,.097,length((uv-vec2(.929,.222))*vec2(1.05,.82)));
 		float cliff=smoothstep(.325,.406,uv.y)*smoothstep(.654,.742,uv.x);
-		float hot=smoothstep(.18,.62,base.r-base.b)*max(volcano,cliff);
+		float hot=smoothstep(.18,.62,base.r-base.b)*max(volcano,cliff)*(1.-river);
 		float run=channel(m,vec2(803.,260.),vec2(796.,294.),12.)+channel(m,vec2(795.,294.),vec2(737.,318.),11.)+channel(m,vec2(927.,247.),vec2(931.,277.),8.)+channel(m,vec2(878.,335.),vec2(851.,379.),9.);
 		vec2 slope=vec2(m.x*.023,m.y*.024-m.x*.006);
 		float flux=texture(noise_tex,slope-vec2(-.061,.281)*t).r;
