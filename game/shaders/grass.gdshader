@@ -4,6 +4,7 @@ render_mode skip_vertex_transform, cull_disabled, diffuse_burley, specular_disab
 uniform vec4 renew = vec4(0.);
 uniform float radius = 70.0;
 uniform bool flower = false;
+uniform mat4 pads = mat4(0.);
 uniform sampler2D leaves : source_color, filter_linear_mipmap;
 uniform vec3 cam;
 global uniform vec4 omg_hand;         // Ort der göttlichen Hand über dem Boden, w = Druckradius
@@ -34,6 +35,13 @@ void vertex() {
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX * vec3(max(s, 0.001), s, max(s, 0.001)), 1.0)).xyz; w.y += h - o.y;
 		float t = TIME * (0.9 + 0.3 * omg_wind); vec2 dirw = vec2(0.86, 0.5); float gust = textureLod(omg_noise, xz * 0.006 - dirw * TIME * 0.035 * omg_wind, 0.0).r; float k = flower ? clamp(VERTEX.y * 1.7, 0.0, 1.0) : tip * tip;
 		float lean = (gust - 0.32) * omg_wind + sin(t * 2.3 + xz.x * 0.7 + xz.y * 0.9) * 0.07; vec2 push = xz - omg_hand.xz; float pr = max(omg_hand.w, 0.01), pk = smoothstep(pr, pr * 0.25, length(push)) * smoothstep(pr * 1.4, pr * 0.3, abs(omg_hand.y - h));
+		if(pads[0].w>.0 && distance(pads[0].xy,xz)<17.) {
+			for(int j=0;j<4;j++){
+				vec2 away=(xz-pads[j].xy)*pads[j].w;
+				float strength=pads[j].z*(1.-smoothstep(.12,1.62,dot(away,away)));
+				if(strength>pk) { pk=strength; push=away; }
+			}
+		}
 		vec2 off = dirw * lean * 0.42 * s + normalize(push + 0.001) * pk * 0.6 * s; w.xz += off * k; w.y -= dot(off, off) * 0.45 * k + pk * 0.45 * k * s;
 		VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz; NORMAL = normalize(MODELVIEW_NORMAL_MATRIX*mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.8)); vec3 m = meadow(xz, cv, sp);
 		if (flower) { float q = fract(floor(fl.g * 9.0) * 0.381 + step(0.80, fract(rnd * 31.7)) * 0.27); col = q < 0.25 ? vec3(0.96, 0.92, 0.98) : q < 0.5 ? vec3(1.0, 0.62, 0.07) : q < 0.75 ? vec3(0.36, 0.30, 0.98) : vec3(0.96, 0.16, 0.20); }

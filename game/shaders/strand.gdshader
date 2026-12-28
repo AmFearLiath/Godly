@@ -10,6 +10,7 @@ void vertex() {
 	float grow = mix(1.0, gene.x, 0.65) * (1.0 - 0.25 * state.y); VERTEX += t * own.y * way * (grow - 1.0);
 	vec2 w = textureLod(noise_tex, rp.xz * 0.31 + vec2(TIME * 0.06, TIME * 0.045) + own.x * 0.04, 0.0).rg - 0.5;
 	VERTEX += (vec3(w.x, -abs(w.y) * 0.4, w.y) * 0.55 - NORMAL * 0.30 * state.y) * way * way * own.y; VERTEX += (vec3(w.x,.48+w.y,.42)*breeze.y-t*.64*brushed(rp))*own.y*way*way;
+	VERTEX += mane(rp)*own.y*way*way*1.52;
 	dir = (MODELVIEW_MATRIX * vec4(t, 0.0)).xyz;
 }
 void fragment() {
@@ -33,6 +34,9 @@ void fragment() {
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	ROUGHNESS = .8-.36*state.y; AO = COLOR.r * mix(0.30, 1.0, deep); AO_LIGHT_AFFECT = 0.65;
 	EMISSION = coat_glow(coat_mark(rp + vec3(0.0, 0.0, (own.x - 0.5) * 0.02), COLOR.a), way * s.r * 1.35)+element_light(rp,nz.g);
+	float up = clamp((INV_VIEW_MATRIX*vec4(NORMAL,0.)).y,0.,1.);
+	EMISSION += sky_fibers(c,rp,way,NORMAL,VIEW,dir,up,nz.g);
+	ALBEDO *= 1.+.22*way*pelage.w;
 }
 void light() {
 	vec3 t = normalize(dir); float nl = dot(NORMAL, LIGHT), tl = dot(t, LIGHT), tv = dot(t, VIEW); float sl = sqrt(max(1.0 - tl * tl, 0.0)), sv = sqrt(max(1.0 - tv * tv, 0.0));

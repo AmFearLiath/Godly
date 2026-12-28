@@ -63,6 +63,8 @@ var _seated := false
 var _flex := .0
 var _props: Node3D
 var _shoulders := false
+var _follow := Vector2.ZERO
+var _lag := Vector2.ZERO
 var _rocking := false
 var _leg_length := 1.
 var _cub := .0
@@ -358,6 +360,14 @@ func _head_and_tail(delta: float) -> void:
 		yaw += sin(_t * 3.0) * 0.25
 	yaw = lerpf(yaw,0.,acting.compressed)+acting.yaw
 	tilt = clampf(lerpf(tilt,.0,acting.compressed)+acting.tilt,-1.23,.99)
+	# Ohren und Mähne folgen dem Kopf mit einem eigenen Federweg.
+	var shake := Vector2(yaw,tilt)-_head
+	if acting.calm:
+		_follow = Vector2.ZERO
+		_lag = Vector2.ZERO
+	else:
+		_follow += (shake*32.-_lag*93.-_follow*9.5)*delta
+		_lag = (_lag+_follow*delta).limit_length(.37)
 	_head = _head.lerp(Vector2(yaw, tilt), 1.0 - exp(-delta * (7.+13.*acting.wince)))
 	var nod := sin(_phase * TAU * 2.0 + 0.6) * 0.04 * smoothstep(0.2, 2.0, _rel())
 	nod += acting.nod*.34
@@ -376,11 +386,13 @@ func _head_and_tail(delta: float) -> void:
 	_tail += _tail_v * delta
 	for i in 3:
 		body.turn("tail%d" % (i + 1), Quaternion.from_euler(Vector3(-_tail.y * (0.5 + i * 0.15), _tail.x * (0.6 + i * 0.35), 0)))
-	_look(delta, yaw - _head.x, tilt - _head.y)
-	var ear: float = acting.ear + _p[5] - fear * 0.7 - anger * 0.6
+	var direct := gaze.is_finite()
+	if direct: _dart *= exp(-delta*19.)
+	_look(delta, yaw - _head.x + (.12*yaw if direct else .0), tilt - _head.y + (.14*tilt if direct else .0))
+	var ear: float = acting.ear + _lag.y*1.07 + _p[5] - fear * 0.7 - anger * 0.6
 	for s in [["ear_r", 1.0], ["ear_l", -1.0]]:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
-		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
+		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2-_lag.x, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
 	if not acting.calm: jaw += _pant*(.215+.108*sin(_t*8.6))
 	jaw = lerpf(clampf(jaw+acting.jaw,.0,1.01),.026,acting.quiet)
@@ -471,6 +483,7 @@ func _face(delta: float) -> void:
 	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0)*(1.-acting.quiet), 0.0, 1.1))
 	v.paint("pupil", clampf(.36+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))
 
+	v.paint("pelage",Vector4(_lag.x,_lag.y,acting.dust,1.))
 	v.paint("state",Vector4(acting.grin+acting.glow.w,acting.wet,acting.ash,acting.ice))
 	v.paint("spell",acting.glow)
 	v.paint("breeze",Vector2(acting.compressed-acting.hackles,.0 if acting.calm else smoothstep(.2,2.,air/maxf(.1,size))))

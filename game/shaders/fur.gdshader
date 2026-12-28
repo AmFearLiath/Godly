@@ -13,6 +13,7 @@ void vertex() {
 		float s = shell; vec3 t = normalize(TANGENT);
 		float sway = textureLod(noise_tex, rp.xz * 0.35 + vec2(TIME * 0.07, TIME * 0.05), 0.0).r - 0.5;
 		float lay = 1.05 + 0.4 * state.y - 0.45 * zone.w; vec3 h = NORMAL * s * (0.92 - 0.45 * s) + t * mix(s, s * s, 0.55) * (lay + sway * 0.35) + vec3(sway, 0.0, sway) * s * s * 0.25;
+		h += mane(rp)*s*s*.92;
 		VERTEX += h * len*(1.-.6*brushed(rp));
 	}
 }
@@ -96,7 +97,12 @@ void fragment() {
 		AO=mix(AO,1.,.51*under*(1.-smoothstep(.12,.22,length(vec3(abs(rp.x),rp.y,rp.z)-vec3(.183,1.405,-.412)))));
 	}
 	vec3 vd = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(o1 * 13.0, 0.0)).xyz + 1e-5); NORMAL = normalize(NORMAL - vd * tuft * 0.34 * rough * tip);
-	BACKLIGHT = col * 0.22 * tip;
+	float sky = clamp((INV_VIEW_MATRIX * vec4(NORMAL,0.)).y,0.,1.);
+	float frost = state.w*pelage.w*smoothstep(.31,.82,sky)*smoothstep(1.16,1.79,rp.y)*smoothstep(.26,.64,nz.g);
+	ALBEDO = mix(ALBEDO,vec3(.74,.82,.94)*(.83+tip*.29),frost);
+	AO_LIGHT_AFFECT -= .27*pelage.w;
+	BACKLIGHT = col * (.22+.38*pelage.w) * tip;
 	ROUGHNESS*=1.-.38*state.y;
 	EMISSION = coat_glow(coat_mark(rp + o1 * 0.4, COLOR.a), mix(0.25, 1.0, tip) * c2.a * 1.3)+element_light(rp,nz.g);
+	EMISSION += sky_fibers(ALBEDO,rp,tip,NORMAL,VIEW,TANGENT,sky,nz.g);
 }

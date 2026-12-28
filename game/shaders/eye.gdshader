@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode specular_schlick_ggx;
 global uniform float omg_infernal;
 global uniform float omg_divine;
+global uniform float omg_night;
 instance uniform vec4 iris : source_color, instance_index(5) = vec4(0.78, 0.42, 0.06, 1.0);
 instance uniform float pupil : instance_index(6) = 0.38;
 instance uniform float own : instance_index(7) = 0.0;      // 1: Augenfarbe folgt nicht der Gesinnung
@@ -18,7 +19,15 @@ void fragment() {
 	if(own<.5 && front<0.){
 		float glint=1.-smoothstep(.065,.092,length(UV+vec2(.17,.14)));
 		float edge=smoothstep(.49,.74,r)*(1.-smoothstep(.74,.82,r));
-		EMISSION+=vec3(.72,.89,1.)*(glint+.54*edge*omg_divine);
+		float ring = smoothstep(pupil*R,pupil*R+.06,px)*(1.-smoothstep(.76,.99,r/R));
+		vec3 moon = mix(mix(ic,vec3(1.,.521,.084),omg_divine),vec3(1.,.041,.009),evil);
+		float film = 1.-smoothstep(.24,.56,length((UV-vec2(-.04,.36))*vec2(.79,1.71)));
+		float lid = smoothstep(.355,.802,UV.y+.21*UV.x*UV.x);
+		ALBEDO *= 1.-.43*lid;
+		EMISSION = EMISSION*.52 + vec3(.72,.89,1.)*(glint+.23*edge*omg_divine+.22*film);
+		EMISSION += vec3(1.46,1.32,1.17)*(1.-smoothstep(.083,.153,length(UV-vec2(.24,.30))));
+		EMISSION += moon*(.145+.68*omg_night)*ring*(1.-lid);
+		ROUGHNESS = .102;
 	}
 	if(own>.5 && front<0.){
 		// Limbus, Irisfasern, dunkler Lidrand und zwei Spiegelungen im Tränenfilm.

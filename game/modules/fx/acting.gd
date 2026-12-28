@@ -11,6 +11,8 @@ var _shared := .0
 var _duet_weight := .0
 var tired := .0
 var glow := Vector4.ZERO
+var dust := .0
+var _bath := false
 var wet := .0
 var ash := .0
 var ice := .0
@@ -209,6 +211,8 @@ func sample(c: OmgCreature) -> void:
 		trunk = (weight!=null and spec.has("wood")) or float(spec.get("tall",.0))*relative>2.25
 	tired = smoothstep(.47,1.,c.mind.need.fatigue)
 	_joy = c.mind.mood.joy
+	var land := Omg.mod("terrain")
+	_bath = act=="cure" or (land and c.air<.1 and land.is_wet(c.pos.x,c.pos.z))
 	var sky := Omg.mod("sky")
 	if sky:
 		_snow = 1.-smoothstep(.0,.75,absf(sky.season-3.))
@@ -624,7 +628,9 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	if COLORS.has(element): power = rise*(.75+.25*(1.-smoothstep(.0,.8,_left)))
 	var col: Vector3 = COLORS.get(element,Vector3.ZERO)
 	glow = glow.lerp(Vector4(col.x,col.y,col.z,power),1.-exp(-dt*10.))
-	wet = move_toward(wet,maxf(_rain*(1.-_snow),power if element=="water" else .0),dt*(.52 if _rain>.0 or element=="water" else .064))
+	var dig: bool = act!="" and OmgMind.acts.get(act,{}).get("pose","")=="dig"
+	dust = move_toward(dust,.97 if dig and wet<.26 else .0,dt*(.73 if dig else .034+wet*.55))
+	wet = move_toward(wet,1. if _bath else maxf(_rain*(1.-_snow),power if element=="water" else .0),dt*(1.12 if _bath else .52 if _rain>.0 or element=="water" else .042))
 	ash = move_toward(ash,power if element=="fire" else .0,dt*(.64 if element=="fire" else .045+wet*.52))
 	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
 	if together: _duet(_duet_weight)

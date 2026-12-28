@@ -97,6 +97,10 @@ func start() -> void:
 		ev.on("miracle",func(e: Dictionary) -> void:
 			if is_instance_valid(_seals):
 				_seals.illuminate(e)
+			if e.kind=="fireball" and Omg.mod("life"):
+				for creature: OmgCreature in Omg.mod("life").list.values():
+					if creature.node and creature.pos.distance_squared_to(e.pos)<144.:
+						creature.node.acting.ash = .92
 			for flock in _flocks:
 				flock.startle(e.pos))
 	if Omg.mod("hand") != null:

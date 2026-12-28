@@ -181,7 +181,7 @@ func _ready() -> void:
 		await _nursery()
 		await menu.quit()
 		return
-	if Omg.args.has("supper"):
+	if Omg.args.has("supper") or Omg.args.has("pelt"):
 		await _supper()
 		await menu.quit()
 		return
@@ -555,10 +555,13 @@ func _supper() -> void:
 	Omg.mod("discovery").reveal(_here,410.)
 	_c.pos = _here
 	_c.was = _here
-	_c.age = 6.
+	_c.age = 2.8 if Omg.args.has("pelt") else 6.
 	_life.refit(_c)
 	_life._show_at(_c,1.)
 	_c.node.plant_feet()
+	if Omg.args.has("pelt"):
+		await _pelt()
+		return
 	_view(Vector3(4.,3.,-7.),Vector3(0,1.56,-.83))
 	for action in ["ask_meal","eat_tree","eat_cattle"]:
 		_c.goal = {"kind":"self","pos":_here,"ref":0}
@@ -611,3 +614,41 @@ func _supper() -> void:
 	_cam.node.global_position = _here+Vector3(0,6.,-sqrt(864.))
 	_cam.node.look_at(_here+Vector3.UP*2.7)
 	await _wait(1.73,"trio")
+
+
+func _pelt() -> void:
+	var sky := Omg.mod("sky")
+	sky.hour = 11.6
+	sky.set_weather("clear",true)
+	var shade := MeshInstance3D.new()
+	shade.mesh = BoxMesh.new()
+	shade.scale = Vector3(15,1,16)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(shade)
+	await _wait(.56)
+	shade.global_position = _here+sky.sun_dir*16.
+	var target := _here+Vector3(0,2.09,-1.16)*_c.size()
+	_c.phase = "go"
+	_c.goal = {"kind":"place","pos":_here+Vector3(2.,.57,-13.),"ref":0}
+	_life.set_process(false)
+	_c.node.pose = "stand"
+	_c.node.look_at_ = target+Vector3(2.,0,-14.)
+	_c.node.acting.act = "study"
+	print("Größe ",_c.size())
+	_cam.node.fov = 52.
+	for deep in [false,true]:
+		shade.visible = deep
+		for tone in [0,1,-1]:
+			Omg.mod("alignment").set_look(float(tone),true)
+			for d in [10,30]:
+				_cam.node.global_position = target+Vector3(.357,.16,-1.).normalized()*d
+				_cam.node.look_at(target)
+				_c.node.detail(d)
+				await _wait(.82,("shade" if deep else "sun")+str(tone)+"_"+str(d))
+	shade.hide()
+	sky.hour = 23.2
+	for tone in [-1,1]:
+		Omg.mod("alignment").set_look(float(tone),true)
+		_cam.node.global_position = target+Vector3(2.2,1.27,-9.)
+		_cam.node.look_at(target+Vector3.UP*.43)
+		await _wait(.84,"night"+str(tone))

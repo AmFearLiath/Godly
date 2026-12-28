@@ -15,6 +15,24 @@ instance uniform vec4 spell : instance_index(9) = vec4(0.);
 instance uniform vec2 breeze : instance_index(10) = vec2(0.);
 instance uniform float lean : instance_index(13) = 0.;
 instance uniform float ringel : instance_index(14) = 0.;
+// Federweg des Kopfes, trockene Erde, Kreatur. Die Berater behalten ihre eigene Beleuchtung.
+instance uniform vec4 pelage : instance_index(15) = vec4(0.);
+vec3 mane(vec3 p){
+	float long_hair = smoothstep(1.19,2.13,p.y)*(1.-smoothstep(-.68,.64,p.z));
+	return vec3(-pelage.x,-pelage.y,.57*pelage.y)*long_hair;
+}
+vec3 sky_fibers(vec3 c,vec3 p,float tip,vec3 n,vec3 v,vec3 tangent,float up,float seed){
+	if(pelage.w<.5) return vec3(0.);
+	float edge = 1.-clamp(dot(n,v),.0,1.);
+	float fine = 1.-abs(dot(v,tangent));
+	float face = smoothstep(1.25,1.94,p.y)*(1.-smoothstep(-.91+.46*ringel,-.11,p.z));
+	float light = (1.-.72*omg_night)*(.74+.26*up);
+	vec3 ambient = mix(vec3(.69,.831,1.),vec3(1.,.672,.49),omg_infernal*.75);
+	float tint = dot(c,vec3(.3,.58,.12));
+	vec3 veil = sqrt(max(c,vec3(.0)))*(.076+.137*face)+ambient*(.009+.014*face);
+	float rim = edge*edge*(.36+.64*tip)*(.61+seed*.49)*(.42+.64*fine*fine);
+	return (veil+ambient*rim*(.104+.168*tint+.091*state.y))*light;
+}
 float brushed(vec3 p){
 	if(breeze.x<.0) return breeze.x*smoothstep(1.7,2.1,p.y)*(1.-smoothstep(.0,.6,abs(p.z+.7)));
 	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6-.61*ringel)));
@@ -38,7 +56,8 @@ vec3 coat_color(vec4 z, vec4 n) {
 }
 // Witterung und Gesinnung; tip: 0 Wurzel, 1 Spitze
 vec3 coat_state(vec3 c, float tip, float y, vec4 n) {
-	c = mix(c, c * 0.56, state.y); c = mix(c, vec3(.039,.027,.025)*(.7+tip), state.z*smoothstep(.22,.74,n.r+.5-y*.17));
+	c = mix(c, vec3(.32,.147,.05)*(.61+.51*tip),pelage.z*smoothstep(.22,.62,n.b+.39-y*.49)*.84);
+	c = mix(c, c * 0.57, state.y); c = mix(c, vec3(.039,.027,.025)*(.7+tip), state.z*smoothstep(.22,.74,n.r+.5-y*.17));
 	c = mix(c, vec3(.79,.86,1.)*(.67+.42*tip),state.w*smoothstep(.5,.91,n.r+tip*.3)*smoothstep(.33,2.51,y));
 	c = mix(c, c * vec3(1.10, 1.07, 0.98) + 0.012, omg_divine); return mix(c, c * vec3(0.74, 0.55, 0.53), omg_infernal * 0.75);
 }

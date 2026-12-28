@@ -6,6 +6,7 @@ uniform sampler2DArray tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 cam;
 uniform float after_rain = 0.;
+uniform mat4 pads = mat4(0.);
 uniform vec4 renew = vec4(0.);
 instance uniform float cell = 1.0;
 instance uniform float half_size = 64.0;
@@ -15,7 +16,16 @@ void vertex() {
 	vec2 d = abs(w.xz - cam.xz);
 	float k = clamp((max(d.x, d.y) / half_size - 0.80) / 0.16, 0.0, 1.0);
 	vec2 g = w.xz / (cell * 2.0); w.xz -= fract(g) * cell * 2.0 * k;
-	w.y = height_at(w.xz); wp = w;
+	w.y = height_at(w.xz);
+	if(pads[0].w>.0 && distance(pads[0].xy,w.xz)<17.) {
+		float pressure=.0;
+		for(int j=0;j<4;j++) {
+			vec2 delta = (w.xz-pads[j].xy)*pads[j].w;
+			pressure=max(pressure,pads[j].z*(1.-smoothstep(.08,1.67,dot(delta,delta))));
+		}
+		w.y -= .107*pressure*(1.-textureLod(omg_splat,map_uv(w.xz),0.).g);
+	}
+	wp = w;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz; NORMAL = vec3(0.0, 1.0, 0.0);
 }
 struct Lay { vec3 c; float h; vec2 n; float r; float ao; };

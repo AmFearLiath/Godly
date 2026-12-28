@@ -8,6 +8,7 @@ var _eye := Vector3.ZERO
 var _land: OmgModule
 var _shoes := {}
 var _stamp := -1
+var _pressed := false
 
 func _ready() -> void:
 	active = self
@@ -34,6 +35,7 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var sky := Omg.mod("sky")
+	if cam: _ground_contact(cam.global_position)
 	if not cam or not sky or sky.snow_cover<.34:
 		if visible:
 			hide()
@@ -71,3 +73,32 @@ func walkers(data: PackedFloat32Array, n: int, who: int) -> void:
 		var yaw := atan2(data[j+2],data[j+10])
 		at += Vector3.RIGHT.rotated(Vector3.UP,yaw)*(.124 if half else -.124)
 		press(at,yaw,SHOE,.29 if who==2 else .41)
+
+
+## Die vier Abdrücke der nächsten Kreatur. Ohne Änderung an Höhe oder Navigation.
+func _ground_contact(eye: Vector3) -> void:
+	var life := Omg.mod("life")
+	if not life or not _land._mat: return
+	var best: OmgPuppet
+	var limit := 64.*64.
+	for c: OmgCreature in life.list.values():
+		if not c.node or not c.node.body or not c.node.is_visible_in_tree() or c.air>.15: continue
+		var d := eye.distance_squared_to(c.pos)
+		if d<limit:
+			limit = d
+			best = c.node
+	if not best and not _pressed: return
+	_pressed = best!=null
+	var pads := Projection(Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO)
+	if best:
+		var s := best.body.skeleton
+		var weight := 1.-smoothstep(43.,64.,sqrt(limit))
+		for j in 4:
+			var paw := best.global_transform*s.get_bone_global_pose(best.body.bone[best.LEGS[j]+"3"]).origin
+			var h: float = paw.y-_land.height(paw.x,paw.z)
+			var k := weight*(1.-smoothstep(.24,.56,h/maxf(.1,best.size)))
+			pads[j] = Vector4(paw.x,paw.z,k,1./maxf(.42,.51*best.size))
+	_land._mat.set_shader_parameter("pads",pads)
+	if _land._grass:
+		var mats: Array = _land._grass._mats
+		for i in mini(2,mats.size()): mats[i].set_shader_parameter("pads",pads)
