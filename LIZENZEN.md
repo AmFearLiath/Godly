@@ -24,6 +24,12 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Lindenplatz, Brunnenstufen, Trog und drei Füllungen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern. Quellen art/staetten.py und fx/square.gd. | eigen |
 | Geschlossene Tierkörper von Kuh, Schaf, Hund und Katze | Eigene KI-unterstützte Gestaltung in art/fauna.py. Aufbereitung mit NumPy und scikit-image, nur zur Erzeugung nötig. | eigen |
 | Eier, Flaum, Schalenbruch und Begegnungen der Jungtiere | Eigene KI-unterstützte Gestaltung in GDScript und Shadern. | eigen |
+| Wetterleiste, Wolkenschicht, Sonnenruf, Bodennebel, Fernwiesen und Wegsaum aus Runde 9 | Eigene KI-unterstützte Gestaltung in Godot mit GDScript und Shadern, mit den vorhandenen Gelände- und Wettertexturen und dem bereits verwendeten Donner. | eigen |
+| Grollmars Thron und Mienen, Handschlag, Münze, Vertrag und Dorfzeichen | Eigene KI-unterstützte Modelle, Animation und Vektorgrafik in hud/throne.gd, hud/accord.gd, fx/accord.gd und fx/chisel.gd, auf Grundlage der vorhandenen Handschuhe und Büste. | eigen |
+| Kraftprobe, Zweig, Rinde, Kuhglocke, Mähne, Augen und Pfotendruck | Eigene KI-unterstützte Modellierung und Animation für die bestehenden Kreaturen. Der Laut verwendet den vorhandenen Ruf. | eigen |
+| Dorfbewohner, Reisegepäck, Linde und neuer Dorfbrunnen | Eigene KI-unterstützte Modelle aus portraits.gd, chisel.gd, square.gd und art/staetten.py sowie Shader und Animation in Godot. | eigen |
+| Rangwappen, Waage, Titel, Blüten, Halbmond und Erwachen | Eigene KI-unterstützte Vektorgrafik, Animation und Shader in den Modulen ascent, hud und quests mit der vorhandenen Inter-Schrift. | eigen |
+| Bildproben mond9-*.jpg | Eigene Aufnahmen aus Godot mit den hier aufgeführten Spielinhalten. Einige Aufnahmen kombinieren mehrere Kamerabilder. | eigen |
 | Nebelvolk, pearl_*.glb und thorn_*.glb, Eulen und Stoffvarianten | Eigene KI-unterstützte Gestaltung auf Grundlage der Nebelhäuser in art/nebel.py, GDScript und Shadern. | eigen |
 | Nebelvolk, mist_*.glb, Trachten und Geweiheulen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern nach Studie B. Quelle art/nebel.py und Fachwerk-Bausatz. | eigen |
 | Dünen-, Nebel- und Lagunenvolk, volk-a.jpg bis volk-c.jpg | KI-erzeugte Studien mit dem integrierten OpenAI-Bildwerkzeug auf Basis zweier Spielvorlagen des Auftraggebers. Bildaufträge in documents/presentation/voelker.md. | eigen |
