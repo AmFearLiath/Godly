@@ -598,7 +598,7 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
-	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find"] and hand.enabled
+	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find", "beast"] and hand.enabled
 	if good:
 		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
 		_rest = _rest + 1 if same else 0
@@ -627,6 +627,8 @@ func _show_target() -> void:
 				_line(OmgLoc.t("hud.flying"))
 			elif is_instance_valid(t.ref) and t.ref.kind == "goods":
 				_line(OmgLoc.t("hud.amount", {"n": int(t.ref.data.amount)}))
+			elif is_instance_valid(t.ref) and t.ref.kind == "beast":
+				_line(OmgLoc.t("wild.dead.hint", {"n": int(Omg.mod("wild").meat(t.ref.data))}) if t.ref.data.dead else OmgLoc.t("wild.held"))
 		"stock":
 			_line(OmgLoc.t("hud.amount", {"n": int(Omg.mod("settlement").people.stock(t.id / 4)[t.id % 4])}))
 			_line(OmgLoc.t("hud.stock_hint"))
@@ -638,6 +640,9 @@ func _show_target() -> void:
 					_meter("hud.fire", b.fire, "bad")
 		"creature":
 			_creature(Omg.mod("life").list.get(t.id))
+		"beast":
+			_line(Omg.mod("wild").doing(t.id))
+			_line(OmgLoc.t("wild.hint"))
 		"find":
 			var finds := Omg.mod("finds")
 			if finds.list.has(t.id):

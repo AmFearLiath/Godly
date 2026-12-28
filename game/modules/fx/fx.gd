@@ -33,8 +33,8 @@ var _track := ""
 var _loops: Dictionary = {}
 var _fires: Array = []
 var _plinths := {}
-const WAV := ["brummruf","lichtruf","glutruf"]
 var _names: Dictionary = {}
+var _ext: Dictionary = {}               ## Klang -> Dateiendung
 var _sounds: Dictionary = {}
 var _sound_rng := RandomNumberGenerator.new()
 var _last: Dictionary = {}
@@ -55,8 +55,9 @@ func setup() -> void:
 		if bus != "":
 			_volume(bus, value))
 	for f in ResourceLoader.list_directory("res://assets/sfx"):
-		if f.ends_with(".ogg") or (f.ends_with(".wav") and f.get_basename() in WAV):
+		if f.get_extension() in ["ogg", "wav"]:
 			var base := f.get_basename()
+			_ext[base] = f.get_extension()
 			var kind := base.rsplit("_", true, 1)[0] if base[-1].is_valid_int() else base
 			_names.get_or_add(kind, []).append(base)
 	for i in 6:
@@ -360,8 +361,7 @@ func _ready_for(key: String, gap: float) -> bool:
 
 func _sound(file: String) -> AudioStream:
 	if not _sounds.has(file):
-		var ext := "wav" if file in WAV else "ogg"
-		_sounds[file] = load("res://assets/sfx/%s.%s" % [file,ext])
+		_sounds[file] = load("res://assets/sfx/%s.%s" % [file, _ext[file]])
 	return _sounds[file]
 
 

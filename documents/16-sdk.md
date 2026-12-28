@@ -77,6 +77,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
 | land | `shape(werkzeug, von, nach, radius, stärke, neu, spieler)`, `quote(ort)`, `undo(spieler)` |
 | worlds | `params(wahl)`, `to_code`, `from_code`, `set_rule(regel, wert)`; Katalog in `settings.json`, Voreinstellungen in `presets.json` |
 | works | `define(art, angaben)`, `missing(art, dorf)`, `has(dorf, art)`, `uses(id)`, `use(id, wie)`, `boost(ort)` |
+| wild | Rudel, Jagd, Wölfe am Dorf, Tiere in der Hand, siehe [Wildtiere](#wildtiere) |
 | finds | Funde in `finds.json`, `gang` für Zug und Kampf der Wegelagerer, Ereignisse `find_used` und `gang_fight` |
 | tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
 | year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
@@ -138,6 +139,23 @@ var eggs := sky.along(EGGS)
 ```
 
 Zum Ausprobieren hält der Befehl `season 3` den Winter fest, `season` lässt ihn wieder laufen. Im Netzspiel ist er gesperrt.
+
+## Wildtiere
+
+`Omg.mod("wild")` hält Rudel (`herds`) und Tiere (`beasts`), was ein Rudel vorhat, entscheidet `herds.gd`. Ein Tier hat keine laufende Position, sondern eine Strecke; `pos(tier)` rechnet sie für jeden Zeitpunkt aus.
+
+| Aufruf | Wirkung |
+|---|---|
+| `settle(art, punkt, zahl)` | neues Rudel, Art `deer` oder `wolf` |
+| `game(punkt, umkreis)`, `wolves(punkt, umkreis, nur_angreifer)` | nächstes Wild, nächstes Wolfsrudel, 0 wenn keines da ist |
+| `place(tier)`, `pack_at(rudel)` | Ort in der Welt, `Vector3.INF` wenn es fort ist |
+| `pounce(tier, können, von)` | eine Kreatur springt zu, wahr bei Erfolg |
+| `lift(tier)`, `put(ding)` | in die Hand nehmen, lebend zurücksetzen |
+| `hurt(punkt, umkreis, schaden)`, `acts.startle(punkt, umkreis)` | verletzen, nur erschrecken |
+
+Ein gegriffenes oder erlegtes Tier ist ein loser Körper der Art `beast`. Ereignisse: `howl`, `kill` (`by`: `wolf`, `creature`, `hand`, `wrath`, `town`), `wolves_near`, `wolves_over`. Regeln: `wildlife` (0 bis 2) und `wolves`. Zum Ausprobieren: Befehl `wild deer 6`, `wild wolf`, `wild raid` oder die Knöpfe im Entwicklerfenster unter Welt.
+
+Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt es still. Erwartet werden `wolfruf`, `wolfknurr`, `wolfjaul`, `rehschreck` und `hufe`.
 
 ## Regeln einer Welt
 

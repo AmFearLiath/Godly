@@ -105,6 +105,10 @@ func start() -> void:
 			for c: OmgCreature in list.values():
 				out.append_array(c.bulk())
 			return out)
+	if Omg.mod("wild") != null:
+		Omg.events.on("kill", func(e: Dictionary) -> void:
+			if e.by == "hand":
+				_show(e.pos, "hunt"))
 	if Omg.mod("touch") != null:
 		Omg.events.on("hand_throw", func(e: Dictionary) -> void: _show(e.pos, "scare" if e.type == "person" else "play"))
 
@@ -434,8 +438,8 @@ func _options(c: OmgCreature) -> Array:
 				add.call(need[1], need[2], (_flora.xform(id) as Transform3D).origin, id)
 	if _things != null:
 		for t in _things.list:
-			if is_instance_valid(t) and not t.held and t.kind in ["plant", "piece"] and t.global_position.distance_to(c.pos) < SIGHT * 0.6:
-				var food: bool = t.kind == "plant" and _flora.info[t.data.kind].has("food")
+			if is_instance_valid(t) and not t.held and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.global_position.distance_to(c.pos) < SIGHT * 0.6:
+				var food: bool = t.kind == "beast" or t.kind == "plant" and _flora.info[t.data.kind].has("food")
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
 					break
@@ -480,6 +484,15 @@ func _options(c: OmgCreature) -> Array:
 	var foe: int = Omg.mod("finds").hunted(c.pos, SIGHT * 1.5) if Omg.mod("finds") != null else 0
 	if foe > 0:
 		add.call("chase", "gang", Omg.mod("finds").prey(foe), foe)
+	var wild := Omg.mod("wild")
+	if wild != null:
+		var game: int = wild.game(c.pos, SIGHT) if c.size() > 1.3 else 0
+		if game > 0:
+			add.call("hunt", "deer", wild.place(game), game)
+		var pack: int = wild.wolves(c.pos, SIGHT * 1.6, true)
+		if pack > 0:
+			add.call("chase", "wolf", wild.pack_at(pack), pack)
+			out[-1].push = ["wolves", 0.3]
 	out.append_array(magic.options(c, here, _build))
 	out.append_array(orders.options(c))
 	if c.mind.mood.fear > 0.35:
@@ -604,7 +617,8 @@ func _reach(c: OmgCreature, size: float) -> float:
 		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
 		"hand": return 5.0 * size
 		"creature": return 3.4 * size
-		"gang": return 5.0 + 2.0 * size
+		"gang", "wolf": return 5.0 + 2.0 * size
+		"deer": return 2.4 * size + 1.5
 		"place" when c.act.begins_with("spell_"): return 9.0 + 2.6 * size
 		"person", "bush", "tree", "gift", "toy": return 2.3 * size
 	return 1.8 * size + 1.0
@@ -625,8 +639,13 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		if hand == null:
 			return _end(c)
 		c.goal.pos = hand.spot
-	elif c.goal.kind == "gang":
-		var prey: Vector3 = Omg.mod("finds").prey(int(c.goal.ref)) if Omg.mod("finds") != null else Vector3.INF
+	elif c.goal.kind == "deer":
+		var there: Vector3 = Omg.mod("wild").place(int(c.goal.ref))
+		if there == Vector3.INF:
+			return _end(c)
+		c.goal.pos = there
+	elif c.goal.kind in ["gang", "wolf"]:
+		var prey: Vector3 = Omg.mod("wild").pack_at(int(c.goal.ref)) if c.goal.kind == "wolf" else Omg.mod("finds").prey(int(c.goal.ref))
 		if prey == Vector3.INF:
 			# Schon auf der Flucht: War es selbst der Grund, brüllt es hinterher.
 			if c.pos.distance_to(c.goal.pos) > 14.0 + 3.0 * size:
@@ -666,6 +685,9 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		pace = 8.0 * gait
 	elif c.act == "chase":
 		pace = 6.0 * gait
+	elif c.act == "hunt":
+		# Erst pirschen, auf den letzten Metern losstürmen.
+		pace = (3.2 if d > 30.0 else 5.6) * gait
 	elif c.act == "come":
 		pace = leash.pace(c, d) if c.goal.has("lead") else 6.5 * gait
 	elif d > 26.0 * gait:
@@ -786,6 +808,10 @@ func _effect(c: OmgCreature, size: float) -> void:
 				_things.remove(t)
 		"court":
 			_court(c)
+		"hunt":
+			ok = Omg.mod("wild").pounce(int(c.goal.ref), prowess(c), c.pos)
+			if not ok:
+				c.mind.feel("anger", 0.05)
 		"eat_field", "eat_store":
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * c.heft())
 		"help_field":
@@ -861,6 +887,11 @@ func _effect(c: OmgCreature, size: float) -> void:
 		did.emit(c, c.act)
 		Omg.events.send("creature_act", {"id": c.id, "act": c.act, "pos": c.pos})
 	_end(c)
+
+
+## Wie oft ein Sprung auf Wild gelingt: Kraft, Mut und vor allem Übung.
+func prowess(c: OmgCreature) -> float:
+	return 0.28 + 0.3 * c.might + 0.2 * c.mind.genes.courage + 0.03 * minf(c.mind.tried.get("hunt:deer", 0), 12.0)
 
 
 ## Unterricht: Ohne Wunsch des Gottes lernt es, was zu seinem Wesen passt.

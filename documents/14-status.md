@@ -1,6 +1,6 @@
 # 14 · Stand der Umsetzung
 
-Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
+Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
 
 **Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Kampagne, weitere Völker und Kreaturenarten fehlen vollständig.
 
@@ -37,12 +37,12 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
 | G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge` |
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
-| G-015 | teilweise | 47 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
+| G-015 | teilweise | 60 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1213 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1455 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
-| G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; keine Wildtiere |
+| G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; weitere Tierarten fehlen |
 | G-021 | teilweise | ein gegnerischer Gott mit eigener Kraft, Wundern und Überfällen, Test `faith`; keine Diplomatie, keine Heere |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
@@ -57,7 +57,7 @@ Stand: 27. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
 | G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
-| G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash` |
+| G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash`; Jagd auf Wild und Vertreiben von Wölfen, Test `wild` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
 | G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
@@ -74,7 +74,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen springen |
 | Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; es fehlen Bauten in der Tiefe, Wildtiere und dichtere Gassen, siehe [19](19-art-bible.md) |
+| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont und Nutztiere sind da, es fehlen Brücken, Terrassen und dichtere Gassen, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
 | Oberfläche | 3+ | eigenständig und lesbar, wandelt sich stufenlos mit der Gesinnung; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
@@ -83,7 +83,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 ## Bekannte Schwächen
 
 - Werkzeuge treffen Boden und Werkbank nicht überall genau, weil alle dieselbe Griffhöhe haben.
-- Beim ersten Auftritt einzelner Wunder dauert ein Bild bis zu 50 ms; die Ursache ist offen und bei Astra beauftragt.
+- Beim ersten Auftritt einzelner Wunder dauert ein Bild bis zu 50 ms. Astras Messung führt einen Teil auf einzelne Rechenschritte von Stätten (15,9 ms) und Wundern (11,4 ms) zurück; behoben ist es nicht.
 - Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,1 bis 0,2 % ihrer Wege).
 - Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
@@ -92,9 +92,12 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Wer im Werkzeugfenster des Gastgebers die Welt ändert, gleicht Mitspieler erst über die Berichtigung an, also bis zu sechs Sekunden später.
 - Die Wolken über unbekanntem Land kosten auf „hoch“ 0,7 bis 3 Millisekunden je Bild.
 - Die Leine wirkt immer: Ein unwilliges Tier wird bockig, reißt sich aber nie los. Angebunden wird nur ein Tier je Pflock.
-- Hinweise gibt es für Wegelagerer, Überfälle, Brände, Begebenheiten, Aufträge, Hunger und Frost, nicht für Krankheit.
+- Hinweise gibt es für Wegelagerer, Wölfe, äsendes Wild auf den Feldern, Überfälle, Brände, Begebenheiten, Aufträge, Hunger und Frost, nicht für Krankheit.
 - Jahreszeiten: Ein Jahr dauert acht Tage, also gut eine Stunde. Gerechnet wurden ganze Jahre ohne Eingriff des Spielers: Ein Dorf mit 24 Leuten geriet je nach Startwert im Winter gar nicht oder rund neun Minuten in Holznot, keines starb aus; ab 80 Leuten reichte der Vorrat. Ob sich das fordernd anfühlt, muss ein Spieltest zeigen. Wege, Tempo und Wunder kennen den Winter nicht, Flüsse frieren nicht zu.
 - Alte Spielstände bekommen die Jahreszeiten ebenfalls; je nach Tag beginnt das Weiterspielen mitten im Winter. In den Weltregeln lassen sie sich abschalten.
+- Wildtiere: Auf acht erzeugten Welten wurden je drei Jahre Rudel und Kalender gerechnet, das Dorf stand dabei still. Es blieben 12 bis 34 Hirsche und Rehe. Wölfe schrumpften auf manchen Inseln bis auf ein Tier, dann wandern neue zu. Ans Dorf kamen sie null- bis dreimal im Jahr. Ob das spannend oder lästig ist, muss ein Spieltest zeigen.
+- Wölfe reißen im Dorf nur „ein Schaf“ als Abzug vom Nahrungsvorrat; die gezeigten Schafe und Kühe sind Bild und werden nicht weniger. Bären, Füchse und Vögel als echte Tiere gibt es nicht. Bewohner jagen nicht, eine Jagdhütte fehlt.
+- Ein erlegtes Tier ist vorerst das liegende Modell auf der Seite, Kitze und Welpen sind verkleinerte Erwachsene, und für Wolfsgeheul, Hufe und Warnlaute fehlen noch die Klänge. Alles ist in Astras Runde 6 bestellt.
 - Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nicht. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
 - Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.

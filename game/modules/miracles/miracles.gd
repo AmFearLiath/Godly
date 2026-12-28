@@ -369,6 +369,8 @@ func strike(at: Vector3, energy: float, r: float) -> void:
 		town.people.impact(at.x, at.z, r * 0.8, 0.9)
 	if Omg.mod("life") != null:
 		Omg.mod("life").hurt(at, r, energy * 0.006)
+	if Omg.mod("wild") != null:
+		Omg.mod("wild").hurt(at, r, 1.4)
 	Omg.mod("things").blast(at, r * 2.0, 15.0)
 	Omg.mod("terrain").paint("splat", 1, at, r * 0.5, 0.8, 0.8)
 	var cam := Omg.mod("camera")

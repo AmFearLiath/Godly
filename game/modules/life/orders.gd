@@ -9,7 +9,7 @@ const KINDS := {
 	"wood": {"tone": "good"}, "stone": {"tone": "good"}, "field": {"tone": "good"}, "build": {"tone": "good"}, "douse": {"tone": "good"},
 	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
 	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
-	"chase": {"tone": "good"},
+	"chase": {"tone": "good"}, "hunt": {"tone": "neutral"},
 	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
 	"cure": {"tone": "neutral"}, "lesson_work": {"tone": "good"}, "lesson_kind": {"tone": "good"}, "lesson_manners": {"tone": "neutral"}, "lesson_fear": {"tone": "bad"},
 	"learn_water": {"tone": "neutral"}, "learn_nature": {"tone": "neutral"}, "learn_fire": {"tone": "neutral"}, "learn_storm": {"tone": "neutral"},
@@ -58,6 +58,11 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			out.append_array(["cheer", "guard", "smash"])
 		"creature":
 			out.append("rest")
+		"beast":
+			var b: Dictionary = Omg.mod("wild").beasts.get(t.id, {}) if Omg.mod("wild") != null else {}
+			if not b.is_empty():
+				out.append("chase" if b.wolf else "hunt")
+			return out
 		"find":
 			var f: Dictionary = Omg.mod("finds").list.get(t.id, {}) if Omg.mod("finds") != null else {}
 			if f.get("kind", "") == "bandits" and f.used == "":
@@ -69,7 +74,7 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			else:
 				out.append("plant")
 			out.append_array(["patrol", "guard"])
-	if t.has("at") and not "chase" in out and t.get("type", "") != "creature" and Omg.mod("finds") != null and Omg.mod("finds").hunted(t.at, 18.0) > 0:
+	if t.has("at") and not "chase" in out and t.get("type", "") != "creature" and _quarry(-1, t.at, 18.0) != 0:
 		out.push_front("chase")
 	if c != null and t.get("type", "") in ["person", "building", "ground", "find"]:
 		for e: String in OmgMagic.ELEMENTS:
@@ -86,14 +91,26 @@ func give(c: OmgCreature, kind: String, ref: int, at: Vector3, again: bool) -> b
 	# An der Hand geführt, wird es für einen Auftrag losgelassen; am Pflock bleibt es.
 	if not c.lead.is_empty() and not c.lead.tied:
 		life.leash.off(c)
-	if kind == "chase" and Omg.mod("finds") != null and not Omg.mod("finds").list.has(ref):
-		ref = Omg.mod("finds").hunted(at, 60.0)
+	if kind == "chase":
+		ref = _quarry(ref, at, 60.0)
 	c.orders.append({"kind": kind, "ref": ref, "at": at, "again": again or kind in ["guard", "patrol"], "wait": 0, "n": 0})
 	# Es horcht auf: Ein begonnenes Vorhaben ohne Not wird neu bedacht.
 	if c.phase == "go" and not c.goal.has("order"):
 		life._end(c)
 		c.pause = 0.5
 	return true
+
+
+## Wen es zu vertreiben gilt: die Nummer eines Lagers, ein Wolfsrudel als negative Zahl, sonst 0.
+func _quarry(ref: int, at: Vector3, r: float) -> int:
+	var finds := Omg.mod("finds")
+	var wild := Omg.mod("wild")
+	if finds != null and finds.list.has(ref):
+		return ref
+	if wild != null and wild.beasts.has(ref):
+		return -int(wild.beasts[ref].herd)
+	var gang: int = finds.hunted(at, r) if finds != null else 0
+	return gang if gang > 0 or wild == null else -wild.wolves(at, r)
 
 
 ## Zuschlag, mit dem ein Auftrag in die Abwägung geht.
@@ -154,7 +171,17 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 			var gang: int = Omg.mod("finds").hunted(at, 70.0) if Omg.mod("finds") != null else 0
 			if gang > 0:
 				return ["chase", "gang", Omg.mod("finds").prey(gang), gang]
+			var pack: int = Omg.mod("wild").wolves(at, 80.0) if Omg.mod("wild") != null else 0
+			if pack > 0:
+				return ["chase", "wolf", Omg.mod("wild").pack_at(pack), pack]
 			return ["patrol", "place", _near(c, at, 9.0), 0]
+		"hunt":
+			var wild := Omg.mod("wild")
+			var id: int = 0 if wild == null else (o.ref if wild.beasts.has(o.ref) else wild.game(at, 140.0))
+			return ["hunt", "deer", wild.place(id), id] if id > 0 else []
+		"chase" when o.ref < 0:
+			var den: Vector3 = Omg.mod("wild").pack_at(-o.ref) if Omg.mod("wild") != null else Vector3.INF
+			return ["chase", "wolf", den, -o.ref] if den != Vector3.INF else []
 		"chase":
 			var prey: Vector3 = Omg.mod("finds").prey(o.ref) if Omg.mod("finds") != null else Vector3.INF
 			return ["chase", "gang", prey, o.ref] if prey != Vector3.INF else []

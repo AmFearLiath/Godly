@@ -99,6 +99,7 @@ func _grab(e: Dictionary, who: int) -> bool:
 				got = f.uproot(e.id)
 		"person": got = Omg.mod("settlement").lift(e.id) if Omg.mod("settlement") != null else null
 		"stock": got = Omg.mod("settlement").stock.grab(e.id) if Omg.mod("settlement") != null and e.id >= 0 else null
+		"beast": got = Omg.mod("wild").lift(e.id) if Omg.mod("wild") != null else null
 		"building": got = Omg.mod("structures").tear(e.id, e.at) if Omg.mod("structures") != null and Omg.mod("structures").list.has(e.id) else null
 		"thing":
 			got = Omg.mod("things").by_id(e.id)
@@ -145,6 +146,10 @@ func _drop(e: Dictionary, who: int) -> void:
 		if t.kind == "person":
 			t.data.harm = 0.0
 			Omg.mod("settlement").put(t)
+			dropped.emit(who, t, 0.0)
+			return
+		if t.kind == "beast" and not t.data.dead and not _at_store(p):
+			Omg.mod("wild").put(t)
 			dropped.emit(who, t, 0.0)
 			return
 		if t.kind == "plant" and not _ground.is_wet(p.x, p.z) and not Omg.mod("flora").info[t.data.kind].get("round", false) and not _at_store(p):

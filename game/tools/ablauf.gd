@@ -160,6 +160,35 @@ func _ready() -> void:
 					break
 				await get_tree().create_timer(1.2).timeout
 				continue
+			"wild":
+				# wild:<deer|wolf>:<ort> setzt ein Rudel dorthin, wild:raid:<meter> schickt Wölfe so weit vors Dorf,
+				# wild:feast legt ihnen Beute hin, wild:hunt schickt die Kreatur auf das Rudel; Ziele: rudel, wolf
+				var w: OmgWild = Omg.mod("wild")
+				if p[1] in ["deer", "wolf"]:
+					var at := _find(p[2])
+					w.settle(p[1], Vector2(at.x, at.z), int(p[3]) if p.size() > 3 else 7, 2)
+				elif p[1] == "hunt":
+					var c: OmgCreature = Omg.mod("life").list.values()[0]
+					c.age = 9.0
+					c.mind.mood.bond = 0.9
+					c.mind.need.hunger = 0.9
+					var id: int = w.game(c.pos, 200.0)
+					print("Jagd ", Omg.actions.request("order", {"creature": c.id, "kind": "hunt", "ref": id, "at": w.place(id), "again": false}))
+				else:
+					var h: Dictionary = w.herds.values().filter(func(o: Dictionary) -> bool: return o.kind == "wolf")[-1]
+					if p[1] == "raid":
+						w.acts.raid(h, 0)
+						h.at = maxf(OmgWay.length(h.way) - float(p[2]), 1.0)
+						for b in w.members(h):
+							b.a = OmgWay.spot(h.way, h.at) + b.off * 0.5
+							b.b = b.a
+							b.t1 = 0
+					else:
+						h.mood = "feed"
+						h.meal = [h.mid, {"id": 1, "wolf": false, "male": false, "age": 20.0, "span": 50.0, "health": 0.0}, 0.6]
+						h.until = Omg.tick + 450
+				await get_tree().create_timer(0.6).timeout
+				continue
 			"scout":
 				# scout:<ort>[:<anteil>] schickt einen Kundschafter und stellt ihn auf die Strecke; Ziel: kundschafter
 				var map := Omg.mod("discovery")
@@ -701,6 +730,10 @@ func _find(what: String) -> Vector3:
 		for f in Omg.mod("finds").list.values():
 			if f.kind == what.substr(5):
 				return f.at
+	if what in ["rudel", "wolf"]:
+		# das zuletzt gesetzte Rudel seiner Art
+		var pack: Dictionary = Omg.mod("wild").herds.values().filter(func(h: Dictionary) -> bool: return h.kind == ("deer" if what == "rudel" else "wolf"))[-1]
+		return Omg.mod("terrain").on(pack.mid.x, pack.mid.y) + Vector3.UP * 0.8
 	if what == "zug":
 		for f in Omg.mod("finds").list.values():
 			if f.kind == "bandits":

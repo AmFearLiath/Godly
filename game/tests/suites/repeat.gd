@@ -35,6 +35,10 @@ func test_restore_and_continue() -> void:
 			finds.gang.set_out(f, town.towns[0])
 			f.gang.at = finds.gang.length(f) - 52.0
 	Omg.mod("tales").begin("fence")
+	# Wölfe auf dem Weg ins Dorf.
+	for h in Omg.mod("wild").herds.values():
+		if h.kind == "wolf":
+			Omg.mod("wild").acts.raid(h, 0)
 	# Und ein Tier am Pflock.
 	var pet: OmgCreature = Omg.mod("life").list.values()[0]
 	Omg.mod("life").leash.tie(pet.id, 1, pet.pos)

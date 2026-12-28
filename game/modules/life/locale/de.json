@@ -163,8 +163,11 @@
 	"life.lift.hint": "Umschalt und Klick: hochheben.",
 	"life.lift.free": "{name} hat genug und strampelt sich los.",
 	"life.lift.use": "{name} versteht: {what}",
-	"life.act.chase": "Wegelagerer jagen",
-	"life.order.chase": "Verjage die Wegelagerer",
+	"life.act.chase": "Eindringlinge vertreiben",
+	"life.order.chase": "Vertreibe sie",
 	"life.why.leash": "Leine",
-	"life.orders.tie": "Hier anbinden  ·  Umschalt + K"
+	"life.orders.tie": "Hier anbinden  ·  Umschalt + K",
+	"life.act.hunt": "Wild jagen",
+	"life.order.hunt": "Jage dieses Tier",
+	"life.why.wolves": "Wölfe am Dorf"
 }

@@ -35,6 +35,8 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-29 | Hinweise in der Welt entstehen laufend aus dem Zustand: Jedes Modul darf `alerts()` anbieten, gespeichert wird nichts | stimmt nach dem Laden und bei Mitspielern von selbst | alle Module werden viermal je Sekunde gefragt |
 | E-30 | Die Leine steht an der Kreatur (`lead`) und begrenzt, was sie sich vornehmen kann; ihr Wille bleibt | führen, anbinden und Wachhund aus einer Regel, netzfähig | kein Zerren und Losreißen |
 | E-31 | Die Jahreszeit folgt allein aus Tag und Uhrzeit; alle Folgen sind Kurven darüber (`sky.along`), die im Sommer neutral sind | nichts Zusätzliches im Spielstand, im Netz von selbst gleich, abschaltbar | örtliches Klima je Insel ändert den Winter nicht |
+| E-32 | Wildtiere sind einfache Einträge mit Strecken zwischen zwei Takten; das Rudel entscheidet einmal je Sekunde für alle | rund 0,02 ms je Takt, wiederholbar, netzfähig, flüssiges Bild ohne Zwischenspeicher | ein Tier weicht Bäumen und anderen Tieren nicht einzeln aus |
+| E-33 | Erst in der Hand oder erlegt wird ein Tier zum Physikkörper, abgesetzt wieder zum Eintrag | greifen, werfen und verfüttern mit den vorhandenen Regeln | es bekommt dabei eine neue Nummer, Aufträge auf genau dieses Tier verfallen |
 
 ## Widersprüche in den Vorgaben
 

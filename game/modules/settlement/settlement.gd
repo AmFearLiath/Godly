@@ -871,7 +871,7 @@ func _bump(t: OmgThing, speed: float) -> void:
 func _on_rest(t: OmgThing) -> void:
 	if t.kind == "person":
 		put(t)
-	elif t.data.has("kind") or t.kind == "goods":
+	elif t.data.has("kind") or t.kind in ["goods", "beast"]:
 		var at := store_near(t.global_position)
 		if at >= 0:
 			give(t, at)
@@ -899,6 +899,8 @@ func store_near(at: Vector3, reach := 12.0) -> int:
 func give(t: OmgThing, town := 0) -> void:
 	if t.kind == "goods":
 		_got(RES[int(t.data.res)], int(t.data.res), float(t.data.amount), t.global_position, town)
+	elif t.kind == "beast":
+		_got("food", 0, Omg.mod("wild").meat(t.data), t.global_position, town)
 	else:
 		var k: Dictionary = _flora.info[t.data.kind]
 		var s: float = t.data.size

@@ -40,7 +40,7 @@ func _process(_dt: float) -> void:
 	else:
 		match hand.target.get("type",""):
 			"creature": new_mode = "paw"
-			"person","thing","plant","stock","building": new_mode = "grab"
+			"person","thing","plant","stock","building","beast": new_mode = "grab"
 	visible = new_mode!=""
 	if visible:
 		var mouse := get_viewport().get_mouse_position()

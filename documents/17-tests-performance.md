@@ -2,10 +2,10 @@
 
 ## Tests
 
-| Aufruf | Prüft | Letztes Ergebnis (27.12.2026) |
+| Aufruf | Prüft | Letztes Ergebnis (28.12.2026) |
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
-| `sh tools/test.sh` | 22 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
+| `sh tools/test.sh` | 23 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
 | `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 29 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
@@ -14,13 +14,13 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 402 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 416 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände | 9 | 34 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 90 |
-| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser | 16 | 110 |
+| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser | 16 | 112 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 57 |
-| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit und mit angebundenem Tier | 1 | 72 |
+| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier und Wölfen auf dem Weg ins Dorf | 1 | 76 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 7 | 42 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
@@ -35,6 +35,7 @@
 | leash | führen, anbinden, loslassen, Auftrag außer Reichweite, Wegelagerer jagen, Wachhund am Pflock, Speichern | 5 | 28 |
 | alerts | Hinweise auf Wegelagerer, Kampf, Beute, Brand, Begebenheit, Auftrag und Überfall, Ende jeder Meldung, Laden | 3 | 27 |
 | year | Kalender, Ernte, Heizen, Frieren ohne Tote, Hunger, Dank für Hilfe, Vorsorge, Welt ohne Jahreszeiten | 7 | 34 |
+| wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände | 9 | 39 |
 
 **Netztest:** falsches Passwort, neun Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 16 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,2 MB.
 
@@ -68,6 +69,8 @@ Nach Astras Kreaturengesten, Leine und Hinweisen in der Welt auf „hoch“: 62,
 Mit laufendem Kalender auf „hoch“ im Frühling: 60, 61, 79, 59 und 68 Bilder je Sekunde. Den Preis der Jahreszeiten misst `sh tools/leistung.sh jahr=1` reihum in einem Lauf: im Dorf 15,5, 15,4, 15,5 und 15,4 ms GPU-Zeit für Frühling, Sommer, Herbst und Winter, auf der Lichtung 12,1, 12,2, 12,1 und 12,6 ms. Einzelne Winter- und Herbstläufe lagen bei 54 bis 61 Bildern; dabei rechnete zeitweise ein zweites Programm mit.
 
 Astras Meldung zum Netztest ist geklärt: Der zweite Teilnehmer verfälschte absichtlich auch den Holzvorrat. War der noch nicht berichtigt, fiel im Dorf deshalb ein weiterer Baum, was als vierte Abweichung zählte. Die Gegenprobe zeigte 345 statt 344 fehlende Pflanzen. Der Test verfälscht nun den Warenvorrat; zwei Läufe hintereinander blieben ohne Fehler.
+
+Nach Astras Runde 5 (Horizont, Nutztiere, Dorfalarm, weniger Zeichenaufrufe) am 28. Dezember auf „hoch“: 66, 67, 86, 65 und 74 Bilder je Sekunde, die Zeichenaufrufe im Dorf sanken von 2.697 auf 2.013. Mit Wildtieren in der Simulation: 65, 66, 85, 65 und 73, im Winter 65, 67, 86, 66 und 74. Die Rudel kosten im Mittel 0,02 ms je Takt, ein einzelner Takt mit Wegsuche bis zu 8 ms. Grafikspeicher 555 MB.
 
 `sh tools/test.sh` wertet seit dem 27. Dezember 2026 auch Skriptfehler als Fehlschlag; vorher konnte ein abgebrochener Test als bestanden gelten. `sh tools/altstand.sh <datei.omg>` prüft mit einer Kopie, ob ein älterer Spielstand noch lädt.
 

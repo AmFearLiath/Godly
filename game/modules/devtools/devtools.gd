@@ -294,6 +294,11 @@ func _build_world() -> Control:
 		var what := {"kind": flora.info.keys()[0]}
 		v.add_child(_pair("devtools.plant", _pick(flora.info.keys(), func(n: String) -> String: return OmgLoc.t("flora.kind." + n), func(n: String) -> void: what.kind = n)))
 		v.add_child(OmgStyle.button("devtools.place", func() -> void: Omg.tools.run("plant " + what.kind)))
+	if Omg.mod("wild") != null:
+		var herd := {"kind": "deer"}
+		v.add_child(_pair("devtools.beasts", _pick(["deer", "wolf"], func(n: String) -> String: return OmgLoc.t("wild.kind." + n), func(n: String) -> void: herd.kind = n)))
+		v.add_child(OmgStyle.button("devtools.place", func() -> void: Omg.tools.run("wild %s 6" % herd.kind)))
+		v.add_child(OmgStyle.button("devtools.raid", func() -> void: Omg.tools.run("wild raid")))
 	return _scroll(v)
 
 

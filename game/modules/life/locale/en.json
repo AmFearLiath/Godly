@@ -163,8 +163,11 @@
 	"life.lift.hint": "Shift and click: lift up.",
 	"life.lift.free": "{name} has had enough and wriggles free.",
 	"life.lift.use": "{name} understands: {what}",
-	"life.act.chase": "Chasing bandits",
-	"life.order.chase": "Chase off the bandits",
+	"life.act.chase": "Drive off intruders",
+	"life.order.chase": "Drive them off",
 	"life.why.leash": "Leash",
-	"life.orders.tie": "Tie up here  ·  Shift + K"
+	"life.orders.tie": "Tie up here  ·  Shift + K",
+	"life.act.hunt": "Hunt game",
+	"life.order.hunt": "Hunt this animal",
+	"life.why.wolves": "Wolves near the village"
 }

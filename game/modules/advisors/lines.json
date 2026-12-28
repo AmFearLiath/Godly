@@ -294,5 +294,25 @@
 			"good",
 			"cheer"
 		]
+	],
+	"wolves.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"wolves.2": [
+		[
+			"good",
+			"point"
+		],
+		[
+			"bad",
+			"torch"
+		]
 	]
 }

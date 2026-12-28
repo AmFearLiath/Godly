@@ -167,7 +167,7 @@ func _release() -> void:
 ## Greift ein Ziel. Liefert falsch, wenn dort nichts zu greifen ist.
 func grab(t: Dictionary) -> bool:
 	var kind: String = t.get("type", "")
-	if not kind in ["plant", "person", "building", "thing", "stock"] or kind == "thing" and not is_instance_valid(t.ref):
+	if not kind in ["plant", "person", "building", "thing", "stock", "beast"] or kind == "thing" and not is_instance_valid(t.ref):
 		return false
 	Omg.actions.request("grab", {"type": kind, "id": int(t.ref.id if kind == "thing" else t.id), "at": t.at})
 	# Im Netz kommt die Antwort einen Augenblick später; bis dahin gilt der Griff als versucht.
@@ -234,6 +234,11 @@ func look_under(screen: Vector2) -> Dictionary:
 		var id: int = town.people.pick(g.x, g.z, clampf(_cam.dist * 0.018, 0.9, 5.0))
 		if id > 0 and from.distance_to(g) <= reach + 2.5:
 			best = {"type": "person", "id": id, "at": town.person(id).pos}
+	var wild := Omg.mod("wild")
+	if wild != null and best.type in ["ground", "plant"] and _cam.dist < 260.0:
+		var id: int = wild.under(from, dir, clampf(_cam.dist * 0.018, 0.8, 4.5))
+		if id > 0 and from.distance_to(wild.place(id)) <= reach + 3.0:
+			best = {"type": "beast", "id": id, "at": wild.place(id)}
 	var map := Omg.mod("discovery")
 	if map != null and not best.type in ["ground", "creature"] and not map.knows(best.at):
 		return {"type": "ground", "id": 0, "at": g}
@@ -256,12 +261,15 @@ func label(t: Dictionary) -> String:
 				return Omg.loc.text("flora.kind." + str(o.data.kind))
 			if o.kind == "person":
 				return Omg.mod("settlement").full_name(int(o.data.id))
+			if o.kind == "beast":
+				return Omg.mod("wild").title(o.data.beast)
 			if o.kind == "goods":
 				return Omg.loc.text("settlement.stock.%d" % int(o.data.res))
 			return Omg.loc.text("things.kind." + o.kind)
 		"stock": return Omg.loc.text("settlement.stock.%d" % (int(t.id) % 4))
 		"creature": return Omg.mod("life").label(t.id)
 		"find": return Omg.mod("finds").label(t.id)
+		"beast": return Omg.mod("wild").label(t.id)
 	return ""
 
 
@@ -374,6 +382,6 @@ func _choose() -> String:
 		return "fist"
 	match target.get("type", ""):
 		"person", "building": return "point"
-		"plant", "thing", "stock": return "open"
+		"plant", "thing", "stock", "beast": return "open"
 		"creature": return "flat"
 	return "rest"

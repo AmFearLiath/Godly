@@ -2,7 +2,7 @@ extends Node3D
 ## Bild und Ton folgen nur den gemeldeten Ereignissen. Die Hände, Türen und
 ## Körper bleiben Teil der vorhandenen Instanzgruppen.
 const Joinery := preload("res://modules/structures/joinery.gd")
-const HOOKS := ["gang_near","gang_fight","raid","raid_over"]
+const HOOKS := ["gang_near","gang_fight","raid","raid_over","wolves_near","wolves_over"]
 var _calls := {}
 var _village: OmgModule
 var _terrain: OmgModule
@@ -43,7 +43,7 @@ func _hear(e: Dictionary, key: String) -> void:
 	if not _village: return
 	var t: Dictionary = _village.town(e.town)
 	if t.is_empty(): return
-	if key=="raid_over":
+	if key in ["raid_over","wolves_over"]:
 		if e.beaten: _win(t.id,_calls.get(t.id,{}).get("aim",t.center))
 		else: _calls.erase(t.id)
 		return
@@ -96,7 +96,7 @@ func _scan(eye: Vector3) -> void:
 	var news := Omg.mod("alerts")
 	if news and news.on():
 		for a in news.view():
-			if a.level<2 or a.tone!="bad" or a.text not in ["alerts.raid","alerts.fire","alerts.fires","alerts.fight","alerts.gang"]: continue
+			if a.level<2 or a.tone!="bad" or a.text not in ["alerts.raid","alerts.fire","alerts.fires","alerts.fight","alerts.gang","alerts.wolves"]: continue
 			for t in _village.towns:
 				if t.name==a.args.get("town","") and not (_calls.has(t.id) and _calls[t.id].mode==2):
 					var fight := int(str(a.id).get_slice(":",1)) if a.text=="alerts.fight" and _calls.get(t.id,{}).get("fight",-1)==-1 else -1

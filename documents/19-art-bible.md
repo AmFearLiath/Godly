@@ -44,9 +44,9 @@ Das Spiel bleibt stilisierter als die Vorlagen, der Abstand ist aber kleiner gew
 
 ### Offen, nach Wirkung geordnet
 
-1. **Kein Mittel- und Hintergrund.** Es fehlen Terrassen, Brücken, Türme und Bauten am Horizont.
+1. **Wenig Mittelgrund.** Burg, Viadukt und Ruine stehen seit Astras Runde 5 am Horizont; es fehlen Terrassen, Brücken und Türme dazwischen.
 2. **Menschen aus der Nähe einfach.** Gesichter sind in manchem Licht falsch gefärbt, Haare und Umhänge brauchen mehr Form.
-3. **Keine Nutztiere.** Schaf, Rind, Huhn und Hund beleben jede Vorlage.
+3. **Nutztiere nur als Bild.** Schaf, Rind, Hund und Katze sind seit Astras Runde 5 da, Hirsche und Wölfe leben wirklich; Hühner fehlen.
 4. **Licht zu gleichmäßig.** Den Vorlagen geben Dunst, Gegenlicht und tiefe Schatten Stimmung.
 5. **Laub zu flächig.** Kronen bestehen aus wenigen großen Blättern.
 
