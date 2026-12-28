@@ -31,7 +31,7 @@ vec3 coat_color(vec4 z, vec4 n) {
 	float k = z.b * mix(0.35, 1.25, gene.z) * smoothstep(0.15, 0.75, n.r + z.b * 0.45);
 	vec3 c = mix(coat.rgb, belly.rgb, clamp(z.g * 1.15 - 0.08 + (n.b - 0.5) * 0.22, 0.0, 1.0));
 	if(ringel>.5) {
-		k = smoothstep(.08,.91,z.b);
+		k = clamp(.014+z.b+.19*(n.g-.5),0.,1.);
 		c = mix(c,vec3(.008,.66,.68),smoothstep(.06,.68,z.a));
 	}
 	return mix(c, stripe.rgb, clamp(k, 0.0, 1.0) * (1.0 - z.g * 0.6));

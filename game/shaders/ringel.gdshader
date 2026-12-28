@@ -18,16 +18,16 @@ void fragment() {
 	float grain = .72+.39*pores.b+.21*tone;
 	ROUGHNESS = .59;
 	if(mode==1) {
-		float mask = length(vec2((x-.161)*4.8,(y-2.423-.13*(x-.161))*8.2));
+		float mask = length(vec2((x-.161)*4.8,(y-2.449-.13*(x-.161))*6.34));
 		float blue = 1.-smoothstep(.91,1.46,mask+.26*(tone-.5));
 		blue *= smoothstep(1.09,1.207,-z)*(1.-smoothstep(1.295,1.393,-z));
 		vec3 skin = mix(vec3(.44,.108,.073),vec3(.84,.403,.224),smoothstep(.98,1.38,-z));
 		float nose = smoothstep(1.365,1.44,-z)*smoothstep(2.242,2.299,y);
 		skin = mix(skin,vec3(.52,.111,.065),nose);
 		skin *= .18+.82*smoothstep(.011,.026,length(vec3(x-.059,y-2.302,z+1.462)));
-		float lip = y-2.139-.076*pow(min(1.,x/.234),1.89)-.017*rp.x;
-		float slit = (1.-smoothstep(.018,.035,abs(lip)))*(1.-smoothstep(.231,.256,x))*smoothstep(1.19,1.27,-z);
-		skin = mix(skin,vec3(.084,.014,.017),slit);
+		float lip = y-2.139-.064*pow(min(1.,x/.234),1.89)-.112*rp.x;
+		float slit = (1.-smoothstep(.009,.024,abs(lip)+smoothstep(.137,.25,x)*.009))*(1.-smoothstep(.18,.245,x))*smoothstep(1.19,1.27,-z);
+		skin = mix(skin,vec3(.079,.024,.021),slit);
 		vec3 ink = mix(vec3(.01,.012,.055),vec3(.046,.129,.309),smoothstep(.57,1.24,mask));
 		ALBEDO = mix(skin,ink,blue)*grain;
 		ROUGHNESS = .56-.19*nose;
@@ -41,7 +41,7 @@ void fragment() {
 		METALLIC = band*.71;
 		ROUGHNESS = .32;
 	} else {
-		ALBEDO = mix(vec3(.043,.021,.022),vec3(.204,.088,.049),tone)*grain;
+		ALBEDO = mix(vec3(.043,.021,.022),vec3(.129,.058,.031),tone)*grain;
 		EMISSION = spell.rgb*spell.w;
 	}
 	NORMAL = normalize(NORMAL+(VIEW_MATRIX*MODEL_MATRIX*vec4(pores.rg*2.-1.,0.,0.)).xyz*.087);

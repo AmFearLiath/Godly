@@ -153,6 +153,10 @@ func _ready() -> void:
 		print("Spielstart ",_c.genome.kind)
 		_view(Vector3(4.59,2.38,-6.14),Vector3(0,1.62,-.06))
 		await _wait(1.13,"ringel")
+	if Omg.args.has("study"):
+		await _study()
+		await menu.quit()
+		return
 	if Omg.args.has("pasture"):
 		await _pasture()
 		await menu.quit()
@@ -169,7 +173,7 @@ func _ready() -> void:
 				_move(_cam.node.unproject_position(joint.origin))
 				await _wait(.12)
 				if _hand.target.get("type")=="creature": count += 1
-				else: print("Daneben ",i," ",key," ",_hand.target.get("type"))
+				else: print("Daneben ",i," ",key," ",_hand.target.get("type")," ",_c.node.to_local(joint.origin))
 		print("Treffer aus acht Richtungen ",count,"/24")
 		await menu.quit()
 		return
@@ -491,3 +495,38 @@ func _pasture() -> void:
 	_cam.node.global_position = origin+Vector3(-.2,1.5,-4.)
 	_cam.node.look_at(origin+Vector3.UP*.67)
 	await _wait(.8,"grazing")
+
+
+func _study() -> void:
+	Omg.speed = .0
+	_hand.enabled = false
+	_c.age = 4.
+	_life.refit(_c)
+	_life._show_at(_c,1.)
+	_c.node.plant_feet()
+	var fruit: OmgThing = Omg.mod("things").make("plant",{"kind":"rock_s","size":.332,"burn":.0},Transform3D(Basis.IDENTITY,_here))
+	fruit.freeze = true
+	fruit.hide()
+	_c.load_ = fruit
+	var cut := preload("res://modules/fx/chisel.gd").new()
+	cut.bead(Vector3.ZERO,Vector3(.106,.098,.107),Color("f64b09"))
+	cut.curve([Vector3.UP*.062,Vector3(.018,.138,0)],[.012,.007],Color("602f11"))
+	cut.bead(Vector3(.047,.112,0),Vector3(.049,.021,.027),Color("7eab36"),.59)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	var apple := cut.mount(self,mat)
+	apple.scale = Vector3.ONE*_c.size()
+	_cam.node.fov = 34.
+	_view(Vector3(6.46,2.04,-6.76),Vector3(.63,1.97,.436))
+	for i in 117:
+		await get_tree().process_frame
+		apple.global_position = _c.node.carry
+		_c.node.look_at_ = apple.global_position
+		if i==32: print("Apfel ",_c.node.to_local(apple.global_position))
+		if i==54: await _wait(.0,"study")
+		if i==55: _view(Vector3(1.34,2.94,-3.49),Vector3(.29,2.88,-.471))
+		if i==92: await _wait(.0,"smirk")
+		if i==93: _view(Vector3(4.,2.15,-6.),Vector3(.0,1.86,.284))
+	await _wait(.0,"turn")
+	_c.load_ = null
+	fruit.queue_free()

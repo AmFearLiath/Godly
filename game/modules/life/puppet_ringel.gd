@@ -3,10 +3,8 @@ extends OmgPuppet
 ## Ringelschweif. Stützt sich unterwegs auf die Knöchel und setzt sich zum Beobachten.
 ## Aufträge, Gesten, Blick und Fußkontakt kommen von derselben Puppe wie bei Brumm.
 
-const CURL := Vector3(1.235,2.92,2.256)
-const AXIS := Vector3(-.804,0,.69)
 var _upright := .0
-var _grip := .0
+var _pinch := .0
 var _bow := .0
 var _sleep := .0
 
@@ -17,21 +15,21 @@ func _model() -> String:
 
 func dress(genome: OmgGenome) -> void:
 	super.dress(genome)
-	body.skeleton.set_bone_pose_scale(body.bone.head,Vector3.ONE*(1.15+.09*genome.get_("broad")))
+	body.skeleton.set_bone_pose_scale(body.bone.head,Vector3.ONE*(1.006+.056*genome.get_("broad")))
 	var growth := pow(clampf(genome.get_("tail"),.76,1.25),.12)
 	for i in range(1,8):
 		body.skeleton.set_bone_pose_scale(body.bone["tail%d"%i],Vector3.ONE*growth)
 	body.paint("ringel",1.)
 	# Das Erbgut färbt innerhalb der Art: von Fuchsrot bis Sandgold, die Mitte ist Astras Entwurf.
-	var coat := Color("de821f")
-	coat.h = clampf(coat.h+(genome.get_("coat_h")-.07)*.5,.03,.13)
-	coat.s = clampf(coat.s-(genome.get_("coat_l")-.27)*.55,.45,.95)
+	var coat := Color("deac61")
+	coat.h = clampf(coat.h+(genome.get_("coat_h")-.07)*.277,.082,.133)
+	coat.s = clampf(coat.s-(genome.get_("coat_l")-.27)*.37,.39,.79)
 	coat.v = clampf(coat.v+(genome.get_("coat_l")-.27)*.3,.7,1.)
 	body.paint("coat",coat)
 	body.paint("belly",Color("fff2d6").darkened((.7-genome.get_("belly_l"))*.35))
-	body.paint("stripe",Color("542719").lightened(genome.get_("stripe_l")*.3-.024))
-	body.paint("iris",Color.from_hsv(genome.get_("iris_h"),.8,1.))
-	body.paint("disc",.81)
+	body.paint("stripe",Color("89532f").lightened(genome.get_("stripe_l")*.3-.024))
+	body.paint("iris",Color.from_hsv(.082+.036*genome.get_("iris_h"),.77,.71))
+	body.paint("disc",.66)
 
 
 func detail(dist: float) -> void:
@@ -55,9 +53,9 @@ func _torso(delta: float) -> void:
 	var low := pose=="eat" and acting.act not in ["eat_bush","eat_person"]
 	_bow = lerpf(_bow,float(low),1.-exp(-delta*6.*_tempo))
 	_sleep = lerpf(_sleep,float(pose=="lie"),1.-exp(-delta*5.*_tempo))
-	var shift := Vector3(sway,-.636*_upright-.18*_bow-.092*_sleep,.08*_upright)
+	var shift := Vector3(sway,-.274*_upright-.18*_bow-.092*_sleep,.08*_upright)
 	sk.set_bone_pose_position(hip,sk.get_bone_pose_position(hip)+shift)
-	body.turn("hip",sk.get_bone_pose_rotation(hip)*Quaternion(Vector3.RIGHT,.597*_upright-.445*_bow-.423*_sleep))
+	body.turn("hip",sk.get_bone_pose_rotation(hip)*Quaternion(Vector3.RIGHT,.46*_upright-.445*_bow-.423*_sleep))
 	var chest: int = body.bone.chest
 	body.turn("chest",sk.get_bone_pose_rotation(chest)*Quaternion(Vector3.FORWARD,sway))
 
@@ -69,25 +67,20 @@ func _head_and_tail(delta: float) -> void:
 	super._head_and_tail(delta)
 	acting.jaw = jaw
 	var sk := body.skeleton
-	var correction := .597*_upright-.305*_bow-.2*_sleep+.42*maxf(.0,_p[1]-_p[0])
+	var correction := .46*_upright-.305*_bow-.2*_sleep+.42*maxf(.0,_p[1]-_p[0])
 	body.turn("neck",Quaternion(Vector3.RIGHT,-correction)*sk.get_bone_pose_rotation(body.bone.neck))
-	# Große Lasten bleiben am Arm. Die letzte Windung schließt sich um kleine Lasten.
-	_grip = move_toward(_grip,float(small),delta*5.)
-	var wag := .0 if acting.calm else clampf(_tail.x,-.74,.74)*(1.-.84*_grip)
+	# Große Lasten bleiben am Arm, kleine werden mit der Hand untersucht.
+	_pinch = move_toward(_pinch,float(small),delta*4.3)
+	var wag := .0 if acting.calm else clampf(_tail.x,-.74,.74)
 	var lift := clampf(_tail.y,-.46,.45)
-	var hook := _grip*clampf((acting.radius-.19)*1.44,-.16,.37)
 	var lean := -.083*_upright-.128*lift+.394*_sleep
 	body.turn("tail1",sk.get_bone_pose_rotation(body.bone.hip).inverse()*Quaternion.from_euler(Vector3(lean,.068+.286*_upright+.29*wag,0)))
 	for j in range(2,8):
-		var wave := .0 if acting.calm else .026*sin(_t*3.1-.64*j)*(1.-_grip)
+		var wave := .0 if acting.calm else .026*sin(_t*3.1-.64*j)
 		var turn := Quaternion(Vector3.UP,wag*.094+wave)
 		if j==3: turn *= Quaternion(Vector3.RIGHT,-lean*.78)
-		if j>=6: turn *= Quaternion(AXIS.normalized(),-hook*(.56 if j==6 else .81))
 		body.turn("tail%d"%j,turn)
-	if small:
-		var tip := sk.get_bone_global_pose(body.bone.tail7)
-		carry = global_transform*(tip*(CURL-body.rest("tail7")+Vector3(-.066,.087,-.078)*hook))
-	elif acting.arm<.001:
+	if not small and acting.arm<.001:
 		carry = global_transform*(sk.get_bone_global_pose(body.bone.head)*Vector3(0,-.2,-.572))
 
 
@@ -101,6 +94,7 @@ func _leg(i: int) -> void:
 	if acting.arm>.0:
 		if i==1: acting.paw[0] -= Vector3(.38+acting.side*.61,.71,-.25)*acting.arm
 		else: acting.paw[1] += Vector3(.136,.71,-.29)*grab
+	if i==3: acting.paw[1] += Vector3(.013,2.337,-.968)*_pinch
 	super._leg(i)
 	acting.paw[i/2] = palm
 	var side := "r" if i==3 else "l"
@@ -108,7 +102,19 @@ func _leg(i: int) -> void:
 	for f in 4:
 		body.turn("finger_"+side+str(f),Quaternion(Vector3.RIGHT,open*(.39+.083*f)-.39*grab))
 	body.turn("thumb_"+side,Quaternion(Vector3.UP,(open*.31-.61*grab)*(1. if i==3 else -1.)))
-	if i==3 and grab>.0:
+	if i==3 and _pinch>.001:
+		# Zwischen Daumen und Zeigefinger. Die Fingerspitzen zeigen zur Nase.
+		var sk := body.skeleton
+		var b: int = body.bone.leg_r3
+		var wrist := sk.get_bone_global_pose(b)
+		var parent := sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.get_rotation_quaternion()
+		var lifted := Quaternion.from_euler(Vector3(1.95,.29,-.25))
+		body.turn("leg_r3",sk.get_bone_pose_rotation(b).slerp(parent.inverse()*lifted,_pinch))
+		for j in 4:
+			body.turn("finger_r"+str(j),Quaternion(Vector3.RIGHT,[.13,.91,1.13,1.24][j]*_pinch))
+		body.turn("thumb_r",Quaternion(Vector3.RIGHT,-.87*_pinch))
+		carry = global_transform*(wrist.origin+lifted*Vector3(-.217,-.36,-.336))
+	elif i==3 and grab>.0:
 		var palm_pos := body.skeleton.get_bone_global_pose(body.bone.leg_r3)*Vector3(0,-.19,-.093)
 		var center := palm_pos+Vector3(acting.side*.84,.0,.0)
 		center.y = maxf(center.y,acting.side*.78+.12)
@@ -119,6 +125,10 @@ func _face(delta: float) -> void:
 	super._face(delta)
 	# Die Augen sitzen vor der Maske. Beim Blinzeln gleiten sie unter die Lider.
 	var shut := smoothstep(.47,.96,body.view.get_blend_shape_value(0))
-	var squash := Vector3(1.-.49*shut,1.-.92*shut,1.-.77*shut)
+	var squash := Vector3(.92-.53*shut,.582-.54*shut,.92-.82*shut)
+	body.paint("pupil",.59+.09*acting.surprise)
+	body.shape(0,maxf(.19+.067*acting.grin,body.view.get_blend_shape_value(0)))
 	for eye in ["eye_l","eye_r"]:
+		var glance := .21*sin(_t*1.76)*(.0 if acting.calm else .48)+-.28*_pinch
+		body.turn(eye,Quaternion.from_euler(Vector3(_gaze.y,_gaze.x+glance,0.)))
 		body.skeleton.set_bone_pose_scale(body.bone[eye],squash)
