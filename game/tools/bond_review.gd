@@ -559,6 +559,9 @@ func _supper() -> void:
 	_life.refit(_c)
 	_life._show_at(_c,1.)
 	_c.node.plant_feet()
+	if Omg.args.has("quirks"):
+		await _quirks()
+		return
 	if Omg.args.has("pelt"):
 		await _pelt()
 		return
@@ -652,3 +655,16 @@ func _pelt() -> void:
 		_cam.node.global_position = target+Vector3(2.2,1.27,-9.)
 		_cam.node.look_at(target+Vector3.UP*.43)
 		await _wait(.84,"night"+str(tone))
+
+func _quirks() -> void:
+	_view(Vector3(4.,3.,-7.),Vector3(0,1.56,-.83))
+	var actor:=_c.node
+	_life.set_process(false)
+	for action in actor.acting.QUIRKS:
+		actor.acting._again=.0
+		actor.acting.act=action
+		actor.acting._left=1.94
+		await _wait(1.37 if action in ["sulk","hide","refuse","startle","greet_friend"] else .83,action)
+		assert(actor.acting.story>.05 and actor.acting.act==action,action)
+		assert(actor.carry.is_finite())
+	_life.set_process(true)

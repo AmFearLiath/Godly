@@ -42,7 +42,8 @@ func detail(dist: float) -> void:
 
 func _torso(delta: float) -> void:
 	super._torso(delta)
-	var rest := (1.-smoothstep(.06,.92,_rel())) if pose in ["stand","look"] else .0
+	var stance:=acting.stance(pose)
+	var rest := (1.-smoothstep(.06,.92,_rel())) if stance in ["stand","look"] else .0
 	rest *= (1.-smoothstep(.0,.11*size,air))*(1.-acting.arm)
 	_upright = lerpf(_upright,rest,1.-exp(-delta*5.7*_tempo))
 	var sk := body.skeleton
@@ -52,7 +53,7 @@ func _torso(delta: float) -> void:
 	# in der Hüfte ein, beim Schlafen liegt die Wange zwischen den Händen.
 	var low := pose=="eat" and acting.act not in ["eat_bush","eat_person","eat_tree"]
 	_bow = lerpf(_bow,float(low),1.-exp(-delta*6.*_tempo))
-	_sleep = lerpf(_sleep,float(pose=="lie"),1.-exp(-delta*5.*_tempo))
+	_sleep = lerpf(_sleep,float(stance=="lie"),1.-exp(-delta*5.*_tempo))
 	var shift := Vector3(sway,-.274*_upright-.18*_bow-.092*_sleep,.08*_upright)
 	sk.set_bone_pose_position(hip,sk.get_bone_pose_position(hip)+shift)
 	body.turn("hip",sk.get_bone_pose_rotation(hip)*Quaternion(Vector3.RIGHT,.46*_upright-.445*_bow-.423*_sleep))

@@ -62,6 +62,7 @@ var _landing := 3.
 var _seated := false
 var _flex := .0
 var _props: Node3D
+var _story: Node3D
 var _shoulders := false
 var _follow := Vector2.ZERO
 var _lag := Vector2.ZERO
@@ -186,7 +187,7 @@ func _process(delta: float) -> void:
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
 	_t += delta * lerpf(1.0, _tempo, 0.7)
 	acting.advance(delta,smoothstep(.04,.75,air/maxf(.1,size)),_tempo)
-	var want: Array = POSES[pose]
+	var want: Array = POSES.get(acting.stance(pose),POSES.stand)
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
 		_p[i] = lerpf(_p[i], want[i], k)
@@ -217,6 +218,15 @@ func _process(delta: float) -> void:
 		_props = preload("res://modules/fx/morsel.gd").new()
 		add_child(_props)
 	if _props: _props.move_props(self,delta)
+	if not _story and (acting._previous!="" or acting.icon_left>.0):
+		_story=preload("res://modules/fx/keepsake.gd").new()
+		add_child(_story)
+	if _story:
+		_story.animate(self,delta)
+		if acting._previous=="" and acting.icon_left<=.0 and absf(wrapf(_story.twist,-PI,PI))<.002:
+			body.rotation.y=.0
+			_story.queue_free()
+			_story=null
 
 
 ## Gangart nach Tempo und Beinlänge: Riesen gehen noch, wo Kleine längst galoppieren.
