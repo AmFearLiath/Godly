@@ -70,6 +70,33 @@ func _ready() -> void:
 			await get_tree().create_timer(.96).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("hills"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		sky.hour = 9.
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,1130.)
+		cam.set_process(false)
+		var hill: Node = Omg.mod("fx")._root.get_node("Hillside")
+		var seen := {}
+		for child: MeshInstance3D in hill.get_children():
+			var tag := str(child.name)
+			print(tag," ",child.position)
+			if tag.begins_with("@") or tag=="Millwheel" or seen.has(tag): continue
+			seen[tag] = true
+			_close(cam,child.position,child.basis*Vector3(10.,11.,22.),2.94 if tag!="Terrace" else .18)
+			await _photo(tag,1.3)
+		var bridge := MeshInstance3D.new()
+		bridge.mesh = Omg.mod("structures").mesh("decor_bridge_stone")
+		print("Steinbrücke ",bridge.mesh.get_aabb())
+		bridge.position = town+Vector3(0.,13.,0.)
+		add_child(bridge)
+		_close(cam,bridge.position,Vector3(11.,5.,23.),-2.)
+		await _photo("viaduct")
+		await menu.quit()
+		return
 	if Omg.args.has("gables"):
 		sky.hour = 11.
 		hud.shown = false

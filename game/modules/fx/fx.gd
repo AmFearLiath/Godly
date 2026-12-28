@@ -349,6 +349,9 @@ func _market(world: Node3D) -> void:
 		var ridge := preload("res://modules/fx/horizon.gd").new()
 		_root.add_child(ridge)
 		ridge.raise_at(town.towns[0].center)
+		var hills := preload("res://modules/fx/hillside.gd").new()
+		_root.add_child(hills)
+		hills.populate()
 		for t in town.towns:
 			var flock := preload("res://modules/fx/hens.gd").new()
 			_root.add_child(flock)
