@@ -18,7 +18,7 @@ float thick(vec2 p) {
 	vec2 u = p / span + .5 + (vec2(b, c) - .5) * .030; float w = .012;
 	float seen = (texture(omg_seen, u).r * 2. + texture(omg_seen, u + vec2(w, 0.)).r + texture(omg_seen, u - vec2(w, 0.)).r + texture(omg_seen, u + vec2(0., w)).r + texture(omg_seen, u - vec2(0., w)).r) / 6.;
 	float puffy = clamp(.10 + 1.15 * smoothstep(.22, .78, a) * .55 + .27 * smoothstep(.25, .75, b) + .08 * c, 0., 1.);
-	return smoothstep(.15, .85, 1. - seen + (b - .5) * .3) * puffy * smoothstep(radius, radius - .12, length(p));
+	return smoothstep(.15, .85, 1. - seen + (b - .5) * .3) * puffy * (1.-smoothstep(radius - .12,radius,length(p)));
 }
 void vertex() { local = VERTEX.xz; level = UV2.x; }
 void fragment() {
@@ -26,6 +26,6 @@ void fragment() {
 	if (there < .01) discard;
 	float sun = clamp((d - thick(local + vec2(-e, -e * .7))) * 2.6 + .5, 0., 1.);
 	vec3 deep = mood(vec3(.60, .70, .93), vec3(.55, .54, .80), vec3(.26, .11, .24)), puff = mood(vec3(1., .985, .96), vec3(1., .93, .86), vec3(.80, .36, .30));
-	ALBEDO = mix(deep, puff, clamp(level * .55 + sun * .80 - .18, 0., 1.)) + vec3(.9, .16, .02) * omg_infernal * (1. - level) * smoothstep(.6, .2, d) * .6;
+	ALBEDO = mix(deep, puff, clamp(level * .55 + sun * .80 - .18, 0., 1.)) + vec3(.9, .16, .02) * omg_infernal * (1. - level) * (1.-smoothstep(.2,.6,d)) * .6;
 	ALPHA = there * mix(.95, .55, level);
 }

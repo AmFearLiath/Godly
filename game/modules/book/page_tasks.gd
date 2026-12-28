@@ -2,6 +2,7 @@ extends Control
 ## Schicksalsfenster: Durch das Glas sieht man live den Ort der Aufgabe. Jeder Edelstein im Rahmen ist eine
 ## Aufgabe der Geschichte; erledigte leuchten. Rechts steht nur, was jetzt zu tun ist.
 
+const Miniature=preload("res://modules/book/miniature.gd")
 const DARK := Color("5468b8")
 
 var book: OmgBook
@@ -92,6 +93,12 @@ func _fill_rim(q: Object, open_: String) -> void:
 		gem.set_instance_shader_parameter("power", 0.5 if not known else 0.6 if ended == "?" and id != open_ else 1.15)
 		var g := OmgGlyph.make(q.data[id].get("sign", "star") if known else "", 22, Color("1a1430") if known else Color.TRANSPARENT)
 		g.size = Vector2.ONE * 22.0
+		if known and id in Miniature.QUESTS:
+			g.tint=Color.TRANSPARENT
+			var art:=Miniature.new(id,39.,ended)
+			art.position=Vector2(-8.5,-8.5)
+			art.size=Vector2.ONE*39.
+			g.add_child(art)
 		add_child(g)
 		_signs.append(g)
 
@@ -162,7 +169,11 @@ func _fill_main(q: Object, open_: String) -> void:
 	var cap := OmgKit.text(_main, "", "Caption")
 	cap.text = "%s  ·  %s" % [OmgLoc.t("book.tasks.side" if d.get("side", false) else _title()), OmgLoc.t("book.tasks.count", {"n": done, "all": _ids.size()})]
 	cap.text = cap.text.to_upper()
-	OmgKit.text(_main, q.words(id, "title"), "Huge")
+	var title:=OmgKit.box(false,17)
+	_main.add_child(title)
+	title.add_child(Miniature.new(id,106.,q.done.get(id,"")))
+	var words:=OmgKit.text(title,q.words(id,"title"),"Huge")
+	words.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	OmgKit.thread(_main)
 	# Was der gute Geist dazu sagte, einmal zum Nachlesen
 	if not d.get("intro", []).is_empty():

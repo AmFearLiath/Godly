@@ -203,6 +203,17 @@ func _stage() -> void:
 	_stairs(spots.power)
 	_balance(spots.being)
 	_part("podest", spots.creature)
+	var triptych:=MeshInstance3D.new()
+	var screen:=QuadMesh.new()
+	screen.size=Vector2(6.6,7.15)
+	var painted:=ShaderMaterial.new()
+	painted.shader=preload("res://modules/book/hall/stage.gdshader")
+	painted.set_shader_parameter("triptych",preload("res://assets/ui/theatre.jpg"))
+	screen.material=painted
+	triptych.mesh=screen
+	triptych.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	triptych.position=Vector3(0,2.8,-2.62)
+	spots.creature.add_child(triptych)
 	Omg.look.changed.connect(_tone)
 	_tone()
 
@@ -441,7 +452,21 @@ func _balance(into: Node3D) -> void:
 	into.add_child(beam)
 	_part("balken", beam)
 	for s: Array in [["schale_gut", -1.0], ["schale_boese", 1.0]]:
-		_pans.append([_part(s[0], into), s[1]])
+		var pan:=_part(s[0], into)
+		_pans.append([pan, s[1]])
+		var work:=preload("res://modules/fx/chisel.gd").new()
+		for j in 17:
+			var p:=Vector3(cos(j*2.4)*.69,-1.41+.217*sin(1.7*j),sin(j*2.4)*.69)
+			if s[1]<0:
+				for n in 5: work.bead(p+Vector3(cos(n*TAU/5.),sin(n*TAU/5.),.0)*.087,Vector3.ONE*.065,Color("fff1cb") if j%3==0 else Color("ff9ebe"),.0,5)
+				work.bead(p+Vector3.BACK*.06,Vector3.ONE*.063,Color("ffbb3c"),.0,5)
+			else:
+				p.y+=.36*cos(j*2.3)
+				work.bead(p,Vector3(.034,.12,.034),Color("ff792b"),.34*cos(j),5)
+		var enamel:=StandardMaterial3D.new()
+		enamel.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		enamel.vertex_color_use_as_albedo=true
+		work.mount(pan,enamel)
 	for e: Array in [[Vector3(-3.4, 2.6, 2.2), Color("ffd98a"), 1.5], [Vector3(3.4, 2.4, 2.2), Color("ff5a22"), 1.7]]:
 		var l := OmniLight3D.new()
 		l.position = e[0]
@@ -511,7 +536,7 @@ func turn(k: String) -> void:
 	else:
 		_was = camera.transform
 		_go = 0.0
-		_sound("page")
+		_sound("myth_leaf")
 	page = book.PAGES[k][2].new()
 	page.book = book
 	page.hall = self
@@ -520,7 +545,7 @@ func turn(k: String) -> void:
 	_layer.add_child(page)
 	if not _calm:
 		page.modulate.a = 0.0
-		create_tween().tween_property(page, "modulate:a", 1.0, 0.35).set_delay(0.12 if first else 0.42)
+		create_tween().tween_property(page, "modulate:a", 1.0, 0.14).set_delay(0.10)
 	_star.queue_redraw()
 	_process(0.0)
 
@@ -533,12 +558,13 @@ func enter() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	set_process(true)
 	_calm = Omg.config.get_value("access/reduced_motion")
-	_fade(1.0, 0.0, 0.0 if _calm else 0.55)
-	_sound("page")
+	_fade(1.0, 0.0, 0.0 if _calm else 0.24)
+	_sound("myth_unseal")
 	_world(false)
 
 
 func leave() -> void:
+	_sound("myth_shut")
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_world(true)
 	_shot.visible = false
@@ -599,7 +625,7 @@ func _process(delta: float) -> void:
 	var want := _pose(where)
 	var s: Vector4 = STAND[where][3]
 	if _go < 1.0:
-		_go = minf(_go + delta / 0.85, 1.0)
+		_go = minf(_go + delta / 0.24, 1.0)
 		var t := smoothstep(0.0, 1.0, _go)
 		var way := _was.interpolate_with(want, t)
 		way.origin += Vector3(0, 0.25, 1.1) * sin(t * PI)
@@ -693,6 +719,9 @@ class Star extends Control:
 			var on: bool = not shut and ids[i] == hall.where
 			var r := (36.0 if on else 28.0 if i != _over else 31.0) if not shut else (25.0 if i != _over else 28.0)
 			if on:
+				var cloth:=PackedVector2Array([c+Vector2(-27,4),c+Vector2(27,4),c+Vector2(26,55),c+Vector2(0,44),c+Vector2(-26,55)])
+				draw_colored_polygon(cloth,Color("872840"))
+				draw_polyline(cloth,gold,2.3,true)
 				for k in 5:
 					draw_circle(c, r + 5.0 + k * 5.0, Color(1.0, 0.82, 0.45, 0.075), true, -1.0, true)
 			draw_circle(c, r, Color("0d1128"), true, -1.0, true)

@@ -35,7 +35,18 @@ void fragment() {
 	vec2 r1 = texture(omg_noise, uv * 15. + clock * vec2(.010, .006)).rg - .5, r2 = texture(omg_noise, uv * 27. - clock * vec2(.008, .012)).rg - .5;
 	vec3 sea = mix(vec3(.004, .055, .16), vec3(.05, .42, .50), smoothstep(-16., -.5, h));
 	float foam = smoothstep(-1.6, -.1, h) * smoothstep(.5, .7, texture(omg_noise, uv * 20. + clock * .012).g + .12 * sin(h * 5. + clock * 1.6)) * step(h, .3);
-	c = mix(c, sea + foam * .5, wet);
+	// Kolorierte Höhenzüge, eine feine Federlinie an der Küste und Nadelbäume.
+	float height_band=abs(fract(h*.071+grain*.08)-.5);
+	c*=1.-.19*(1.-smoothstep(.0,.08,height_band))*smoothstep(12.,35.,h);
+	vec2 cell=uv*83.;
+	cell.x+=.5*mod(floor(cell.y),2.);
+	vec2 q=fract(cell)-.5;
+	float forest=smoothstep(.22,.62,splat.r)*smoothstep(1.,9.,h);
+	float pine=1.-smoothstep(.0,.068,max(abs(q.x)-.25*(q.y+.54)-.08,abs(q.y)-.36));
+	c=mix(c,mix(vec3(.015,.068,.052),vec3(.09,.31,.16),step(q.x,0.)),forest*pine);
+	sea=mix(sea,vec3(.61,.86,.81),.5*(1.-smoothstep(.06,.41,abs(h+2.6))));
+	c=mix(c,sea+foam*.47,wet);
+	c=mix(c,vec3(.14,.08,.04),.68*(1.-smoothstep(.14,.76,abs(h-.59))));
 	n = normalize(mix(n, normalize(vec3((r1 + r2).x * .5, 1., (r1 + r2).y * .5)), wet));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.)).xyz);
 	ALBEDO = c; ROUGHNESS = mix(.92, .12, wet); SPECULAR = mix(.25, .6, wet);

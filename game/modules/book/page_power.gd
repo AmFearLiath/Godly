@@ -192,6 +192,13 @@ class Steps extends Control:
 			if lit:
 				for j in 6:
 					draw_circle(c, 30.0 * k + j * 6.0, Color(tone, 0.055), true, -1.0, true)
+			if i>0:
+				var start:=_spot(i-1)
+				for j in range(1,10):
+					var t:=float(j)/10.
+					var point:=start.lerp(c,t)+Vector2(0,20.*sin(t*PI))
+					var glint:=Color("ffe189") if lit else Color("534973")
+					draw_circle(point,2.4 if j%2==0 else 1.4,glint,true,-1,true)
 			shield(self, c, k, i, lit)
 			var words := str(int(of._up.ranks[i].folk))
 			var w := serif.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
