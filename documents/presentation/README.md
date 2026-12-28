@@ -1,8 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 11 · Auftrag: Familien, Abschiede und ein Himmel voller Ahnen](auftrag-astra.md)
+[Runde 11 · Familien, Abschied und das Sternbild der Ahnen](astra.md) · [Auftrag](auftrag-astra.md) · [Porträts und Tuschezeichnungen](bildauftrag-11.md)
 
-[Runde 10 · Göttersaal, Kreaturenhöfe und Sternenpfad](astra.md) · [Kapitelbilder](bildauftrag-10.md)
+[Runde 10 · Göttersaal, Kreaturenhöfe und Sternenpfad](astra-10.md) · [Kapitelbilder](bildauftrag-10.md)
 
 [Runde 9 · Mondholz, Dornen und Grollmars Thron](astra-9.md)
 
