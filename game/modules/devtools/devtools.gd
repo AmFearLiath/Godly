@@ -645,6 +645,7 @@ func save_advisors(force_own := false) -> String:
 	if not OS.has_feature("template") and not force_own:
 		var dir := ProjectSettings.globalize_path("res://modules/advisors")
 		_store(dir.path_join("lines.json"), adv.lines)
+		Omg.content.reload_base("advisors/lines")
 		for l in texts:
 			_store(dir.path_join("locale/%s.json" % l), texts[l])
 		return dir
@@ -656,4 +657,4 @@ func save_advisors(force_own := false) -> String:
 func _store(path: String, data: Dictionary) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify(data, "\t", false))
+		f.store_string(OmgContent.format(data))

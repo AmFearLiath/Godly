@@ -59,6 +59,9 @@ func _ready() -> void:
 	loc.add_folder("res://framework/locale")
 	events.define("notice", {"key": TYPE_STRING, "args": TYPE_DICTIONARY, "tone": TYPE_STRING})
 	modules.boot(self)
+	content.changed.connect(func(key: String) -> void:
+		for m in modules.ordered():
+			m.content_changed(key))
 	loc.set_language(str(args.get("lang", config.get_value("core/language", loc.system_language()))))
 
 

@@ -4,7 +4,6 @@ extends OmgModule
 
 signal removed(id: int)
 
-const KIND_FILE := "res://modules/flora/kinds.json"
 const BLOCKS: Array[float] = [48.0, 96.0, 384.0]
 const HASH := 16.0
 
@@ -36,7 +35,7 @@ var fresh_rocks := false
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string(KIND_FILE))
+	use_content("kinds", func(d: Dictionary) -> void: info = d)
 	Omg.events.define("tree_fell", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("fire", {"pos": TYPE_VECTOR3})
 

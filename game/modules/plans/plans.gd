@@ -13,7 +13,7 @@ var _ok := false
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/plans/plans.json"))
+	use_content("plans", func(d: Dictionary) -> void: info.merge(d, true))
 	Omg.events.define("planned", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "town": TYPE_INT})
 
 

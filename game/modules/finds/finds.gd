@@ -30,7 +30,7 @@ var _views: Dictionary = {}             ## Nummer -> [Knoten, gezeigter Zustand]
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/finds/finds.json"))
+	use_content("finds", func(d: Dictionary) -> void: info = d)
 	for k in info:
 		if info[k].has("is"):
 			info[k] = info[info[k]["is"]]

@@ -4,10 +4,26 @@ extends Node
 ## das diese Klasse erweitert. Alle Methoden sind freiwillig überschreibbar.
 
 var manifest: Dictionary = {}
+var _feeds: Dictionary = {}             ## Katalog -> Empfänger, siehe use_content
 
 
 func id() -> String:
 	return str(manifest.get("id", ""))
+
+
+## Eigenen Katalog aus der Inhaltsschicht beziehen: `into` bekommt eine Kopie, die dem Modul gehört.
+## Ändert sich der Katalog im Studio, kommt die neue Fassung von selbst. `now` = false meldet nur an.
+func use_content(catalogue: String, into: Callable, now := true) -> void:
+	var key := id() + "/" + catalogue
+	_feeds[key] = into
+	if now:
+		into.call(Omg.content.copy(key))
+
+
+## Ein Katalog hat sich geändert, etwa durch einen Entwurf im Studio.
+func content_changed(key: String) -> void:
+	if _feeds.has(key):
+		_feeds[key].call(Omg.content.copy(key))
 
 
 ## Ereignisse, Einstellungen, Werkzeuge und Rechte anmelden. Andere Module

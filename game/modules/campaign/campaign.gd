@@ -20,9 +20,10 @@ var _tasks: Dictionary = {}
 
 
 func setup() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/campaign/chapters.json"))
-	order = data.order
-	chapters = data.chapters
+	use_content("chapters", func(d: Dictionary) -> void:
+		order = d.order
+		chapters = d.chapters
+		_tasks.clear())
 	recall()
 	Omg.events.define("chapter_done", {"id": TYPE_STRING, "end": TYPE_STRING})
 	Omg.tools.add_command("chapter", "campaign.command", func(a: Array) -> String:
@@ -73,7 +74,7 @@ func world_ready() -> void:
 func tasks(id: String) -> Dictionary:
 	if _tasks.has(id) or not chapters.has(id):
 		return _tasks.get(id, {})
-	var free: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/quests/quests.json"))
+	var free: Dictionary = Omg.content.copy("quests/quests")
 	var out := {}
 	var last := ""
 	for e: Variant in chapters[id].tasks:

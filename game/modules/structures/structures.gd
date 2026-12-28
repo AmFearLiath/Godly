@@ -8,7 +8,6 @@ signal finished(id: int)
 signal broke(id: int, at: Vector3, material: String, count: int)
 signal lost(id: int)
 
-const KINDS_FILE := "res://modules/structures/buildings.json"
 ## Je Stil: Festigkeit in kJ, Dichte, seitliche Tragweite in Feldern, brennbar
 const STYLES := {
 	"wood": {"hold": 5.0, "dense": 420.0, "reach": 3.0, "burn": 1.0, "sound": "wood"},
@@ -85,7 +84,7 @@ var _rng := OmgRng.new()
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string(KINDS_FILE))
+	use_content("buildings", func(d: Dictionary) -> void: info.merge(d, true))
 	Omg.events.define("building_done", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.config.changed.connect(func(k: String, v: Variant) -> void: if k == "graphics/quality" and trim != null: trim.reach(TRIM_FAR[int(v)]))
 	Omg.events.define("ruin", {"pos": TYPE_VECTOR3, "count": TYPE_INT})

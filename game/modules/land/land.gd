@@ -26,7 +26,7 @@ var _told := 0.0
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/land/land.json"))
+	use_content("land", func(d: Dictionary) -> void: info = d)
 	Omg.events.define("land_shaped", {"tool": TYPE_STRING, "pos": TYPE_VECTOR3, "who": TYPE_INT})
 
 

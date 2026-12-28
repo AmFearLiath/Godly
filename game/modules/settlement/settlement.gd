@@ -57,9 +57,9 @@ var _worn: Dictionary = {}               ## Bauten, deren Stufen neu zu vermesse
 
 
 func setup() -> void:
-	_specs = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/towns.json"))
-	names = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/names.json"))
-	OmgFolks.read()
+	use_content("towns", func(d: Array) -> void: _specs = d)
+	use_content("names", func(d: Dictionary) -> void: names = d)
+	use_content("folks", func(_d: Dictionary) -> void: OmgFolks.read())
 	Omg.events.define("person_born", {"id": TYPE_INT})
 	Omg.events.define("person_died", {"id": TYPE_INT, "cause": TYPE_INT})
 	Omg.events.define("gift", {"what": TYPE_STRING, "amount": TYPE_FLOAT, "pos": TYPE_VECTOR3})

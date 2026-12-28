@@ -22,8 +22,8 @@ var _next: Dictionary = {}              ## wartender Vorschauwunsch
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/worlds/settings.json"))
-	presets = JSON.parse_string(FileAccess.get_file_as_string("res://modules/worlds/presets.json"))
+	use_content("settings", func(d: Dictionary) -> void: info = d)
+	use_content("presets", func(d: Dictionary) -> void: presets = d)
 	Omg.rights.define("rules", ["admin"])
 	Omg.events.define("rule_changed", {"key": TYPE_STRING})
 	Omg.actions.define("rule", func(e: Dictionary, _who: int) -> bool: return set_rule(e.key, e.value), {"right": "rules", "rate": 5.0, "check": func(e: Dictionary, _who: int) -> bool:
@@ -191,7 +191,7 @@ func _make(gen: Dictionary) -> Dictionary:
 ## Dörfer der Welt: das eigene, neutrale Nachbarn und das Dorf des Rivalen.
 func _towns(places: Dictionary, want: int, seed_: int) -> Array:
 	var rng := OmgRng.new(seed_ + 501)
-	var names: Array = JSON.parse_string(FileAccess.get_file_as_string("res://modules/worlds/names.json"))
+	var names: Array = Omg.content.copy("worlds/names")
 	var out: Array = []
 	var looks := [["timber", "wood"], ["wood", "wood"], ["stone", "timber"], ["wood", "timber"], ["timber", "stone"], ["stone", "stone"]]
 	for i in SPOTS.size():

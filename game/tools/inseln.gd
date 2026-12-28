@@ -10,7 +10,7 @@ const PICTURE := 320
 
 
 func _ready() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/campaign/chapters.json"))
+	var data: Dictionary = Omg.content.copy("campaign/chapters")
 	if Omg.args.has("wahl"):
 		_sheet(data.chapters[Omg.args.wahl].world, int(Omg.args.get("n", "8")), str(Omg.args.out))
 	else:

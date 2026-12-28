@@ -15,7 +15,7 @@ var _fresh := true                      ## noch kein Takt seit dem Weltstart: RÃ
 
 
 func setup() -> void:
-	_data = JSON.parse_string(FileAccess.get_file_as_string("res://modules/ascent/ascent.json"))
+	use_content("ascent", func(d: Dictionary) -> void: _data = d)
 	ranks = _data.ranks
 	Omg.events.define("ascended", {"rank": TYPE_INT})
 	Omg.tools.add_command("rank", "ascent.command", func(a: Array) -> String:

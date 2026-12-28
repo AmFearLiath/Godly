@@ -24,7 +24,7 @@ var _ground: OmgModule
 
 
 func setup() -> void:
-	data = JSON.parse_string(FileAccess.get_file_as_string("res://modules/faith/faith.json"))
+	use_content("faith", func(d: Dictionary) -> void: data = d)
 	Omg.events.define("converted", {"town": TYPE_INT, "god": TYPE_INT, "from": TYPE_INT})
 	Omg.events.define("raid", {"town": TYPE_INT, "target": TYPE_INT, "men": TYPE_INT})
 	Omg.events.define("raid_over", {"town": TYPE_INT, "hits": TYPE_INT, "beaten": TYPE_BOOL})

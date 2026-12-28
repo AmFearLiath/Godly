@@ -16,10 +16,10 @@ var value := [PackedFloat32Array(), PackedFloat32Array()]
 var force := [PackedFloat32Array(), PackedFloat32Array()]
 
 
-static func load_table(path := "res://modules/life/genes.json") -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+static func load_table() -> void:
+	var d: Dictionary = Omg.content.copy("life/genes")
 	table = d.genes
-	species = JSON.parse_string(FileAccess.get_file_as_string("res://modules/life/species.json"))
+	species = Omg.content.copy("life/species")
 	order = PackedStringArray()
 	starts = PackedInt32Array()
 	for c in d.chromosomes:

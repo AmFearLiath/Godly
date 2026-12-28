@@ -35,14 +35,9 @@ var _turning: Array = []                ## [Gebäude, Teil, Grundlage] für sich
 
 
 func setup() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/works.json"))
-	order = data.order
-	var parts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/stages.json"))
-	for k in parts:
-		if data.kinds.has(k):
-			data.kinds[k].parts = parts[k]
-	for k in data.kinds:
-		define(k, data.kinds[k])
+	_learn()
+	use_content("works", func(_d: Dictionary) -> void: _learn(), false)
+	use_content("stages", func(_d: Dictionary) -> void: _learn(), false)
 	Omg.events.define("work_used", {"id": TYPE_INT, "use": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("work_grow", {"id": TYPE_INT, "level": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("contest", {"id": TYPE_INT, "who": TYPE_INT, "game": TYPE_STRING, "won": TYPE_BOOL, "grand": TYPE_BOOL, "pos": TYPE_VECTOR3})
@@ -63,6 +58,18 @@ func setup() -> void:
 		return ", ".join(out))
 	Omg.events.define("feast", {"town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("pilgrims", {"town": TYPE_INT, "from": TYPE_INT})
+
+
+## Katalog und Aufstellungen der Ausbaustufen einlesen.
+func _learn() -> void:
+	var data: Dictionary = Omg.content.copy("works/works")
+	order = data.order
+	var parts: Dictionary = Omg.content.copy("works/stages")
+	for k in parts:
+		if data.kinds.has(k):
+			data.kinds[k].parts = parts[k]
+	for k in data.kinds:
+		define(k, data.kinds[k])
 
 
 ## Nimmt ein Gebäude in den Baukasten auf; auch für Mods.

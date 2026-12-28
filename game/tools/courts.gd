@@ -1,7 +1,7 @@
 extends RefCounted
 ## Dieselben Netze und Transformationen wie im Tragwerk, ohne Aufträge oder Speicherzugriffe.
 const LANDS := {"den":12.,"training":16.,"feeder":10.,"playground":17.,"arena":17.}
-var stages: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/stages.json"))
+var stages: Dictionary = Omg.content.copy("works/stages")
 var build := Omg.mod("structures")
 
 func _check() -> void:

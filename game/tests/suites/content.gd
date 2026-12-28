@@ -461,3 +461,27 @@ func test_startup_overhead_under_50ms() -> void:
 		eq(c.ids().size(), 28, "Scan %d findet alle 28 Kataloge" % (i + 1))
 	ok(best < 50.0, "Startzeit der Inhaltsschicht unter 50 ms (best %.2f ms, worst %.2f ms)" % [best, worst])
 	note("setup() Dauer: %.2f ms (max %.2f ms)" % [best, worst])
+
+
+# ---------------------------------------------------------------- Module und Entwürfe
+
+func test_drafts_reach_the_modules() -> void:
+	Omg.args["atelier"] = "1"
+	var faith := Omg.mod("faith")
+	var works := Omg.mod("works")
+	var was: float = faith.data.rival.power
+	var d: Dictionary = Omg.content.copy("faith/faith")
+	d.rival.power = was + 7.0
+	Omg.content.draft("faith/faith", d)
+	eq(faith.data.rival.power, was + 7.0, "der Glaube rechnet sofort mit dem Entwurf")
+	Omg.content.discard("faith/faith")
+	eq(faith.data.rival.power, was, "und nach dem Verwerfen wieder wie vorher")
+	var w: Dictionary = Omg.content.copy("works/works")
+	w.kinds.bakery.work = 99.0
+	Omg.content.draft("works/works", w)
+	eq(Omg.mod("structures").info.bakery.work, 99.0, "ein geänderter Bau kommt auch im Baukasten an")
+	ok(works.info.den.has("parts"), "seine Ausbaustufen bleiben")
+	Omg.content.discard("works/works")
+	Omg.args.erase("atelier")
+	for id in Omg.content.ids():
+		eq(OmgModule.differ(Omg.content.base(id), OmgContent.parse_json(FileAccess.get_file_as_string(Omg.content.list().filter(func(e: Dictionary) -> bool: return e.id == id)[0].file), id).data), "", "%s: kein Modul verändert die gemeinsame Fassung" % id)

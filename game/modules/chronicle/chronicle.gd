@@ -32,7 +32,7 @@ var _square := SQUARE
 
 
 func setup() -> void:
-	rules = JSON.parse_string(FileAccess.get_file_as_string("res://modules/chronicle/chronicle.json"))
+	use_content("chronicle", func(d: Dictionary) -> void: rules = d)
 	Omg.events.define("chronicle", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3, "tone": TYPE_INT})
 	Omg.events.define("saga", {"id": TYPE_INT, "kind": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("holiday", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3, "years": TYPE_INT, "tone": TYPE_INT})

@@ -30,7 +30,7 @@ var _signs: OmgSigns
 
 
 func setup() -> void:
-	_book = JSON.parse_string(FileAccess.get_file_as_string("res://modules/quests/quests.json"))
+	use_content("quests", func(d: Dictionary) -> void: _book = d)
 	data = _book
 	Omg.events.define("quest_done", {"id": TYPE_STRING, "end": TYPE_STRING})
 	Omg.tools.add_command("quest", "quests.command", func(a: Array) -> String:

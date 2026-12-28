@@ -33,8 +33,8 @@ var _fall: Dictionary = {}
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/miracles.json"))
-	pairs = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/pairs.json"))
+	use_content("miracles", func(d: Dictionary) -> void: info.merge(d, true))
+	use_content("pairs", func(d: Dictionary) -> void: pairs = d)
 	_base = info.keys()
 	blocks = OmgBlocks.new(self)
 	Omg.events.define("miracles_changed", {})

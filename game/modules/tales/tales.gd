@@ -29,7 +29,7 @@ var _greeted := false
 
 
 func setup() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/tales/tales.json"))
+	use_content("tales", func(d: Dictionary) -> void: info = d)
 	Omg.events.define("tale", {"id": TYPE_STRING, "step": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("tale_told", {"id": TYPE_STRING, "step": TYPE_STRING, "choice": TYPE_STRING})
 	Omg.actions.define("tale_pick", func(e: Dictionary, _who: int) -> bool: return pick(e.tale, e.step, e.choice), {"right": "miracle", "rate": 2.0, "check":

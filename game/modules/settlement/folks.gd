@@ -12,7 +12,7 @@ static var _order: Array = []
 
 
 static func read() -> void:
-	info = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/folks.json"))
+	info = Omg.content.copy("settlement/folks")
 	_order = info.keys()
 	_order.sort_custom(func(a: String, b: String) -> bool: return info[a].id < info[b].id)
 

@@ -22,7 +22,7 @@ var _m: OmgModule
 
 func _init(home: OmgModule) -> void:
 	_m = home
-	var own: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/miracles/blocks.json"))
+	var own: Dictionary = Omg.content.copy("miracles/blocks")
 	for k in own:
 		define(k, own[k], Callable(self, "_" + k))
 

@@ -57,8 +57,9 @@ var _cleared := false                   ## der Platz vor der Höhle ist geräumt
 
 
 func setup() -> void:
-	OmgGenome.load_table()
-	OmgMind.acts = JSON.parse_string(FileAccess.get_file_as_string("res://modules/life/acts.json"))
+	use_content("genes", func(_d: Dictionary) -> void: OmgGenome.load_table())
+	use_content("species", func(_d: Dictionary) -> void: OmgGenome.load_table(), false)
+	use_content("acts", func(d: Dictionary) -> void: OmgMind.acts = d)
 	Omg.events.define("creature_act", {"id": TYPE_INT, "act": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("creature_reward", {"id": TYPE_INT, "amount": TYPE_FLOAT, "act": TYPE_STRING})
 	Omg.events.define("egg_laid", {"thing": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})

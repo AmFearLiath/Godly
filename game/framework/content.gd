@@ -151,6 +151,11 @@ func read(id: String) -> Variant:
 	return base(id)
 
 
+## Wie `read`, aber als eigene Kopie, die der Aufrufer verändern darf.
+func copy(id: String) -> Variant:
+	return read(id).duplicate(true)
+
+
 ## Nur die Datei auf der Platte; liest erst beim ersten Zugriff.
 func base(id: String) -> Variant:
 	if not _entries.has(id):

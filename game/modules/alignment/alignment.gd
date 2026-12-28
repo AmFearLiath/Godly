@@ -15,7 +15,7 @@ var _vision := false                    ## die Startsequenz zeigt gerade, wie di
 
 
 func setup() -> void:
-	data = JSON.parse_string(FileAccess.get_file_as_string("res://modules/alignment/deeds.json"))
+	use_content("deeds", func(d: Dictionary) -> void: data = d)
 	_clear()
 	Omg.events.define("alignment", {"deed": TYPE_STRING, "divine": TYPE_FLOAT, "infernal": TYPE_FLOAT})
 	Omg.tools.add_command("alignment", "alignment.command", func(a: Array) -> String:

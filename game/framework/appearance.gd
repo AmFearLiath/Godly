@@ -12,8 +12,6 @@ signal changed
 
 const PAUSE := 0.25
 
-const PROFILE_FILE := "res://framework/appearance.json"
-
 ## Aktuelle Anteile (Summe 1): x = Divine, y = Mortal, z = Infernal.
 var weights := Vector3(0, 1, 0)
 var target := Vector3(0, 1, 0)
@@ -26,8 +24,8 @@ var _told := Vector3(-1, 0, 0)
 var _quiet := 0.0
 
 
-func setup(_kernel: Node) -> void:
-	profiles = JSON.parse_string(FileAccess.get_file_as_string(PROFILE_FILE))
+func setup(kernel: Node) -> void:
+	profiles = kernel.content.copy("framework/appearance")
 	for p in ["omg_divine", "omg_infernal"]:
 		RenderingServer.global_shader_parameter_add(p, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
 	for p in ["omg_glow", "omg_gold"]:

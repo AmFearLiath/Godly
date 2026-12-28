@@ -32,7 +32,7 @@ var _light: OmniLight3D
 
 
 func setup() -> void:
-	lines = JSON.parse_string(FileAccess.get_file_as_string("res://modules/advisors/lines.json"))
+	use_content("lines", func(d: Dictionary) -> void: lines = d)
 	# Mit dem Beraterwerkzeug geänderte Dialoge gelten vor den mitgelieferten.
 	var own := Omg.data_dir().path_join("advisors.json")
 	if FileAccess.file_exists(own):
