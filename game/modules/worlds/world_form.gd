@@ -158,7 +158,7 @@ func _field(k: String) -> HBoxContainer:
 func _put(k: String, v: Variant) -> void:
 	choice[k] = v
 	_label(k)
-	if worlds.info[k].has("gen"):
+	if worlds.info[k].get("gen", false):
 		_later()
 
 

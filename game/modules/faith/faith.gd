@@ -101,7 +101,7 @@ func push(id: int, god: int, amount: float) -> void:
 	g[god] = minf(g[god] + amount, 1.0)
 	var t: Dictionary = _town.town(id)
 	if t.god != god and g[god] >= 1.0 and g[other] <= 0.3:
-		if OmgFolks.of(t).has("owl") and not _owl_awake():
+		if OmgFolks.of(t).get("owl", false) and not _owl_awake():
 			if t.get("asks", -1) != god:
 				t.asks = god
 				Omg.events.send("notice", {"key": "faith.owl.waits", "args": {"town": t.name}, "tone": "good" if god == 0 else "bad"})

@@ -4,8 +4,8 @@
 	"rescue_cold": {"on": "deed", "if": {"kind": "rescue"}, "during": ["year", "frost"], "weight": 5, "tone": 1, "sign": "wood", "theme": "good"},
 	"hunger": {"on": "hardship", "if": {"what": "hunger", "over": false}, "weight": 3, "tone": -1, "sign": "food"},
 	"cold": {"on": "hardship", "if": {"what": "cold", "over": false}, "weight": 3, "tone": -1, "sign": "snow"},
-	"raid_won": {"on": "raid_over", "if": {"beaten": true}, "town": "target", "weight": 4, "tone": 1, "sign": "sword", "theme": "good"},
-	"raid_lost": {"on": "raid_over", "if": {"beaten": false}, "town": "target", "weight": 3, "tone": -1, "sign": "sword", "theme": "dark"},
+	"raid_won": {"on": "raid_over", "if": {"beaten": true}, "weight": 4, "tone": 1, "sign": "sword", "theme": "good"},
+	"raid_lost": {"on": "raid_over", "if": {"beaten": false}, "weight": 4, "tone": -1, "sign": "sword", "theme": "dark"},
 	"gang_beaten": {"on": "gang_over", "if": {"beaten": true}, "weight": 4, "tone": 1, "sign": "guard", "theme": "good"},
 	"gang_lost": {"on": "gang_over", "if": {"beaten": false}, "weight": 3, "tone": -1, "sign": "guard"},
 	"wolves_beaten": {"on": "wolves_over", "if": {"beaten": true}, "weight": 2, "tone": 1, "sign": "paw", "merge": 8},
@@ -60,10 +60,10 @@
 		"take": "args",
 		"merge": 2
 	},
-	"mischief": {"on": "prank", "private": true, "weight": 1, "tone": 0, "sign": "mood", "pet": "id", "args": {"what": "@life.act.{what}"}, "merge": 4},
+	"mischief": {"on": "prank", "private": true, "weight": 1, "tone": 0, "sign": "mood", "pet": "id", "args": {"what": "@chronicle.prank.{what}"}, "merge": 4},
 	"farewell": {"on": "creature_died", "home": true, "weight": 5, "tone": 1, "sign": "paw", "theme": "beast", "pet": "id", "args": {"n": "{years}"}},
 	"paired": {"on": "creature_paired", "home": true, "weight": 4, "tone": 1, "sign": "faith", "args": {"a": "beast:a", "b": "beast:b"}},
-	"elder": {"on": "creature_stage", "if": {"stage": "elder"}, "home": true, "weight": 3, "tone": 1, "sign": "paw", "pet": "id"},
+	"elder": {"on": "creature_stage", "if": {"stage": "elder"}, "home": true, "weight": 4, "tone": 1, "sign": "paw", "pet": "id"},
 	"collapse": {"on": "creature_spent", "home": true, "weight": 4, "tone": -1, "sign": "paw", "theme": "beast", "pet": "id", "merge": 8},
 	"lineage": {"on": "generation", "home": true, "weight": 5, "tone": 1, "sign": "paw", "theme": "beast", "pet": "id", "args": {"n": "{n}"}}
 }

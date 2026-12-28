@@ -165,3 +165,12 @@ func test_story_waits_for_the_opening() -> void:
 	Omg.actions.request("story_go")
 	simulate(1.0)
 	ok(q.go, "danach beginnt die Geschichte")
+
+
+func test_opening_knows_the_mist_folk() -> void:
+	for folk: String in ["vale", "mist"]:
+		_world({"folk": folk})
+		eq(OmgArrival.is_mist(_town.towns), folk == "mist", "Volk „%s“ kniet in eigener Tracht" % folk)
+		Omg.end_world()
+	ok(not OmgArrival.is_mist([]), "ohne Dorf gilt die gewöhnliche Tracht")
+	_world()

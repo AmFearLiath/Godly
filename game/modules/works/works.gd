@@ -338,7 +338,7 @@ func _do_pilgrims(b: Object, t: Dictionary) -> void:
 			faith.push(o.id, t.god, 0.012)
 		if _rng.chance(0.04) and _town.people.summary(o.id)[0] > 24.0 and _room(t) > 0:
 			var from: Vector3 = b.at.origin + b.at.basis.z * 7.0
-			var id: int = _town.people.add(t.id, from.x, from.z, _rng.between(18.0, 34.0), _rng.below(2), _rng.below(64), _rng.below(64))
+			var id: int = _town.people.add(t.id, from.x, from.z, _rng.between(18.0, 34.0), _rng.below(2), _rng.below(64), OmgFolks.family(o.get("folk", "vale"), _rng.below(64)))
 			_town.people.sway(t.id, 0.01, 0.01)
 			Omg.events.send("pilgrims", {"town": t.id, "from": o.id})
 			if t.god == 0 and id > 0:

@@ -48,7 +48,7 @@ func fault(what: String, at: Vector3, turn := 0.0) -> String:
 	if works != null and works.info.has(what):
 		if not works.missing(what, t.id).is_empty():
 			return "plans.fault.early"
-		if works.info[what].has("shore") and not works.at_shore(at, turn):
+		if works.info[what].get("shore", false) and not works.at_shore(at, turn):
 			return "plans.fault.shore"
 	if not town._free(at, minf(info[what].size, 7.0)) or town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(at) < info[what].size + 9.0):
 		return "plans.fault.ground"

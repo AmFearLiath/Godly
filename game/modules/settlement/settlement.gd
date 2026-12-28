@@ -25,7 +25,7 @@ const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKS
 const PLACES := 100000
 const FIXING := 200000
 ## Arten von Erlebnissen für Erinnerungen und Legenden
-const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11, "raid": 12, "feast": 13, "offering": 14, "sacrifice": 15, "wonder": 16}
+const DEEDS := {"miracle_heal": 1, "miracle_rain": 2, "miracle_food": 3, "wrath": 4, "throw": 5, "gift": 6, "rescue": 7, "ruin": 8, "creature_good": 9, "creature_bad": 10, "growth": 11, "raid": 12, "feast": 13, "offering": 14, "sacrifice": 15, "wonder": 16, "plunder": 17}
 const RES := ["food", "wood", "stone", "goods"]
 
 var people: Object

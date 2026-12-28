@@ -116,12 +116,12 @@ func _process(delta: float) -> void:
 		_due = 0.2
 		_quote = land.quote(hand.spot)
 		var k: Dictionary = land.info[land.tool]
-		_hint.text = OmgLoc.t("land.hint." + ("drag" if k.has("drag") else "once" if k.has("once") else "hold"), {"n": ceili(_quote)})
+		_hint.text = OmgLoc.t("land.hint." + ("drag" if k.get("drag", false) else "once" if k.get("once", false) else "hold"), {"n": ceili(_quote)})
 	_draw_ring(hand.spot)
 
 
 func _draw_ring(at: Vector3) -> void:
-	var ok: bool = _quote > 0.0 and (Omg.mod("miracles") == null or _quote <= Omg.mod("miracles").power) or land.info[land.tool].has("drag") and land._from == Vector3.INF
+	var ok: bool = _quote > 0.0 and (Omg.mod("miracles") == null or _quote <= Omg.mod("miracles").power) or land.info[land.tool].get("drag", false) and land._from == Vector3.INF
 	_mat.albedo_color = Color(0.55, 1.0, 0.6, 0.75) if ok else Color(1.0, 0.4, 0.3, 0.75)
 	_mesh.clear_surfaces()
 	var ground := Omg.mod("terrain")
@@ -133,7 +133,7 @@ func _draw_ring(at: Vector3) -> void:
 			var p: Vector3 = at + d * r
 			_mesh.surface_add_vertex(ground.on(p.x, p.z, 0.15))
 	_mesh.surface_end()
-	if land.info[land.tool].has("drag") and land._from != Vector3.INF:
+	if land.info[land.tool].get("drag", false) and land._from != Vector3.INF:
 		var a: Vector3 = land._from
 		var side: Vector3 = (at - a).cross(Vector3.UP).normalized() * land.radius
 		if side.length() > 0.1:

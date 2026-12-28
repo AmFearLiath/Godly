@@ -526,7 +526,7 @@ func _cast() -> void:
 	_shrine = ground.on(_temple.x + d.x * away, _temple.z + d.z * away)
 	var side := d.cross(Vector3.UP)
 	var town := Omg.mod("settlement")
-	var mist:=_up_town_folk(town)==1
+	var mist := is_mist(town.towns)
 	for i in 15:
 		var row := i / 5
 		var p: Vector3 = _shrine + d * (row * 1.9 - 1.0 + 0.35 * sin(i * 3.1)) + side * ((i % 5 - 2) * 1.75 + 0.4 * sin(i * 5.7))
@@ -576,7 +576,9 @@ func _cast() -> void:
 	_beam.global_position = _temple + Vector3.UP * 130.0
 
 
-func _up_town_folk(town: OmgModule) -> int:
-	for t in town.towns:
-		if t.god==0: return int(t.get("folk",0))
-	return 0
+## Gehört das Dorf des Spielers dem Nebelvolk? Dann knien am Schrein Leute in Wolltracht.
+static func is_mist(towns: Array) -> bool:
+	for t: Dictionary in towns:
+		if t.god == 0:
+			return t.get("folk", "vale") == "mist"
+	return false

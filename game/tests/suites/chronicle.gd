@@ -46,6 +46,37 @@ func _kinds() -> Array:
 	return _c.list.map(func(e: Dictionary) -> String: return e.kind)
 
 
+## Ein falscher Feldname in einer Regel bleibt sonst stumm: Das Ereignis wird nie aufgeschrieben.
+func test_every_rule_reads_known_fields() -> void:
+	_open()
+	for k in _c.rules:
+		var r: Dictionary = _c.rules[k]
+		if not r.has("on"):
+			continue
+		var knows: Dictionary = Omg.events.schemas[r.on].fields
+		var used: Array = r.get("if", {}).keys()
+		for f: String in ["town", "building", "person", "pet", "take"]:
+			if str(r.get(f, "")) != "" and not (f == "town" and r.town == "pos"):
+				used.append(r[f])
+		for a in r.get("args", {}):
+			var spec: String = r.args[a]
+			if spec.find(":") > 0:
+				used.append(spec.get_slice(":", 1))
+			for m in RegEx.create_from_string("\\{(\\w+)\\}").search_all(spec):
+				used.append(m.get_string(1))
+		for f: String in used:
+			ok(knows.has(f), "%s: Ereignis %s kennt das Feld %s" % [k, r.on, f])
+
+
+func test_a_raid_reaches_the_book() -> void:
+	_open()
+	Omg.events.send("raid_over", {"town": 0, "hits": 0, "beaten": true})
+	Omg.events.send("raid_over", {"town": 0, "hits": 5, "beaten": false})
+	simulate(0.5)
+	ok("raid_won" in _kinds(), "ein abgewehrter Überfall steht im Buch")
+	ok("raid_lost" in _kinds(), "ein verlorener auch")
+
+
 func test_every_rule_has_words_in_both_languages() -> void:
 	_open()
 	var signs := FileAccess.get_file_as_string("res://modules/hud/glyph.gd")

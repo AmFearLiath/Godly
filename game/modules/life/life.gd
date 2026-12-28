@@ -215,7 +215,7 @@ func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
 	c.pos = _ground.on(at.x, at.z)
 	c.was = c.pos
 	c.soul = OmgSoul.born(c, _rng, [c.mother, c.father].map(func(p: int) -> Dictionary: return list[p].soul if list.has(p) else {}))
-	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind, "coat": coat(genome)}
+	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind}.merged(looks(genome))
 	_enter(c)
 	hatched.emit(c)
 	return c
@@ -243,7 +243,7 @@ func inherit(d: Dictionary) -> OmgCreature:
 	list.erase(was.id)
 	c.was = c.pos
 	soul.recall(c, "voyage")
-	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind, "coat": coat(c.genome)}, true)
+	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind}.merged(looks(c.genome)), true)
 	_enter(c)
 	return c
 
@@ -266,6 +266,11 @@ static func coat(g: OmgGenome) -> Color:
 	if g.kind == "ringel":
 		return Color.from_hsv(0.10 + (g.get_("coat_h") - 0.07) * 0.28, 0.58, 0.86)
 	return Color.from_hsv(g.get_("coat_h"), 0.42 - g.get_("coat_l") * 0.25, 0.16 + g.get_("coat_l") * 0.84)
+
+
+## Was das Stammbuch vom Aussehen behält, auch wenn das Tier nicht mehr lebt.
+static func looks(g: OmgGenome) -> Dictionary:
+	return {"coat": coat(g), "pattern": g.get_("pattern"), "horn": g.get_("horn")}
 
 
 ## Namen von Spielern: kurz, eine Zeile, keine Auszeichnung.
@@ -1391,10 +1396,10 @@ func load_state(s: Dictionary) -> void:
 		_enter(c)
 	book = s.book
 	kin.forget()
-	# Ältere Stände führen keine Fellfarbe im Stammbuch.
+	# Ältere Stände führen Fellfarbe, Zeichnung und Hornlänge nicht im Stammbuch.
 	for c: OmgCreature in list.values():
 		if book.has(c.id):
-			book[c.id].coat = book[c.id].get("coat", coat(c.genome))
+			book[c.id].merge(looks(c.genome))
 	blessing = s.get("blessing", "")
 	chosen = s.get("chosen", 0)
 	fares = s.get("fares", {})

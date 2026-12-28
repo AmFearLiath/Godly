@@ -27,11 +27,11 @@ func setup() -> void:
 	Omg.rights.define("rules", ["admin"])
 	Omg.events.define("rule_changed", {"key": TYPE_STRING})
 	Omg.actions.define("rule", func(e: Dictionary, _who: int) -> bool: return set_rule(e.key, e.value), {"right": "rules", "rate": 5.0, "check": func(e: Dictionary, _who: int) -> bool:
-		return e.get("key") is String and info.has(e.key) and info[e.key].has("rule") and (e.get("value") is float or e.get("value") is bool or e.get("value") is int)})
+		return e.get("key") is String and info.has(e.key) and info[e.key].get("rule", false) and (e.get("value") is float or e.get("value") is bool or e.get("value") is int)})
 	Omg.tools.add_command("rule", "worlds.command.rule", func(a: Array) -> String:
-		if a.size() > 1 and info.has(a[0]) and info[a[0]].has("rule"):
+		if a.size() > 1 and info.has(a[0]) and info[a[0]].get("rule", false):
 			Omg.actions.request("rule", {"key": str(a[0]), "value": str(a[1]) in ["true", "an", "1", "1.0", "on"] if info[a[0]].std is bool else float(a[1])})
-		return ", ".join(info.keys().filter(func(k: String) -> bool: return info[k].has("rule")).map(func(k: String) -> String: return "%s=%s" % [k, Omg.rule(k, info[k].std)])))
+		return ", ".join(info.keys().filter(func(k: String) -> bool: return info[k].get("rule", false)).map(func(k: String) -> String: return "%s=%s" % [k, Omg.rule(k, info[k].std)])))
 
 
 func _exit_tree() -> void:
@@ -93,7 +93,7 @@ func params(choice: Dictionary, more: Dictionary = {}) -> Dictionary:
 		for k in ORDER:
 			out.gen[k] = float(c[k])
 	for k in info:
-		if info[k].has("rule") and c[k] != info[k].std:
+		if info[k].get("rule", false) and c[k] != info[k].std:
 			out.rules[k] = c[k]
 	out.merge(more, true)
 	return out

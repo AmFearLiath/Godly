@@ -101,7 +101,7 @@ func shape(what: String, at: Vector3, to: Vector3, r: float, strong: float, new:
 		return _no(who, plan.get("fault", "land.fault.kept"))
 	if purse != null and price > purse.power:
 		return _no(who, "miracles.too_weak")
-	var s := _stroke(what, new or k.has("drag") or k.has("once"), who)
+	var s := _stroke(what, new or k.get("drag", false) or k.get("once", false), who)
 	for i in plan.h:
 		if not s.was.has(i):
 			s.was[i] = _ground.heights[i]
@@ -120,8 +120,8 @@ func shape(what: String, at: Vector3, to: Vector3, r: float, strong: float, new:
 	s.spent += price
 	if purse != null:
 		purse.power -= price
-	_after(at, to if k.has("drag") else at, r)
-	if new or k.has("drag") or k.has("once"):
+	_after(at, to if k.get("drag", false) else at, r)
+	if new or k.get("drag", false) or k.get("once", false):
 		Omg.events.send("land_shaped", {"tool": what, "pos": at, "who": who})
 	return true
 
@@ -376,8 +376,8 @@ func _touch(phase: String, at: Vector3) -> void:
 			_new = true
 			_due = 0.0
 		"release":
-			if _from != Vector3.INF and (k.has("drag") or k.has("once")):
-				_send(_from if k.has("drag") else at, at)
+			if _from != Vector3.INF and (k.get("drag", false) or k.get("once", false)):
+				_send(_from if k.get("drag", false) else at, at)
 			_from = Vector3.INF
 
 
@@ -394,7 +394,7 @@ func _process(delta: float) -> void:
 		drop()
 		return
 	_due -= delta
-	if _from != Vector3.INF and _due <= 0.0 and not info[tool].has("drag") and not info[tool].has("once"):
+	if _from != Vector3.INF and _due <= 0.0 and not info[tool].get("drag", false) and not info[tool].get("once", false):
 		_due = 0.125
 		var at: Vector3 = hand.spot
 		if _ground.inside(at.x, at.z):
@@ -404,11 +404,11 @@ func _process(delta: float) -> void:
 ## Voraussichtliche Kosten am Zeiger, für Rampe und Teich genau, sonst je Sekunde.
 func quote(at: Vector3) -> float:
 	var k: Dictionary = info[tool]
-	if k.has("drag") and _from == Vector3.INF:
+	if k.get("drag", false) and _from == Vector3.INF:
 		return 0.0
-	var from := _from if k.has("drag") else at
-	var p := _plan(tool, from, at if k.has("drag") else Vector3(at.x, _from.y if _from != Vector3.INF else at.y, at.z), radius, power * float(k.get("rate", 1.0)))
-	return p.work * k.price * dear(from) * (1.0 if k.has("drag") or k.has("once") else 8.0)
+	var from := _from if k.get("drag", false) else at
+	var p := _plan(tool, from, at if k.get("drag", false) else Vector3(at.x, _from.y if _from != Vector3.INF else at.y, at.z), radius, power * float(k.get("rate", 1.0)))
+	return p.work * k.price * dear(from) * (1.0 if k.get("drag", false) or k.get("once", false) else 8.0)
 
 
 func _input(e: InputEvent) -> void:
