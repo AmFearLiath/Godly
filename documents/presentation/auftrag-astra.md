@@ -6,6 +6,8 @@ Stand 28. Dezember 2026. Runde 6 ist übernommen und liegt auf `origin/entwicklu
 
 **Entschieden:** Die zweite Kreaturenart wird **C · Ringelschweif**.
 
+**Neu seit dem 28. Dezember, morgens:** der [Nachtrag](#nachtrag-weiter-nach-punkt-5) mit den Punkten 6 bis 11. Wer 1 bis 5 fertig hat, macht dort auf demselben Zweig weiter.
+
 ## 1 · Die Anzeige im Spiel wird göttlich
 
 Wunsch des Gründers: *Die Ingame-UI muss noch göttlicher sein, keine Holzoptik in den Tafeln.*
@@ -56,14 +58,63 @@ Vorlage ist dein [Entwurf C](art-c.jpg): goldenes Fell, weiße Mähne und Bart, 
 
 ## 5 · Kleinigkeiten
 
-- **Treppen:** Steile Wege werden bald zu Treppen, daran baue ich gerade. Dafür brauche ich `decor/step.glb`, eine ausgetretene Steinstufe von 3,0 m Breite, 0,55 m Tiefe und 0,22 m Höhe mit dem Nullpunkt in der Mitte der Vorderkante oben (die Stufe reicht von dort nach hinten: in Blender +Y, im Spiel −Z; `art/treppe.py` zeigt es), und `decor/step_post.glb`, einen niedrigen Pfosten für den Rand. Bis dahin stehen Platzhalter unter denselben Namen.
+- **Treppen:** Steile Wege sind jetzt Treppen, siehe `settlement/stairs.gd`. Deine Modelle ersetzen die Platzhalter unter denselben Namen: `decor/step.glb`, eine ausgetretene Steinstufe von 3,0 m Breite, 0,55 m Tiefe und 0,22 m Höhe mit dem Nullpunkt in der Mitte der Vorderkante oben (sie reicht von dort nach hinten: in Blender +Y, im Spiel −Z), und `decor/step_post.glb`, ein niedriger Pfosten für den Rand.
 - **Wege** in Dörfern und außerhalb werden schmaler und schlängeln sich. Ein schöner Rand aus Gras, Kieseln und Trittspuren im Bodenshader wäre passend.
+
+# Nachtrag: weiter nach Punkt 5
+
+Sortiert nach Wirkung im Spiel. Auch hier gilt: lieber drei Punkte ganz fertig als alle halb. Die Regeln zu 6 und 7 baue ich gleichzeitig, sie liegen bald auf `origin/entwicklung`.
+
+## 6 · Felder, denen man beim Wachsen zusieht
+
+Dein Weizen in `fx/homestead.gd` richtet sich bisher nur nach dem Kalender. Künftig hat jedes Feld einen eigenen Zustand: Arbeit und Regen lassen es wachsen, Feuer vernichtet es, die Ernte leert es.
+
+- **Schnittstelle:** jeder Eintrag in `settlement.fields` bekommt `kind` (`"wheat"`, `"cabbage"`, `"pumpkin"`) und `ripe` von 0 (frisch gepflügt) bis 1 (reif). Nach der Ernte fällt `ripe` zurück.
+- **Bild:** drei gut unterscheidbare Früchte. Weizen wogt, Kohl liegt in Reihen, Kürbisse leuchten zwischen Ranken. Wuchshöhe und Farbe folgen `ripe` stufenlos, dazu Stoppeln und Furchen kurz nach der Ernte.
+- **Aus 85 m** soll man reife Felder an der Farbe erkennen.
+
+## 7 · Fischer am Ufer
+
+Der Hafen bekommt einen eigenen Beruf. Fischer angeln vom Steg und vom Ufer und tragen ihren Fang ins Lager.
+
+- **Bewegungen:** `fish-cast` (Auswerfen), `fish-wait` (Angel halten, ab und zu zupfen, gähnen) und `net-haul` (Netz einholen). Alle 32 Plätze in `clips.json` sind belegt, ich erweitere auf 48. Deine neuen Namen kommen ans Ende der Liste, die Zuordnung findet das Spiel selbst.
+- **Kleidung:** Schlapphut, Schürze, hohe Stiefel, Korb auf dem Rücken.
+- **Gegenstände:** `decor/fishrack.glb` (Trockengestell mit Fischen), `decor/fishnet.glb` (Netz über Pfosten), `decor/fishbasket.glb` (Korb mit Fang), jeweils Nullpunkt mittig am Boden, Vorderseite nach +Z. Bis dahin stehen Platzhalter unter diesen Namen.
+- **Wasser:** Schatten von Fischschwärmen vor dem Steg, ab und zu springt einer. Nur Bild.
+
+## 8 · Heilung und Regen, die man spürt
+
+Beide Wunder wirken neben Feuerball und Blitz zu zahm.
+
+- **Heilung:** Licht steigt vom Boden auf, Bewohner richten sich auf und atmen durch, welkes Gras wird im Umkreis grün.
+- **Regen:** Die Wolke zieht sichtbar zusammen, Vorhänge aus Regen, Pfützen und Tropfringe, danach dampfender Boden und manchmal ein Regenbogen. Auf Feldern (Punkt 6) soll man sehen, dass er guttut.
+- Böse Fassungen beider Wunder: Heilung mit Preis, giftgrüner Regen. Wirkung und Kosten bleiben unverändert.
+
+## 9 · Steile Wege als Blickfang
+
+Treppen sind im Spiel. Dazu fehlen Trockenmauern am Hang, Geländer auf der Talseite, Laternen an langen Aufgängen und eine Bank mit Aussicht am Ende des Bergpfads.
+
+- **Schnittstelle:** `settlement.all_ways()` liefert alle Wege, `OmgStairs.plan(…)` die Stufen und Pfosten. Alles ist reines Bild und kommt nicht in den Spielstand.
+- **Der Weg bleibt frei.** Wunsch des Gründers: Nichts darf auf einem Weg stehen. `settlement.way_under(ort, r)` sagt dir, ob eine Stelle frei ist.
+
+## 10 · Häuser mit eigenem Gesicht
+
+Die Häuser stehen jetzt an Gassen, haben aber überall dieselben Grundformen.
+
+- Anbauten, Erker, Gauben, Außentreppen, Vordächer und schiefe Schornsteine als Zierrat über `structures/trim.gd`: Er hängt am Bauteil, fällt mit ihm und steht weder im Bauplan noch im Spielstand.
+- Der Zufall kommt aus dem Startwert des Hauses. Nachbarn sollen sich erkennbar unterscheiden.
+- Zur Gasse hin darf höchstens 0,8 m überstehen, sonst ragt etwas in den Weg.
+- Aus 85 m muss der Aufwand gleich bleiben, also Fernstufen ohne das Beiwerk.
+
+## 11 · Klang und Bild je Baustein der Werkstatt
+
+Ein selbst gebautes Wunder soll man ohne Text erkennen. Die 16 Zeichen sind da, es fehlen je Baustein ein kurzer Klang und ein eigener Akzent im Effekt. Bausteine und Farben stehen in `miracles/blocks.gd`.
 
 ## Spielregeln für die Zusammenarbeit
 
 Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) und die Zusätze aus [Runde 4](auftrag-astra-4.md#spielregeln-für-die-zusammenarbeit). Besonders wichtig:
 
-- **Nicht anfassen in dieser Runde:** `settlement/crowd.gd` und `shaders/crowd.gdshader`. Dort mache ich gerade die Übergänge zwischen Gehen, Arbeiten und Stehen weicher. Fällt dir etwas auf, schreib es in die Übergabe.
-- **Leistung:** „Hoch“ soll über 60 Bildern je Sekunde bleiben. Bei der Kreatur aus 16 m ist nichts mehr frei, die zweite Art darf also höchstens so viel kosten wie Brumm.
+- **Wieder frei:** `settlement/crowd.gd` und `shaders/crowd.gdshader`. Die weichen Übergänge sind fertig, bitte erhalte die Mischung aus alter und neuer Bewegung. **Nicht anfassen:** `native/`, `settlement/settlement.gd`, `lanes.gd` und `stairs.gd`.
+- **Leistung:** „Hoch“ soll über 60 Bildern je Sekunde bleiben. Das Dorf aus 85 m liegt bei 61, dort darf nichts dazukommen, ohne dass anderswo gespart wird. Ich suche selbst nach Luft. Bei der Kreatur aus 16 m ist nichts mehr frei, die zweite Art darf also höchstens so viel kosten wie Brumm.
 - **Fehlt dir ein Ereignis oder ein Wert,** schreib es in deine Übergabe, statt die Simulation zu ändern.
 - **Übergabe** in `astra.md`, der vorige Bericht wird `astra-6.md`.
