@@ -17,8 +17,16 @@ void fragment() {
 	// Ferne Strähnen dürfen beim Verkleinern nicht ausdünnen.
 	vec2 px = fwidth(UV * vec2(textureSize(strands, 0))); float mip = max(0.5 * log2(max(dot(px, px), 1e-4)), 0.0);
 	ALPHA = clamp(s.a * (1.0 + mip * 0.30), 0.0, 1.0); ALPHA_SCISSOR_THRESHOLD = 0.31+own.x*.12; ALPHA_ANTIALIASING_EDGE = 0.30; ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strands, 0));
+	// Einzelne Fasern entlang des Haarverlaufs trennen. Ausblenden, bevor
+	// der Abstand kleiner als ein Bildpunkt wird.
+	float near_fur=1.-smoothstep(5.,12.,-VERTEX.z);
+	float lane=UV.x*141.+own.x*21.+way*way*(own.x-.5)*3.;
+	float fine=near_fur*(1.-smoothstep(.15,.55,fwidth(lane)));
+	float thread=fract(lane);
+	float fiber=smoothstep(.02,.23,thread)*(1.-smoothstep(.83,1.,thread));
+	ALPHA*=mix(1.,.26+.74*fiber,fine*smoothstep(.03,.46,way));
 	float deep = smoothstep(0.0, 0.50, way); vec3 c = coat_color(COLOR, nz) * mix(0.66, 1.30, own.x) * mix(0.30, 1.30, smoothstep(0.25, 1.0, s.r));
-	c *= mix(0.22, 1.0, deep) * mix(1.0, 1.32, smoothstep(0.55, 1.0, way)); c = coat_state(c, way, rp.y, nz); ALBEDO = c;
+	c *= mix(0.22, 1.0, deep) * mix(1.0, 1.32, smoothstep(0.55, 1.0, way)); c*=1.+fine*(fiber-.72)*.51; c = coat_state(c, way, rp.y, nz); ALBEDO = c;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	ROUGHNESS = .8-.36*state.y; AO = COLOR.r * mix(0.30, 1.0, deep); AO_LIGHT_AFFECT = 0.65;
 	EMISSION = coat_glow(coat_mark(rp + vec3(0.0, 0.0, (own.x - 0.5) * 0.02), COLOR.a), way * s.r * 1.35)+element_light(rp,nz.g);

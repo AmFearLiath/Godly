@@ -93,7 +93,29 @@ func _ready() -> void:
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
-	if Omg.args.has("cargo"):
+	if Omg.args.has("faces"):
+		_hand.enabled = false
+		Omg.speed = 0.
+		_view(Vector3(1.09,2.72,-4.21),Vector3(0,2.23,-1.57))
+		var a = _c.node.acting
+		for i in 5:
+			if i==3: _view(Vector3(-4.75,2.47,-2.61),Vector3(0,1.58,-1.23))
+			if i==4: _view(Vector3(1.44,2.42,-5.27),Vector3(0,1.94,-1.61))
+			a._idle_time = 3.32 if i!=2 else 3.75
+			a._idle_index = i
+			await _wait(.39 if i==3 else .23,"habit"+str(i))
+		_view(Vector3(4.,2.8,-5.7),Vector3(0.,1.4,-1.1))
+		_c.act = "hunt"
+		_c.phase = "do"
+		_c.left = .49
+		_c.goal = {"kind":"deer","pos":_here+Vector3.FORWARD*4.,"ref":0}
+		await _wait(.61,"leap")
+		Omg.events.send("kill",{"kind":"doe","by":"creature","pos":_here+Vector3.FORWARD*3.})
+		_c.phase = "think"
+		_c.act = ""
+		Omg.speed = 1.
+		await _wait(.86,"prey")
+	elif Omg.args.has("cargo"):
 		_hand.enabled = false
 		Omg.speed = 0.
 		_view(Vector3(6.,3.55,-8.),Vector3(.32,1.5,-.77))

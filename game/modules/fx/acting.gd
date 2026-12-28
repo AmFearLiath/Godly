@@ -51,6 +51,14 @@ var _proud := .0
 var _clock := .0
 var _action := .0
 var _learn := ""
+var scratch := .0
+var jump := .0
+var _creep := .0
+var _approach := false
+var _resting := false
+var _idle_time := .0
+var _idle_index := 0
+var _breath := .0
 var _catch_tick := -100000
 var _left := 0.
 var _joy := .0
@@ -65,6 +73,9 @@ const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fi
 func sample(c: OmgCreature) -> void:
 	act = c.act if c.phase=="do" else ""
 	_left = c.left
+	_approach = c.act=="hunt" and c.phase=="go"
+	_resting = (c.phase=="think" or (c.phase=="do" and c.act=="rest")) and c.speed<.18
+	_breath = smoothstep(2.7,6.,c.speed/maxf(.3,c.size()))
 	_pursuit = c.act=="chase" and c.phase=="go"
 	_pull = .0
 	if not c.lead.is_empty():
@@ -188,7 +199,46 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	var rise := smoothstep(0.,.28,_action)
 	_offset[0] = Vector3.ZERO
 	_offset[1] = Vector3.ZERO
+	_creep = move_toward(_creep,float(_approach),dt*2.9)
+	scratch = move_toward(scratch,0.,dt*5.)
+	jump = .0
+	if _creep>.0:
+		shift.y -= .32*_creep
+		shift.z -= .19*_creep
+		tilt -= .27*_creep
+		ear += .58*_creep
+		tail -= .4*_creep
+		fierce = .48*_creep
+		lid += .26*_creep
+	if _breath>.0 and radius==.0 and act=="" and not _approach:
+		jaw += .52*_breath
+		tongue += (.84+.12*sin(beat*1.72))*_breath
+	if _resting and act in ["","rest"] and _pet<.1 and hear<.1 and _air<.1 and _refuse<.1 and _hit>1. and tension<.1 and radius==0. and Omg.tick-_catch_tick>3*Omg.SIM_HZ:
+		_idle_time += dt
+		_habit(_idle_time)
+		if _idle_time>5.4:
+			_idle_index = (_idle_index+1)%5
+			_idle_time = .0
+	else:
+		# Bei kurzen Denkpausen nicht immer von vorne anfangen.
+		if _idle_time>2.65:
+			_idle_index = (_idle_index+1)%5
+			_idle_time = .0
 	match act:
+		"hunt":
+			# Die letzten 0,85 s vor der Fangprobe gehören dem Absprung.
+			var launch := smoothstep(.0,.32,.86-_left)
+			var land := smoothstep(.0,.48,.54-_left)
+			var coil := rise*(1.-launch)
+			jump = sin(PI*clampf((.86-_left)/.79,.0,1.))*motion
+			var reach := launch-land
+			shift += Vector3(.0,-.24*coil+.81*jump-.16*land,.19*coil-.84*reach)
+			tilt += .39*rise+.56*reach-.17*land
+			ear += .5*coil-.83*reach
+			fierce = .82*rise
+			jaw += .57*reach
+			for i in 2:
+				_offset[i] = Vector3((i-.5)*.24,.35,-1.16)*reach
 		"rest","cure":
 			# Ein langsames Ausatmen im Sitzen, bei der Kur den Kopf zurücklegen.
 			var sigh := .5-.5*cos(beat*.27)
@@ -369,3 +419,51 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	if calm:
 		tail *= .19
 		tilt *= .63
+
+## Fünf kurze Gesten ohne Zufallsquelle. Hören, Kontakt und Aufträge haben Vorrang.
+func _habit(t: float) -> void:
+	t -= 2.65
+	if t<=.0: return
+	var span := smoothstep(.0,.47,t)*(1.-smoothstep(1.82,2.61,t))
+	match _idle_index:
+		0: # Ein unterdrücktes Lachen, dann drei kleine Hopser der Schultern.
+			var laugh := span*(.58+.42*sin(t*11.))
+			grin = maxf(grin,span)
+			jaw += .64*laugh
+			tilt += .27*span
+			nod += .13*laugh
+			lid += .74*span
+			shift.y += .093*laugh
+			tongue += .47*laugh
+		1: # Tief Luft holen und beim Gähnen die Ohren zurücklegen.
+			var yawn := pow(span,2.)
+			tilt += .53*span
+			jaw += .85*yawn
+			tongue += .19*yawn
+			lid += .98*yawn
+			ear -= .63*span
+			twist += .16*span
+		2: # Zweimal schnuppern, die Nase hoch, dann niesen.
+			var inhale := span*(1.-smoothstep(1.12,1.37,t))
+			var sneeze := smoothstep(1.13,1.31,t)*(1.-smoothstep(1.36,1.81,t))
+			tilt += (.45+.09*sin(t*13.))*inhale-.76*sneeze
+			shift.z += .14*inhale-.34*sneeze
+			lid += .48*inhale+sneeze
+			ear -= .93*sneeze
+			jaw += .65*sneeze
+			surprise += .53*span*(1.-sneeze)
+		3: # Linke Vorderpfote hinter das Ohr. Kopf und Pfote bewegen sich gegensinnig.
+			var rub := .5+.5*sin(t*15.)
+			scratch = span*(.91+.09*rub)
+			yaw += .24*span
+			twist += (.37-.1*rub)*span
+			tilt -= .24*span
+			roll += .11*span
+			ear -= .6*span
+			lid += .87*span
+		4:
+			grin = maxf(grin,.83*span)
+			jaw += .64*span
+			tongue += (.83+.09*sin(t*8.))*span
+			twist -= .29*span
+			ear += .52*span
