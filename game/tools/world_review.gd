@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("verge"):
+		await _trail9(ground,cam,town)
+		await menu.quit()
+		return
 	if Omg.args.has("court"):
 		await _court9(town)
 		await menu.quit()
@@ -1502,3 +1506,41 @@ func _court9(town: Vector3) -> void:
 	var b: Object = Omg.mod("structures").list[Omg.mod("settlement").town(0).temple]
 	_close(cam,b.at.origin,b.at.basis*Vector3(3.,7.,19.),3.)
 	await _photo("sash",1.5)
+
+
+func _trail9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
+	var people := Omg.mod("settlement")
+	var fx := Omg.mod("fx")
+	var sky := Omg.mod("sky")
+	Omg.mod("hud").shown = false
+	Omg.mod("hand").enabled = false
+	Omg.speed = .0
+	cam.set_process(false)
+	var best := INF
+	var at := town
+	for i in 190:
+		var r := 62.+i*.65
+		var candidate: Vector3 = land.on(town.x+r*sin(i*2.4),town.z+r*cos(i*2.4))
+		if candidate.y<3. or not Omg.mod("structures").near(candidate,18.).is_empty(): continue
+		var cost := .0
+		for j in range(-10,11):
+			var x: float = candidate.x+j*land.cell
+			cost += absf(candidate.y-land.height(x,candidate.z))+land.ground_at("cover",x,candidate.z).b*25.
+		if cost<best:
+			at = candidate
+			best = cost
+	Omg.mod("discovery").reveal(at,360.)
+	var g: Vector2i = land._index(at.x,at.z)
+	var center: int = g.y*land.n+g.x
+	_close(cam,at,Vector3(8.,4.7,6.),.27)
+	var verge: Node = fx._root.find_child("Wegsaum",true,false)
+	for level in [1,2,3,0]:
+		for i in range(-17,18): people.trails._step(center+i,level)
+		verge._count = -1
+		await _photo("trail"+str(level),1.51)
+		print("Stufe ",level," Steine ",verge._at," Büschel ",verge._grass," Zelle ",land.cell)
+		if level==2:
+			sky.set_weather("rain",true)
+			await get_tree().create_timer(.72).timeout
+			sky.set_weather("clear",true)
+			await _photo("pools",1.14)

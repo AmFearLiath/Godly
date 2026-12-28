@@ -364,6 +364,7 @@ func _market(world: Node3D) -> void:
 		world.add_child(preload("res://modules/fx/standards.gd").new())
 		world.add_child(preload("res://modules/fx/eyrie.gd").new())
 		world.add_child(preload("res://modules/fx/square.gd").new())
+		world.add_child(preload("res://modules/fx/verge.gd").new())
 		if Omg.mod("faith"):
 			world.add_child(preload("res://modules/fx/blackhand.gd").new())
 			world.add_child(preload("res://modules/fx/accord.gd").new())

@@ -5,6 +5,7 @@ uniform sampler2DArray tex_a : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2DArray tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 cam;
+uniform float after_rain = 0.;
 uniform vec4 renew = vec4(0.);
 instance uniform float cell = 1.0;
 instance uniform float half_size = 64.0;
@@ -50,9 +51,9 @@ void roadside(inout Lay road, vec2 world, float coverage, float cobble, vec3 tin
 		float r = length(rim);
 		float radius = .11+.135*seed.x;
 		float pebble = (1.-smoothstep(radius-.043,radius+.046,r))*smoothstep(.51,.68,seed.y);
-		float tuft = smoothstep(.41,.69,grain.b+seed.y*.12+q.x*.22);
+		float tuft = smoothstep(.41,.69,grain.b+seed.y*.08-r*.29);
 		float t = close*verge;
-		road.c = mix(road.c,tint*(.42+.5*seed.x),tuft*t*(1.-cobble)*.91);
+		road.c = mix(road.c,tint*(.42+.5*seed.x),tuft*t*(1.-cobble)*mix(.51,.12,smoothstep(.22,.38,coverage)));
 		vec3 rock = mix(vec3(.128,.093,.069),vec3(.55,.426,.318),seed.x)*(.87-rim.y);
 		road.c = mix(road.c,rock,pebble*t);
 		road.n += rim*pebble*t*1.76;
@@ -61,6 +62,12 @@ void roadside(inout Lay road, vec2 world, float coverage, float cobble, vec3 tin
 		vec2 tile = ground*vec2(.91,.78)+grain.gb*.11;
 		vec2 seed = scatter(floor(tile));
 		vec2 p = fract(tile)-.5-(seed-.5)*.42;
+		// Flachgedrückte Halme in der Mitte der Erdspur, keine Geometrie im Weg.
+		vec2 track=abs(fract((world+omg_map.x)/omg_map.y+.5)-.5);
+		float strip=(1.-smoothstep(.043,.16,min(track.x,track.y)))*smoothstep(.32,.44,coverage);
+		float blade=smoothstep(.22,.37,abs(fract(ground.x*28.+ground.y*6.+grain.g)-.5));
+		float fresh=strip*blade*close*smoothstep(.44,.67,grain.b)*(1.-smoothstep(.52,.67,coverage));
+		road.c=mix(road.c,tint*.92,fresh*.87);
 		// In jeder kleinen Gruppe stehen linke und rechte Sohle versetzt.
 		vec2 along = normalize(seed-.5+vec2(.0001));
 		p = vec2(dot(p,vec2(-along.y,along.x)),dot(p,along));
@@ -111,7 +118,10 @@ void fragment() {
 	float w_scree = clamp(smoothstep(0.35, 1.7, bowl + (nf.g - 0.5) * 1.6) * smoothstep(0.03, 0.12, slope) + smoothstep(0.10, 0.17, slope + (nf.b - 0.5) * 0.10) * smoothstep(0.34, 0.22, slope) * smoothstep(0.42, 0.62, nz.r) * 0.9, 0.0, 1.0) * smoothstep(0.42, 0.30, slope);
 	float w_grav = smoothstep(0.52, 0.80, damp + (nf.r - 0.5) * 0.55 + (nz.b - 0.5) * 0.3) * smoothstep(0.30, 0.18, slope);
 	float w_snow = smoothstep(omg_map.w - 10.0, omg_map.w + 8.0, wp.y + nz.r * 18.0) * smoothstep(0.42, 0.22, slope) * (1.0 - sp.y * 0.8); w_rock = max(w_rock, smoothstep(76.0, 100.0, wp.y + nz.g * 18.0) * 0.92);
-	float w_sand = max(s.b, smoothstep(0.5, -0.6, wp.y)); float w_road = s.g * smoothstep(0.2, 0.55, s.g + nf.r * 0.5 - 0.1); float w_for = s.r * smoothstep(0.1, 0.6, s.r + nf.g * 0.5 - 0.2);
+	float w_sand = max(s.b, smoothstep(0.5, -0.6, wp.y)); float w_road = s.g * smoothstep(0.2, 0.55, s.g + nf.r * 0.5 - 0.1);
+	// Auch eine einzige Zelle breite Trittspuren sollen sich vom Gras abheben.
+	w_road = mix(w_road,max(w_road,smoothstep(.112,.397,s.g+(nf.r-.5)*.084)),(1.-smoothstep(.0,.11,cv.b))*(1.-smoothstep(.55,.88,s.g)));
+	float w_for = s.r * smoothstep(0.1, 0.6, s.r + nf.g * 0.5 - 0.2);
 	float w_ash = max(s.a, sp.y * 0.55 * smoothstep(0.35, 0.7, nz.b)) * smoothstep(0.15, 0.6, s.a + nf.g * 0.4 + sp.y * 0.3); w_road = max(w_road, cv.b * 0.9);
 	w_ash *= 1.-smoothstep(.06,.68,w_road);
 	float w_grass = 1.0 - w_for * 0.92; w_sand *= 1.0 - w_rock; w_grass *= 1.0 - clamp(w_sand * 1.2, 0.0, 1.0); w_for *= 1.0 - w_sand; w_grass *= 1.0 - w_road; w_for *= 1.0 - w_road; w_road *= 1.0 - w_sand * 0.6;
@@ -192,8 +202,12 @@ void fragment() {
 		SPECULAR+=.44*water;
 	}
 	// Flache Pfützen in den Fugen. Die Pflasterkronen bleiben rau.
-	if(omg_center.w>.01 && w_road>.02){
-		float puddle = smoothstep(.26,.65,.31*nz.b+.69*nf.r)*w_road*omg_center.w*(1.-omg_year.z);
+	float water_left = max(omg_center.w,after_rain);
+	if(water_left>.01 && w_road>.02){
+		float basin = .31*nz.b+.69*nf.r+min(.13,bowl*.54);
+		float puddle = smoothstep(.75-.134*water_left,.84-.134*water_left,basin)
+				*smoothstep(.176,.478,s.g)*(1.-smoothstep(.02,.12,cv.b))*(1.-omg_year.z)*(1.-smoothstep(.086,.29,slope))*smoothstep(.0,.56,water_left);
+		ALBEDO=mix(ALBEDO,vec3(.118,.181,.235)*(.66+.39*nz.r),puddle*.72);
 		ALBEDO *= 1.-.47*puddle;
 		ROUGHNESS = mix(ROUGHNESS,.086,puddle);
 		SPECULAR += .41*puddle;

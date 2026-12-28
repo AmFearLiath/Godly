@@ -13,7 +13,9 @@ void vertex() {
 	float h = textureLod(omg_height, u, 0.0).r; float rnd = fract(dot(xz, vec2(12.9898, 78.233)) * 0.37); float d = distance(cam, vec3(xz.x, h, xz.y));
 	float keep = step(rnd, cv.r * (1.0 - cv.b) * (1.0 - cv.a) * 1.35) * smoothstep(radius, radius * 0.70, d + rnd * 14.0) * step(1.3, d + rnd * 0.8);
 	vec4 fl = textureLod(omg_noise, xz * 0.0085 + 0.17, 0.0); if (flower) keep *= step(rnd, clamp(smoothstep(0.38, 0.56, fl.r) * 0.95 + 0.07 + sp.x * 0.7 + omg_year.x*.33, 0.0, 1.0)) * (1.0 - sp.y);
-	keep *= step(textureLod(omg_splat,u,0.).g, .5);   // auf Wegen wächst nichts
+	float track = textureLod(omg_splat,u,0.).g;
+	// Halmspitzen im Trampelpfad, offene Spur auf dem Erdweg.
+	keep *= step(track,flower ? .136 : .336);
 	keep *= step(rnd*.97,flower?1.-max(omg_year.y*.94,omg_year.z):1.-.7*omg_year.z);
 	// Ausgedünnte Instanzen außerhalb des Blickfelds überspringen alle
 	// weiteren Berechnungen für Wind, Hand und Bodenfarben.
@@ -24,9 +26,9 @@ void vertex() {
 		tip = 0.;
 	} else {
 		float s = keep * mix(0.55, 1.25, n.r) * (0.7 + 0.6 * n2.g) * mix(1.0, 0.62, sp.y); tip = 1.0 - UV.y;
-		s *= 1.-.68*omg_year.z;
+		s *= (1.-.68*omg_year.z)*(1.-.83*smoothstep(.067,.324,track));
 		if (omg_year.y>.01){
-			float trodden = max(smoothstep(.03,.46,textureLod(omg_splat,u,0.).g),smoothstep(.59,.72,n2.b*.31+n.g*.69));
+			float trodden = max(smoothstep(.03,.46,track),smoothstep(.59,.72,n2.b*.31+n.g*.69));
 			s *= 1.-.84*omg_year.y*trodden;
 		}
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX * vec3(max(s, 0.001), s, max(s, 0.001)), 1.0)).xyz; w.y += h - o.y;
