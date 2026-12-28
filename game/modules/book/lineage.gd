@@ -6,7 +6,7 @@ extends Control
 signal picked(id: int)
 
 const MOST := 22                        ## mehr Sterne wären ein Haufen und kein Bild
-const R := 33.0
+const R := 40.0
 
 var focus := 0
 var life: OmgModule
@@ -18,25 +18,52 @@ var _born := 0.0                        ## 0..1, so weit ist das Bild aufgegange
 var _serif: Font = preload("res://assets/fonts/CrimsonText.ttf")
 var _bold: Font = preload("res://assets/fonts/Inter-fett.ttf")
 var _signs: Dictionary = {}
+var _milky := ShaderMaterial.new()
+var _arrival := 0
+var _since := 0.0
+var _still := false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	life = Omg.mod("life")
-	if Omg.config.get_value("access/reduced_motion"):
+	_still = Omg.config.get_value("access/reduced_motion") == true
+	if _still:
 		_born = 1.0
+	_milky.shader = preload("res://modules/book/hall/galaxy.gdshader")
+	_milky.set_shader_parameter("cloud", OmgMaterials.tex("noise"))
+	var stars := ColorRect.new()
+	stars.material = _milky
+	stars.show_behind_parent = true
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(stars)
+	stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	life.hatched.connect(_new_star)
+	for c: OmgCreature in life.list.values():
+		if Omg.tick - int(life.book.get(c.id, {}).get("born",-999)) < 12 * Omg.SIM_HZ:
+			_new_star(c)
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	_clock += delta
+	if not _still:
+		_clock += delta
+		_milky.set_shader_parameter("time", _clock)
+		if _born >= 0.38 and _since <= 1.65:
+			_since += delta
 	_born = minf(_born + delta / 1.4, 1.0)
+	_milky.set_shader_parameter("appear", smoothstep(0.0, 0.86, _born))
 	var now := hash([life.book.size(), life.list.keys(), life.chosen, focus])
 	if now != _state:
 		_state = now
 		_order()
+		for g in _signs.values():
+			g.queue_free()
+		_signs.clear()
+	elif _still:
+		return
 	queue_redraw()
 
 
@@ -132,6 +159,7 @@ func _has_point(p: Vector2) -> bool:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		_over = _hit(e.position)
+		queue_redraw()
 		mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _hit(e.position) > 0:
 		accept_event()
@@ -142,6 +170,7 @@ func _gui_input(e: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_over = 0
+		queue_redraw()
 
 
 # ---------------------------------------------------------------- Zeichnen
@@ -171,6 +200,41 @@ func _draw() -> void:
 			_thread([at(id), at(id).lerp(at(m), 0.5) + Vector2(0, 12), at(m)], 1.6, true)
 	for id: int in _spot:
 		_star(id)
+	_comet()
+
+
+## Bei offenem Buch sofort, beim ersten Blick kurz nach der Geburt nachholen.
+func _new_star(c: OmgCreature) -> void:
+	if c.mother > 0 or c.father > 0:
+		_arrival = c.id
+		_since = 0.0
+
+
+func _comet() -> void:
+	if _still or not _spot.has(_arrival) or _born < 0.38 or _since > 1.65:
+		return
+	var end := at(_arrival)
+	var start := Vector2(maxf(field().position.x, end.x - field().size.x * 0.49), -30)
+	var path := PackedVector2Array()
+	var colors := PackedColorArray()
+	var u := clampf(_since / 1.18, 0.0, 1.0)
+	var light := 1.0 - smoothstep(1.05, 1.65, _since)
+	for i in 21:
+		var t := minf(1.0, maxf(0.0, _since / 1.18 - (20 - i) * 0.018))
+		path.append(start.lerp(end, t) + Vector2(59, -33) * sin(t * PI))
+		colors.append(Color(1.0, 0.88, 0.66, light * (i / 20.0) ** 2))
+	draw_polyline_colors(path, colors, 2.8, true)
+	for i in range(5, 20, 3):
+		draw_circle(path[i] + Vector2(5 * sin(i), 4 * cos(i)), 1.7, colors[i])
+	var tip := path[-1]
+	for i in 5:
+		draw_circle(tip, i * 5 + 6, Color(1.0, 0.73, 0.4, 0.12 * light))
+	draw_circle(tip, 4.0, Color(1.0, 0.99, 0.87, light), true, -1.0, true)
+	for i in 4:
+		var ray := Vector2.from_angle(PI * 0.5 * i + u * 0.28)
+		draw_line(tip, tip + ray * 14, Color("fff3cf", light), 1.25, true)
+	if u > 0.87:
+		draw_arc(end, 55 + 45 * (1.0 - light), 0.0, TAU, 56, Color("ffe6bb", light), 2.2, true)
 
 
 ## Weicher Faden mit wandernden Funken.
@@ -182,17 +246,29 @@ func _thread(p: Array, wide: float, warm: bool) -> void:
 		return
 	for i in upto + 1:
 		var t := float(i) / n
-		var q := p.duplicate()
-		while q.size() > 1:
-			for k in q.size() - 1:
-				q[k] = q[k].lerp(q[k + 1], t)
-			q.pop_back()
-		line.append(q[0])
+		if p.size() == 4:
+			line.append((p[0] as Vector2).bezier_interpolate(p[1],p[2],p[3],t))
+		else:
+			var a: Vector2 = p[0].lerp(p[1], t)
+			line.append(a.lerp(p[1].lerp(p[2],t),t))
 	var tint := Color(1.0, 0.82, 0.47) if warm else Color(0.66, 0.78, 1.0)
 	draw_polyline(line, Color(tint, 0.10), wide * 5.0, true)
 	draw_polyline(line, Color(tint, 0.72 if warm else 0.42), wide, true)
 	var s := line[int(fposmod(_clock * 7.0 + p[0].x, float(line.size())))]
 	draw_circle(s, 2.6, Color(1, 1, 1, 0.8), true, -1.0, true)
+
+
+## Partner schauen einander an, alleinstehende Tiere blicken zur Mitte.
+func _looks_left(id: int) -> bool:
+	var other: int = life.list[id].mate if life.list.has(id) else 0
+	if not _spot.has(other):
+		for child: int in life.kin.young(id):
+			var pair: Array = life.kin.parents(child)
+			pair.erase(id)
+			if not pair.is_empty() and _spot.has(pair[0]):
+				other = pair[0]
+				break
+	return at(id).x > (at(other).x if _spot.has(other) else field().get_center().x)
 
 
 func _star(id: int) -> void:
@@ -215,26 +291,35 @@ func _star(id: int) -> void:
 		draw_polygon(PackedVector2Array([c + d * far, c + d.orthogonal() * r * 0.16, c - d.orthogonal() * r * 0.16]), PackedColorArray([Color(glow, 0.0), Color(glow, 0.75), Color(glow, 0.75)]))
 	draw_circle(c, r, Color("0d1128"), true, -1.0, true)
 	var coat: Color = b.get("coat", Color("8a7f74"))
-	if not alive:
-		coat = coat.lerp(Color("aebde0"), 0.62)
-	draw_circle(c, r - 3.5, coat.darkened(0.42), true, -1.0, true)
-	draw_circle(c + Vector2(-r, -r) * 0.10, r * 0.72, coat.darkened(0.12), true, -1.0, true)
-	draw_circle(c + Vector2(-r, -r) * 0.20, r * 0.42, coat.lightened(0.16), true, -1.0, true)
-	if b.kind == "ringel":
-		for i in 3:
-			draw_arc(c, r * (0.86 - i * 0.2), 0.35, 1.5, 16, Color("fff2d6", 0.75), 3.0, true)
+	draw_circle(c, r - 2, Color("29456b") if not alive else coat.darkened(0.51), true, -1.0, true)
 	draw_arc(c, r, 0.0, TAU, 64, Color(glow.lightened(0.25 if on else 0.0), 0.95), 3.0 if on else 2.2, true)
-	var g: OmgGlyph = _signs.get(id)
+	draw_arc(c, r + 5.0, 0.0, TAU, 64, Color(glow, 0.7 if on else 0.33), 1.2, true)
+	var g: TextureRect = _signs.get(id)
 	if g == null:
-		g = OmgGlyph.make("paw", 30)
+		g = TextureRect.new()
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		g.texture = preload("res://assets/ui/ancestors.png")
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://modules/book/hall/ancestor.gdshader")
+		mat.set_shader_parameter("fur", coat)
+		mat.set_shader_parameter("reverse_face", _looks_left(id) != (b.kind == "ringel"))
+		mat.set_shader_parameter("ape", float(b.kind == "ringel"))
+		mat.set_shader_parameter("gone", float(not alive))
+		var fx := Omg.mod("fx")
+		var traits := Vector2(0.5, 1.0)
+		if alive:
+			var dna: OmgGenome = life.list[id].genome
+			traits = Vector2(dna.get_("pattern"), dna.get_("horn"))
+		elif fx:
+			traits = fx.heritage.get(id, traits)
+		mat.set_shader_parameter("mask_strength", traits.x)
+		mat.set_shader_parameter("horns", traits.y)
+		g.material = mat
 		add_child(g)
 		_signs[id] = g
-	g.visible = true
-	g.tint = Color(0.06, 0.04, 0.05, 0.85) if coat.get_luminance() > 0.35 else Color(1.0, 0.93, 0.80, 0.9)
-	g.size = Vector2.ONE * r * 1.05
+	g.size = Vector2.ONE * r * 2.24
 	g.position = c - g.size * 0.5
-	g.queue_redraw()
 	if life.own() != null and life.own().id == id:
 		_crown(c - Vector2(0, r + 13.0), 13.0)
 	var tint := Color("ffedc4") if alive else Color("c3d2f4")

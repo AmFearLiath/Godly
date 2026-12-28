@@ -39,6 +39,7 @@ var pet_id := -1
 var gaze := false                        ## am Ebenbild: Blick in den Himmel, zum Sternbild der Ahnen
 var story := 0                          ## dieses Tier schlägt das Buch der Erinnerung als Nächstes auf
 var _lift := 0.0
+var _still_dome := false
 var _quill: MeshInstance3D
 var lean := 0.0                         ## Neigung der Waage, -1 schrecklich .. 1 gütig
 var _root: Control
@@ -103,6 +104,7 @@ func _ready() -> void:
 func _fit() -> void:
 	var px := Vector2(get_window().size) * clampf(Omg.config.get_value("graphics/scale"), 0.5, 1.0)
 	view.size = Vector2i(px.max(Vector2(320, 200)))
+	if _still_dome: view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # ---------------------------------------------------------------- Bühne
@@ -600,6 +602,7 @@ func enter() -> void:
 	visible = true
 	where = ""
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	_still_dome = false
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	set_process(true)
 	_calm = Omg.config.get_value("access/reduced_motion")
@@ -614,6 +617,9 @@ func leave() -> void:
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_world(true)
 	_shot.visible = false
+	_still_dome = false
+	gaze = false
+	_lift = 0.0
 	if page != null:
 		page.queue_free()
 		page = null
@@ -662,6 +668,12 @@ func _pose(k: String) -> Transform3D:
 func _process(delta: float) -> void:
 	if where == "":
 		return
+	# Hinter dem geöffneten Stammbaum bleibt die Kuppel als Standbild erhalten.
+	# Die Sterne bewegen sich auf ihrer eigenen Ebene.
+	if _still_dome:
+		if gaze and where == "creature": return
+		_still_dome = false
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_clock += delta if not _calm else 0.0
 	for id: String in _made:
 		if _made[id] is ShaderMaterial and not id in ["brass"]:
@@ -699,6 +711,9 @@ func _process(delta: float) -> void:
 	gallery.update(_clock)
 	if where == "creature" and pet != null and Omg.mod("life").list.has(pet_id):
 		_live(Omg.mod("life").list[pet_id])
+	if gaze and _lift >= 1.0 and _go >= 1.0 and _veil < 0.001:
+		_still_dome = true
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Auf der Fahrt bleiben alle Stationen sichtbar. Im Stand brauchen entfernte

@@ -1,164 +1,102 @@
-# OH MY GODS! · Vom ersten Feuer zum Götterthron
+# OH MY GODS! · Familien und ein Himmel voller Ahnen
 
-Runde 10 vom 28. Dezember 2026 auf `feature/kreaturenhaeuser`. Ausgangspunkt war `origin/entwicklung`. Der Zweig enthält auch Claudes Göttersaal, die neuen Bänder, die Kampagne, die Eigenheiten der Tiere und den Ausbau der Höfe bis `d561288`. Später kam das Buch der Erinnerung aus `7a198b6` dazu.
+Runde 11 vom 28. Dezember 2026 auf `feature/ahnen`. Der Ausgangspunkt ist `d893325` aus `origin/entwicklung`. Alle Änderungen liegen im eigenen Arbeitszweig. Die Spiellogik und das Speicherformat sind unverändert.
 
-[Auftrag](auftrag-astra-10.md) · [Runde 9](astra-9.md) · [Bildaufträge](bildauftrag-10.md) · [Herkunft](../../LIZENZEN.md)
+[Auftrag](auftrag-astra.md) · [Runde 10](astra-10.md) · [Bildaufträge](bildauftrag-11.md) · [Herkunft](../../LIZENZEN.md)
 
-[![Das aufgedeckte Weltenbecken](saal10-basin.jpg)](saal10-basin.jpg)
+[![Vier Generationen im Göttersaal](ahnen11-himmel.jpg)](ahnen11-himmel.jpg)
 
-## 1 · Der Göttersaal
+## 1 · Vom flauschigen Jungen zur grauen Schnauze
 
-Der erste Besuch beginnt auf einer Terrasse mit rissigen Platten. Es folgen Säulen, eine zweite Reihe, Bögen, schmalere Innensäulen und zuletzt Kuppel und Orgelpfeifen. Weißer Stoff, Blüten, Tauben und Brunnen folgen der Güte. Ketten, Feuer, zerrissener Stoff und glühende Adern folgen dem Schrecken. Im Himmel bleiben Wetter und Nacht der Insel erkennbar. Bei reduzierter Bewegung ruhen Fahrt, Stoff und die Gesten der kleinen Berater.
+Brumm und Ringel haben als Junge größere Augen, kurze Beine, breite Pfoten und helleren Flaum. Bei Brumm ist die Schnauze kürzer. Im Alter runden sich die Schultern, die Brauen hängen tiefer und der Bart wächst mit. Die zusätzlichen Strähnen folgen Kopf und Kiefer und verschwinden auf Entfernung. Die Nasenlöcher und die Lichtkante auf Brumms Nase bleiben auch im Schatten lesbar.
 
-Die fünf Zeilen zeigen die Stationen bei 1280 × 720. Die Vergleichsbilder entstanden während der Arbeit am Saal. Später kamen unter anderem die Erinnerungen auf der Kreaturenseite und die kräftigeren Schriftkonturen hinzu. Die mittlere Spalte steht auf Rang 0, rechts ist Rang 3 und links Rang 5. Alle Aufnahmen lassen sich vergrößern.
+[![Dasselbe Erbgut in drei Lebensabschnitten bei beiden Arten](ahnen11-alter.jpg)](ahnen11-alter.jpg)
+[![Brauen und Bart](ahnen11-gesichter.jpg)](ahnen11-gesichter.jpg)
 
-| Station | Gütig | Ausgewogen | Schrecklich |
-| --- | --- | --- | --- |
-| Weltenbecken | [![Weltenbecken, Rang 5](saal10-map-light10.jpg)](saal10-map-light10.jpg) | [![Weltenbecken, Rang 0](saal10-map-mid10.jpg)](saal10-map-mid10.jpg) | [![Weltenbecken, Rang 3](saal10-map-demon10.jpg)](saal10-map-demon10.jpg) |
-| Schicksalsfenster | [![Schicksalsfenster, Rang 5](saal10-tasks-light10.jpg)](saal10-tasks-light10.jpg) | [![Schicksalsfenster, Rang 0](saal10-tasks-mid10.jpg)](saal10-tasks-mid10.jpg) | [![Schicksalsfenster, Rang 3](saal10-tasks-demon10.jpg)](saal10-tasks-demon10.jpg) |
-| Himmelstreppe | [![Himmelstreppe, Rang 5](saal10-power-light10.jpg)](saal10-power-light10.jpg) | [![Himmelstreppe, Rang 0](saal10-power-mid10.jpg)](saal10-power-mid10.jpg) | [![Himmelstreppe, Rang 3](saal10-power-demon10.jpg)](saal10-power-demon10.jpg) |
-| Seelenwaage | [![Seelenwaage, Rang 5](saal10-being-light10.jpg)](saal10-being-light10.jpg) | [![Seelenwaage, Rang 0](saal10-being-mid10.jpg)](saal10-being-mid10.jpg) | [![Seelenwaage, Rang 3](saal10-being-demon10.jpg)](saal10-being-demon10.jpg) |
-| Ebenbild | [![Ebenbild, Rang 5](saal10-creature-light10.jpg)](saal10-creature-light10.jpg) | [![Ebenbild, Rang 0](saal10-creature-mid10.jpg)](saal10-creature-mid10.jpg) | [![Ebenbild, Rang 3](saal10-creature-demon10.jpg)](saal10-creature-demon10.jpg) |
+Die rechte Pfote reicht Brot, die linke wischt das Maul ab. Ziel der Bewegung ist die aktuelle Schnauze des Jungen. Ein freies Junges schaut auf, öffnet das Maul, schluckt und blinzelt beim Abwischen. Das Brot ist ein Requisit. Ob und wie viel das Junge frisst, entscheidet weiterhin das Spiel. Der Kontakt reicht nur so weit, wie der Arm lang ist. Wenn das Junge während der Geste wegläuft oder sich wegdreht, kann die Pfote es verfehlen.
 
-- Das Becken trägt zwölf Reliefs am Rand. Kleine Siedlungen folgen Volk und Entdeckung. Gebirge, Wald, Wolken und Reflexe im Wasser geben dem Relief Tiefe. Der Kundschafter trägt ein Fernrohr und einen roten Umhang.
-- Die 16 Edelsteinschliffe am Fenster bekommen bei Abschluss Licht und einen Farbfleck auf dem Boden. Die 16 Bilder in [errands.jpg](../../game/assets/ui/errands.jpg) erscheinen bei bekannten Aufgaben. Unterwegs trägt die Aufgabenkarte dasselbe Bild.
-- Rohstein markiert die kommenden Stufen. Die erreichten tragen Feuer und eigene Altäre bis hin zum Sonnenthron.
-- Die [Waage mit Beispieltaten](saal10-deeds.jpg) zeigt auf beiden Seiten bis zu vier Taten aus `alignment.recent`. Pip ist aus hellem Stein, Grimm aus Bronze. Die kleinen lebendigen Berater wechseln auf jeder Station Haltung und Standort.
-- Die [fünf Nischen des Ebenbilds](saal10-hoard.jpg) verwenden die Netze aus `flora` zu den tatsächlichen Gegenständen in `c.soul.hoard`. Die Probe setzt fünf Testfunde ein. Die Seite mit Gedanken und Erinnerungen kommt aus Claudes Zweig.
+[![Brumm und Ringel beim Füttern und Abwischen](ahnen11-fuettern.jpg)](ahnen11-fuettern.jpg)
 
-[Leisten und Aufgabenkarte](saal10-hud.jpg) · [Pausenmenü](saal10-pause.jpg) · [Fundstellen aus 120 m](saal10-pin120.jpg)
+Beim Unterrichten hebt der Erwachsene langsam eine Pfote, wartet auf eine Reaktion und wiederholt die Bewegung. Das Junge stolpert beim Hinterherlaufen und holt mit zwei unterschiedlich hohen Sprüngen auf. Es bewegt sich dabei entlang seines tatsächlichen Wegs.
 
-## 2 · Acht Höfe für ein viel zu großes Tier
+[![Vormachen, Stolpern, Aufholen](ahnen11-lernen.jpg)](ahnen11-lernen.jpg)
 
-Die Bilder zeigen oben Stufe 1, 2 und 3. Unten steht jeweils Stufe 3 in gütig, neutral und schrecklich. Es sind Aufbauproben auf einer vergleichbaren Fläche. Die Zahl der Teile zählt auch mehrfach verbaute Teile. Jede Stufe kommt zur vorherigen hinzu.
+Das erschöpfte Tier schont den rechten Vorderlauf, hinterlässt mit dieser Pfote keine Spuren und legt sich flach hin. Der Brustkorb hebt sich, ein Ohr zuckt. Bei der Wache rückt das andere Tier mit der Schulter vor und senkt den Kopf zum Gefährten. Ringel beugt dazu die Hüfte stärker. Auf abschüssigem Gelände und bei stark unterschiedlichen Größen kann zwischen den Köpfen etwas Platz bleiben.
 
-| Stätte | Schlüssel | Zusätzliche Teile je Stufe | Bildprobe |
-| --- | --- | --- | --- |
-| Kreaturenheim | `den` | 4 / 4 / 5 | [Alle sechs Ansichten](saal10-den.jpg) |
-| Garten | `playground` | 4 / 4 / 5 | [Alle sechs Ansichten](saal10-playground.jpg) |
-| Lebensheiligtum | `beastbath` | 5 / 4 / 4 | [Alle sechs Ansichten](saal10-beastbath.jpg) |
-| Versorgungshof | `feeder` | 4 / 4 / 4 | [Alle sechs Ansichten](saal10-feeder.jpg) |
-| Training | `training` | 4 / 4 / 4 | [Alle sechs Ansichten](saal10-training.jpg) |
-| Akademie | `beastschool` | 4 / 5 / 5 | [Alle sechs Ansichten](saal10-beastschool.jpg) |
-| Genomheiligtum | `geneshrine` | 4 / 4 / 5 | [Alle sechs Ansichten](saal10-geneshrine.jpg) |
-| Arena | `arena` | 7 / 6 / 6 | [Alle sechs Ansichten](saal10-arena.jpg) |
+[![Humpeln, Ruhen, Wache halten](ahnen11-wachen.jpg)](ahnen11-wachen.jpg)
 
-[![Das Bad mit Bürsten, Leiter und Quietscheente](saal10-beastbath.jpg)](saal10-beastbath.jpg)
+## 2 · Der Abschied
 
-[Blender-Generator](../../art/bestien.py) · [Aufstellung in Metern und Grad](../../game/modules/works/stages.json) · [Alle acht im Dorf](saal10-dorf.jpg)
+Nach `creature_died` bleibt eine kurzlebige Darstellung des Tiers am letzten Ort. Sie übernimmt Fell, Größe und Haltung. Das Tier rollt sich ein, zwei bis drei Figuren sitzen bei ihm, und über den Schultern steigen Lichtpunkte auf. Nach 10,8 Sekunden bleibt der junge Baum. Bei reduzierter Bewegung beginnt die Szene eingerollt, dauert rund 5,8 Sekunden und verzichtet auf die Lichtpunkte. Außerhalb der Sichtweite entfallen die Zusatzfiguren und die zweite Tierpuppe.
 
-86 verschiedene Teile mit drei Ausführungen ergeben 258 GLBs. Die Maßprobe prüft die Grundfläche, den freien Mittelkreis von 3,2 m beziehungsweise 6 m in der Arena und den vier Meter breiten Zugang nach +z. Flache Einlagen unter 10 cm zählen als begehbarer Boden. Die Fernstufen wurden mit `sh tools/stufen.sh` neu erstellt. Der gemeinsame Lauf nach Übernahme der Chronik erzeugte 480 Netze mit zusammen 7.152 kB.
+Die Besucher übernehmen Geschlecht und Tracht aus den verfügbaren Freundschaften mit Dorfbewohnern. Für freie Plätze kommen Figuren in der örtlichen Tracht dazu. Es sind visuelle Stellvertreter. Kein Bewohner verlässt dafür seine Aufgabe.
 
-[![Dorf mit allen acht ausgebauten Höfen](saal10-expanded.jpg)](saal10-expanded.jpg)
-
-Das Bild darüber stammt aus dem laufenden Spiel. Der Befehl `stage 3` hat auf der Karte mit Startwert 7 alle acht Höfe errichtet. Der Test für die Bewohner läuft separat. Er lässt sie Holz und Stein liefern und das Trainingsgelände in 130 Spielsekunden ausbauen. Auch während der Arbeit bleibt die vorige Stufe nutzbar.
-
-## 3 · Was Brumm und Ringel verraten
-
-| Tier | Schatz, Bewundern, Verstecken, Schmollen, Verweigerung, Nachahmen | Necken, Baden, Sträuben, Begrüßen, Trauern, Umsorgen |
-| --- | --- | --- |
-| Brumm | [Sechs Posen](saal10-trick10-a.jpg) | [Sechs Posen](saal10-trick10-b.jpg) |
-| Ringel | [Sechs Posen](saal10-tail10-a.jpg) | [Sechs Posen](saal10-tail10-b.jpg) |
-
-[Beide erschrecken](saal10-angst.jpg) · [Freunde, Angst und Trotz mit Gedankenzeichen](saal10-freunde.jpg)
-
-Die erste Bildreihe zeigt einzeln angesteuerte Posen. Für die Anschlussprobe liefert `acting.sample` die Gesten aus den Zuständen der Kreatur. `stash` wird zu `hide`, `cower` zu `startle`. Ein befreundeter Bewohner löst beim Gruß `greet_friend` aus. Bei Wasserangst sträubt sich das Tier beim Baden. Nach einer abgelehnten Anweisung zeigt es bei geringem Tempo `refuse`. Ein nahes eigenes Junges kann in Ruhe `cradle` auslösen. Beim Tragen bleibt das Fundstück das echte Objekt. Das Testjuwel wird dabei ausgeblendet. In der neuesten Fassung versteckt das Tier einen Laib Brot hinter einem Erdhügel.
-
-Die Zeichen in `OmgGlyph` heißen `mind_hunger`, `mind_thirst`, `mind_sleep`, `mind_boredom`, `mind_treasure`, `mind_friend`, `mind_fear`, `mind_defiance`, `mind_pride`, `mind_jealousy`, `mind_curiosity` und `mind_idea`. Die Blase verweilt gut zwei Sekunden. Danach gilt eine Pause bis mindestens 18 Sekunden seit dem letzten Auftritt. Die Kamera muss näher als 60 m sein.
-
-## 4 · Halle der Erinnerung
-
-[![Buch mit der Geschichte des Arenasiegers](saal10-annals.jpg)](saal10-annals.jpg)
-
-[Schlüpfen bei gütiger Gesinnung](saal10-hatched.jpg) · [Götterzorn bei schrecklicher Gesinnung](saal10-wrath.jpg) · [Alle 33 Zeichnungen](saal10-tusche.jpg)
-
-Das aufgeschlagene Buch liegt weiter auf 2,35 m und hat eine Neigung von 38 Grad. Die Feder schreibt mit einem goldenen Kiel und einer türkisblauen Fahne. Die Ränder tragen Blattgold, Ranken und kleine rote Steine. Die beiden Beschläge des Lesepults fassen die Reliefs. Links stehen bis zu fünf Geschichten der aktuellen Seite. Rechts erkennt man den ausgewählten Eintrag, seinen Aufstieg zur Sage und den ersten Feiertag. Die Feder ruht rechts unten. Ein leeres Feld wartet auf den nächsten Eintrag.
-
-Für alle 33 Arten aus `chronicle.json` liegt je eine eigene transparente Zeichnung mit 560 × 220 Pixeln in [ui/chronicle](../../game/assets/ui/chronicle/). Weitere Ereignisarten aus Mods behalten das gezeichnete Siegel, solange sie kein Bild mitbringen. Die Testszene `world_review.tscn` mit `annals=1` prüft das Laden aller Bilder und die Maße, stellt fünf Geschichten, eine Sage und einen Feiertag nach und fotografiert drei Ansichten.
-
-[![Fries mit 14 Reliefs, Legende und freiem Feld](saal10-frieze.jpg)](saal10-frieze.jpg)
-
-Die Aufnahme zeigt die Modelle als Prüfwand. Die Einträge und ihre Fortschreibung stammen von Claude. Unter `game/assets/models/hall` liegen die Modelle `fries_<Name>.glb`. Von links nach rechts und von oben nach unten ergeben sich folgende Namen.
-
-| Reihe | Erstes Feld | Zweites Feld | Drittes Feld | Viertes Feld |
-| --- | --- | --- | --- | --- |
-| 1 | miracle | storm | build | rescue |
-| 2 | destruction | birth | wedding | contest |
-| 3 | dispute | conversion | feast | find |
-| 4 | chance | disgrace | legend | next |
-
-Dazu gehört `fries_frame`. Jedes Feld misst 1,20 × 0,80 m bei 11,4 cm Tiefe, steht auf y = 0 und blickt nach +z. Bei `chance` stolpert ein Mensch über ein Huhn. Für kleine Darstellungen gibt es zusätzlich [gemalte Chronikzeichen](../../game/assets/ui/annals.jpg). Aufruf über `Miniature.new(name, 56., "", true)`.
-
-## 5 · Feier, Pflege und Denkmäler
-
-| Talvolk | Nebelvolk |
+| Brumm, verkohlter Baum | Ringel, reduzierte Bewegung |
 | --- | --- |
-| [![Fiedel, Trommel und Flöte](saal10-music.jpg)](saal10-music.jpg) | [![Horn, Drehleier und Klangholz](saal10-music_mist.jpg)](saal10-music_mist.jpg) |
-| [Brumm in drei Posen](saal10-stone.jpg) | [Ringel in drei Posen](saal10-stone_mist.jpg) |
+| [![Brumms Abschied](ahnen11-wakeG.jpg)](ahnen11-wakeG.jpg) | [![Ringels Abschied](ahnen11-wakeF.jpg)](ahnen11-wakeF.jpg) |
 
-- Ein `feast` ruft für 15 Sekunden eine Musikgruppe und den Reigen hervor. Im Tal endet der Tanz mit dem Schutzzeichen, im Nebel mit dem Eulenruf. Die Gruppe benutzt dieselben Körper wie das Dorf und ist ein Bühneneffekt ohne Eintrag im Personenpuffer. Ab 180 m bleibt sie ausgeblendet.
-- [Tänze und Bräuche](saal10-tanz.jpg) und [Pfleger mit Schürze, Eimer, Bürste und Leiter](saal10-pflege.jpg) lassen sich über `Omg.mod("fx").festival(at, mist, mode)` aufrufen. `at` bezeichnet den Bodenpunkt, `mist` ist ein Bool. Modi sind `music`, `feast`, `circle`, `owl`, `well` für drei Runden, `ward`, `brush`, `feed`, `wash` und `flee`. Bei einem fröhlichen `holiday` auf der Plaza spielt eine Gruppe und die Tänzer laufen dreimal um den Brunnen. Am abseits gelegenen Denkmal wird ein Reigen aufgeführt. Bei einem finsteren Jahrestag zeigen sie das Schutzzeichen.
-- Bei `feed` am Versorgungshof und `cure` im Lebensheiligtum erscheint ein Pfleger. Beim Baden wechselt er vom Bürsten zum Waschen. Er kann bei Gefahr fliehen. Position und Blick folgen der Größe und Ausrichtung beim Beginn der Behandlung. Bürste und Pfote können sich bei sehr großen Tieren oder geneigtem Boden noch verfehlen. [Im Bildtest](saal10-pflegehof.jpg) bekommt das Tier am echten Gebäude die Handlung `cure` vorgegeben.
-- Die Sockel heißen `plinth_1`, `plinth_2`, `plinth_3`. Ihre Auflagehöhen sind 0,98, 1,50 und 2,02 m. Dazu kommen `wreath`, `candles`, `offering`, `pennant`, `tablet`. Das Nebelvolk hat jeweils den Zusatz `_mist`. Beide Arten erhalten `statue_<brumm|ringel>_<hero|sleep|oops>`. Für die peinliche Statue gibt es einen Eimer auf den Kopf. Der automatische Denkmalbau verwendet derzeit Claudes drei Gesamtmodelle `memorial`, `memorial_dark` und `memorial_beast`. Die getrennten Sockel und Aufsätze stehen für individuelle Kombinationen zur Verfügung.
-- Alle Bauteile in diesem Abschnitt liegen im Dekorordner. Die Requisiten der Feier tragen `fest_` am Anfang ihres Namens. Für `structures.mesh` kommt jeweils `decor_` davor. Quelle ist [fest.py](../../art/fest.py).
+Der Ersatz erfolgt direkt auf den sichtbaren Netzen des gepflanzten Baums. Die Simulation bestimmt Größe, Wachstum, Kollision und Fällen. Wo das Spiel keinen Baum pflanzt, entsteht auch keiner. Am Stamm sitzt die Tatze, am Ast ein blaues Halsband mit Anhänger. Für gute Tiere ab +0,35 gibt es eine helle Blütenkrone, dazwischen eine ausladende goldgrüne Krone, ab −0,35 abwärts einen verkohlten Stamm mit glimmenden Rissen und einer einzelnen Knospe. Die Blätter verwenden den Atlas der Insel. Jede Entfernung hat pro Baum eine Oberfläche.
 
-## 6 · Sternenpfad und Siegel
+[![Blüten, Goldlaub und letzte Knospe](ahnen11-baum.jpg)](ahnen11-baum.jpg)
+[![Die Tatze und das Halsband](ahnen11-andenken.jpg)](ahnen11-andenken.jpg)
 
-[![Alle sechs Kapitel im Sternenpfad](saal10-reise.jpg)](saal10-reise.jpg)
+Die Aufnahmen der ausgewachsenen Bäume stammen aus einer eigenen Probe. Sie nimmt den jungen Baum heraus, lädt die Pflanzendaten wieder, setzt ihn auf die gespeicherte Endgröße und fällt ihn anschließend. Im Spiel wächst der Setzling wie bisher über mehrere Tage.
 
-Die Aufnahme setzt im isolierten Bildtest drei Kapitel auf gütig, ausgeglichen und schrecklich vollendet. Grollmar ist offen, die letzten beiden Kapitel sind verschlossen. Die Karte zeigt die Höhen der tatsächlichen Welten. Die ausgewählte Insel bekommt einen umlaufenden Himmelsring. Offene Inseln erhalten zusätzlich kleine Wälder und Häuser oder den Thron. Die Bildfassung folgt der freien Höhe in der Textspalte. Diese Gestaltung hängt an `OmgKit` und `hud`. Die Auswahl und die Freischaltung bleiben im Kampagnenmodul.
+## 3 · Der Stammbaum
 
-[![Die sechs Kapitelbilder](saal10-inseln.jpg)](saal10-inseln.jpg)
+Die beiden gemalten Gesichter übernehmen Fellfarbe, Stirnzeichnung und Hornlänge. Die Partner schauen einander an. Eine Krone kennzeichnet das eigene Tier, verstorbene Ahnen erscheinen in Blau. Die Sternschnuppe fliegt zum jüngsten Nachwuchs, auch beim Öffnen kurz nach einer Geburt. Bei reduzierter Bewegung steht das Bild sofort still. Die Anordnung in `_order` und die bestehende Auswahl sind unverändert.
 
-[Der erste Ruf](saal10-call.jpg) · [Winter der Wölfe](saal10-wolves.jpg) · [Das Nebelvolk](saal10-mist.jpg) · [Sechs Vollbilder ohne Schrift](bildauftrag-10.md)
+| Ein neues Junges | Ringels Familie |
+| --- | --- |
+| [![Die Sternschnuppe](ahnen11-ankunft.jpg)](ahnen11-ankunft.jpg) | [![Die Ahnen von Ringel](ahnen11-ringel.jpg)](ahnen11-ringel.jpg) |
 
-[![Schlussbilder mit drei Siegeln](saal10-siegel.jpg)](saal10-siegel.jpg)
+**Hinweis für Claude.** Bei verstorbenen Tieren enthält das Stammbuch Art und Fellfarbe. Zeichnung und Hornlänge bleiben bis zum Weltwechsel im Darstellungsspeicher. Für identische Porträts auch nach dem Laden wären `pattern` und `horn` in den Einträgen von `life.book` hilfreich. Derzeit gelten dann die Mittelwerte 0,5 und 1,0.
 
-[Helles Siegel](saal10-end_good.jpg) · [Dunkles Siegel](saal10-end_bad.jpg) · [Thron in drei Fassungen](saal10-throne.jpg)
+## 4 · Erinnerungen in Tusche
 
-Der Thron liegt unter `godsthrone`, `godsthrone_light` und `godsthrone_dark` im Dekorordner. Sein Mittelpunkt liegt unten. Die Stufen haben einen Radius von 5 m. Die Aufstellung als Gebäude im Finale braucht den Bauauftrag aus der Kampagne.
+Die fünf neuen Arten der Chronik finden ihre Bilder automatisch. Das Buch verwendet für jede Art ein vorhandenes passendes Relief. Von den zwölf Helfern halten zehn die Kelle, zwei beobachten den Einsatz von oben.
 
-## 7 · Höhle und Fundstellen
+[![Die Suppenkelle im aufgeschlagenen Buch](ahnen11-chronik.jpg)](ahnen11-chronik.jpg)
+[![Alle fünf Zeichnungen und die Porträts](ahnen11-tusche.jpg)](ahnen11-tusche.jpg)
 
-[Die Bruthöhle aus der Nähe](saal10-cave.jpg) · [Die Silhouette aus 150 m](saal10-cave150.jpg)
+## 5 · Klang
 
-Die Höhle hat einen Felsbogen, Wurzeln, Moos und einen dunklen Schlund. Die Probe verwendet das Modell auf einer Testfläche mit dem warmen Licht der Höhle. Im Spiel hängt ein einzelnes MultiMesh mit 39 Staubkörnern am Höhlenknoten. Das Nest vor dem Eingang bleibt frei. Die Lichtmarken verwenden geschliffene Spitzen mit einem goldenen Rand. Die Lichtsäule dreht einen dünnen Lichtfaden um den Kern. Reduzierte Bewegung hält Staub und Lichtzeichen an.
+Das Junge winselt leise beim Hinterherlaufen. Ein müdes Ausatmen begleitet das Hinlegen. Das kurze Zupfduett beim Zusammenfinden und das Abschiedsmotiv mit Cello und Klavier laufen über den Musikregler. Die übrige Musik tritt für die Dauer des Motivs zurück. Tierlaute nutzen den Effektregler. Beim Verlassen des Saals bleibt der bisherige Klang erhalten.
 
-## 8 · Klang
+**Offen bleibt das Kinderbrummen.** Sound hat die Erstellung dieses Clips blockiert. Die vier anderen Aufnahmen sind als Mono-WAV mit 24 kHz im Spiel.
 
-28 eigene KI-erzeugte Klänge liegen als Mono-WAV mit 24 kHz in `game/assets/sfx/myth_*.wav`. Brumm und Ringel haben unterschiedliche zufriedene und beleidigte Laute. Das Bad, die Bürste, Holzbau, Arena, Kinder, die sechs Instrumente, das Tor und die fünf Stationen benutzen den Effektbus. Im Saal mischen sich drei Schleifen mit der Gesinnung. `work_grow` spielt den Holzschlag. Beim `contest` hört man das Publikum und bei einem Sieg blitzt am Ring ein goldenes Zeichen auf. Für die Station `chronicle` erklingt `unseal` beim Betreten, `leaf` beim Umblättern und `shut` beim Schließen. Die Bild- und Leistungstests verwenden den Dummy-Audiotreiber. Die Einzelklänge wurden separat angehört. Der Gesamtmix auf den Lautsprechern des Spielers ist noch zu beurteilen.
+## Prüfung und Leistung
 
-## 9 · Messwerte und Prüfungen
+Die Bildproben sind jeweils 1280 Pixel breit und kleiner als 250 kB. Die Gesten wurden bei 1280 × 720 im Spiel aufgenommen. Die Nahaufnahmen verwenden dieselbe Kamera und dieselben Figuren wie der normale Spielbetrieb, mit vorgegebenen Handlungen und Standorten. Die Bewegungen beim Humpeln und Folgen sind auf einer kurzen vorgegebenen Strecke aufgenommen.
 
-Godot 4.8, Vulkan Forward+, RTX 3060 Laptop, Grafikstufe 2, Startwert 7 und 295 Bewohner. Die Messung der Runde 10 entstand mit allen sechs Stationen und der Ausbaulogik bei `20529cd`. Die fünf Messorte von `sh tools/leistung.sh stufen=2` liefen mit der gemeldeten Fenstergröße 1954 × 1080. Die Saalprobe und der Hofvergleich liefen bei 1920 × 1061.
+### Grafik
 
-| Messort | Runde 9 einzeln, Bilder/s | Runde 10 einzeln, Bilder/s | Mittel ms | 99 % ms |
+Einzellauf von `sh tools/leistung.sh stufen=2` auf der NVIDIA GeForce RTX 3060 Laptop mit Godot 4.8, 295 Bewohnern und einer gemeldeten Auflösung von 1954 × 1080. Die Messung erfolgte vor der letzten Korrektur des Blickwinkels beim Füttern und dem Ausblenden verdeckter Fellnetze im Buch.
+
+| Szene | Bilder/s | Mittel in ms | 99. Perzentil in ms | Zeichenaufrufe |
 | --- | ---: | ---: | ---: | ---: |
-| Dorf 85 m | 88 | 80 | 12,4 | 16,6 |
-| Dorf 28 m | 77 | 70 | 14,2 | 22,0 |
-| Lichtung 70 m | 96 | 89 | 11,2 | 14,0 |
-| Kreatur 16 m | 74 | 66 | 15,2 | 20,3 |
-| Sturm 85 m | 95 | 79 | 12,7 | 20,2 |
+| Dorf, 85 m | 90 | 11,1 | 15,0 | 1389 |
+| Dorf, 28 m | 79 | 12,6 | 22,5 | 1347 |
+| Lichtung, 70 m | 94 | 10,7 | 14,2 | 979 |
+| Kreatur, 16 m | 75 | 13,3 | 19,0 | 1370 |
+| Sturm, 85 m | 88 | 11,3 | 22,7 | 1468 |
 
-Alle fünf Mittelwerte liegen über 60. Einzelne Bilder brauchen länger als 16,7 ms. Das langsamste Bild dauerte 31,6 ms im Nahdorf. Vor der Chronik lag der Stand `dd67f70` mit der Ausbaulogik bei 84/74/92/69/81 Bildern je Sekunde. Ein früherer Lauf bei gleichzeitig laufenden Godot-Prozessen ergab 70, 54, 72, 57 und 19 Bilder/s. Die beiden getrennten Läufe vor der Zusammenführung ergaben 83/71/88/63/80 und 82/72/91/68/82 Bilder/s.
+Im Einzellauf von `sh tools/leistung.sh wunder=1` lag das Mittel je Wunder bei 11,6 bis 16,6 ms. Der längste Frame trat mit 38,7 ms beim ersten Blitz auf. Beim zweiten Durchgang lag der höchste Einzelwert bei 31,3 ms im Wald.
 
-- Die erste Saalprobe mit fünf Stationen ergab 203/204/176/269/185 Bilder/s. Nach der Übernahme der Chronik lag der erste Lauf mit `fps:3` bei 91/100/66/102/98/129. Die Reihenfolge ist Becken, Fenster, Treppe, Waage, Ebenbild, Buch. Danach wurden entfernte Saalfelder nach der Fahrt ausgeblendet und die Kantenglättung im Saal von vier auf zwei Abtastungen gesetzt. Der zweite Lauf ergab 96/104/71/104/102/131. Zuletzt wurden die Zeichenbefehle der Wappen wiederverwendet und die Wolken auf acht Schichten mit Ableitungen für das Licht umgestellt.
-- Im abschließenden Lauf mit `fps:3` bei 1920 × 1061 erreichte das Weltenbecken **101**, das Schicksalsfenster **100**, die Himmelstreppe **118**, die Seelenwaage **132**, das Ebenbild **105** und die Chronik **119 Bilder/s**. Fenster und Becken haben wenig Reserve. Gemessen wurde in neutraler Gesinnung. Die Vergleiche der Gesinnungen sind Bildproben.
-- Die acht Höfe der Stufe 3 waren aus 85 m gemeinsam im Dorf. Die Prüfung wechselt deren Sichtbarkeit in der Reihenfolge an, aus, aus, an und wiederholt das viermal. Der Median der paarweisen Differenzen war +0,12 ms GPU, in einem früheren Lauf −0,20 ms. Der Abstand liegt innerhalb der Streuung und deutlich unter 1,5 ms. Gemessen wurde die Darstellung der neuen Bauteile mit `OmgInstances`, ohne zusätzlichen Simulationsaufwand.
-- `sh tools/leistung.sh wunder=1` ergab im ersten Durchlauf 12,7 bis 16,4 ms je Wunder und im zweiten 14,6 bis 17,4 ms. Die längste Einzelzeit war 39,9 ms bei Nahrung im zweiten Durchlauf. Der zweite Blitz lag mit 17,4 ms Mittel über dem 60-Hz-Budget.
-- Nachtrag zu Runde 9 im Einzelbetrieb, Gesichter aus 28 m −0,076 ms Unterschied. Feuerball 14,59 und 5,88 ms Aufrufzeit, längstes Bild 37,2 und 24,3 ms, keine neuen Renderpipelines.
+Das Sternbild mit acht lebenden Tieren und zwei verstorbenen Großeltern wurde separat bei 1600 × 900 im Spiel gemessen. Der erste Lauf ergab 37 Bilder/s. Die ruhende Kuppel allein brachte mit 36 Bildern/s keinen messbaren Gewinn. Nach dem Ausblenden verdeckter Tiernetze waren es 40 Bilder/s. Die Weltstarts hatten unterschiedliche Startwerte. Der Stammbaum ist damit die langsamste der geprüften Ansichten. Die Berechnung der Griffpunkte für getragene Gegenstände bleibt aktiv.
 
+### Tests
 
-## Prüfstand und Integration
+`sh tools/pruefen.sh` meldete null fehlerhafte Skripte. Der erste Gesamtlauf zeigte eine fehlende Einstellung bei der Initialisierung des Stammbaums. Die Korrektur nutzt den Standardwert, wenn das Zugänglichkeitsmodul fehlt. Danach bestanden alle 13 Familientests mit 179 Prüfungen, auch im zweiten Gesamtlauf.
 
-- `sh tools/pruefen.sh` meldete keine fehlerhaften Skripte. Vor dem Einbau der Ausbaulogik liefen mit `sh tools/test.sh` alle 37 Gruppen mit 278 Tests und 3.076 Prüfungen durch. Bei 10.000 Bewohnern brauchte die Simulation 10,61 ms je Schritt.
-- Nach dem Einbau liefen `life`, `soul`, `works`, `core` und `stages` erfolgreich. Zwei Annahmen der neuen Tests bezogen sich noch auf die früheren Dekorationen. Das Hindernis steht für den Test jetzt am Ort der ersten geplanten Zielscheibe. Der Wechsel der Gesinnung prüft Bett, Dach und Regal einzeln, auch bei Rückkehr zum neutralen Zustand. Alle neun Ausbautests mit 133 Prüfungen bestanden. Nach dem Zusammenführen der Chronik liefen `core`, `chronicle`, `stages` und `works` zusammen mit 40 Tests und 1.400 Prüfungen durch. Darin enthalten sind 954 Prüfungen der Chronik.
-- `sh tools/altstand.sh` lud eine Kopie des alten Dorfspielstands bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden waren es 301 Bewohner. Die Brücke blieb begehbar, keiner der sieben Funde lag auf einem Haus.
-- `world_review.tscn` mit `legibility=1` prüft die sichtbaren Beschriftungen und Schaltflächen nach den Überblendungen. Für 237 Elemente in den 15 Ansichten bei 1280 × 720 ergab sich mindestens 7,49 zu 1 am Schicksalsfenster. Berechnet werden die Schriftfarbe und ihre Kontur mit den jeweiligen Deckkräften auf Weiß. Die Rechnung umfasst weder die geglätteten Randpixel noch frei gezeichnete Texte. Die Kontur der direkt gezeichneten Rangzahlen und der Stationsnamen wurde ebenfalls auf 91 Prozent Deckkraft angehoben.
-- `world_review.tscn` mit `expansion=1` zeigt die Dorfansicht und den Pfleger. Für diese Szenen einen eigenen Testordner in `OMG_DATA` verwenden. Alle 60 Bildproben sind 1280 Pixel breit und jeweils kleiner als 250 kB.
+Im letzten vollständigen Lauf von `sh tools/test.sh` liefen 40 Testgruppen mit 309 Tests und 4575 Prüfungen. 39 Gruppen waren grün. **Die Zeitgrenze für 10.000 Bewohner bleibt offen.** Der Test verlangt weniger als 12 ms pro Simulationsschritt. Im ersten Durchlauf waren es 10,08 ms, während des Videoexports 19,56 ms und bei den beiden separaten Wiederholungen 15,13 und 16,56 ms. Eine Ursache ist damit nicht belegt. Der Test läuft ohne Grafik. Änderungen an Bevölkerung, Simulation oder Grenzwert sind in diesem Zweig nicht enthalten.
 
-### Für die Übernahme
+`sh tools/altstand.sh` lud eine Kopie des alten Teststands bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden waren 301 Bewohner und sieben Funde vorhanden, die Brücke blieb begehbar.
 
-Die Aufstellungen beider Zweige in `stages.json` sind abgeglichen. Der Stand in diesem Zweig verwendet die 24 Pläne für die neuen Bauteile in der Reihenfolge der acht Schlüssel aus `spiel`. Die Simulation und ihre Baukosten stammen unverändert von Claude.
+### Nachstellen
 
-Alle sechs Stationen liegen im gemeinsamen Stand dieses Zweigs. Offen bleiben der Einsatz der frei kombinierbaren Denkmäler anstelle der drei Gesamtmodelle und der Bauplatz des Throns im Finale. Für beides ist die Zuordnung in der Spiellogik maßgeblich.
+- `sh tools/bild.sh ablauf ahnen plan="play,kin:4.4,book:creature,press:book.creature.lineage,wait:3,shot"` zeigt Brumms Stammbaum. Für Ringel lautet der erste Schritt `play:ringel`.
+- Mit `set:access/reduced_motion:true` vor dem Spielstart wurde der ruhige Sternenhimmel, die Rückkehr zum Ebenbild und das anschließende Öffnen der Chronik geprüft. Die [Aufnahme](ahnen11-ringel.jpg) zeigt das ruhige Sternbild.
+- `res://tools/world_review.tscn -- family11=1` nimmt beide Familien auf. Die Szene verwendet einen eigenen Testordner in `OMG_DATA`. Mit `depart=-1`, `depart=0` oder `depart=1` prüft sie jeweils einen Abschied samt Nachladen, Endgröße und Fällen. `ape=1` wählt für den Abschied Ringel, `still=1` die reduzierte Bewegung. `film=1` verlängert die Lehrgesten und hängt den Abschied an die Familienprobe an.
+
+Der lokale Vorschaufilm zeigt Ausschnitte dieser Godot-Probe. Er liegt außerhalb der Spielressourcen und ist kein Bestandteil des Git-Zweigs.
