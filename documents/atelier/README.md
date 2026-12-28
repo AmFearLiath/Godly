@@ -9,7 +9,7 @@ Konzept: [Kapitel 21](../21-atelier.md). Diese Regeln gelten für alle drei Agen
 | [tafel.md](tafel.md) | Arbeitspakete und ihr Stand | Claude; Gemini ändert nur die Spalte „Stand“ eigener Pakete |
 | [gemini.md](gemini.md) | Übergabe: was fertig ist, was fehlt, Fragen | Gemini |
 
-Für Astra gelten weiter [ihr Auftrag](../presentation/auftrag-astra.md) und [ihre Übergabe](../presentation/astra.md).
+Für Astra gelten weiter [der Auftrag](../presentation/auftrag-astra.md) und [die Übergabe](../presentation/astra.md).
 
 ## Wem was gehört
 

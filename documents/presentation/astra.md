@@ -2,7 +2,7 @@
 
 Runde 11 vom 28. Dezember 2026 auf `feature/ahnen`. Der Ausgangspunkt ist `d893325` aus `origin/entwicklung`. Alle Änderungen liegen im eigenen Arbeitszweig. Die Spiellogik und das Speicherformat sind unverändert.
 
-[Auftrag](auftrag-astra.md) · [Runde 10](astra-10.md) · [Bildaufträge](bildauftrag-11.md) · [Herkunft](../../LIZENZEN.md)
+[Auftrag](auftrag-astra-11.md) · [Runde 10](astra-10.md) · [Bildaufträge](bildauftrag-11.md) · [Herkunft](../../LIZENZEN.md)
 
 [![Vier Generationen im Göttersaal](ahnen11-himmel.jpg)](ahnen11-himmel.jpg)
 

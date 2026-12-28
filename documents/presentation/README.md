@@ -1,6 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 11 · Familien, Abschied und das Sternbild der Ahnen](astra.md) · [Auftrag](auftrag-astra.md) · [Porträts und Tuschezeichnungen](bildauftrag-11.md)
+**Aktuell:** [Auftrag Runde 12 · Zwei Völker, die man mit geschlossenen Augen erkennt](auftrag-astra.md)
+
+[Runde 11 · Familien, Abschied und das Sternbild der Ahnen](astra.md) · [Auftrag](auftrag-astra-11.md) · [Porträts und Tuschezeichnungen](bildauftrag-11.md)
 
 [Runde 10 · Göttersaal, Kreaturenhöfe und Sternenpfad](astra-10.md) · [Kapitelbilder](bildauftrag-10.md)
 

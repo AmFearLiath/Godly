@@ -1,6 +1,6 @@
 # 20 · Kreaturen, Völker und lebende Chroniken
 
-Vorgabe des Projektgründers vom 28. Dezember 2026. Dieses Kapitel hält fest, was davon schon da ist, was fehlt und in welcher Reihenfolge es entsteht. Der Stand der Umsetzung steht wie immer in [Kapitel 14](14-status.md), der Auftrag an Astra in [Runde 10](presentation/auftrag-astra.md).
+Vorgabe des Projektgründers vom 28. Dezember 2026. Dieses Kapitel hält fest, was davon schon da ist, was fehlt und in welcher Reihenfolge es entsteht. Der Stand der Umsetzung steht wie immer in [Kapitel 14](14-status.md), der Auftrag an Astra in [Runde 12](presentation/auftrag-astra.md).
 
 ## Leitgedanke
 
@@ -45,7 +45,7 @@ Schritte 1 bis 4 sind umgesetzt und geprüft, alles Weitere steht aus.
 - **Wesen:** fertig (`life/soul.gd`, Test `soul`). Dreizehn Gesten je Art und Gedankenzeichen stammen aus Astras Runde 10.
 - **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Jede Stufe hat eigene Bauteile in drei Gestalten (Runde 10), Pfleger füttern, bürsten und fliehen. Rätsel sind noch schlicht.
 - **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). 33 Tuschebilder und ein Fries begleiten sie. Musik, Tanz und Schutzzeichen unterscheiden sich je Volk im Bild; Bräuche mit Wirkung im Spiel gehören zu Schritt 6, ebenso Denkmäler aus Astras einzelnen Sockeln und Statuen.
-- **Generationen:** Lebensalter, Fürsorge, Partnerwahl, Erschöpfung, Abschied, Nachfolge und Stammbaum (Test `kin`). Bewegungen dafür und ein eigenes Grabmal warten auf Astra.
+- **Generationen:** Lebensalter, Fürsorge, Partnerwahl, Erschöpfung, Abschied, Nachfolge und Stammbaum (Test `kin`). Familiengesten, Kinder- und Altersgestalt, Abschied und Gedenkbäume kamen mit Astras Runde 11.
 
 ## Reihenfolge
 
