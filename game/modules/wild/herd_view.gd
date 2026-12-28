@@ -16,7 +16,8 @@ var _mood: Dictionary = {}              ## Rudel -> letzte Laune
 var _startle := {}            ## Rudel -> Tick des Warnlauts
 var _catches := {}            ## kurz sichtbare Beute, die pounce sofort verzehrt
 var _due := 0.0
-var _spears: Array = []                 ## [Speer, von, nach, Zeit]
+var _spears: Array = []                 ## [Speer, Spitze, Ziel, Zeit, Standort, Steigung]
+var _aiming := false
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _exit_tree() -> void:
 	Omg.events.off("howl", _howl)
 	Omg.events.off("kill", _kill)
 	Omg.events.off("spear", _spear)
+	if _aiming: OmgCrowd.throwing(PackedVector4Array())
 
 
 func _howl(e: Dictionary) -> void:
@@ -175,7 +177,8 @@ func _show(b: Dictionary, now: float, delta: float, used: Dictionary) -> void:
 	used[kind] += 1
 
 
-## Ein Jäger wirft. Der Speer verlässt die Hand, sobald der Arm vorn ist, und bleibt kurz stecken.
+## Abwurf und Flug nutzen dieselbe Spielzeit. Der Startpunkt ist die Spitze
+## des Speers, gut einen Meter vor der rechten Hand (crowd.gdshader).
 func _spear(e: Dictionary) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or cam.global_position.distance_to(e.from) > 260.0:
@@ -184,20 +187,43 @@ func _spear(e: Dictionary) -> void:
 	shaft.mesh = _shaft()
 	shaft.visible = false
 	add_child(shaft)
-	_spears.append([shaft, e.from, e.to, -0.45])
+	var src: Vector3 = e.from
+	var ahead: Vector3 = (e.to-src)*Vector3(1.,0.,1.)
+	if ahead.length_squared()<.001:
+		shaft.queue_free()
+		return
+	ahead = ahead.normalized()
+	var hand := src+ahead*.594+Vector3.UP.cross(ahead)*.272+Vector3.UP*.034
+	var tangent: Vector3 = (e.to-hand+Vector3.UP*2.4).normalized()
+	var tip := hand+tangent*1.03
+	_spears.append([shaft,tip,e.to,-.45,src,tangent.y])
 
 
 func _fly(delta: float) -> void:
+	if _spears.is_empty(): return
+	var arms := PackedVector4Array()
 	for s in _spears.duplicate():
-		s[3] += delta * clampf(Omg.speed, 0.2, 3.0)
-		var t: float = clampf(s[3] / 0.5, 0.0, 1.0)
-		s[0].visible = s[3] > 0.0
-		var on := func(k: float) -> Vector3: return (s[1] as Vector3).lerp(s[2], k) + Vector3.UP * 2.4 * k * (1.0 - k)
-		var way: Vector3 = on.call(minf(t + 0.02, 1.0)) - on.call(minf(t, 0.98))
-		s[0].global_transform = Transform3D(Basis.looking_at(way.normalized(), Vector3.UP if absf(way.normalized().y) < 0.99 else Vector3.RIGHT), on.call(t))
-		if s[3] > 6.0:
+		s[3] += delta*maxf(Omg.speed,0.)
+		var age: float = s[3]
+		if age<.99 and arms.size()<4:
+			arms.append(Vector4(s[4].x,s[4].z,age+.45,s[5]))
+		if age<0.: continue
+		if age>6.:
 			s[0].queue_free()
 			_spears.erase(s)
+			continue
+		if age-delta*Omg.speed>.45 and s[0].visible: continue
+		var t := minf(1.,age/.45)
+		var path: Vector3 = s[2]-s[1]
+		var tip: Vector3 = s[1]+path*t+Vector3.UP*2.4*t*(1.-t)
+		var way := (path+Vector3.UP*2.4*(1.-2.*t)).normalized()
+		# Spitze des Flugmodells bei lokal -0,29 m, Gesamtlänge 2,14 m.
+		var turn := Basis.looking_at(way,Vector3.UP).scaled_local(Vector3(1.,1.,.93))
+		s[0].global_transform = Transform3D(turn,tip-way*.2697)
+		s[0].visible = true
+	if not arms.is_empty() or _aiming:
+		_aiming = not arms.is_empty()
+		OmgCrowd.throwing(arms)
 
 
 static var _stick: Mesh
@@ -214,7 +240,7 @@ static func _shaft() -> Mesh:
 		wood.rings = 1
 		var tip := CylinderMesh.new()
 		tip.top_radius = 0.0
-		tip.bottom_radius = 0.05
+		tip.bottom_radius = 0.073
 		tip.height = 0.26
 		tip.radial_segments = 4
 		tip.rings = 1
@@ -230,7 +256,7 @@ static func _shaft() -> Mesh:
 		st.append_from(tip, 0, Transform3D(lie, Vector3(0, 0, -0.16)))
 		st.commit(_stick)
 		var iron := StandardMaterial3D.new()
-		iron.albedo_color = Color(0.45, 0.47, 0.5)
+		iron.albedo_color = Color(0.55, 0.54, 0.51)
 		iron.metallic = 0.7
 		iron.roughness = 0.4
 		_stick.surface_set_material(1, iron)

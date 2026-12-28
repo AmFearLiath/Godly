@@ -26,6 +26,41 @@ func _ready() -> void:
 	cam.set_process(false)
 	Omg.mod("hand").enabled = false
 	var spot: Vector3 = ground.on(town.x+95.,town.z+50.)
+	if Omg.args.has("lodge"):
+		var number: int = Omg.mod("works").place("lodge",Omg.mod("settlement").towns[0])
+		if number==0:
+			push_error("Kein Bauplatz für die Jagdhütte")
+			await menu.quit()
+			return
+		var b: Object = Omg.mod("structures").list[number]
+		cam.jump(b.at.origin,14.,.1,.35)
+		for edge in [0,-1,1]:
+			cam.node.global_position = b.at*Vector3(3.2 if edge==0 else edge*4.8,4.87 if edge==0 else 1.81,14.4 if edge==0 else 6.8)
+			cam.node.look_at(b.at*Vector3(edge*4.7,2.1 if edge==0 else 1.37,.64))
+			await _photo("lodge"+str(edge),1.2)
+		cam.node.global_position = b.at*Vector3(.38,2.1,4.96)
+		cam.node.look_at(b.at*Vector3(0,2.67,2.14))
+		await _photo("trophy")
+		if Omg.args.has("throw"):
+			_close(cam,spot,Vector3(2.84,1.48,2.57),1.1)
+			Omg.speed = 0.
+			var actor := OmgCrowd.single(0,Color(.0,.11,.21,9.))
+			add_child(actor)
+			actor.global_position = spot
+			await _photo("walk")
+			actor.multimesh.set_instance_custom_data(0,Color(20.,.11,.21,9.))
+			var view: Node3D = Omg.mod("wild")._view
+			Omg.events.send("spear",{"from":spot+Vector3.UP*1.5,"to":spot+Vector3(.0,.73,15.),"hit":true})
+			view.set_process(false)
+			for sec in [.23,.356,.435,.46,.54,.79,1.29]:
+				view._spears[-1][3] = sec-.45
+				view._fly(.0)
+				if view._spears[-1][0].visible!=(sec>=.45):
+					push_error("Abwurfzeit und Flug stimmen nicht überein")
+				await _photo("wurf"+str(roundi(sec*100)),.24)
+			view.set_process(true)
+		await menu.quit()
+		return
 	if Omg.args.has("herd"):
 		var wild: OmgWild = Omg.mod("wild")
 		Omg.speed = 0.
@@ -101,14 +136,6 @@ func _ready() -> void:
 				count+=1
 				break
 		if count>=2: break
-	for k in ["antlers","hiderack","smoker"]:
-		var m := MeshInstance3D.new()
-		m.mesh = OmgTrim.mesh(k)
-		add_child(m)
-		m.position = spot+Vector3({"antlers":-.94,"hiderack":-.94,"smoker":1.}[k],2.42 if k=="antlers" else 0.,0.)
-		if k=="smoker": m.position.y=ground.height(m.position.x,m.position.z)-.04
-	_close(cam,spot,Vector3(.68,1.94,5.3),1.27)
-	await _photo("hunter")
 	var tracks = preload("res://modules/fx/tracks.gd").active
 	if tracks:
 		for i in 4:

@@ -77,6 +77,14 @@ static func material(detail: int, who := 0) -> ShaderMaterial:
 	return _mats[detail+3*who]
 
 
+## Vier gleichzeitige Wurforte. Leere Plätze haben eine negative Zeit.
+static func throwing(arms: PackedVector4Array) -> void:
+	while arms.size()<4: arms.append(Vector4(0.,0.,-1.,0.))
+	for m in _mats:
+		if m.get_shader_parameter("figure")!=2:
+			m.set_shader_parameter("volleys",arms)
+
+
 ## Schrittlängen und Zuordnung der Bewegungen für die Simulation, gelesen aus clips.json.
 static func moves() -> Array:
 	var strides := PackedFloat32Array()
