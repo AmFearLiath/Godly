@@ -5,6 +5,7 @@ uniform sampler2DArray tex_a : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2DArray tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 cam;
+uniform vec4 renew = vec4(0.);
 instance uniform float cell = 1.0;
 instance uniform float half_size = 64.0;
 varying vec3 wp;
@@ -174,6 +175,11 @@ void fragment() {
 		r=mix(r,.82,powder);
 	}
 	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.26, wet * 0.7), 0.2, 1.0); AO = n.z * (1.0 - 0.30 * smoothstep(0.3, 2.5, bowl)); AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
+	if(renew.z>.01){
+		float d=distance(wp.xz,renew.xy)/renew.z;
+		float bloom=(1.-smoothstep(.73,1.,d))*smoothstep(.0,.11,renew.w-.107*d)*(1.-smoothstep(.61,1.,renew.w));
+		ALBEDO=mix(ALBEDO,vec3(.088,.34,.047)*(.61+nf.g),w_grass*bloom*.86);
+	}
 	// Spiegelnde Mulden auf Felssimsen, trocken bleiben die erhabenen Adern.
 	if(w_rock>.19 && slope<.24 && omg_year.z<.4){
 		float water=smoothstep(.43,.58,.47*nf.r+.33*damp+.22*omg_center.w+.24*(1.-rh)+.42*bowl);

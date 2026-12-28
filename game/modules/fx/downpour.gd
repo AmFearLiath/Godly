@@ -5,7 +5,7 @@ static var _drops: MultiMesh
 var emitting := true:
 	set(value):
 		if emitting and not value:
-			create_tween().tween_method(_fade,1.,0.,.72)
+			create_tween().tween_method(_clear,.0,1.,3.84)
 		emitting = value
 
 
@@ -40,5 +40,15 @@ func _adjust(key: String, on: Variant) -> void:
 		set_instance_shader_parameter("calm",bool(on))
 
 
-func _fade(alpha: float) -> void:
-	set_instance_shader_parameter("opacity",alpha)
+func _ready() -> void:
+	set_instance_shader_parameter("poison",smoothstep(.31,.89,Omg.look.weights.z))
+	set_instance_shader_parameter("bow",float(sin(global_position.x*1.41+global_position.z*.83)>.0))
+	create_tween().tween_method(_gather,.0,1.,1.24)
+
+
+func _gather(t: float) -> void:
+	set_instance_shader_parameter("gather",t)
+
+
+func _clear(t: float) -> void:
+	set_instance_shader_parameter("clearing",t)

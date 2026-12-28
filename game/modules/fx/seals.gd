@@ -19,6 +19,7 @@ var _time: Array[float] = []
 var _speed: Array[float] = []
 var _rays: Array[MultiMeshInstance3D] = []
 var _next := 0
+var _healing: Tween
 var _mesh := PlaneMesh.new()
 var _swarm := MultiMesh.new()
 
@@ -137,9 +138,30 @@ func illuminate(e: Dictionary) -> void:
 			parts[i] = id
 			if id==0:
 				OmgCrowd.recover(e.pos,spell.radius)
+				if _healing: _healing.kill()
+				_healing = create_tween()
+				_healing.tween_method(_green.bind(e.pos,spell.radius),.0,1.,5.4)
 		if icon<0 and parts.x>=0.: icon = 16+int(parts.x)
 		var mood: int = ACCENTS.get(Omg.mod("miracles").element(e.kind),0)
-		mark(e.pos,spell.radius,Color(str(spell.tint)),mood,.46 if e.kind in ["heal","rain"] else .62,icon,parts)
+		var dye := Color(str(spell.tint))
+		var shadow := smoothstep(.3,.88,Omg.look.weights.z)
+		if parts.x==0.: dye = dye.lerp(Color("ff5975"),shadow)
+		if parts.x==2.: dye = dye.lerp(Color("a9ff21"),shadow)
+		mark(e.pos,spell.radius,dye,mood,.46 if e.kind in ["heal","rain"] else .62,icon,parts)
+
+
+## Ein Impuls über die beiden vorhandenen Materialien, unabhängig vom Spielstand.
+func _green(t: float, at: Vector3, radius: float) -> void:
+	var land := Omg.mod("terrain")
+	if not land or not land._mat or not land._grass: return
+	var life := Vector4(at.x,at.z,radius if t<1. else .0,t)
+	land._mat.set_shader_parameter("renew",life)
+	for m: ShaderMaterial in land._grass._mats:
+		if m.shader==preload("res://shaders/grass.gdshader"): m.set_shader_parameter("renew",life)
+
+
+func _exit_tree() -> void:
+	_green(1.,Vector3.ZERO,.0)
 
 
 func combo(e: Dictionary) -> void:

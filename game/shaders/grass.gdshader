@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, diffuse_burley, specular_disabled, shadows_disabled;
 #include "ground.gdshaderinc"
+uniform vec4 renew = vec4(0.);
 uniform float radius = 70.0;
 uniform bool flower = false;
 uniform sampler2D leaves : source_color, filter_linear_mipmap;
@@ -37,6 +38,11 @@ void vertex() {
 		else { float ra = fract(rnd * 17.3); col = m * mix(0.42, 1.75, tip * tip * 0.6 + tip * 0.4) * (0.78 + 0.44 * ra); col = mix(col, col * vec3(1.40, 1.22, 0.66), step(0.80, ra) * tip); col = mix(col, col * vec3(0.72, 0.95, 1.05), step(ra, 0.22)); }
 		if(!flower) col=mix(col,vec3(.091,.165,.029)*(.42+tip*.77),omg_year.y*smoothstep(.26,.57,n2.g*.27+n.b*.57+.16*rnd)*.83);
 		col = mix(col,vec3(.62,.722,.799)*(.5+.59*tip),max(omg_year.w*tip,omg_year.z*.93));
+		if(renew.z>.01 && !flower) {
+			float d=distance(renew.xy,xz)/renew.z;
+			float bloom=(1.-smoothstep(.73,1.,d))*smoothstep(.0,.11,renew.w-.107*d)*(1.-smoothstep(.61,1.,renew.w));
+			col=mix(col,vec3(.129,.52,.057)*(.31+tip*.81),bloom*.86);
+		}
 		col *= cloud_shade(xz);
 	}
 }

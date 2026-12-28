@@ -263,7 +263,11 @@ void vertex() {
 		float t=cure.w-.23*zone;
 		float lift=smoothstep(.02,.29,t)*(1.-smoothstep(.45,.77,t));
 		float rise=lift*(1.-smoothstep(.79,1.,zone))*smoothstep(.63,1.51,lp.y);
-		VERTEX.y+=.112*rise;
+		float inhale=sin(smoothstep(.04,.71,t)*3.141593)*rise;
+		VERTEX.y+=.13*rise-.042*inhale;
+		VERTEX.x*=1.+.069*inhale*torso;
+		VERTEX.z+=.047*inhale*smoothstep(1.04,1.3,lp.y);
+		if(pb.x==6) VERTEX.z-=.037*inhale;
 		VERTEX.z-=.084*rise;
 		if(arm>.5) VERTEX.y+=.25*rise*smoothstep(.21,.76,abs(lp.x));
 	}

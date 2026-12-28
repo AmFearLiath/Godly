@@ -62,7 +62,16 @@ void vertex(){
 		if(effect<0) effect=int(parts.x);
 		bool rune=INSTANCE_ID%13==0;
 		float arc=4.*t*(1.-t);
-		if(effect==0){ h=t*8.; radius*=.9-.48*t; a+=t*1.84; }
+		if(effect==0){
+			// Vom Wurzellicht zum offenen Kelch. Bei dunkler Heilung zieht die
+			// zweite Spirale einen Teil des Lichts als blutroten Funken ab.
+			float price=step(.51,dye.r)*step(dye.g,.38)*float(INSTANCE_ID%3==0);
+			t=clamp(1.61*age-.38*rnd,.0,1.);
+			h=(1.-cos(1.57*t))*(6.+5.7*rnd);
+			radius*=.83-.38*t+price*.86*t;
+			a+=t*(1.9-4.1*price);
+			size=mix(vec2(.43,3.8),vec2(.34,.62),t);
+		}
 		if(effect==1){ h=4.+sin(a+age*6.); a+=age*3.; radius=.45+.21*rnd; }
 		if(effect==2){ h=(1.-t)*17.; size=vec2(.19,3.8); }
 		if(effect==3){ h=arc*2.7; radius*=1.-t; size=vec2(.36,.71); }

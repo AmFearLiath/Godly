@@ -16,6 +16,35 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("spring"):
+		sky.hour = 10.1
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,650.)
+		cam.set_process(false)
+		var farm: Vector3 = Omg.mod("settlement").fields[0].at
+		while sin(farm.x*1.41+farm.z*.83)<.0: farm.x+=.6
+		for side in [1,-1]:
+			Omg.mod("alignment").set_look(float(side),true)
+			var spot := town+Vector3(10.,0,10.)
+			_close(cam,spot,Vector3(7.,10.,21.),2.)
+			await _photo("before"+str(side))
+			magic.cast("heal",spot,true)
+			await _photo("heal"+str(side),.84)
+			_close(cam,farm,Vector3(21.,32.,62.),14.)
+			magic.cast("rain",farm,true)
+			await _photo("rain"+str(side),2.16)
+			_close(cam,farm,Vector3(6.,4.,14.),1.8)
+			await _photo("shower"+str(side))
+			for cloud in magic.clouds: cloud[2] = .01
+			_close(cam,farm,Vector3(12.,17.,34.),7.)
+			await _photo("warm"+str(side),1.74)
+			await get_tree().create_timer(2.84).timeout
+		await menu.quit()
+		return
 	if Omg.args.has("dock"):
 		sky.hour = 10.1
 		hud.shown = false
