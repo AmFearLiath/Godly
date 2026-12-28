@@ -33,7 +33,7 @@ func _wait(s: float) -> void:
 
 
 func _server() -> void:
-	Omg.begin_world({"id": "genesis", "seed": 11})
+	Omg.begin_world({"id": "genesis", "seed": 11, "creature_kind": "ringel"})
 	for i in 600:
 		Omg.sim_step()
 	# Ein eigenes Wunder steckt schon in der Welt, das zweite kommt im laufenden Spiel dazu.
@@ -59,9 +59,16 @@ func _client() -> void:
 	await _wait(3.0 + nr * 1.2)
 	if nr == 1:
 		var why := [""]
-		net.refused.connect(func(r: String) -> void: why[0] = r, CONNECT_ONE_SHOT)
-		net.join("127.0.0.1", int(Omg.args.port), "falsch", "Dieb")
-		await _wait(1.2)
+		var heard := func(r: String) -> void: why[0] = r
+		net.refused.connect(heard)
+		# Auf ausgelasteten Rechnern öffnet der Server später; gezählt wird die Antwort, nicht die Uhr.
+		var since := Time.get_ticks_msec()
+		while why[0] != "password" and Time.get_ticks_msec() - since < 12000:
+			net.join("127.0.0.1", int(Omg.args.port), "falsch", "Dieb")
+			var asked := Time.get_ticks_msec()
+			while why[0] != "password" and Time.get_ticks_msec() - asked < 2000:
+				await _wait(0.05)
+		net.refused.disconnect(heard)
 		ok(why[0] == "password", "falsches Passwort wird abgelehnt (%s)" % why[0])
 	var got := [false]
 	net.joined.connect(func() -> void: got[0] = true)

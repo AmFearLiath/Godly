@@ -46,8 +46,6 @@ var made := 0.0                         ## Größe, für die die Hülle gebaut i
 
 const YOUNG := 0.62
 const GROWN := 4.6                      ## durchschnittliche Endgröße: Rücken auf Firsthöhe, Hörner bei 15 m
-## Kugeln um Hinterleib, Brust und Kopf in Ruhelage: Ort und Radius je Meter Körpermaß
-const BULK := [[Vector3(0, 1.40, 0.95), 0.72], [Vector3(0, 1.50, -0.40), 0.85], [Vector3(0, 2.35, -1.75), 0.72]]
 
 
 ## Körpergröße als Maßstab; wächst mit dem Alter bis zur erblichen Endgröße.
@@ -65,11 +63,11 @@ func heft() -> float:
 	return size() * 0.74 * (1.0 + 0.45 * might) * OmgPhysique.weight(self)
 
 
-## Umhüllende Kugeln in der Welt, z. B. für die Kamera: [[Ort, Radius], ...]
+## Umhüllende Kugeln um Hinterleib, Brust und Kopf in der Welt, z. B. für die Kamera: [[Ort, Radius], ...]
 func bulk() -> Array:
 	var s := size()
 	var turn := Basis(Vector3.UP, yaw)
-	return BULK.map(func(b: Array) -> Array: return [pos + turn * (b[0] * s), b[1] * s])
+	return genome.trait_("bulk").map(func(b: Array) -> Array: return [pos + turn * (Vector3(b[0], b[1], b[2]) * s), b[3] * s])
 
 
 func pack() -> Dictionary:

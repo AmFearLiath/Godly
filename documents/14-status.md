@@ -30,7 +30,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; die drei Figuren sind Platzhalter, bis Astras Fassung da ist |
-| G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf, nur eine Art; die zweite ist gewählt (Ringelschweif), aber noch nicht gebaut |
+| G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf; zwei Arten mit eigenem Wesen, Paarung nur unter sich, Test `species`; weitere Arten und Räuber-Beute-Beziehungen zwischen Kreaturen fehlen |
 | G-009 | umgesetzt | Kreatur und Bewohner, Tests `life`, `population` |
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
 | G-011 | umgesetzt | Beruf, Familie, Freundschaft, Erinnerung, Gerüchte, Legenden |
@@ -46,7 +46,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-021 | teilweise | ein gegnerischer Gott mit eigener Kraft, Wundern und Überfällen, Test `faith`; keine Diplomatie, keine Heere |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
-| G-024 | offen | |
+| G-024 | teilweise | zwei Kreaturenarten, vor dem Spiel gewählt; alle Völker bauen und kleiden sich noch gleich, Entwürfe sind bei Astra bestellt |
 | G-025 | teilweise | Genom, Gesinnung, Berater, Wunder; Welt, Quests, Kultur fehlen |
 | G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner und die Kreatur (Umschalt und Klick), Test `lift` |
 | G-027 bis G-031 | offen | Optionen |
@@ -72,7 +72,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
 | Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen laufen weich ineinander, auf Treppen und Stegen stehen sie auf den Stufen und Planken |
-| Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; nur eine Art |
+| Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; zwei Arten zur Wahl |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
 | Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont, Mühle, Hanggärten, Hühner und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen; alle Dörfer bauen im selben Stil, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
@@ -105,6 +105,8 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
 - Felder: Reife, Ernte, Regen, Feuer und Fraß wirken und stehen im Spielstand, Weizen, Kohl und Kürbis sehen verschieden aus. Im Mittel bringt ein Feld im Test 1,10-mal so viel wie das frühere gleichförmige; ob das die Versorgung zu leicht macht, muss ein Spieltest zeigen.
 - Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Der Fischbestand kann nicht leergefischt werden, und auf zugefrorenem Wasser wird vorerst weiter wie im Sommer geangelt.
+- Ringelschweif unterscheidet sich in Anlagen (neugieriger, verspielter, gelehriger, kleiner, weniger ruhig) und Vorlieben. Wie stark man das beim Spielen merkt, muss ein Spieltest zeigen. Eigene Handlungen, die nur eine Art kann, gibt es nicht.
+- Die andere Art kommt später nur über ein Ei der Ahnen am Genomheiligtum dazu, und erst, wenn das erste Tier einen Partner hat. Beide Arten können keine Mischlinge bekommen.
 - Erzeugte Inseln haben höchstens eine Brücke, nahe dem eigenen Dorf.
 - Gassennetz, freie Wege und Bergpfad gibt es nur in neu erzeugten Welten; Treppen auch in alten. Auf der ersten Insel führt eine Landstraße weiter zwischen den Feldern hindurch. Was Spieler von Hand auf einen Weg pflanzen, bleibt dort stehen.
 - Bewohner, Karren und Boten nehmen die Brücke, wenn der Umweg vertretbar ist, sonst waten sie weiter durch den Fluss. Wild watet immer. Eine beschädigte Brücke gilt als gesperrt, bis sie geflickt ist.

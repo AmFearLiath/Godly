@@ -10,7 +10,46 @@ Stand 28. Dezember 2026. Runde 7 mit beiden Nachträgen ist vollständig überno
 - **Ruckler beim ersten Nahrungswunder:** Es war die Bauplatzsuche, sie prüfte jeden Platz gegen alle Gebäude. Statt 25 braucht sie unter 3 ms, und jedes Dorf kommt in einer anderen Sekunde an die Reihe.
 - **Hafen:** Fischgestell, Netz und Korb stehen an jedem Hafen, auch in alten Spielständen.
 - **`leistung.sh teile=1`** versteht jetzt auch `creature:16` und `storm:85`.
-- **Die Wahl der Kreatur** baue ich gerade an den Spielstart an, samt Erbgut, Spielstand und Netz.
+- **Die Wahl der Kreatur** ist am Spielstart angeschlossen, samt Erbgut, Wesen, Spielstand und Netz. Beschrieben sind beide Arten in `life/species.json`, dort stehen auch die Trefferflächen. Ringelschweif trägt jetzt ererbte Fellfarben von Fuchsrot bis Sandgold; ich habe dafür vier Zeilen in `puppet_ringel.gd` (`dress`) geändert.
+
+## Nachtrag vom 28. Dezember: Wünsche des Gründers
+
+Der Gründer hat gespielt und vier Dinge genannt, die ins Bild gehören. **Bitte erst das zweite Volk fertig machen, dann diese vier, danach weiter mit Punkt 3.**
+
+### A · Kühe und Schafe neu bauen
+
+„Viel zu grob erstellt, sie erfüllen den Qualitätsstandard nicht.“ Aus sechs Metern sieht man am Schaf lose Kugeln und an der Kuh offene Kanten zwischen Hals, Schulter und Rumpf, dazu weiche Farbflecken statt einer Zeichnung.
+
+- Ein geschlossener Körper ohne sichtbare Nähte und Facetten, mit Schulter, Hüfte, Gelenken und Hufen. Messlatte sind Brumm und die Hirsche.
+- **Kuh:** breites Maul, Wamme, Euter, klar begrenzte Flecken, Glocke am Halsband. **Schaf:** dichte Wolle mit Locken statt Kugeln, freies Gesicht, dünne Beine, im Frühling Lämmer.
+- Je Tier mindestens drei Farbschläge und zwei Größen, damit eine Herde nicht aus Kopien besteht.
+- Hund, Katze, Esel und Hühner bitte mit prüfen und angleichen.
+- Quelle ist `art/fauna.py`, Anzeige `fx/fauna.gd` und `fx/meadow.gd`. Bewegungen und Namen bleiben.
+- Abnahme: Bild aus sechs Metern neben der Kreatur, dazu eines aus 28 Metern.
+
+### B · Marktplatz und Brunnen
+
+Der Platz liegt wie ein graues Quadrat mit harten Kanten auf der Wiese.
+
+- Runder, gewachsener Platz: Pflaster in Bögen, unregelmäßiger Rand, einzelne Steine laufen ins Gras aus, Moos in den Fugen. Wege münden ohne Kante ein. Er folgt dem Boden, statt auf ihm zu liegen.
+- Der Brunnen wird der Mittelpunkt: verwitterter Stein, Stufe zum Sitzen, Wasser mit Überlauf, etwas Grün. Türkis und Glanz deutlich zurücknehmen.
+- Drumherum Leben: Linde mit Rundbank, Blumenkübel, Marktstände mit Ware, Laternen.
+- Für beide Völker, nach Gesinnung und Jahreszeit verschieden. Maße, Laufwege und der Eintrag `plaza` in `works.json` bleiben.
+
+### C · Wellen im Hauptmenü
+
+Rechts, auf der bösen Seite, laufen die Wellen als waagerechte Streifen über Ufer und Bäume. Das sieht nach Bildstörung aus, nicht nach Wasser. Der Teil steht in `shell/horizon.gdshader` hinter `if(uv.y>.53)`.
+
+- Maske genau auf die Wasserfläche, am besten als eigenes Graustufenbild neben `valley.png`. Bäume, Felsen und Ufer bleiben unberührt.
+- Perspektive: hinten feine, flache Kräuselung, vorn größere Wellen. Bewegung zum Betrachter, nicht quer über das Bild.
+- Statt aufgehellter Linien lieber die Spiegelung leicht verziehen und Glanzpunkte setzen. Linke Seite im selben Zug prüfen.
+
+### D · Futter für die Kreatur
+
+Ich baue gerade, dass die Gesinnung den Speiseplan bestimmt: Böse Kreaturen fressen auch Menschen, gute nicht, sie bekommen dafür andere Nahrung. Bis deine Modelle da sind, nehme ich vorhandene Teile.
+
+- `decor/manger.glb`: großer Futtertrog aus Holz und Stein, 3,5 × 1,6 m, leer. Dazu die Füllungen `manger_fruit.glb` (Obst, Kürbis, Brot), `manger_honey.glb` (Honigkuchen und Waben) und `manger_meat.glb` (Fleisch und Knochen), gleicher Nullpunkt.
+- Bewegungen für beide Arten: aus dem Trog fressen, an Knochen nagen, etwas Kleines schnappen und hinunterschlucken. Bitte komisch statt blutig, zum Beispiel bleibt ein Hut übrig.
 
 ## 1 · Ein zweites Volk
 
@@ -41,7 +80,8 @@ Der Rivale wirkt Wunder und schickt Überfälle, zu sehen ist er nie.
 - **Eier je Art:** Brumms Ei zottelig gesprenkelt, das von Ringelschweif glatt mit Spirale. Vor dem Schlüpfen wackelt es und bekommt Risse, bei `hatched` platzt es auf. Welche Art darin steckt, steht im Erbgut des Eis (`kind`).
 - **Jungtiere:** großer Kopf, kurze Beine, tapsiger Gang. Mit zwei Jahren halbstark und schlaksig, danach erwachsen. Das Alter steht in `creature.age`.
 - **Miteinander:** spielen, raufen, einander putzen und zusammen schlafen, auch zwischen Brumm und Ringelschweif.
-- **Ringelschweif im Alltag:** Prüfe bitte jede Handlung im echten Spiel, sobald die Auswahl eingebaut ist, besonders Trefferflächen am Gesicht, Leine und Streicheln.
+- **Ringelschweif im Alltag:** Prüfe bitte jede Handlung im echten Spiel (`plan="play:ringel,…"`), besonders Leine, Streicheln und Lasten. Kopf, Brust und Hüfte sind aus acht Richtungen gut zu treffen.
+- **Kleinigkeit auf der Klippe:** Bei der Blende nach der Wahl bleiben beide Tiere eine halbe Sekunde stehen, weil die Bühne nach `chosen` nicht mehr weiterläuft. Bitte bis `close()` weiterbewegen.
 
 ## 4 · Leben auf dem Wasser
 

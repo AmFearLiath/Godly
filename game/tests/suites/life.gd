@@ -162,6 +162,7 @@ func test_egg_needs_warmth_and_hatches() -> void:
 	simulate(30.0)
 	ok(is_instance_valid(t) and t.data.warm < 0.01, "in der Kälte tut sich nichts")
 	t.global_position = Omg.mod("terrain").place("nest") + Vector3.UP
+	Omg.mod("things")._send("settled", t, t.global_position, 0.0)      # hier rechnet keine Physik, die das meldet
 	simulate(40.0)
 	ok(is_instance_valid(t) and t.data.warm > 0.3, "im Nest wird es warm: %.2f" % (t.data.warm if is_instance_valid(t) else 1.0))
 	simulate(65.0)

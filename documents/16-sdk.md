@@ -55,7 +55,9 @@ game/modules/regenbogen/
 5. Ergebnisse dürfen nicht von Kamera, Bild oder Rechnerzeit abhängen.
 6. Was nur im Netz abgeglichen wird, gehört in `sync_state()` und `sync_apply()`; große Zustände brauchen ein schnelles `sync_hash()`.
 
-Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle.
+7. Die Lage loser Dinge rechnet die Physik auf jedem Rechner ein wenig anders. Entscheidungen lesen deshalb `thing.spot`, die vereinbarte Ruhelage; sie ist `INF`, solange das Ding fliegt, rollt oder gehalten wird. `global_position` ist nur für Bild, Ton und Anzeige.
+
+Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. Im Netztest zeigt `ARGS="netdebug=1" sh tools/netztest.sh` je Abweichung Modul und Wert.
 
 ## Wichtige Modulschnittstellen
 
@@ -158,6 +160,15 @@ Ein gegriffenes oder erlegtes Tier ist ein loser Körper der Art `beast`. Ereign
 **Jagdhütte:** `Omg.mod("wild").hunters` führt je Hütte eine Gruppe (`bands`) mit den Zuständen `idle`, `snare`, `stalk` und `fetch`. `about(nummer)` liefert die Angaben für die Infokarte, `law(nummer, schonen)` das Jagdgesetz, `warm(dorf)` die Wirkung der Felle von 0 bis 1. Im Spiel stellt man das Gesetz mit der Handlung `work_use` um (`hunt_all`, `hunt_spare`). Ereignis `spear` bei jedem Wurf, `kill` mit `by`: `hunter`. Zum Ausprobieren: Befehl `wild hunt`.
 
 Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt es still. Erwartet werden `wolfruf`, `wolfknurr`, `wolfjaul`, `rehschreck` und `hufe`.
+
+## Kreaturenarten
+
+`life/species.json` beschreibt jede Art: `name` (Vorgabe für das Namensfeld), `puppet` (Skript der Darstellung, erbt von `OmgPuppet`), `bulk` (drei Kugeln für Hinterleib, Brust und Kopf: x, y, z, Radius je Meter Körpermaß), `hull` (Kapsel: Radius, Länge, Höhe, Versatz), `genes` (Verschiebung der Mittelwerte) und `likes` (Zuschlag je Handlung).
+
+- Die Art steht im Erbgut: `creature.genome.kind`, `OmgGenome.wild(rng, "ringel")`. Erbgut ohne Angabe ist `brumm`, unbekannte Arten werden abgelehnt.
+- Beim Weltstart zählt `Omg.world.creature_kind`. `shell.choose(params)` zeigt vorher die Auswahlbühne.
+- Texte: `life.species.<art>` in beiden Sprachen, dazu `shell.choice.<art>`, wenn sie zur Wahl steht.
+- Trefferflächen prüfen: `sh tools/bild.sh ablauf <name> plan="play:ringel,face:4"` schickt aus acht Richtungen Strahlen auf Kopf, Brust und Hüfte.
 
 ## Körper der Kreatur
 

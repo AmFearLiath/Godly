@@ -33,7 +33,9 @@ var _skip: Label
 var _fps: Label
 var _intro: OmgIntro
 var _auto := AUTOSAVE
-var _new := {"creature_name": "Brumm", "guide": true, "world": {}}
+var _choice: OmgChoice                  ## Bühne, auf der man sein Tier wählt
+var _pending: Dictionary = {}           ## Weltangaben, solange die Wahl läuft
+var _new := {"creature_name": "", "guide": true, "world": {}}
 var _busy := false
 var _quitting := false
 var _net: OmgModule
@@ -291,6 +293,28 @@ func _lock_input(locked: bool) -> void:
 		_menu.get_child(0).grab_focus()
 
 
+## Vor einer neuen Partie sucht man sich sein Tier aus; Welten ohne Kreatur beginnen sofort.
+func choose(params: Dictionary) -> void:
+	if _busy or _choice != null:
+		return
+	if not params.get("creature", true):
+		play(params)
+		return
+	_pending = params
+	_choice = OmgChoice.new()
+	add_child(_choice)
+	_choice.layer = layer.layer - 1          # die Blende liegt darüber
+	_choice.chosen.connect(func(kind: String) -> void: play(_pending.merged({"creature_kind": kind}, true)))
+	_choice.cancelled.connect(func() -> void:
+		_choice.queue_free()
+		_choice = null
+		_shade.show()
+		_page.show())
+	_page.hide()
+	_shade.hide()
+	_choice.open()
+
+
 ## Beginnt ein Spiel in einer neuen Welt.
 func play(params: Dictionary = {}) -> void:
 	if _busy:
@@ -298,8 +322,13 @@ func play(params: Dictionary = {}) -> void:
 	_busy = true
 	_loading.show()
 	await _fade_to(1.0, 0.5)
-	var p := {"id": "genesis", "people": 200, "creature_name": str(_new.creature_name), "story": true}
+	var p := {"id": "genesis", "people": 200, "creature_kind": OmgGenome.FIRST, "story": true}
 	p.merge(params, true)
+	if str(p.get("creature_name", "")) == "":
+		p.creature_name = OmgGenome.species.get(p.creature_kind, OmgGenome.species[OmgGenome.FIRST]).name
+	if _choice != null:
+		_choice.queue_free()
+		_choice = null
 	Omg.begin_world(p)
 	_enter_game()
 	var cam := Omg.mod("camera")
@@ -671,9 +700,10 @@ func _open_page(name_: String) -> void:
 func _page_new(v: VBoxContainer) -> void:
 	var name_ := LineEdit.new()
 	name_.text = _new.creature_name
+	name_.placeholder_text = OmgLoc.t("shell.new.creature_hint")
 	name_.max_length = 18
 	name_.custom_minimum_size.x = 260
-	name_.text_changed.connect(func(t: String) -> void: _new.creature_name = t.strip_edges() if t.strip_edges() != "" else "Brumm")
+	name_.text_changed.connect(func(t: String) -> void: _new.creature_name = t.strip_edges())
 	v.add_child(_row("shell.new.creature", name_))
 	var guide := CheckButton.new()
 	guide.button_pressed = _new.guide
@@ -682,7 +712,7 @@ func _page_new(v: VBoxContainer) -> void:
 	var form := OmgWorldForm.new(_new.world)
 	var go := OmgStyle.button("shell.new.start", func() -> void:
 		_new.world = form.choice.duplicate()
-		play(form.params({"guide": _new.guide, "creature_name": str(_new.creature_name)})))
+		choose(form.params({"guide": _new.guide, "creature_name": str(_new.creature_name)})))
 	go.add_theme_font_size_override("font_size", 22)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(go)

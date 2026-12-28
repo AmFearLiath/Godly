@@ -41,6 +41,7 @@ func test_restore_and_continue() -> void:
 			Omg.mod("wild").acts.raid(h, 0)
 	# Und ein Tier am Pflock.
 	var pet: OmgCreature = Omg.mod("life").list.values()[0]
+	Omg.mod("life").create(OmgGenome.wild(OmgRng.new(4), "ringel"), pet.pos + Vector3(9, 0, 4), {"name": "Ringel", "age": 2.0})
 	Omg.mod("life").leash.tie(pet.id, 1, pet.pos)
 	for i in 5:
 		Omg.sim_step()

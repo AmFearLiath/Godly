@@ -37,7 +37,7 @@
 	"devtools.praise": "Praise",
 	"devtools.punish": "Scold",
 	"devtools.child": "Create offspring",
-	"devtools.wild": "Add a wild creature",
+	"devtools.wild": "Add a {kind}",
 	"devtools.gene.head": "Gene, expressed and hidden",
 	"devtools.gene.note": "Sliders set both alleles. Looks change at once.",
 	"devtools.reasons": "Latest decision",

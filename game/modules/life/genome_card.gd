@@ -59,7 +59,7 @@ func _fill() -> void:
 			_fill()))
 	head.add_child(_button("life.genes.close", close))
 	var kin := func(id: int) -> String: return str(life.book[id].name) if life.book.has(id) else OmgLoc.t("life.genes.unknown")
-	v.add_child(_text(OmgLoc.t("life.genes.female" if c.female else "life.genes.male", {"age": "%.1f" % c.age}) + "   " + OmgLoc.t("life.genes.parents", {"a": kin.call(c.mother), "b": kin.call(c.father)}), "Small"))
+	v.add_child(_text(OmgLoc.t("life.species." + c.genome.kind) + " · " + OmgLoc.t("life.genes.female" if c.female else "life.genes.male", {"age": "%.1f" % c.age}) + "   " + OmgLoc.t("life.genes.parents", {"a": kin.call(c.mother), "b": kin.call(c.father)}), "Small"))
 	var young: Array = life.book.values().filter(func(b: Dictionary) -> bool: return c.id in [b.mother, b.father]).map(func(b: Dictionary) -> String: return str(b.name))
 	if not young.is_empty():
 		v.add_child(_text(OmgLoc.t("life.genes.young", {"names": ", ".join(PackedStringArray(young))}), "Small"))

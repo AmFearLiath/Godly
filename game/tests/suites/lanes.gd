@@ -150,6 +150,21 @@ func test_stairs_only_where_it_is_steep() -> void:
 
 
 ## Wer auf einer Treppe geht, steht auf den Stufen und nicht im Hang darunter.
+## Stufen, über deren Lauffläche der Boden ragt; am Rand darf eine Böschung hineinreichen.
+func _sunk(steps: Array[Transform3D]) -> int:
+	return steps.filter(func(s: Transform3D) -> bool:
+		return range(-12, 13).any(func(i: int) -> bool:
+			var q := s * Vector3(i * 0.05, 0, -0.25)
+			return _ground.height(q.x, q.z) > s.origin.y)).size()
+
+
+## Dörfer, in denen einmal Stufen im Boden steckten.
+func test_steps_above_uneven_ground() -> void:
+	for s in ["100013", "50010", "50018", "150016"]:
+		_begin({"map": "genesis", "seed": s})
+		eq(_sunk(_stairs()), 0, "keine Stufe im Boden, Startwert " + s)
+
+
 func test_feet_on_the_steps() -> void:
 	_begin({"map": "genesis"})
 	var steps := _stairs()
@@ -171,12 +186,7 @@ func test_feet_on_the_steps() -> void:
 				var now: float = people.stand(q.x, q.z)
 				worst = maxf(worst, absf(now - was))
 				was = now
-	var sunk := steps.filter(func(s: Transform3D) -> bool:
-		# Am Rand darf eine Böschung hineinreichen, die Lauffläche bleibt frei.
-		return [-0.6, 0.0, 0.6].any(func(x: float) -> bool:
-			var q := s * Vector3(x, 0, -0.25)
-			return _ground.height(q.x, q.z) > s.origin.y))
-	eq(sunk.size(), 0, "keine Stufe steckt im Boden")
+	eq(_sunk(steps), 0, "keine Stufe steckt im Boden, Startwert %s" % Omg.world.seed)
 	for id in _town._build.list:
 		var b: Object = _town._build.list[id]
 		if b.kind == "temple":

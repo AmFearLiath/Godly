@@ -12,6 +12,9 @@ var volume := 1.0                       ## für Auftrieb
 var hard := 0.5                         ## Anteil der Wucht, der beim Gegenüber ankommt
 var burning := 0.0
 var held := false
+## Vereinbarte Ruhelage, auf allen Rechnern gleich; INF, solange das Ding fliegt, rollt oder gehalten wird.
+## Die Simulation liest nur sie: `global_position` rechnet die Physik auf jedem Rechner ein wenig anders.
+var spot := Vector3.INF
 var rested := 0.0                       ## Sekunden in Ruhe
 var before := Vector3.ZERO              ## Geschwindigkeit vor dem laufenden Schritt
 var wet := false

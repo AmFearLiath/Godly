@@ -92,5 +92,6 @@
 	"shell.net.trying": "Verbinde …",
 	"shell.net.busy": "Dieser Port ist schon belegt. Wähle einen anderen.",
 	"shell.net.hosting": "Freunde im selben Netz erreichen dich über die Adresse deines Rechners. Aus dem Internet muss der Port (UDP) im Router freigegeben sein.",
-	"shell.net.open": "Deine Welt ist offen. Sie läuft weiter, auch wenn du im Menü bist."
+	"shell.net.open": "Deine Welt ist offen. Sie läuft weiter, auch wenn du im Menü bist.",
+	"shell.new.creature_hint": "Brumm oder Ringel"
 }

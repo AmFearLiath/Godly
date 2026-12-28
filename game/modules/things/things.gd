@@ -93,6 +93,7 @@ func spawn(d: Dictionary) -> OmgThing:
 	t.linear_velocity = d.get("velocity", Vector3.ZERO)
 	t.angular_velocity = d.get("spin", Vector3.ZERO)
 	t.before = t.linear_velocity
+	t.spot = d.xform.origin if t.linear_velocity == Vector3.ZERO else Vector3.INF
 	root.add_child(t)
 	list.append(t)
 	if list.size() > LIMIT:
@@ -143,7 +144,9 @@ func _impact(e: Dictionary, _who: int) -> void:
 		t.burning = e.burning
 	match e.what:
 		"hit": hit.emit(t, solids[e.into[0]][1].call(e.into[1]) if solids.has(e.into[0]) else RID(), e.at, e.power)
-		"settled": settled.emit(t)
+		"settled":
+			t.spot = e.x.origin
+			settled.emit(t)
 		"splash": splash.emit(t, e.at, e.power)
 
 
@@ -164,9 +167,9 @@ func _physics_process(delta: float) -> void:
 			continue
 		if t.sleeping or t.linear_velocity.length_squared() < 0.04:
 			t.rested += delta
-			if t.rested > 1.2 and t.rested - delta <= 1.2:
-				if Omg.authority:
-					_send("settled", t, t.global_position, 0.0)
+			# Rundes kriecht am Hang langsam weiter; nach einem Meter zieht die Ruhelage nach.
+			if Omg.authority and t.rested > 1.2 and (t.rested - delta <= 1.2 or t.spot.distance_to(t.global_position) > 1.0):
+				_send("settled", t, t.global_position, 0.0)
 			continue
 		t.rested = 0.0
 		var p: Vector3 = t.global_position + t.global_basis * t.center_of_mass
@@ -215,7 +218,7 @@ func save_state() -> Dictionary:
 	var out: Array = []
 	for t in list:
 		if is_instance_valid(t) and makers.has(t.kind):
-			out.append([t.kind, t.data, t.global_transform, t.linear_velocity, t.angular_velocity, t.burning, t.id])
+			out.append([t.kind, t.data, t.global_transform, t.linear_velocity, t.angular_velocity, t.burning, t.id, t.spot])
 	return {"list": out, "next": _next}
 
 
@@ -232,6 +235,7 @@ func sync_apply(s: Dictionary) -> void:
 			t.linear_velocity = keep[t.id][3]
 			t.angular_velocity = keep[t.id][4]
 			t.burning = keep[t.id][5]
+			t.spot = keep[t.id][7]
 			keep.erase(t.id)
 	_bring(keep.values())
 	_next = s.next
@@ -251,5 +255,6 @@ func _bring(what: Array) -> void:
 			t.burning = e[5]
 			_index.erase(t.id)
 			t.id = e[6]
+			t.spot = e[7] if e.size() > 7 else e[2].origin      # ältere Spielstände kennen sie nicht
 			_index[t.id] = t
 
