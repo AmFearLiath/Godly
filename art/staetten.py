@@ -296,6 +296,25 @@ def cave(s):
     for m in (-1, 1):
         for k, (x, y, h) in enumerate(((2.55, -3.1, 1.9), (3.05, -3.5, 1.2), (2.2, -3.75, .85), (3.5, -2.9, .9))): s.lathe((x * m, y, 0), [(.24, 0), (.34, h * .55), (0, h)], "ember", 6, (1, .95, .8))
     s.lathe((-.1, -2.98, 4.0), [(0, 0), (.3, .12), (.43, .42), (.36, .78), (.17, 1.02), (0, 1.1)], "brass", 14, squash=.45)
+    # Der dunkle Schlund liegt hinter dem Ei. Massive Wurzeln klammern sich über den Felsbogen.
+    s.box((0, .35, 1.76), (4.72, .64, 3.78), "rock", bevel=.27, rough=.09, shade=(.072,.048,.042))
+    for j in range(11):
+        a=j*math.pi/10
+        x=math.cos(a)*2.71
+        z=.53+3.46*math.sin(a)
+        s.box((x,-2.53,z),(.88,.96,1.27),"rock",Y(-a+1.57),.22,.19,shade=light(r),seed=22+j)
+        if j in (1,9,5):
+            s.ball((x,-3.04,z),.232,"ember",9,6,(1,.82,.39))
+    for side in (-1,1):
+        for j in range(5):
+            x=2.06+j*.48
+            pts=[(.18*side,.36+j*.24,5.97),(side*1.71,-.94,5.62),(side*(x-.35),-2.95,4.52),(side*x,-3.06,3.28),(side*(x+.72),-2.99,1.71),(side*(x+.86),-3.15,.016)]
+            s.line(pts,.27,"bark",7,.041)
+            s.line([pts[2],(side*(x-.53),-3.08,4.23),(side*(x-.81),-3.19,3.79)],.108,"bark",6,.023)
+        for j in range(24):
+            x,y=r.uniform(.2,2.51),r.uniform(-1.97,1.18)
+            z=5.96-.19*x*x-.067*y*y
+            s.ball((x*side,y,z),r.uniform(.38,.86),"moss",7,4,light(r),.49)
     # Efeu hängt über den Sturz, Gras wächst auf dem Dach
     for k in range(15):
         x = -2.4 + k * .34; y = -2.75 - .16 * math.sin(k * 1.9); z = 4.35 - .1 * abs(x); n = r.randint(3, 7)
