@@ -51,7 +51,7 @@
 | chapters | jedes der sechs Kapitel wird gespielt: Insel, Startbedingungen, alle Aufgaben lösbar, Enden | 8 | 173 |
 | soul | Wesen der Kreatur: Unterschiede zweier Tiere, Ängste, Schätze, Freunde, Schmollen, Streiche, Erinnerungen, Speichern, ältere Stände | 8 | 62 |
 | stages | acht Kreaturengebäude in drei Stufen: Bestellung, Bau, Schaden je Stufe, Flicken, Gestalt nach Gesinnung, Wirkung auf das Tier, Wettkämpfe, Speichern, ältere Stände | 9 | 125 |
-| kin | Lebensalter, Unsterblich, Erschöpfung und Heim, Abschied, Nachfolge, letztes Ei, Fürsorge, Partnerwahl, drei Generationen, Chronik, Stammbaum, Speichern, ältere Stände, Weltregel | 12 | 175 |
+| kin | Lebensalter, Unsterblich, Erschöpfung und Heim, Abschied, Nachfolge, letztes Ei, Fürsorge, Partnerwahl, drei Generationen, Chronik, Stammbaum, Speichern, ältere Stände, Weltregel, lange Stammbäume | 13 | 179 |
 | chronicle | Weltchronik: Regeln und Texte vollständig, Rettung wird drei Jahre lang gefeiert, Denkmäler, Gedenktage, Lebensläufe, Speichern, ältere Stände | 8 | 954 |
 
 **Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.
