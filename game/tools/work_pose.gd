@@ -8,7 +8,8 @@ const EXTRAS := [
 	# Ausgangshaltung, Dauer (bei Schritten aus dem Original)
 	[0,6.6],[0,1.52],[0,1.08],[0,4.6],[0,2.4],
 	[11,0.],[11,0.],[11,0.],[0,2.98],[0,1.16],[2,0.],
-	[13,1.31],[0,1.91],[0,1.24],[2,0.],[0,2.54]
+	[13,1.31],[0,1.91],[0,1.24],[2,0.],[0,2.54],
+	[0,2.12],[0,7.36],[0,3.8]
 ]
 
 
@@ -20,7 +21,7 @@ static func _read(pic: Image, row: int, b: int) -> Transform3D:
 
 
 static func bake(src: Image, info: Array, names: Array, fps: float) -> Image:
-	assert(names.size()==16+EXTRAS.size() and names.size()<=32)
+	assert(names.size()==16+EXTRAS.size() and names.size()<=48)
 	info.resize(16)
 	var start := int(info[15][0]+info[15][1])
 	var rows := start
@@ -184,6 +185,25 @@ static func _pose(code: int, u: float, p: Array[Transform3D]) -> void:
 					var knee := _pivot(p[leg+1]*Vector3(side*.101,.5,0),Basis(Vector3.RIGHT,.52+.48*side*s))
 					for b in range(leg,leg+4):
 						p[b] = bend*(knee if b>leg else Transform3D.IDENTITY)*p[b]
+		32,33: # Erst die Rutenspitze zurücknehmen, dann beschleunigen und nachfedern.
+			var casting := code==32
+			var back := smoothstep(.02,.385,u)*(1.-smoothstep(.405,.585,u)) if casting else .0
+			var flick := smoothstep(.4,.55,u)*(1.-smoothstep(.59,.87,u)) if casting else .0
+			var twitch := pow(maxf(.0,sin(a*3.)),15.) if not casting else .0
+			var yawn := smoothstep(.56,.71,u)*(1.-smoothstep(.79,.94,u)) if not casting else .0
+			var tilt := 1.026-1.82*back+.41*flick-.16*twitch+.036*s
+			_torso(p,.091-.218*back+.21*flick-.207*yawn,-.31*back+.127*flick,-.046*yawn)
+			grip = Transform3D(Basis(Vector3.UP,-.14)*Basis(Vector3.RIGHT,tilt),Vector3(-.2,1.173+.577*back+.072*twitch,.41-.25*back+.139*flick))
+			right = grip*Vector3(0,.086,0)
+			left = (grip*Vector3(0,-.116,0)).lerp(p[6]*Vector3(.034,1.593,.219),yawn)
+			lift = .43*back+.62*yawn
+		34: # Der ganze Oberkörper stemmt sich gegen die Last, die Hände greifen nach.
+			var heave := .5-.5*cos(a*2.)
+			var lean := smoothstep(.26,.64,u)*(1.-smoothstep(.78,1.,u))
+			_torso(p,.413-.31*heave-.141*lean,.206*s,.062*sin(a*2.))
+			grip = Transform3D(Basis(Vector3.UP,.27*s)*Basis(Vector3.RIGHT,.16+.34*heave),Vector3(.146*s,.842+.36*heave+.139*lean,.572-.194*heave))
+			left = grip*Vector3(.273,.0,.0)
+			right = grip*Vector3(-.273,.0,.0)
 	_arm(p,-1.,right,lift)
 	_arm(p,1.,left,lift)
 	p[GRIP] = grip

@@ -57,7 +57,7 @@ static func material(detail: int, who := 0) -> ShaderMaterial:
 		var clips: Array = []
 		for c in info:
 			clips.append(Vector4(c[0], c[1], c[2], c[4] if c[4] > 0.5 else 0.0))
-		while clips.size() < 32:
+		while clips.size() < 48:
 			clips.append(clips[0])
 		for i in 9:
 			var d := i%3

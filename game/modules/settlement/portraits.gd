@@ -54,6 +54,7 @@ func build(path: String, who: int, lod: int, scout := false, outlaw := false) ->
 		_outlaw()
 	else:
 		_equipment()
+		_fishing()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
 	a[Mesh.ARRAY_VERTEX] = _v
@@ -423,7 +424,7 @@ func _locks() -> void:
 				_curve(center+a,center+a+b*.552,center+b+a*.552,center+b,.0039,BRASS,15,false,1.,6)
 			_curve(center+Vector3(.043*side,0,0),Vector3(side*.144,.006,.162),Vector3(side*.158,.009,.054),Vector3(side*.156,0,0),.0035,HIDE,15,false)
 		_curve(Vector3(-.017,.003,.173),Vector3(-.015,.043,.194),Vector3(.015,.043,.194),Vector3(.017,.003,.173),.0038,BRASS,15,false)
-	if _man:
+	if not _child:
 		# Filzhut der Bauern, abgenutzte Krempe und ledernes Hutband.
 		_loft([[.147,.18,.17,0.,6],[.164,.286,.259,0.,6],[.176,.287,.257,0.,6],
 			[.184,.19,.19,0.,6],[.254,.166,.163,-.017,6],[.277,.136,.132,-.022,6],
@@ -828,4 +829,38 @@ func _scout() -> void:
 		_shaft(at-Vector3.UP*.094,at+Vector3.UP*.094,.011,.011,HIDE)
 	_shaft(light+Vector3.UP*.083,light+Vector3.UP*.14,.111,.111,BRASS,7,.21)
 	_shaft(light-Vector3.UP*.116,light-Vector3.UP*.082,.074,.074,BRASS,7,1.22)
+	_prop = 0
+
+
+## Nur in der Nähe. Der Griffpunkt im Clip hält die Rute und die Netzstange.
+func _fishing() -> void:
+	if _child or _lod==2: return
+	_prop = 26
+	_bone = 4
+	var leather := Color(.267,.091,.028)
+	var hem := .33 if _female else .268
+	_loft([[.661,hem,.88*hem,.032,1],[.716,hem,.86*hem,.032,1],
+		[1.04,.218,.204,.014,2],[1.271,.201,.19,.012,4],
+		[1.376,.123,.149,.019,4]],leather,6,.037,1.08,11)
+	# Weidenkorb mit breiter Lippe und zwei Flechtbändern auf dem Rücken.
+	_shaft(Vector3(0,.914,-.279),Vector3(0,1.389,-.334),.143,.136,HONEY,8,1.33,10)
+	for h: float in [1.01,1.29,1.372]:
+		var a := Vector3(0,h,-.296-.106*(h-1.))
+		_shaft(a,a+Vector3.UP*.031,.164+(h-1.)*.095,.158+(h-1.)*.095,HIDE,8,1.,10)
+	_prop = 27
+	_bone = 23
+	_shaft(Vector3.DOWN*.319,Vector3.UP*2.35,.037,.036,OAK,8,.27)
+	_shaft(Vector3.UP*.273,Vector3.UP*.321,.039,.037,BRASS,7)
+	_shaft(Vector3(-.052,.126,.026),Vector3(.048,.126,.026),.089,.091,HIDE,8)
+	_prop = 29
+	_shaft(Vector3.UP*2.35,Vector3.UP*2.35+Vector3.BACK*1.78,.005,.005,LINEN,5)
+	_prop = 28
+	_shaft(Vector3.LEFT*.51,Vector3.RIGHT*.51,.029,.028,OAK)
+	for i in 7:
+		var x := (i-3)*.153
+		_shaft(Vector3(x,0,0),Vector3(x*.41,-.64,.27),.015,.015,LINEN,5)
+	for i in 4:
+		var p := Vector3(.433-.054*i,-.133*(i+1),.057*(i+1))
+		_shaft(p,Vector3(-p.x,p.y,p.z),.012,.013,LINEN,5)
+	_shaft(Vector3(-.17,-.573,.26),Vector3(.147,-.574,.26),.072,.087,Color(.16,.42,.49),7,.31)
 	_prop = 0

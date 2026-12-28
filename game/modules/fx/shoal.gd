@@ -1,0 +1,81 @@
+extends Node3D
+## Je fertigem Hafen ein Schwarm. Der Sprung wird nur auf der Grafikkarte berechnet.
+var _fish: MultiMesh
+var _schools := {}
+
+
+func _ready() -> void:
+	_fish = _body()
+	var build := Omg.mod("structures")
+	for id in build.list:
+		var b: Object = build.list[id]
+		if b.kind=="harbour" and b.done: _launch(id,b.at)
+	Omg.events.on("building_done",_dock)
+	Omg.config.changed.connect(_change)
+	_change("access/reduced_motion",Omg.config.get_value("access/reduced_motion"))
+
+
+func _exit_tree() -> void:
+	Omg.events.off("building_done",_dock)
+
+
+func _dock(e: Dictionary) -> void:
+	if e.kind!="harbour": return
+	var b: Object = Omg.mod("structures").list.get(e.id)
+	if b: _launch(e.id,b.at)
+
+
+func _launch(id: int, frame: Transform3D) -> void:
+	if _schools.has(id): return
+	var ground := Omg.mod("terrain")
+	for k in [12.,16.,20.,24.]:
+		var at := frame*Vector3(0,0,k)
+		if ground.height(at.x,at.z)>-1.: continue
+		var school := MultiMeshInstance3D.new()
+		school.multimesh = _fish
+		school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		school.custom_aabb = AABB(Vector3(-7.,-1.,-7.),Vector3(14.,4.,14.))
+		school.visibility_range_end = 72.
+		school.position = Vector3(at.x,0,at.z)
+		add_child(school)
+		_schools[id] = school
+		break
+
+
+func _change(key: String,value: Variant) -> void:
+	if key=="access/reduced_motion":
+		_fish.mesh.surface_get_material(0).set_shader_parameter("calm",bool(value))
+
+
+func _process(_dt: float) -> void:
+	if _schools.is_empty() or Engine.get_process_frames()%60!=0: return
+	var build := Omg.mod("structures")
+	for id in _schools.keys():
+		var b: Object = build.list.get(id)
+		if b and b.done: continue
+		_schools[id].queue_free()
+		_schools.erase(id)
+
+
+func _body() -> MultiMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mat := ShaderMaterial.new()
+	mat.render_priority = 2
+	mat.shader = preload("res://shaders/shoal.gdshader")
+	st.set_material(mat)
+	for s in [-1,1]:
+		var flank := Vector3(.093*s,.0,.042)
+		var nose := Vector3(0,0,.24)
+		var tail := Vector3(0,0,-.209)
+		var fin := Vector3(.106*s,.0,-.349)
+		for y in [-.076,.087]:
+			var keel := Vector3(0,y,.031)
+			for p in [nose,flank,keel,tail,keel,flank]: st.add_vertex(p)
+		for p in [fin,tail,Vector3(0,0,-.29)]: st.add_vertex(p)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = st.commit()
+	many.instance_count = 15
+	for i in many.instance_count: many.set_instance_transform(i,Transform3D.IDENTITY)
+	return many

@@ -16,7 +16,47 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
-	if Omg.args.has("farm"):
+	if Omg.args.has("dock"):
+		sky.hour = 10.1
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("settlement").crowd.hide()
+		cam.set_process(false)
+		var spot: Vector3 = ground.on(town.x,town.z+4.)
+		var group := Node3D.new()
+		add_child(group)
+		for i in 3:
+			var actor := OmgCrowd.single(i%2,Color(32+i,.08+.18*i,.13+.21*i,10))
+			group.add_child(actor)
+			actor.position = spot+Vector3((i-1)*1.62,.08,.0)
+			actor.rotation.y = .79-.82*i
+			var prop := MeshInstance3D.new()
+			prop.mesh = Omg.mod("structures").mesh("decor_"+["fishrack","fishbasket","fishnet"][i])
+			group.add_child(prop)
+			prop.position = spot+Vector3((i-1)*2.12,.08,-1.4)
+		_close(cam,spot,Vector3(.34,2.1,5.88),1.25)
+		await _photo("cast",1.14)
+		await _photo("catch",.74)
+		_close(cam,spot,Vector3(-3.1,2.17,-4.91),1.13)
+		await _photo("net")
+		var sea := town
+		for i in range(0,600,3):
+			sea = Vector3(town.x,0,town.z+i)
+			if ground.height(sea.x,sea.z)<-3.: break
+		Omg.mod("discovery").reveal(sea,150.)
+		var fish := preload("res://modules/fx/shoal.gd").new()
+		add_child(fish)
+		fish._launch(-1,Transform3D(Basis.IDENTITY,sea-Vector3.BACK*12.))
+		fish.set_process(false)
+		_close(cam,sea,Vector3(0,7.2,5.9),.0)
+		await _photo("shoal",1.3)
+		group.queue_free()
+		await menu.quit()
+		return
+	if Omg.args.has("crops"):
 		sky.hour = 10.1
 		hud.shown = false
 		Omg.mod("hand").enabled = false

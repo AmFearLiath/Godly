@@ -5,7 +5,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "ground.gdshaderinc"
 uniform sampler2D bones : filter_nearest, repeat_disable;
 uniform sampler2D cloth_n : filter_linear_mipmap, repeat_enable;
-uniform vec4 clips[32];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
+uniform vec4 clips[48];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
 uniform int detail = 2;               // 2 mit Zwischenbild, 1 ohne Zwischenbild, 0 nur Hauptknochen
 uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
@@ -43,7 +43,7 @@ mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
 int movement(int code,int job){
 	if(code==3 && job==2) return 28;
 	if(code==5) return 29;
-	return code&31;
+	return clamp(code,0,47);
 }
 int implement(int code, int job, int load){
 	if(load>0 && (code==0 || code==1 || code==2 || code==11 || (code>=21 && code<=23))) return 4+load;
@@ -52,6 +52,8 @@ int implement(int code, int job, int load){
 	if(code==18 || code==29) return 3;
 	if(code==20 && job==8) return 4;
 	if(job==9 && (code<=2 || code==20)) return 4;
+	if(code==32 || code==33) return 27;
+	if(code==34) return 28;
 	if(code==24) return 8;
 	if(code==25) return 9;
 	if(code==28) return 10;
@@ -73,6 +75,9 @@ void vertex() {
 	ivec4 pb = ivec4(CUSTOM0*255.+.5);
 	vec4 pw = CUSTOM1;
 	int gear=scout?19:outlaw?(load==1?5:21):implement(code,job,load);
+	bool angler=job==10 || (code>=32 && code<=34);
+	bool coat=pb.z==26 && angler && !scout && !outlaw;
+	bool line=pb.z==29 && gear==27;
 	bool defence = !outlaw && code==25 && detail>0 && figure!=2;
 	if(defence) gear = pb.z==25?25:22+int(look*3.);
 	bool seed=pb.z>=11 && pb.z<=18 && gear==1 && !calm;
@@ -81,9 +86,9 @@ void vertex() {
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r2=fract(look*41.77),r3=fract(look*97.13);
 	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && job!=9 && omg_year.z<.24+.44*r2));
-	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1));
+	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1 && !angler));
 	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
-	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed)){
+	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
@@ -132,7 +137,7 @@ void vertex() {
 	mat4 m;
 	if(calm && code==27) m=pose(pb,pw,int(clips[27].x));
 	else m=play(clips[act],pb,pw,look,phase);
-	if(detail>0 && left>.01 && before!=code && pb.z==0){
+	if(detail>0 && left>.01 && before!=code && (pb.z==0 || coat)){
 		float k=left*left*left*(10.+left*(-15.+6.*left));
 		if(gear!=0 && upper) k*=smoothstep(.72,1.,left);
 		m = m*(1.-k)+play(clips[hunter && before==20?0:before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
@@ -151,6 +156,17 @@ void vertex() {
 	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
+	if(angler){
+		if(reg==11){
+			float rim = smoothstep(.167,.271,length(lp.xz));
+			VERTEX.xz *= 1.+.21*rim;
+			VERTEX.y -= rim*(.054+.037*sin(lp.x*12.+look));
+		}
+		if((pb.x==12 || pb.x==20) && lp.y<.46){
+			VERTEX.x += .017*sign(lp.x);
+			VERTEX.z *= 1.16;
+		}
+	}
 	if(pb.x==6) {
 		// Augenlider und Iris schließen gemeinsam. Die Haarwurzeln folgen der Kopfform.
 		if(reg==9){
@@ -160,7 +176,7 @@ void vertex() {
 		// Unterschiedliche Scheitel, Lockenlänge, Bartfülle und Mimik.
 		if(reg==1 || (figure==1 && (reg==4 || reg==7))){
 			if (r3>.59) { VERTEX.x = -VERTEX.x; NORMAL.x = -NORMAL.x; }
-			if (lp.y>1.744 && job!=1) {
+			if (lp.y>1.744 && job!=1 && !angler) {
 				float fringe = smoothstep(1.744,1.874,lp.y);
 				VERTEX.y += (.055*r1-.023)*fringe;
 				VERTEX.x += (r2-.5)*.11*fringe;
@@ -195,6 +211,10 @@ void vertex() {
 	}
 	bool flame = pb.z==24 && VERTEX.y>.551;
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
+	if(line) {
+		vec3 anchor=(m*vec4(0.,2.35,0.,1.)).xyz;
+		VERTEX = anchor+vec3(lp.x,-lp.z+.1*(lp.y-2.35),lp.y-2.35+.37*lp.z);
+	}
 	if(pb.z==25){
 		vec3 handle=vec3(.834,1.41,-.047);
 		VERTEX=(m*vec4(handle,1.)).xyz+vec3(.034,-.043,.056)+(lp-handle)*.87;
@@ -351,6 +371,7 @@ void vertex() {
 		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
 		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
 		if(job==9) dye = mix(vec3(.039,.133,.052),vec3(.094,.14,.026),r1);
+		if(angler) dye = mix(vec3(.015,.106,.152),vec3(.034,.25,.227),r2);
 		if(job==6) dye = mix(vec3(.086,.042,.12),vec3(.054,.125,.11),r2);
 		if(reg==13) col *= outlaw?vec3(.058,.034,.018):dye*.79;
 		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||job==9||r3>.69));
@@ -364,6 +385,8 @@ void vertex() {
 		col=mix(vec3(.206,.074,.025),vec3(.799,.506,.247),edge)*(.63+.52*strand);
 		cloth=19;
 	}
+	if(angler && reg==11) col *= vec3(.27,.58,.67);
+	if(angler && (pb.x==12 || pb.x==20 || pb.x==13 || pb.x==21) && lp.y<.481) col=vec3(.083,.035,.02);
 	if(hunter && reg==5) col*=vec3(.84,.354,.139);
 	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.76,.67,.59),sp.y);
 	tone = col*cloud_shade(pos);
