@@ -1,6 +1,6 @@
 # OH MY GODS! · Vom ersten Feuer zum Götterthron
 
-Runde 10 vom 28. Dezember 2026 auf `feature/kreaturenhaeuser`. Ausgangspunkt war `origin/entwicklung`. Der Zweig enthält auch Claudes Göttersaal, die neuen Bänder, die Kampagne, die Eigenheiten der Tiere und den Ausbau der Höfe bis `d561288`.
+Runde 10 vom 28. Dezember 2026 auf `feature/kreaturenhaeuser`. Ausgangspunkt war `origin/entwicklung`. Der Zweig enthält auch Claudes Göttersaal, die neuen Bänder, die Kampagne, die Eigenheiten der Tiere und den Ausbau der Höfe bis `d561288`. Später kam das Buch der Erinnerung aus `7a198b6` dazu.
 
 [Auftrag](auftrag-astra.md) · [Runde 9](astra-9.md) · [Bildaufträge](bildauftrag-10.md) · [Herkunft](../../LIZENZEN.md)
 
@@ -47,7 +47,7 @@ Die Bilder zeigen oben Stufe 1, 2 und 3. Unten steht jeweils Stufe 3 in gütig, 
 
 [Blender-Generator](../../art/bestien.py) · [Aufstellung in Metern und Grad](../../game/modules/works/stages.json) · [Alle acht im Dorf](saal10-dorf.jpg)
 
-86 verschiedene Teile mit drei Ausführungen ergeben 258 GLBs. Die Maßprobe prüft die Grundfläche, den freien Mittelkreis von 3,2 m beziehungsweise 6 m in der Arena und den vier Meter breiten Zugang nach +z. Flache Einlagen unter 10 cm zählen als begehbarer Boden. Die Fernstufen wurden mit `sh tools/stufen.sh` neu erstellt. Der Lauf erzeugte 477 Netze mit zusammen 7.055 kB.
+86 verschiedene Teile mit drei Ausführungen ergeben 258 GLBs. Die Maßprobe prüft die Grundfläche, den freien Mittelkreis von 3,2 m beziehungsweise 6 m in der Arena und den vier Meter breiten Zugang nach +z. Flache Einlagen unter 10 cm zählen als begehbarer Boden. Die Fernstufen wurden mit `sh tools/stufen.sh` neu erstellt. Der gemeinsame Lauf nach Übernahme der Chronik erzeugte 480 Netze mit zusammen 7.152 kB.
 
 [![Dorf mit allen acht ausgebauten Höfen](saal10-expanded.jpg)](saal10-expanded.jpg)
 
@@ -68,9 +68,17 @@ Die Zeichen in `OmgGlyph` heißen `mind_hunger`, `mind_thirst`, `mind_sleep`, `m
 
 ## 4 · Halle der Erinnerung
 
+[![Buch mit der Geschichte des Arenasiegers](saal10-annals.jpg)](saal10-annals.jpg)
+
+[Schlüpfen bei gütiger Gesinnung](saal10-hatched.jpg) · [Götterzorn bei schrecklicher Gesinnung](saal10-wrath.jpg) · [Alle 33 Zeichnungen](saal10-tusche.jpg)
+
+Das aufgeschlagene Buch liegt weiter auf 2,35 m und hat eine Neigung von 38 Grad. Die Feder schreibt mit einem goldenen Kiel und einer türkisblauen Fahne. Die Ränder tragen Blattgold, Ranken und kleine rote Steine. Die beiden Beschläge des Lesepults fassen die Reliefs. Links stehen bis zu fünf Geschichten der aktuellen Seite. Rechts erkennt man den ausgewählten Eintrag, seinen Aufstieg zur Sage und den ersten Feiertag. Die Feder ruht rechts unten. Ein leeres Feld wartet auf den nächsten Eintrag.
+
+Für alle 33 Arten aus `chronicle.json` liegt je eine eigene transparente Zeichnung mit 560 × 220 Pixeln in [ui/chronicle](../../game/assets/ui/chronicle/). Weitere Ereignisarten aus Mods behalten das gezeichnete Siegel, solange sie kein Bild mitbringen. Die Testszene `world_review.tscn` mit `annals=1` prüft das Laden aller Bilder und die Maße, stellt fünf Geschichten, eine Sage und einen Feiertag nach und fotografiert drei Ansichten.
+
 [![Fries mit 14 Reliefs, Legende und freiem Feld](saal10-frieze.jpg)](saal10-frieze.jpg)
 
-Die Aufnahme zeigt die Modelle als Prüfwand. Die sechste Station mit der fortlaufenden Geschichte gehört zu Claudes Teil. Unter `game/assets/models/hall` liegen die Modelle `fries_<Name>.glb`. Von links nach rechts und von oben nach unten ergeben sich folgende Namen.
+Die Aufnahme zeigt die Modelle als Prüfwand. Die Einträge und ihre Fortschreibung stammen von Claude. Unter `game/assets/models/hall` liegen die Modelle `fries_<Name>.glb`. Von links nach rechts und von oben nach unten ergeben sich folgende Namen.
 
 | Reihe | Erstes Feld | Zweites Feld | Drittes Feld | Viertes Feld |
 | --- | --- | --- | --- | --- |
@@ -89,9 +97,9 @@ Dazu gehört `fries_frame`. Jedes Feld misst 1,20 × 0,80 m bei 11,4 cm Tiefe, s
 | [Brumm in drei Posen](saal10-stone.jpg) | [Ringel in drei Posen](saal10-stone_mist.jpg) |
 
 - Ein `feast` ruft für 15 Sekunden eine Musikgruppe und den Reigen hervor. Im Tal endet der Tanz mit dem Schutzzeichen, im Nebel mit dem Eulenruf. Die Gruppe benutzt dieselben Körper wie das Dorf und ist ein Bühneneffekt ohne Eintrag im Personenpuffer. Ab 180 m bleibt sie ausgeblendet.
-- [Tänze und Bräuche](saal10-tanz.jpg) und [Pfleger mit Schürze, Eimer, Bürste und Leiter](saal10-pflege.jpg) lassen sich über `Omg.mod("fx").festival(at, mist, mode)` aufrufen. `at` bezeichnet den Bodenpunkt, `mist` ist ein Bool. Modi sind `music`, `feast`, `circle`, `owl`, `well` für drei Runden, `ward`, `brush`, `feed`, `wash` und `flee`. Für die drei Runden um den Brunnen fehlt der Auslöser mit dem Mittelpunkt des Brunnens.
+- [Tänze und Bräuche](saal10-tanz.jpg) und [Pfleger mit Schürze, Eimer, Bürste und Leiter](saal10-pflege.jpg) lassen sich über `Omg.mod("fx").festival(at, mist, mode)` aufrufen. `at` bezeichnet den Bodenpunkt, `mist` ist ein Bool. Modi sind `music`, `feast`, `circle`, `owl`, `well` für drei Runden, `ward`, `brush`, `feed`, `wash` und `flee`. Bei einem fröhlichen `holiday` auf der Plaza spielt eine Gruppe und die Tänzer laufen dreimal um den Brunnen. Am abseits gelegenen Denkmal wird ein Reigen aufgeführt. Bei einem finsteren Jahrestag zeigen sie das Schutzzeichen.
 - Bei `feed` am Versorgungshof und `cure` im Lebensheiligtum erscheint ein Pfleger. Beim Baden wechselt er vom Bürsten zum Waschen. Er kann bei Gefahr fliehen. Position und Blick folgen der Größe und Ausrichtung beim Beginn der Behandlung. Bürste und Pfote können sich bei sehr großen Tieren oder geneigtem Boden noch verfehlen. [Im Bildtest](saal10-pflegehof.jpg) bekommt das Tier am echten Gebäude die Handlung `cure` vorgegeben.
-- Die Sockel heißen `plinth_1`, `plinth_2`, `plinth_3`. Ihre Auflagehöhen sind 0,98, 1,50 und 2,02 m. Dazu kommen `wreath`, `candles`, `offering`, `pennant`, `tablet`. Das Nebelvolk hat jeweils den Zusatz `_mist`. Beide Arten erhalten `statue_<brumm|ringel>_<hero|sleep|oops>`. Für die peinliche Statue gibt es einen Eimer auf den Kopf. Ereignis, Ort und Anlass des Denkmalbaus kommen vom Spiel.
+- Die Sockel heißen `plinth_1`, `plinth_2`, `plinth_3`. Ihre Auflagehöhen sind 0,98, 1,50 und 2,02 m. Dazu kommen `wreath`, `candles`, `offering`, `pennant`, `tablet`. Das Nebelvolk hat jeweils den Zusatz `_mist`. Beide Arten erhalten `statue_<brumm|ringel>_<hero|sleep|oops>`. Für die peinliche Statue gibt es einen Eimer auf den Kopf. Der automatische Denkmalbau verwendet derzeit Claudes drei Gesamtmodelle `memorial`, `memorial_dark` und `memorial_beast`. Die getrennten Sockel und Aufsätze stehen für individuelle Kombinationen zur Verfügung.
 - Alle Bauteile in diesem Abschnitt liegen im Dekorordner. Die Requisiten der Feier tragen `fest_` am Anfang ihres Namens. Für `structures.mesh` kommt jeweils `decor_` davor. Quelle ist [fest.py](../../art/fest.py).
 
 ## 6 · Sternenpfad und Siegel
@@ -118,23 +126,24 @@ Die Höhle hat einen Felsbogen, Wurzeln, Moos und einen dunklen Schlund. Die Pro
 
 ## 8 · Klang
 
-28 eigene KI-erzeugte Klänge liegen als Mono-WAV mit 24 kHz in `game/assets/sfx/myth_*.wav`. Brumm und Ringel haben unterschiedliche zufriedene und beleidigte Laute. Das Bad, die Bürste, Holzbau, Arena, Kinder, die sechs Instrumente, das Tor und die fünf Stationen benutzen den Effektbus. Im Saal mischen sich drei Schleifen mit der Gesinnung. `work_grow` spielt den Holzschlag. Beim `contest` hört man das Publikum und bei einem Sieg blitzt am Ring ein goldenes Zeichen auf. Für die spätere Station `chronicle` sind `unseal` beim Betreten und `leaf` beim Umblättern vorbereitet. `shut` steht für das Schließen des Buchs zur Verfügung. Die Bild- und Leistungstests verwenden den Dummy-Audiotreiber. Die Einzelklänge wurden separat angehört. Der Gesamtmix auf den Lautsprechern des Spielers ist noch zu beurteilen.
+28 eigene KI-erzeugte Klänge liegen als Mono-WAV mit 24 kHz in `game/assets/sfx/myth_*.wav`. Brumm und Ringel haben unterschiedliche zufriedene und beleidigte Laute. Das Bad, die Bürste, Holzbau, Arena, Kinder, die sechs Instrumente, das Tor und die fünf Stationen benutzen den Effektbus. Im Saal mischen sich drei Schleifen mit der Gesinnung. `work_grow` spielt den Holzschlag. Beim `contest` hört man das Publikum und bei einem Sieg blitzt am Ring ein goldenes Zeichen auf. Für die Station `chronicle` erklingt `unseal` beim Betreten, `leaf` beim Umblättern und `shut` beim Schließen. Die Bild- und Leistungstests verwenden den Dummy-Audiotreiber. Die Einzelklänge wurden separat angehört. Der Gesamtmix auf den Lautsprechern des Spielers ist noch zu beurteilen.
 
 ## 9 · Messwerte und Prüfungen
 
-Godot 4.8, Vulkan Forward+, RTX 3060 Laptop, Grafikstufe 2, Startwert 7 und 295 Bewohner. Die Messung der Runde 10 entstand nach der Zusammenführung der Ausbaulogik bei `dd67f70`. Die fünf Messorte von `sh tools/leistung.sh stufen=2` liefen mit der gemeldeten Fenstergröße 1954 × 1080. Die Saalprobe und der Hofvergleich liefen bei 1920 × 1061.
+Godot 4.8, Vulkan Forward+, RTX 3060 Laptop, Grafikstufe 2, Startwert 7 und 295 Bewohner. Die Messung der Runde 10 entstand mit allen sechs Stationen und der Ausbaulogik bei `20529cd`. Die fünf Messorte von `sh tools/leistung.sh stufen=2` liefen mit der gemeldeten Fenstergröße 1954 × 1080. Die Saalprobe und der Hofvergleich liefen bei 1920 × 1061.
 
 | Messort | Runde 9 einzeln, Bilder/s | Runde 10 einzeln, Bilder/s | Mittel ms | 99 % ms |
 | --- | ---: | ---: | ---: | ---: |
-| Dorf 85 m | 88 | 84 | 11,9 | 16,6 |
-| Dorf 28 m | 77 | 74 | 13,6 | 17,1 |
-| Lichtung 70 m | 96 | 92 | 10,9 | 13,7 |
-| Kreatur 16 m | 74 | 69 | 14,5 | 21,8 |
-| Sturm 85 m | 95 | 81 | 12,4 | 22,2 |
+| Dorf 85 m | 88 | 80 | 12,4 | 16,6 |
+| Dorf 28 m | 77 | 70 | 14,2 | 22,0 |
+| Lichtung 70 m | 96 | 89 | 11,2 | 14,0 |
+| Kreatur 16 m | 74 | 66 | 15,2 | 20,3 |
+| Sturm 85 m | 95 | 79 | 12,7 | 20,2 |
 
-Alle fünf Mittelwerte liegen über 60. Einzelne Bilder brauchen länger als 16,7 ms. Das langsamste Bild dauerte 23,3 ms im Sturm. Ein früherer Lauf bei gleichzeitig laufenden Godot-Prozessen ergab 70, 54, 72, 57 und 19 Bilder/s. Die beiden getrennten Läufe vor der Zusammenführung ergaben 83/71/88/63/80 und 82/72/91/68/82 Bilder/s.
+Alle fünf Mittelwerte liegen über 60. Einzelne Bilder brauchen länger als 16,7 ms. Das langsamste Bild dauerte 31,6 ms im Nahdorf. Vor der Chronik lag der Stand `dd67f70` mit der Ausbaulogik bei 84/74/92/69/81 Bildern je Sekunde. Ein früherer Lauf bei gleichzeitig laufenden Godot-Prozessen ergab 70, 54, 72, 57 und 19 Bilder/s. Die beiden getrennten Läufe vor der Zusammenführung ergaben 83/71/88/63/80 und 82/72/91/68/82 Bilder/s.
 
-- Im Saal ergab `fps:3` am Becken 203, am Fenster 204, auf der Treppe 176, an der Waage 269 und am Ebenbild 185 Bilder/s. Die fünf Stichproben waren neutral. Die Bildprobe aller Gesinnungen erfolgte getrennt.
+- Die erste Saalprobe mit fünf Stationen ergab 203/204/176/269/185 Bilder/s. Nach der Übernahme der Chronik lag der erste Lauf mit `fps:3` bei 91/100/66/102/98/129. Die Reihenfolge ist Becken, Fenster, Treppe, Waage, Ebenbild, Buch. Danach wurden entfernte Saalfelder nach der Fahrt ausgeblendet und die Kantenglättung im Saal von vier auf zwei Abtastungen gesetzt. Der zweite Lauf ergab 96/104/71/104/102/131. Zuletzt wurden die Zeichenbefehle der Wappen wiederverwendet und die Wolken auf acht Schichten mit Ableitungen für das Licht umgestellt.
+- Im abschließenden Lauf mit `fps:3` bei 1920 × 1061 erreichte das Weltenbecken **101**, das Schicksalsfenster **100**, die Himmelstreppe **118**, die Seelenwaage **132**, das Ebenbild **105** und die Chronik **119 Bilder/s**. Fenster und Becken haben wenig Reserve. Gemessen wurde in neutraler Gesinnung. Die Vergleiche der Gesinnungen sind Bildproben.
 - Die acht Höfe der Stufe 3 waren aus 85 m gemeinsam im Dorf. Die Prüfung wechselt deren Sichtbarkeit in der Reihenfolge an, aus, aus, an und wiederholt das viermal. Der Median der paarweisen Differenzen war +0,12 ms GPU, in einem früheren Lauf −0,20 ms. Der Abstand liegt innerhalb der Streuung und deutlich unter 1,5 ms. Gemessen wurde die Darstellung der neuen Bauteile mit `OmgInstances`, ohne zusätzlichen Simulationsaufwand.
 - `sh tools/leistung.sh wunder=1` ergab im ersten Durchlauf 12,7 bis 16,4 ms je Wunder und im zweiten 14,6 bis 17,4 ms. Die längste Einzelzeit war 39,9 ms bei Nahrung im zweiten Durchlauf. Der zweite Blitz lag mit 17,4 ms Mittel über dem 60-Hz-Budget.
 - Nachtrag zu Runde 9 im Einzelbetrieb, Gesichter aus 28 m −0,076 ms Unterschied. Feuerball 14,59 und 5,88 ms Aufrufzeit, längstes Bild 37,2 und 24,3 ms, keine neuen Renderpipelines.
@@ -143,13 +152,13 @@ Alle fünf Mittelwerte liegen über 60. Einzelne Bilder brauchen länger als 16,
 ## Prüfstand und Integration
 
 - `sh tools/pruefen.sh` meldete keine fehlerhaften Skripte. Vor dem Einbau der Ausbaulogik liefen mit `sh tools/test.sh` alle 37 Gruppen mit 278 Tests und 3.076 Prüfungen durch. Bei 10.000 Bewohnern brauchte die Simulation 10,61 ms je Schritt.
-- Nach dem Einbau liefen `life`, `soul`, `works`, `core` und `stages` erfolgreich. Zwei Annahmen der neuen Tests bezogen sich noch auf die früheren Dekorationen. Das Hindernis steht für den Test jetzt am Ort der ersten geplanten Zielscheibe. Der Wechsel der Gesinnung prüft Bett, Dach und Regal einzeln, auch bei Rückkehr zum neutralen Zustand. Alle neun Ausbautests mit 133 Prüfungen bestanden.
+- Nach dem Einbau liefen `life`, `soul`, `works`, `core` und `stages` erfolgreich. Zwei Annahmen der neuen Tests bezogen sich noch auf die früheren Dekorationen. Das Hindernis steht für den Test jetzt am Ort der ersten geplanten Zielscheibe. Der Wechsel der Gesinnung prüft Bett, Dach und Regal einzeln, auch bei Rückkehr zum neutralen Zustand. Alle neun Ausbautests mit 133 Prüfungen bestanden. Nach dem Zusammenführen der Chronik liefen `core`, `chronicle`, `stages` und `works` zusammen mit 40 Tests und 1.400 Prüfungen durch. Darin enthalten sind 954 Prüfungen der Chronik.
 - `sh tools/altstand.sh` lud eine Kopie des alten Dorfspielstands bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden waren es 301 Bewohner. Die Brücke blieb begehbar, keiner der sieben Funde lag auf einem Haus.
 - `world_review.tscn` mit `legibility=1` prüft die sichtbaren Beschriftungen und Schaltflächen nach den Überblendungen. Für 237 Elemente in den 15 Ansichten bei 1280 × 720 ergab sich mindestens 7,49 zu 1 am Schicksalsfenster. Berechnet werden die Schriftfarbe und ihre Kontur mit den jeweiligen Deckkräften auf Weiß. Die Rechnung umfasst weder die geglätteten Randpixel noch frei gezeichnete Texte. Die Kontur der direkt gezeichneten Rangzahlen und der Stationsnamen wurde ebenfalls auf 91 Prozent Deckkraft angehoben.
-- `world_review.tscn` mit `expansion=1` zeigt die Dorfansicht und den Pfleger. Für diese Szenen einen eigenen Testordner in `OMG_DATA` verwenden. Alle 56 Bildproben sind 1280 Pixel breit und jeweils kleiner als 250 kB.
+- `world_review.tscn` mit `expansion=1` zeigt die Dorfansicht und den Pfleger. Für diese Szenen einen eigenen Testordner in `OMG_DATA` verwenden. Alle 60 Bildproben sind 1280 Pixel breit und jeweils kleiner als 250 kB.
 
 ### Für die Übernahme
 
 Die Aufstellungen beider Zweige in `stages.json` sind abgeglichen. Der Stand in diesem Zweig verwendet die 24 Pläne für die neuen Bauteile in der Reihenfolge der acht Schlüssel aus `spiel`. Die Simulation und ihre Baukosten stammen unverändert von Claude.
 
-Der hier geprüfte Stand enthält die fünf Stationen bis `d561288`. Claudes parallele Arbeit am Buch der Erinnerung ist noch separat. Beim Zusammenführen die Papieroberfläche des Buches und die Saalbeleuchtung in `hall.gd` zusammen erhalten. Bei Änderungen am Modellbestand `sh tools/stufen.sh` über den gemeinsamen Bestand laufen lassen. Die Auswahl der Reliefs je Geschichte, der Bau von Denkmälern, der Anlass für den Brunnenbrauch und der Bauplatz des Throns im Finale bleiben Aufgaben der Spiellogik.
+Alle sechs Stationen liegen im gemeinsamen Stand dieses Zweigs. Offen bleiben der Einsatz der frei kombinierbaren Denkmäler anstelle der drei Gesamtmodelle und der Bauplatz des Throns im Finale. Für beides ist die Zuordnung in der Spiellogik maßgeblich.
