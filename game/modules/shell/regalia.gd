@@ -107,6 +107,20 @@ static func _plate(b: Control, kind: String, playing: bool) -> void:
 static func _insignia(b: Control, kind: String, c: Color) -> void:
 	var v := Vector2.ZERO
 	match kind:
+		"brumm":
+			for side in [-1,1]:
+				b.draw_circle(Vector2(4*side,-8),3.3,c,true,-1,true)
+				b.draw_circle(Vector2(10*side,-3),2.7,c,true,-1,true)
+				b.draw_circle(Vector2(4*side,7),4.6,c,true,-1,true)
+			b.draw_circle(Vector2(0,4),6.2,c,true,-1,true)
+		"ringel":
+			var coil := PackedVector2Array()
+			for i in 45:
+				var u := i/44.
+				coil.append(Vector2.from_angle(2.44+u*TAU*1.35)*(1.7+u*10.4))
+			coil.append(Vector2(6,-13))
+			b.draw_polyline(coil,c,3.8,true)
+			b.draw_circle(coil[0],2.2,c,true,-1,true)
 		"resume","continue","intro":
 			if kind=="intro":
 				b.draw_arc(v,12,0,TAU,32,c,1.8,true)
