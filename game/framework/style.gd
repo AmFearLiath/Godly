@@ -44,8 +44,8 @@ static func get_theme() -> Theme:
 		theme.set_stylebox("tabbar_background", "TabContainer", StyleBoxEmpty.new())
 		theme.set_stylebox("panel", "ItemList", _boxes.field)
 		theme.set_stylebox("focus", "ItemList", StyleBoxEmpty.new())
-		theme.set_stylebox("selected", "ItemList", _boxes.fill)
-		theme.set_stylebox("selected_focus", "ItemList", _boxes.fill)
+		theme.set_stylebox("selected", "ItemList", _boxes.pressed)
+		theme.set_stylebox("selected_focus", "ItemList", _boxes.pressed)
 		theme.set_stylebox("hovered", "ItemList", _boxes.hover_row)
 		theme.set_stylebox("hover", "PopupMenu", _boxes.hover_row)
 		theme.set_type_variation("Goal", "Button")
@@ -66,6 +66,33 @@ static func get_theme() -> Theme:
 	return theme
 
 
+static func contrast(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()
+	var y := b.srgb_to_linear().get_luminance()
+	return (maxf(x,y)+.05)/(minf(x,y)+.05)
+
+
+static func ink() -> Color:
+	var ground := Omg.look.color("panel")
+	var dark := Omg.look.color("dark_text")
+	var bright := Omg.look.color("light_text")
+	return dark if contrast(ground,dark)>contrast(ground,bright) else bright
+
+
+## Reserve für Glas, Wolken und Marmorlicht. Die Suche findet die kleinste
+## Aufhellung oder Abdunklung für alle Zwischenfarben, auch direkt am Wechsel.
+static func readable(base: Color, text: Color) -> Color:
+	if contrast(base,text)>=6.55: return base
+	var target := Color.WHITE if text.get_luminance()<.5 else Color.BLACK
+	var lo := .0
+	var hi := 1.
+	for i in 9:
+		var step := (lo+hi)*.5
+		if contrast(base.lerp(target,step),text)<6.55: lo=step
+		else: hi=step
+	return base.lerp(target,hi)
+
+
 static func refresh() -> void:
 	if theme == null:
 		return
@@ -74,17 +101,14 @@ static func refresh() -> void:
 	for k in _boxes:
 		_boxes[k].set_block_signals(true)
 	var l := Omg.look
-	var ink := l.color("ink")
+	var ink := OmgStyle.ink()
 	var panel := l.color("panel")
-	# Im Übergang zwischen heller und dunkler Tafel bleibt der Kontrast gesichert.
-	if absf(ink.get_luminance() - panel.get_luminance()) < 0.45:
-		ink = Color(0.10, 0.07, 0.05) if panel.get_luminance() > 0.45 else Color(0.98, 0.93, 0.88)
 	var metal := l.color("metal")
 	var round_ := int(l.value("corner"))
 	var accent := l.color("accent")
 	var set_ := func(k: String, bg: Color, border: Color, width: int, r: int, pad: Vector2) -> void:
 		var b: StyleBoxFlat = _boxes[k]
-		b.bg_color = bg
+		b.bg_color = bg if k in ["focus","bar","fill"] else readable(Color(bg,1.),ink)
 		b.border_color = border
 		b.set_border_width_all(width)
 		b.set_corner_radius_all(r)
@@ -111,16 +135,16 @@ static func refresh() -> void:
 	_boxes.bubble.shadow_size = 6
 	for t in ["Label", "RichTextLabel", "Title", "Strong", "Small"]:
 		theme.set_color("font_color" if t != "RichTextLabel" else "default_color", t, ink)
-	theme.set_color("font_color", "Small", ink.lerp(panel, 0.18))
+	theme.set_color("font_color", "Small", ink)
 	for t in ["TabContainer", "TabBar"]:
 		for c in ["font_selected_color", "font_unselected_color", "font_hovered_color"]:
 			theme.set_color(c, t, ink)
-	theme.set_color("font_placeholder_color", "LineEdit", Color(ink, 0.6))
+	theme.set_color("font_placeholder_color", "LineEdit", ink)
 	theme.set_color("caret_color", "LineEdit", ink)
 	for t in ["Button", "OptionButton", "CheckButton", "LineEdit", "ItemList", "PopupMenu"]:
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
 			theme.set_color(c, t, ink)
-		theme.set_color("font_disabled_color", t, Color(ink, 0.45))
+		theme.set_color("font_disabled_color", t, ink)
 	for k in _boxes:
 		_boxes[k].set_block_signals(false)
 	theme.set_block_signals(false)

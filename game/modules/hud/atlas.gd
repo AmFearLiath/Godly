@@ -100,7 +100,13 @@ func _draw() -> void:
 	var dir := Vector2(-sin(cam.yaw),-cos(cam.yaw))
 	draw_arc(center,11.,0.,TAU,32,Color.WHITE,1.8,true)
 	draw_colored_polygon(PackedVector2Array([center+dir*11.+dir.orthogonal()*4.,center+dir*17.,center+dir*11.-dir.orthogonal()*4.]),Color.WHITE)
-	draw_rect(Rect2(Vector2.ZERO,size),Omg.look.color("metal_edge"),false,4.)
+	var rim := Omg.look.color("metal_edge")
+	draw_rect(Rect2(Vector2.ZERO,size),rim,false,4.)
+	draw_rect(Rect2(Vector2.ZERO,size).grow(-5.),Color(Omg.look.color("jewel"),.8),false,1.)
+	for corner in [Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]:
+		var point: Vector2 = corner+(size*.5-corner).sign()*Vector2.ONE*6.
+		Gold._diamond(self,point,8.,9.,rim)
+		Gold._diamond(self,point,5.,6.,Omg.look.color("jewel"))
 
 
 func _gui_input(event: InputEvent) -> void:

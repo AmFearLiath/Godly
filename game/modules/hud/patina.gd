@@ -7,30 +7,19 @@ static var _badges := {}
 
 
 static func contrast(a: Color, b: Color) -> float:
-	var x := a.srgb_to_linear().get_luminance()
-	var y := b.srgb_to_linear().get_luminance()
-	return (maxf(x,y)+.05)/(minf(x,y)+.05)
+	return OmgStyle.contrast(a,b)
 
 
 static func paper() -> Color:
-	return Omg.look.color("vellum")
+	return Omg.look.color("panel")
 
 
 static func ink() -> Color:
-	var ground := paper()
-	var dark := Omg.look.color("dark_text")
-	var bright := Omg.look.color("light_text")
-	return dark if contrast(ground,dark)>contrast(ground,bright) else bright
+	return OmgStyle.ink()
 
 
-## Auch im Übergang darf die Schrift auf den Schaltflächen nicht absaufen.
 static func readable(base: Color, text: Color) -> Color:
-	var target := Omg.look.color("light_text") if text.get_luminance()<.5 else Omg.look.color("dark_text")
-	for i in 12:
-		if contrast(base,text)>=5.3:
-			break
-		base = base.lerp(target,.09)
-	return base
+	return OmgStyle.readable(base,text)
 
 
 static func skin() -> Theme:
@@ -90,8 +79,28 @@ static func skin() -> Theme:
 	for slot in ["grabber_area","grabber_area_highlight"]:
 		_skin.set_stylebox(slot,"HSlider",_styles.fill)
 	Omg.look.changed.connect(refresh)
+	Omg.config.changed.connect(_option)
+	Omg.get_tree().node_added.connect(_panel_added)
 	refresh()
 	return _skin
+
+
+## Auch externe Karten (Werkstatt, Erbgut, Entwicklerfenster) nutzen die
+## gemeinsame Fassung. Eigene Materialien und vorhandene Maße bleiben erhalten.
+static func _panel_added(node: Node) -> void:
+	if node is PanelContainer and (node.theme==_skin or node.theme==OmgStyle.theme or node.theme_type_variation==&"Card"):
+		if not node.material:
+			frame(node)
+
+
+static func _option(key: String, on: Variant) -> void:
+	if key!="access/reduced_motion": return
+	for frame_ in Omg.get_tree().get_nodes_in_group("omg_frames"):
+		frame_.material.set_shader_parameter("calm",bool(on))
+		if on and frame_.has_meta("deed"):
+			frame_.get_meta("deed").kill()
+			frame_.material.set_shader_parameter("deed",.0)
+	Omg.get_tree().call_group("omg_sockets","queue_redraw")
 
 
 static func refresh() -> void:
@@ -111,11 +120,12 @@ static func refresh() -> void:
 		b.set_corner_radius_all(4 if bar else radius if frame else mini(14,radius))
 		b.set_border_width_all(0 if bar else 2 if frame or slot=="focus" else 1)
 		b.border_color = light if slot in ["focus","pressed","hover"] else rim
-		b.shadow_color = Color(l.color("rim_shadow"),.61)
+		b.shadow_color = Color(l.color("rim_shadow").lerp(light,.18*l.weights.x),.53)
+		b.corner_detail = 9
 		var tint := base
 		match slot:
-			"normal","disabled","field": tint = base.lerp(mount,.115)
-			"pressed","hover": tint = base.lerp(light,.45)
+			"normal","disabled","field": tint = base.lerp(mount,.167)
+			"pressed","hover": tint = base.lerp(light,.36)
 			"focus": tint = Color.TRANSPARENT
 			"bar": tint = l.color("seal")
 			"fill": tint = light
@@ -138,7 +148,7 @@ static func refresh() -> void:
 				view.propagate_call("queue_redraw")
 		return
 	for kind in ["Label","Small","Title","Strong","Button","LineEdit","CheckButton","OptionButton","PopupMenu","ItemList","TabBar","TabContainer","SpinBox","Goal"]:
-		for key in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_hover_pressed_color","font_hovered_color","font_disabled_color","font_unselected_color","font_selected_color","font_placeholder_color","caret_color"]:
+		for key in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_hover_pressed_color","font_hovered_color","font_disabled_color","font_unselected_color","font_selected_color","font_hovered_selected_color","font_placeholder_color","caret_color"]:
 			_skin.set_color(key,kind,text)
 	_skin.set_color("default_color","RichTextLabel",text)
 	_skin.set_block_signals(false)
@@ -146,50 +156,88 @@ static func refresh() -> void:
 
 
 static func frame(p: Control) -> void:
+	if p.is_in_group("omg_frames"): return
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/patina.gdshader")
-	mat.set_shader_parameter("grain",OmgMaterials.tex("noise"))
+	mat.set_shader_parameter("mineral",OmgMaterials.tex("noise"))
 	p.material = mat
 	p.draw.connect(_edge.bind(p,mat))
 	Omg.look.changed.connect(p.queue_redraw)
 	p.add_to_group("omg_frames")
+	if p.theme==_skin: p.add_to_group("omg_skin")
 
 
 static func _edge(p: Control, mat: ShaderMaterial) -> void:
 	var l := Omg.look
 	mat.set_shader_parameter("extent",p.size)
 	mat.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+	mat.set_shader_parameter("bright_ink",ink().get_luminance()>.5)
 	var rim := l.color("metal_edge")
 	var light := l.color("jewel")
 	var shadow := l.color("rim_shadow")
 	var arc := l.value("curve")
-	var mid := p.size.y*.5
-	var cuts := l.value("carving")
-	var h := minf(26.,mid*.76)
-	for y in [4.,p.size.y-4.]:
-		p.draw_line(Vector2(arc+6.,y),Vector2(p.size.x-arc-6.,y),Color(rim,.64),1.,true)
-	for side: float in [-1.,1.]:
-		var pin := Vector2(1. if side<0. else p.size.x-1.,mid)
-		var out := Vector2(side,0)
-		for s: float in [-1.,1.]:
-			var up := Vector2(0,s)
-			var points := PackedVector2Array()
-			for i in 12:
-				var u := i/11.
-				var stem := sin(u*PI)*cuts*4.5
-				points.append(pin+up*u*h+out*stem)
-			p.draw_polyline(points,rim,2.,true)
-			if cuts>.02:
+	if minf(p.size.x,p.size.y)<28.: return
+	var moon := l.weights.y
+	var holy := l.weights.x
+	var ash := l.weights.z
+	var gold := l.color("metal").lightened(.28)
+	var accent := light.lerp(Color("fffadc"),.37)
+	# Die Linien enden vor den Buchstaben. Der Rahmen liegt außerhalb des
+	# Inhaltsrechtecks, kein dekoratives Control nimmt Zeigerereignisse an.
+	if p.size.x>122.:
+		var hand := Vector2(p.size.x*.5,0.)
+		var crest := 4.+2.*holy
+		_facet(p,hand,Vector2(32.,0),Vector2(0,crest),shadow,rim,gold)
+		_facet(p,hand,Vector2(8.,0),Vector2(0,crest+2.),rim,light,accent)
+		for sign_ in [-1.,1.]:
+			var sweep := Vector2(sign_,0.)
+			for j in 2:
+				var stem := PackedVector2Array()
+				for i in 17:
+					var v := i/16.
+					stem.append(hand+sweep*(12.+v*43.)+Vector2.UP*sin(PI*v)*(4.+holy*4.)*(1. if j==0 else -.42))
+				p.draw_polyline(stem,rim if j==0 else gold,1.3,true)
+			if holy>.02:
 				for i in 3:
-					var root := points[2+i*3]
-					var tip := root+(up*12.+out*(12.-i*2.))*cuts
-					p.draw_polygon(PackedVector2Array([root-up*3.,root+out*5.*cuts,tip,root+up*2.]),PackedColorArray([rim,light,light.lightened(.47),rim]))
-			elif cuts<-.02:
-				var claw := PackedVector2Array([pin-up*2.,pin+out*9.*(-cuts),pin+(out*12.+up*h)*(-cuts),pin+(out*6.+up*9.)*(-cuts),pin+up*6.])
-				p.draw_polygon(claw,PackedColorArray([shadow,rim,light,rim,shadow]))
-		p.draw_circle(pin,5.,shadow,true,-1,true)
-		p.draw_circle(pin,4.,rim,true,-1,true)
-		p.draw_circle(pin-Vector2(.66,.84),2.,light,true,-1,true)
+					var star := hand+sweep*(22.+13.*i)-Vector2(0.,8.+8.*sin(i*1.52))
+					var h := (2. if i!=1 else 4.)*holy
+					_facet(p,star,sweep*h,Vector2.UP*h*1.54,rim,gold,accent)
+	for x in [-1.,1.]:
+		var pin := Vector2(0. if x>0. else p.size.x,p.size.y*.5)
+		var half := minf(21.,p.size.y*.26)
+		var rim_axis := Vector2(x,0.)
+		var rise := Vector2.UP
+		_facet(p,pin,rim_axis*7.,rise*half,shadow,rim,gold)
+		_facet(p,pin,rim_axis*4.4,rise*half*.72,rim,light,accent)
+		for y in [-1.,1.]:
+			var axis := Vector2(0,y)
+			var corner := Vector2(pin.x,0. if y>0. else p.size.y)
+			var r := minf(arc+1.,half)
+			var root: Vector2 = corner+(rim_axis+axis)*r
+			var start: Vector2 = root-rim_axis*r
+			var end: Vector2 = root-axis*r
+			var arc_points := PackedVector2Array()
+			for i in 13:
+				var t := PI*.5*i/12.
+				arc_points.append(root-(rim_axis*cos(t)+axis*sin(t))*r)
+			p.draw_polyline(arc_points,gold,1.35,true)
+			var tip: Vector2 = end+rim_axis*minf(43.,p.size.x*.19)
+			_facet(p,end.lerp(tip,.5),.5*(tip-end),axis*1.95,rim,gold,accent)
+			if moon+holy>.01:
+				var at: Vector2 = corner+(axis+rim_axis)*(r*.26)
+				_facet(p,at,rim_axis*4.,axis*6.,rim,gold,accent)
+			if holy>.01:
+				for i in 3:
+					var src: Vector2 = start+axis*i*4.
+					var feather: Vector2 = (-rim_axis*(i+1.)*4.-axis*(28.-i*3.))*holy
+					_facet(p,src+feather*.5,feather*.5,rim_axis*2.4*holy,rim,gold,accent)
+			if ash>.01:
+				var spire: Vector2 = (-rim_axis*11.-axis*16.)*ash
+				_facet(p,start+spire*.5,spire*.5,rim_axis*4.*ash,shadow,rim,light)
+
+
+static func _facet(p: Control, at: Vector2, x: Vector2, y: Vector2, a: Color, b: Color, c: Color) -> void:
+	p.draw_polygon(PackedVector2Array([at+x,at+y,at-x,at-y]),PackedColorArray([b,c,b,a]))
 
 
 ## Die Rückmeldung hängt ausschließlich an den Tafeln des laufenden Spiels.
@@ -201,12 +249,13 @@ static func respond(root: Control, good: bool, threshold: bool) -> void:
 		if not frame.is_visible_in_tree():
 			continue
 		var m: ShaderMaterial = frame.material
+		if calm: continue
 		if frame.has_meta("deed"):
 			frame.get_meta("deed").kill()
 		var t: Tween = frame.create_tween()
 		frame.set_meta("deed",t)
-		var amount := (.24 if calm else 1. if threshold else .66)*(1. if good else -1.)
-		t.tween_method(func(level: float) -> void: m.set_shader_parameter("deed",level),amount,0.,.42 if calm else 1.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var amount := (1. if threshold else .66)*(1. if good else -1.)
+		t.tween_method(func(level: float) -> void: m.set_shader_parameter("deed",level),amount,0.,1.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if threshold:
 		if Omg.mod("fx"): Omg.mod("fx").ui("lichtruf" if good else "glutruf",-9.)
 		var old := root.get_node_or_null("Portent")

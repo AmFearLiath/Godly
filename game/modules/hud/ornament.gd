@@ -69,6 +69,7 @@ static func socket(b: Button, kind: String) -> void:
 	mat.shader = preload("res://shaders/socket.gdshader")
 	mat.set_shader_parameter("hue",hue(kind))
 	b.material = mat
+	b.add_to_group("omg_sockets")
 	b.draw.connect(_paint.bind(b,mat))
 	Omg.look.changed.connect(b.queue_redraw)
 	b.mouse_entered.connect(_lift.bind(b,true))

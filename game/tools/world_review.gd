@@ -416,7 +416,7 @@ func _ready() -> void:
 			for k in ["page","panel","normal","pressed","hover","disabled","field"]:
 				worst = minf(worst,Palette.contrast(Palette.ink(),Palette._styles[k].bg_color))
 		print("Kontrast über 101 Mischungen ",worst)
-		if worst<4.5:
+		if worst<5.3:
 			get_tree().quit(4)
 			return
 		var alignment := Omg.mod("alignment")

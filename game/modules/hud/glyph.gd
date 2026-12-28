@@ -25,6 +25,12 @@ func _draw() -> void:
 	var p := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * s * 0.5
 	var c := get_theme_color("font_color","Button") if follow_ink else tint
 	var w := maxf(s * 0.075, 1.5)
+	if follow_ink and s>=20.:
+		# Kleine Emaille-Raute an der Fassung der Rubrikzeichen.
+		var at: Vector2 = p.call(.69,-.61)
+		var u := Vector2.RIGHT*s*.083
+		var h := Vector2.UP*s*.13
+		draw_polygon(PackedVector2Array([at-u,at+h,at+u,at-h]),PackedColorArray([Omg.look.color("metal_edge"),Color.WHITE,Omg.look.color("jewel"),c]))
 	var poly := func(pts: Array, col: Color) -> void:
 		draw_colored_polygon(PackedVector2Array(pts.map(func(v: Array) -> Vector2: return p.call(v[0], v[1]))), col)
 	match kind:

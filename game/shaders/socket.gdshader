@@ -28,12 +28,16 @@ void fragment(){
 	float thorn = pow(max(0.,sin(a*8.+1.57)),8.)*omg_infernal;
 	edge-=thorn*8.+omg_divine*2.*sin(12.*a);
 	lip+=omg_glow.rgb*(.49*shine+omg_infernal*.29*sin(a*5.+t*3.));
+	// Lapislazuli mit einem konkaven Lichtsaum und einem bewegten Reflex.
+	float gemlight=1.-smoothstep(0.,radius*.84,length(p+vec2(.26,.41)*radius));
+	slate+=vec3(.014,.047,.09)*gemlight;
 	vec3 color = slate+hue.rgb*pow(max(0.,1.-r/radius),1.26)*(locked?.06:(active||hover?.83:.44));
 	color = mix(color,lip*.79,mask(abs(edge+5.8)-.47)*smoothstep(.0,.13,abs(sin(a*6.))));
 	color = mix(color,lip,mask(length(vec2(edge+5.8,sin(a*6.)*radius/6.))-1.22));
 	color = mix(color,bronze*.52,mask(-edge-3.85));
 	color = mix(color,lip,mask(abs(edge+1.6)-1.7));
 	color += vec3(.5,.4,.29)*mask(abs(edge+2.9)-.38);
+	color+=pow(max(.0,cos(a*2.-.7-t*.26)),13.)*vec3(.22,.255,.29)*mask(abs(edge+4.)-1.1);
 	float alpha = mask(edge-1.);
 	color+=omg_glow.rgb*mask(abs(edge+9.)-1.1)*(.51*omg_divine+.18*omg_infernal);
 	color+=omg_glow.rgb*omg_infernal*pow(max(0.,sin(a*13.+r*.24)),21.)*.36*smoothstep(radius*.67,radius,r);

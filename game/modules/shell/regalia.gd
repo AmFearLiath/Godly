@@ -63,10 +63,10 @@ static func _plate(b: Control, kind: String, playing: bool) -> void:
 	var h := b.size.y
 	var w := b.size.x
 	_rim(b,-4,Color("22122566"),Color("140c13ad"),Color("03050de0"))
-	_rim(b,-1,shine,Color("794018"),metal if playing else Color("f6ac3c"))
-	_rim(b,1,Color("66310c"),Color("351b0b"),Color("48240b"))
-	_rim(b,3,Color("ffefb0"),Color("aa5815"),shine)
-	_rim(b,5,Color("624121"),Color("24140b"),Color("462b12"))
+	_rim(b,-1,shine,Color("856038"),metal if playing else Color("f6ac3c"))
+	_rim(b,1,Color("474769"),Color("151633"),Color("303047"))
+	_rim(b,3,Color("ffefb0"),Color("bb8646"),shine)
+	_rim(b,5,Color("605985"),Color("111325"),Color("293456"))
 	var glow := hot if active else Color("4a4050")
 	var core := Color("182033").lerp(glow,.3 if active else .08)
 	if playing:
@@ -77,7 +77,7 @@ static func _plate(b: Control, kind: String, playing: bool) -> void:
 				var bird := Vector2(-1. if side==0 else 1.,0.)
 				for i in 3:
 					var v := at+bird*(11.+6.*i)*Omg.look.weights.x-Vector2(0,16.-8.*i)*Omg.look.weights.x
-					b.draw_line(at,v,Color(Omg.look.color("vellum"),Omg.look.weights.x),5.-i,true)
+					b.draw_line(at,v,Color(Omg.look.color("panel"),Omg.look.weights.x),5.-i,true)
 		if Omg.look.weights.z>0.:
 			for side in [0,1]:
 				var at := Vector2(w*side,h*.5)
