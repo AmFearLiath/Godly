@@ -215,12 +215,11 @@ func _choose(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _done: return
 	_time += delta
 	if _winner>=0: _after += delta
 	if not _calm:
 		for i in 2: _act(i,delta)
-	if _after>(.3 if _calm else 1.07):
+	if not _done and _after>(.3 if _calm else 1.07):
 		_done = true
 		chosen.emit(KINDS[_winner])
 
