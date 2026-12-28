@@ -74,9 +74,9 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen laufen weich ineinander, auf Treppen und Stegen stehen sie auf den Stufen und Planken |
 | Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen, es fehlen weitere Brücken und Terrassen, siehe [19](19-art-bible.md) |
+| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont, Mühle, Hanggärten, Hühner und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen; alle Dörfer bauen im selben Stil, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
-| Oberfläche | 3+ | eigenständig und lesbar, wandelt sich stufenlos mit der Gesinnung; kein Gamepad |
+| Oberfläche | 2− | Marmor, Glas oder Obsidian je nach Gesinnung, Erfolgsmeldung in der Bildmitte; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
 | Spielspaß, Balance, Einstieg | keine | keine Spieltests mit Menschen |
 
@@ -103,10 +103,10 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
-- Felder: Reife, Ernte, Regen, Feuer und Fraß wirken und stehen im Spielstand. Gezeigt wird bis zur Übernahme von Astras Früchten überall nur Weizen in vier Wuchsstufen, auch auf Kohl- und Kürbisfeldern. Im Mittel bringt ein Feld im Test 1,10-mal so viel wie das frühere gleichförmige; ob das die Versorgung zu leicht macht, muss ein Spieltest zeigen.
-- Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Ihre eigenen Bewegungen, Angeln und Netze kommen mit Astras Runde 7, bis dahin stehen oder bücken sie sich nur. Der Fischbestand kann nicht leergefischt werden.
+- Felder: Reife, Ernte, Regen, Feuer und Fraß wirken und stehen im Spielstand, Weizen, Kohl und Kürbis sehen verschieden aus. Im Mittel bringt ein Feld im Test 1,10-mal so viel wie das frühere gleichförmige; ob das die Versorgung zu leicht macht, muss ein Spieltest zeigen.
+- Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Der Fischbestand kann nicht leergefischt werden, und auf zugefrorenem Wasser wird vorerst weiter wie im Sommer geangelt.
 - Erzeugte Inseln haben höchstens eine Brücke, nahe dem eigenen Dorf.
-- Gassennetz, freie Wege und Bergpfad gibt es nur in neu erzeugten Welten; Treppen auch in alten. Auf der ersten Insel führt eine Landstraße weiter zwischen den Feldern hindurch. Die Stufen sind Platzhalter, bis Astras Modelle da sind. Was Spieler von Hand auf einen Weg pflanzen, bleibt dort stehen.
+- Gassennetz, freie Wege und Bergpfad gibt es nur in neu erzeugten Welten; Treppen auch in alten. Auf der ersten Insel führt eine Landstraße weiter zwischen den Feldern hindurch. Was Spieler von Hand auf einen Weg pflanzen, bleibt dort stehen.
 - Bewohner, Karren und Boten nehmen die Brücke, wenn der Umweg vertretbar ist, sonst waten sie weiter durch den Fluss. Wild watet immer. Eine beschädigte Brücke gilt als gesperrt, bis sie geflickt ist.
 - Jagdhütte: Gerechnet wurden acht Inseln mit 36 Leuten über zwei Wintertage ohne Eingriff des Spielers. Ohne Hütte schrumpfte der Vorrat um 36 Nahrung am Tag, mit Hütte im Mittel um 1; der schlechteste Einzelfall lag bei 35, der beste bei einem Plus von 30. Über ein ganzes Jahr blieben auf zwei Inseln 239 und 272 Nahrung übrig, ohne Hütte null, und der Hirschbestand hielt sich. Das meiste Fleisch kommt aus Fallen, große Beute ist selten. Holz geht kleinen Dörfern im Spätwinter weiter aus. Die Jäger nehmen die Hirsche einzeln, erlegen aber keine Wölfe auf eigene Faust.
 - Volle böse Gesinnung färbt das Bild stark rot. Wege und Häuser sind seit [Runde 3](presentation/astra-3.md) besser zu erkennen, Leute heben sich aus der Ferne weiter schwach ab.

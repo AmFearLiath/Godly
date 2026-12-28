@@ -117,3 +117,23 @@ func test_saved_and_loaded() -> void:
 	var pier: Object = _build.list[id].pieces.filter(func(p: Object) -> bool: return p.type == "decor_pier")[0]
 	var tip: Vector3 = pier.xf * Vector3(0, 0.6, 9.0)
 	near(_town.people.height(tip.x, tip.z), tip.y, 0.05, "der Steg trägt auch nach dem Laden")
+
+
+## Seit Astras Runde 7 stehen Gestell, Netz und Korb am Hafen. Ältere Spielstände kennen sie nicht.
+func test_older_harbour_gets_its_gear() -> void:
+	_begin()
+	var id := _harbour()
+	var all: int = _build.list[id].pieces.size()
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	for e: Dictionary in snap.modules.structures.data.list:
+		if e.id == id:
+			for key in ["types", "burn", "hp"]:
+				e[key].resize(all - 3)
+	Omg.end_world()
+	Omg.saves.restore(snap)
+	eq(_build.list[id].pieces.size(), all, "der alte Hafen hat das neue Beiwerk")
+	ok(_build.list[id].pieces.all(func(p: Object) -> bool: return p.whole), "und alles steht")
+	var ground := Omg.mod("terrain")
+	for p in _build.list[id].pieces:
+		if p.type in ["decor_fishrack", "decor_fishnet"]:
+			near(p.xf.origin.y, maxf(ground.height(p.xf.origin.x, p.xf.origin.z), -0.15), 0.02, p.type + " steht auf dem Boden")

@@ -67,7 +67,7 @@ func _check(what: String) -> void:
 			for id: int in build.near(Vector3(q.x, 0, q.y), 0.0):
 				var b: Object = build.list[id]
 				# Am Ziel darf ein Weg enden, etwa vor den Säulen des Tempels.
-				if b.kind != "bridge" and not (b.kind == "temple" and mini(i, line.size() - 1 - i) < 4):
+				if b.kind != "bridge" and not build.info[b.kind].get("open", false) and not (b.kind == "temple" and mini(i, line.size() - 1 - i) < 4):
 					var p: Vector3 = b.at.affine_inverse() * Vector3(q.x, b.at.origin.y, q.y)
 					var k: Dictionary = build.info[b.kind]
 					if absf(p.x) < k.get("w", 0.4) and absf(p.z) < k.get("d", 0.4):
@@ -171,6 +171,18 @@ func test_feet_on_the_steps() -> void:
 				var now: float = people.stand(q.x, q.z)
 				worst = maxf(worst, absf(now - was))
 				was = now
-	ok(worst < 0.16, "kein Sprung zwischen zwei Stufen, größter Schritt %.2f m" % worst)
+	var sunk := steps.filter(func(s: Transform3D) -> bool:
+		# Am Rand darf eine Böschung hineinreichen, die Lauffläche bleibt frei.
+		return [-0.6, 0.0, 0.6].any(func(x: float) -> bool:
+			var q := s * Vector3(x, 0, -0.25)
+			return _ground.height(q.x, q.z) > s.origin.y))
+	eq(sunk.size(), 0, "keine Stufe steckt im Boden")
+	for id in _town._build.list:
+		var b: Object = _town._build.list[id]
+		if b.kind == "temple":
+			ok(steps.all(func(s: Transform3D) -> bool:
+				var q: Vector3 = b.at.affine_inverse() * s.origin
+				return absf(q.x) > 8.0 or absf(q.z) > 10.0), "die Treppe endet vor den Stufen des Tempels")
+	ok(worst < OmgStairs.RISE + 0.02, "nie mehr als eine Stufe auf einmal, größter Schritt %.2f m" % worst)
 	people.set_treads(-1, PackedFloat32Array())
 	near(people.stand(at.x, at.z), before, 0.001, "ohne Treppe wieder am Boden")

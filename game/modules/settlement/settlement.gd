@@ -31,6 +31,8 @@ const RES := ["food", "wood", "stone", "goods"]
 var people: Object
 var crowd: OmgCrowd
 var stairs: OmgStairs
+var _podiums: Array = []                 ## Sockel der Tempel, vor ihnen enden Wegtreppen
+var _podium_key := Vector2i(-1, -1)
 var crops: OmgFields                    ## Wachstum und Ernte der Felder
 var stock: OmgStock
 var names: Dictionary = {}
@@ -572,10 +574,22 @@ func _step_ways() -> void:
 		stairs.lay(_ground, all_ways(), steppable)
 
 
-## Liegt hier wirklich Weg und kein Wasser? Die Brücke hat ihre eigenen Rampen.
+## Liegt hier wirklich Weg und kein Wasser? Die Brücke hat ihre eigenen Rampen, Tempel ihre eigenen Stufen.
 func steppable(x: float, z: float) -> bool:
 	if _ground.ground_at("splat", x, z).g < 0.35 or _ground.is_wet(x, z):
 		return false
+	if _podium_key != Vector2i(_build.list.size(), _build._next):
+		_podium_key = Vector2i(_build.list.size(), _build._next)
+		_podiums.clear()
+		for id in _build.list:
+			var k: Dictionary = _build.info[_build.list[id].kind]
+			if k.get("form", "") == "hall":
+				var rim := 2.0 * (int(k.get("steps", 2)) - 1) + 0.45
+				_podiums.append([_build.list[id].at.affine_inverse(), k.w + rim, k.d + rim])
+	for p: Array in _podiums:
+		var q: Vector3 = p[0] * Vector3(x, p[0].origin.y, z)
+		if absf(q.x) < p[1] and absf(q.z) < p[2]:
+			return false
 	var e: Array = _ground.info.get("bridge", [54.4, 202.6, 78.0, 207.2])
 	return e.size() < 4 or Vector2(x - (e[0] + e[2]) * 0.5, z - (e[1] + e[3]) * 0.5).length() > 18.0
 
@@ -719,13 +733,34 @@ func _take_plot(town: Dictionary, size: float, edge := false, again := true) -> 
 				rim = maxf(rim, _build.list[h].at.origin.distance_to(town.center))
 		plots = plots.duplicate()
 		plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a.at.distance_to(town.center) - rim - 8.0) < absf(b.at.distance_to(town.center) - rim - 8.0))
+	var taken := _occupied(size * 0.8)
 	for p in plots:
-		if not p.get("used", false) and _free(p.at, size):
+		if p.get("used", false):
+			continue
+		var full := false
+		for b: Vector3 in taken.get(Vector2i(floori(p.at.x / 12.0), floori(p.at.z / 12.0)), []):
+			full = full or Vector2(b.x - p.at.x, b.y - p.at.z).length() < b.z
+		if not full and _free(p.at, size):
 			p.used = true
 			return p
 	if again and _extend(town):
 		return _take_plot(town, size, edge, false)
 	return {}
+
+
+## Gebäude nach Kacheln von 12 m, damit die Platzsuche nicht für jeden Bauplatz alle durchgeht: x, z, Sperrkreis.
+func _occupied(r: float) -> Dictionary:
+	var out := {}
+	for id in _build.list:
+		var b: Object = _build.list[id]
+		var at := Vector3(b.at.origin.x, b.at.origin.z, r + b.radius)
+		for x in range(floori((at.x - at.z) / 12.0), floori((at.x + at.z) / 12.0) + 1):
+			for z in range(floori((at.y - at.z) / 12.0), floori((at.y + at.z) / 12.0) + 1):
+				var key := Vector2i(x, z)
+				if not out.has(key):
+					out[key] = []
+				out[key].append(at)
+	return out
 
 
 func _free(at: Vector3, r: float) -> bool:

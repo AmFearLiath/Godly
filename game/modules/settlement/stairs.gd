@@ -9,7 +9,7 @@ const EASE := 0.20                      ## und hier hört sie wieder auf
 const LEAST := 0.9                      ## so viele Höhenmeter muss sie mindestens überwinden
 const GRID := 0.5
 const FAR := 170.0
-const DEEP := 0.55                      ## Tiefe einer Stufe
+const DEEP := 0.55                      ## Mindesttiefe einer Stufe
 
 var _ground: Node
 var _open: Callable
@@ -62,6 +62,7 @@ static func plan(line: PackedVector2Array, half: float, height: Callable, open: 
 		var at := a if up > 0.0 else b
 		var level := h[at]
 		var count := 0
+		var first := out.steps.size() as int
 		var steps := roundi((b - a))
 		for k in steps + 1:
 			var j := at + k * int(up)
@@ -81,15 +82,42 @@ static func plan(line: PackedVector2Array, half: float, height: Callable, open: 
 						out.posts.append(Transform3D(turn, Vector3(e.x, height.call(e.x, e.y), e.y)))
 				count += 1
 				level += RISE
+		_deepen(out.steps, first)
+		_lift(out.steps, first, height)
 	return out
+
+
+## Auf sanfteren Aufgängen liegen die Vorderkanten weiter auseinander; die Platten reichen dann bis zur nächsten.
+static func _deepen(steps: Array[Transform3D], first: int) -> void:
+	for i in range(first, steps.size() - 1):
+		var gap := Vector2(steps[i].origin.x - steps[i + 1].origin.x, steps[i].origin.z - steps[i + 1].origin.z).length()
+		if gap < DEEP * 2.4:
+			steps[i].basis = steps[i].basis.scaled_local(Vector3(1, 1, maxf((gap + 0.04) / DEEP, 1.0)))
+
+
+## Hebt Stufen, über die der Boden ragt; die Nachbarn steigen mit, damit keine Lücke entsteht.
+static func _lift(steps: Array[Transform3D], first: int, height: Callable) -> void:
+	var up := PackedFloat32Array()
+	for i in range(first, steps.size()):
+		var most := 0.0
+		for x: float in [-1.3, -0.65, 0.0, 0.65, 1.3]:
+			var q := steps[i] * Vector3(x, 0, -0.25)
+			most = maxf(most, height.call(q.x, q.z) - steps[i].origin.y + 0.02)
+		up.append(minf(most, 0.55))
+	for i in range(1, up.size()):
+		up[i] = maxf(up[i], up[i - 1] - 0.015)
+	for i in range(up.size() - 2, -1, -1):
+		up[i] = maxf(up[i], up[i + 1] - 0.015)
+	for i in up.size():
+		steps[first + i].origin.y += up[i]
 
 
 ## Trittflächen für die Standhöhe: je Stufe x, z, Drehung, halbe Breite, halbe Tiefe, Oberkante.
 static func treads(steps: Array[Transform3D], half: float) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for t in steps:
-		var mid := t.origin - t.basis.z.normalized() * DEEP * 0.5
-		out.append_array([mid.x, mid.z, t.basis.orthonormalized().get_euler().y, half + 0.1, DEEP * 0.5, t.origin.y])
+		var mid := t.origin - t.basis.z * DEEP * 0.5
+		out.append_array([mid.x, mid.z, t.basis.orthonormalized().get_euler().y, half + 0.1, t.basis.z.length() * DEEP * 0.5, t.origin.y])
 	return out
 
 

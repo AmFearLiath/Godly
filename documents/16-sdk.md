@@ -178,7 +178,7 @@ Landstraßen kommen aus dem Weltgenerator und stehen in `terrain.info.paths`. Im
 
 - `settlement.all_ways()` liefert alle Wege als `[[Linie, halbe Breite], …]`.
 - `settlement.way_under(ort, r)` sagt, ob ein Weg durch diesen Kreis führt. **Wer etwas baut, pflanzt oder abstellt, fragt das vorher ab.** Bauplätze des Spielers, Funde, Pflanzwunder und die Kreatur tun das bereits.
-- Treppen (`settlement/stairs.gd`) entstehen von selbst ab 30 % Steigung und mindestens 0,9 m Höhe. Modelle: `decor/step.glb` und `decor/step_post.glb`, Nullpunkt an der Vorderkante oben, die Stufe reicht nach −Z.
+- Treppen (`settlement/stairs.gd`) entstehen von selbst ab 30 % Steigung und mindestens 0,9 m Höhe. Modelle: `decor/step.glb` und `decor/step_post.glb`, Nullpunkt an der Vorderkante oben, die Stufe reicht nach −Z. Auf sanfteren Aufgängen werden die Platten bis zur nächsten Vorderkante verlängert (`basis.z`), ragt der Boden darüber, steigen sie samt Nachbarn. Vor Tempelsockeln enden sie (`settlement.steppable`).
 - Grundriss von oben, ohne Grafikkarte: `sh tools/godot.sh --headless res://tools/grundriss.tscn -- out=<datei.png> map=random seed=77 span=240 at=village`; `span=0` zeigt die ganze Insel, `paths=1` nennt die Steigungen, Treppen sind violett.
 
 ## Felder und Fischer

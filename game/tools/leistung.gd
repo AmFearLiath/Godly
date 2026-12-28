@@ -56,15 +56,7 @@ func _ready() -> void:
 			var p := o.split(":")
 			if p[0] == "storm":
 				Omg.mod("sky").set_weather("storm", true)
-			var at: Vector3
-			if p[0] == "creature":
-				# ausgewachsen und formatfüllend: der teuerste Anblick
-				var c: OmgCreature = Omg.mod("life").list.values()[0]
-				c.age = 20.0
-				at = c.pos + Vector3.UP * 1.3 * c.size()
-			else:
-				at = Omg.mod("terrain").place("village" if p[0] == "storm" else p[0])
-			Omg.mod("camera").jump(at, float(p[1]), 0.4)
+			Omg.mod("camera").jump(_spot(p[0]), float(p[1]), 0.4)
 			await get_tree().create_timer(0.7).timeout
 			var times: Array[float] = []
 			var gpu := 0.0
@@ -85,6 +77,15 @@ func _ready() -> void:
 
 
 
+func _spot(name_: String) -> Vector3:
+	if name_ != "creature":
+		return Omg.mod("terrain").place("village" if name_ == "storm" else name_)
+	# ausgewachsen und formatfüllend: der teuerste Anblick
+	var c: OmgCreature = Omg.mod("life").list.values()[0]
+	c.age = 20.0
+	return c.pos + Vector3.UP * 1.3 * c.size()
+
+
 ## Kosten je Teil: abwechselnd mit und ohne, der Median der Unterschiede zählt.
 func _parts(rid: RID) -> void:
 	var sky := Omg.mod("sky")
@@ -95,7 +96,7 @@ func _parts(rid: RID) -> void:
 	var view := get_viewport()
 	for o in str(Omg.args.get("orte", "village:85")).split(","):
 		var p := o.split(":")
-		Omg.mod("camera").jump(Omg.mod("terrain").place(p[0]), float(p[1]), 0.4)
+		Omg.mod("camera").jump(_spot(p[0]), float(p[1]), 0.4)
 		await get_tree().create_timer(1.5).timeout
 		var tests: Array = [
 			["Schatten", func(on: bool) -> void: sky.sun.shadow_enabled = on],
@@ -191,7 +192,7 @@ func _seasons(rid: RID) -> void:
 	print("| Ort | Frühling | Sommer | Herbst | Winter | (Mittlere GPU-Zeit in ms, Median aus sechs Runden) |")
 	for o in str(Omg.args.get("orte", "village:85,clearing:70")).split(","):
 		var p := o.split(":")
-		Omg.mod("camera").jump(Omg.mod("terrain").place(p[0]), float(p[1]), 0.4)
+		Omg.mod("camera").jump(_spot(p[0]), float(p[1]), 0.4)
 		var got: Array = [[], [], [], []]
 		for turn in 6:
 			for s in 4:

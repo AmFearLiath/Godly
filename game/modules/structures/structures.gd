@@ -217,8 +217,8 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 		q.type = p.k
 		q.style = p.k.get_slice("_", 0)
 		q.xf = b.at * Transform3D(Basis(Vector3.UP, deg_to_rad(p.y)), p.p)
-		if p.k == "decor_rowboat":
-			# Das Boot liegt auf dem Strand oder schwimmt, je nachdem, wo das Ufer verläuft.
+		if p.k in ["decor_rowboat", "decor_fishrack", "decor_fishnet", "decor_fishbasket"]:
+			# Am Ufer fällt der Boden ab: Boot, Gestell und Netz stehen auf dem Strand, das Boot schwimmt notfalls.
 			q.xf.origin.y = maxf(Omg.mod("terrain").height(q.xf.origin.x, q.xf.origin.z), -0.15)
 		b.pieces.append(q)
 		b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
@@ -658,6 +658,11 @@ func load_state(s: Dictionary) -> void:
 			gone[i] = true
 		for i in b.pieces.size():
 			var p := b.pieces[i]
+			if i >= e.types.size():
+				# Beiwerk, das es beim Speichern noch nicht gab, steht so da wie das Haus.
+				if e.done and not p.whole:
+					_set_piece(b, i)
+				continue
 			if p.type != e.types[i]:
 				if p.whole:
 					_unset(b, i)

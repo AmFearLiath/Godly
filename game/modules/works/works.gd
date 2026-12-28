@@ -126,8 +126,9 @@ func sim_tick(_dt: float) -> void:
 		# Jedes Gebäude wirkt alle zehn Sekunden, versetzt nach seiner Nummer.
 		if what != "" and (beat + id) % 10 == 0 and has_method("_do_" + what) and _build.whole(id) > 0.5:
 			call("_do_" + what, b, _town.town(b.town))
-	if beat % 24 == 11:
-		for t in _town.towns:
+	for t in _town.towns:
+		# Jedes Dorf in einer anderen Sekunde: Die Platzsuche ist der längste Schritt hier.
+		if (beat + int(t.id) * 5) % 24 == 11:
 			_wish(t)
 
 
