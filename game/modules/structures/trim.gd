@@ -22,9 +22,9 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 		out.append(["trim_posy_"+str(seed_value%3),Transform3D.IDENTITY])
 	elif type=="decor_stall":
 		out.append(["trim_fair",Transform3D.IDENTITY])
-	if part == "beam" and home and style in ["marble", "stone", "mist"] and (y>3.5 or r.f()<.5):
+	if part == "beam" and home and style in ["marble", "stone", "mist", "pearl", "thorn"] and (y>3.5 or r.f()<.5):
 		out.append(["trim_flag",Transform3D(Basis.from_scale(Vector3(1.34,1.29,1.)),Vector3(0,-.02,0))])
-	if style=="mist":
+	if style in ["mist","pearl","thorn"]:
 		if part=="gable": out.append(["trim_verge",Transform3D.IDENTITY])
 		if part=="door":
 			out.append(["trim_lamp",Transform3D(Basis.from_scale(Vector3(1,1,.84)),Vector3(.803,0,.0))])

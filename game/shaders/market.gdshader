@@ -3,6 +3,7 @@ render_mode cull_disabled, specular_disabled;
 #include "ground.gdshaderinc"
 uniform sampler2D stone : repeat_enable, filter_linear_mipmap;
 uniform bool garden = false;
+instance uniform bool eagle = false;
 varying vec3 world;
 void vertex(){
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -21,6 +22,16 @@ void fragment(){
 		c=mix(c,vec3(.68,.214,.02),omg_year.y*.84);
 		c=mix(c,vec3(.23,.054,.03),sp.y*.74);
 		c+=vec3(.17,.089,.012)*sp.x;
+	}
+	if(eagle) {
+		if(!garden){
+			float brass=smoothstep(.15,.23,COLOR.r-COLOR.b);
+			c=mix(c,mix(c*vec3(1.19,1.55,1.78)+vec3(.067,.098,.12),vec3(.86,.53,.105),brass),omg_divine);
+			c=mix(c,mix(c*vec3(.46,.29,.45),vec3(.46,.084,.026),brass),omg_infernal);
+		}else if(COLOR.g>COLOR.r){
+			c=mix(c,mix(vec3(.06,.38,.26),vec3(.97,.64,.71),smoothstep(.51,.68,grain.b)),omg_divine);
+			c=mix(c,vec3(.28,.019,.052)*(.36+grain.b),omg_infernal);
+		}
 	}
 	c=mix(c,vec3(.758,.816,.907),omg_year.z*smoothstep(.34,.81,grain.r+NORMAL.y*.15));
 	ALBEDO=c*cloud_shade(world.xz);

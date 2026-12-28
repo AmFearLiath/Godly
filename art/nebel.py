@@ -61,7 +61,7 @@ def original(path, keep):
         s.uv.extend(uv)
         for j,c in enumerate(col):
             tint = .68+.49*min(1.,sum(c[:3])/96000.)
-            color = {"slate":(.073,.124,.192),"wood":FIR,"stone":ROCK,"metal":BRASS,"cloth":WINE,"plaster":PINE}.get(mat,TAR)
+            color = {"slate":SLATE,"wood":FIR,"stone":ROCK,"metal":BRASS,"cloth":WINE,"plaster":PINE}.get(mat,TAR)
             if mat=="wood" and abs(pos[j].x)>.917: color=TAR
             s.c.append((*[x*tint for x in color],max(.48,min(c[3]/65535.,1.))))
         for j in range(0,len(order),3):
@@ -93,6 +93,11 @@ def owl(x,y,z,r):
             eye(a,y-.015-i*.003,z,.248*r*(1-i*.216),col,AMBER if i==2 else WOOD)
         bar(x,z+.075*r,x+sign*.566*r,z+.39*r,y-.031,.106*r,BONE,.017)
         bar(x+sign*.392*r,z-.217*r,x+sign*.051*r,z-.593*r,y-.031,.052*r,BIRCH,.017)
+        if style == "thorn":
+            bar(a,z+.18*r,a+sign*.195*r,z+.394*r,y-.023,.123*r,TAR)
+            bar(a+sign*.195*r,z+.394*r,a+sign*.155*r,z+.54*r,y-.024,.056*r,FIRE,tag=METAL)
+        elif style == "pearl":
+            bar(a,z+.18*r,a+sign*.195*r,z+.394*r,y-.026,.054*r,BRASS,tag=METAL)
     board(x,y-.037,z-.172*r,.133*r,.013,.133*r,BRASS,.785,0.,METAL)
 
 
@@ -125,7 +130,7 @@ def wall(part):
         hi = 2.19
         if door:
             for i in range(7):
-                board((i-3)*w*.285,-.092,hi/2,w*.284,.054,hi,PINE if i%2 else (.049,.20,.153))
+                board((i-3)*w*.285,-.092,hi/2,w*.284,.054,hi,PINE if i%2 else ((.049,.20,.153) if style=="mist" else FIR))
             for z in (.24,1.51):
                 board(0,-.123,z,w*2,.021,.078,TAR,bev=.004)
                 for x in [-.44,.44]:
@@ -156,6 +161,28 @@ def wall(part):
         for i in [-1,1]:
             bar(.88*i,h-.12,0,.17,-.094,.12,FIR,.057)
     if not window: board(0,.098,h*.51,1.94,.048,.109,TAR)
+    if style != "mist" and h == 3:
+        # Die Ranken folgen dem Türsturz und bleiben zwischen den Ständern.
+        for sign in (-1,1):
+            last = (sign*.86,1.82)
+            for i in range(7):
+                x = sign*(.87+.047*math.sin(1.6*i)-max(i-3,0)**2*.041)
+                z = 1.94+.156*i-max(i-4,0)*.088
+                bar(*last,x,z,-.107,.046,PINE,.025)
+                if style == "pearl":
+                    bar(x,z,x-sign*.102,z+.061,-.113,.048,PINE,.014)
+                    if i%2==0:
+                        for k in range(4):
+                            board(x+.039*math.cos(k*HALF),-.128,z+.039*math.sin(k*HALF),.059,.012,.059,BONE,.785,0.)
+                        board(x,-.137,z,.043,.012,.043,BRASS,.785,0.,METAL)
+                else:
+                    # Three-sided tapered thorn set into a bent vine.
+                    v = Vector((x,-.122,z))
+                    tip = v+Vector((sign*(-.176 if i%2 else .108),-.014,.113))
+                    rim = [v+Vector(p) for p in [(0,0,.051),(.023,-.026,-.036),(-.024,.018,-.044)]]
+                    for j in range(3):
+                        s.face([rim[j].copy(),rim[(j+1)%3].copy(),tip.copy()],WOOD,[(0,0),(1,0),(.5,1)],BIRCH,.9)
+                last = (x,z)
 
 
 def gable(cap):
@@ -209,10 +236,11 @@ def save(k,bounds):
             s.c[i] = (r,g,b,(s.names[mat]+.12+.76*min(1.,a))/8.)
     s.names = ["wood"]
     s.m = [0]*len(s.f)
-    s.save("mist_"+k)
+    s.save(style+"_"+k)
 
 
-for path in sorted(Path(OUT).glob("timber_*.glb")):
+def build(path):
+    global s
     s = Shape()
     key = path.stem[7:]
     rebuild = key in ("wall","wall1","wall2","door","window","bigwin")
@@ -221,3 +249,21 @@ for path in sorted(Path(OUT).glob("timber_*.glb")):
     elif key in ("gable","gabletop"): gable(key=="gabletop")
     else: dress(key)
     save(key,bounds)
+
+# Die Anschlussmaße kommen immer vom Fachwerk. Der Stil bestimmt die Schnitzerei,
+# die Palette im Netz und die Patina in mistwood.gdshader.
+styles = sys.argv[sys.argv.index("--")+2:] or ["mist","pearl","thorn"]
+for style in styles:
+    if style=="pearl":
+        TAR,FIR,PINE = (.24,.375,.385),(.723,.57,.324),(.037,.342,.303)
+        BIRCH,BONE,FIRE = (.99,.696,.249),(.978,.863,.718),(1.,.693,.122)
+        BRASS,ROCK,SLATE = (.981,.618,.095),(.57,.739,.762),(.516,.72,.83)
+    elif style=="thorn":
+        TAR,FIR,PINE = (.022,.014,.028),(.155,.052,.044),(.313,.018,.032)
+        BIRCH,BONE,FIRE = (.682,.205,.064),(.812,.526,.292),(1.,.047,.008)
+        BRASS,ROCK,SLATE = (.763,.25,.082),(.118,.074,.107),(.054,.028,.056)
+    else:
+        assert style=="mist" and styles[0]=="mist"
+        SLATE = (.073,.124,.192)
+    for path in sorted(Path(OUT).glob("timber_*.glb")):
+        build(path)

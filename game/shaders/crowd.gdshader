@@ -403,11 +403,20 @@ void vertex() {
 	if(angler && (pb.x==12 || pb.x==20 || pb.x==13 || pb.x==21) && lp.y<.481) col=vec3(.083,.035,.02);
 	if(hunter && reg==5) col*=vec3(.84,.354,.139);
 	if(highland && !angler && (reg==4 || reg==12 || reg==13 || reg==14)){
-		vec3 pine = vec3(.034,.191,.136);
-		vec3 berry = vec3(.37,.036,.047);
+		vec3 pine=mix(mix(vec3(.034,.191,.136),vec3(.052,.358,.438),omg_divine),vec3(.064,.021,.07),omg_infernal);
+		vec3 berry=mix(mix(vec3(.37,.036,.047),vec3(.83,.69,.38),omg_divine),vec3(.505,.012,.014),omg_infernal);
 		col=COLOR.rgb*mix(pine,berry,step(.49,fract(r3+float(figure)*.35)));
 		if(reg==14) col=col*.53+pine*.39;
 	}
+	if(highland && (pb.z==30 || pb.z==31)){
+		if (reg==8 && pb.z==31){
+			vec3 cap = figure==1 ? vec3(.38,.6,.77) : vec3(.058,.383,.415);
+			col=mix(mix(col,cap,omg_divine),vec3(.132,.009,.036),omg_infernal);
+		}
+		if(reg==5) col*=mix(mix(vec3(1.),vec3(.82,1.,1.35),omg_divine),vec3(.49,.26,.23),omg_infernal);
+		if(reg==7) col+=vec3(.43,.025,.0)*omg_infernal;
+	}
+	if(highland && reg==11) col*=mix(mix(vec3(1.),vec3(.77,.97,1.12),omg_divine),vec3(.61,.32,.28),omg_infernal);
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
 	if (pb.z==0 && lp.y<1.53 && abs(lp.x)<.31) {

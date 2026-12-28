@@ -6,7 +6,7 @@ static var _palette := {}
 static var _hearths := {}
 static var _winter := {}
 static var _sacred := {}
-static var _mist: ShaderMaterial
+static var _mist := {}
 
 
 static func _sanctum(id: String) -> ShaderMaterial:
@@ -129,14 +129,17 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
 	if type.ends_with("_found"): mesh = _footing(mesh)
-	if type.begins_with("mist_"):
-		if not _mist:
-			_mist = ShaderMaterial.new()
-			_mist.shader = preload("res://shaders/mistwood.gdshader")
-			_mist.set_shader_parameter("oak",preload("res://assets/tex/old_oak.png"))
-			_mist.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
-			_mist.set_shader_parameter("grain_n",OmgMaterials.tex("wood_n"))
-		mesh.surface_set_material(0,_mist)
+	var style := type.get_slice("_",0)
+	if style in ["mist","pearl","thorn"]:
+		if not _mist.has(style):
+			var wood := ShaderMaterial.new()
+			wood.shader = preload("res://shaders/mistwood.gdshader")
+			wood.set_shader_parameter("oak",preload("res://assets/tex/old_oak.png"))
+			wood.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
+			wood.set_shader_parameter("grain_n",OmgMaterials.tex("wood_n"))
+			wood.set_shader_parameter("house",{"mist":0,"pearl":1,"thorn":-1}[style])
+			_mist[style] = wood
+		mesh.surface_set_material(0,_mist[style])
 		if type.get_slice("_",1) in ["found","floor","ladder","finial"]:
 			mesh.set_meta("interior",true)
 		return mesh

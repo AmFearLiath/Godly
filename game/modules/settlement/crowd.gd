@@ -153,7 +153,7 @@ static func outfit_mist(n: MultiMeshInstance3D, lod := 0, whole := true) -> void
 ## Wer die Tracht trägt, steht im Bildpuffer: Die Herkunft hängt an der Familie, nicht am Ort (OmgFolks).
 func _villages() -> void:
 	_known = true
-	if not Omg.mod("settlement").towns.any(func(t: Dictionary) -> bool: return t.style=="mist"): return
+	if not Omg.mod("settlement").towns.any(func(t: Dictionary) -> bool: return t.style in ["mist","pearl","thorn"]): return
 	for i in 6:
 		outfit_mist(_groups[i],i/3,false)
 		if i<3: outfit_mist(_cross[i],1,false)

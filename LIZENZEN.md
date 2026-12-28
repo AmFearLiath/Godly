@@ -24,6 +24,7 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Lindenplatz, Brunnenstufen, Trog und drei Füllungen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern. Quellen art/staetten.py und fx/square.gd. | eigen |
 | Geschlossene Tierkörper von Kuh, Schaf, Hund und Katze | Eigene KI-unterstützte Gestaltung in art/fauna.py. Aufbereitung mit NumPy und scikit-image, nur zur Erzeugung nötig. | eigen |
 | Eier, Flaum, Schalenbruch und Begegnungen der Jungtiere | Eigene KI-unterstützte Gestaltung in GDScript und Shadern. | eigen |
+| Nebelvolk, pearl_*.glb und thorn_*.glb, Eulen und Stoffvarianten | Eigene KI-unterstützte Gestaltung auf Grundlage der Nebelhäuser in art/nebel.py, GDScript und Shadern. | eigen |
 | Nebelvolk, mist_*.glb, Trachten und Geweiheulen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern nach Studie B. Quelle art/nebel.py und Fachwerk-Bausatz. | eigen |
 | Dünen-, Nebel- und Lagunenvolk, volk-a.jpg bis volk-c.jpg | KI-erzeugte Studien mit dem integrierten OpenAI-Bildwerkzeug auf Basis zweier Spielvorlagen des Auftraggebers. Bildaufträge in documents/presentation/voelker.md. | eigen |
 | Brumms Körperbau und Bewegungen | Eigene Formregler und Skelettanimationen aus art/kreatur.py und life/puppet.gd, mit KI-Unterstützung entwickelt. | eigen |

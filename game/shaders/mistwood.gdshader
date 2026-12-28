@@ -4,6 +4,7 @@ render_mode cull_back, diffuse_burley;
 uniform sampler2D oak:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D stone:source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D grain_n:repeat_enable,filter_linear_mipmap;
+uniform int house=0;
 varying vec3 world;
 varying vec3 wear;
 varying vec3 dye;
@@ -35,7 +36,19 @@ void fragment(){
 	} else if(kind==1 || kind==2) {
 		c*=.63+texture(stone,UV*.82).r*1.35;
 		float wet=smoothstep(.48,.685,moss.g*.72+grain.b*.28);
-		c=mix(c,vec3(.118,.219,.039)*(.39+1.24*grain.g),wet*(kind==1?.96:.58));
+		vec3 patina=vec3(.118,.219,.039)*(.39+1.24*grain.g);
+		if(house>0){
+			// Lichtkante der überlappenden Schindeln, Blüten auf den Moospolstern.
+			shine=kind==1?.29:.12;
+			gloss=.47;
+			float blossom=smoothstep(.745,.841,grain.b);
+			patina=mix(vec3(.096,.357,.22),vec3(1.,.51,.64),blossom);
+			c+=vec3(.12,.19,.27)*(1.-up)*moss.r;
+		}else if(house<0){
+			patina=vec3(.185,.021,.027)*grain.r;
+			glow=vec3(.62,.07,.004)*smoothstep(.77,.85,grain.r)*wet;
+		}
+		c=mix(c,patina,wet*(kind==1?.96:.58));
 		gloss-=.27*omg_center.w;
 	} else if(kind==3) {
 		c*=.56+.83*grain.r;

@@ -17,7 +17,7 @@ func _ready() -> void:
 	_build = Omg.mod("structures")
 	_land = Omg.mod("terrain")
 	for t in Omg.mod("settlement").towns:
-		if t.style=="mist": _mist[t.id]=true
+		if t.style in ["mist","thorn","pearl"]: _mist[t.id]=true
 	_stone = ShaderMaterial.new()
 	_stone.shader = preload("res://shaders/market.gdshader")
 	_stone.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
@@ -68,7 +68,7 @@ func _change(id: int) -> void:
 	for child in floor_.get_children():
 		if child!=tree: child.queue_free()
 	if not _tiles.has(id): _tiles[id] = _lay(floor_,mist)
-	_pave(floor_,_tiles[id],gaps)
+	_pave(floor_,_tiles[id],gaps,mist)
 	for k in [-1,1]:
 		var place := Vector3(4.41*k,0,-5.27)
 		if gaps.has(Vector2i(floori(place.x*.5),floori(place.z*.5))): continue
@@ -132,7 +132,7 @@ func _lay(place: Node3D,mist: bool) -> Dictionary:
 	return tiles
 
 
-func _pave(place: Node3D,tiles: Dictionary,gaps: Dictionary) -> void:
+func _pave(place: Node3D,tiles: Dictionary,gaps: Dictionary,mist := false) -> void:
 	var points := PackedVector3Array()
 	var paint := PackedColorArray()
 	for cell in tiles:
@@ -154,6 +154,7 @@ func _pave(place: Node3D,tiles: Dictionary,gaps: Dictionary) -> void:
 	paving.mesh.surface_set_material(0,_stone)
 	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paving.visibility_range_end = 218.
+	paving.set_instance_shader_parameter("eagle",mist)
 	place.add_child(paving)
 
 
@@ -179,5 +180,6 @@ func _linden(place: Node3D, at: Vector3, mist: bool) -> void:
 			for i in 5:
 				m.bead(p+tangent*(i*.247-.56)+v*(.65-.05*absf(i-2))+Vector3.UP*(.33*sin(i*85.+j)),Vector3(.236,.167,.233),leaf*(.86+.057*k),i*.4,6)
 	var lime := m.mount(place,_mat,at)
+	lime.set_instance_shader_parameter("eagle",mist)
 	lime.visibility_range_end = 126.
 	lime.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
