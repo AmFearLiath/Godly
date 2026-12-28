@@ -12,6 +12,8 @@ uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
+uniform int party=0;
+uniform vec4 walkers[4];
 uniform vec4 volleys[4]; // x, z, Sekunden seit Wurfbeginn, Steigung
 uniform vec4 cure=vec4(0.);
 uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
@@ -78,6 +80,14 @@ void vertex() {
 	ivec4 pb = ivec4(CUSTOM0*255.+.5);
 	vec4 pw = CUSTOM1;
 	int gear=scout?19:outlaw?(load==1?5:21):implement(code,job,load);
+	float travel=.0;
+	if(party>0 && detail>0 && !outlaw && !scout){
+		for(int j=0;j<party;j++){
+			vec2 off=MODEL_MATRIX[3].xz-walkers[j].xy;
+			if(abs(floor(look*256.)-walkers[j].z)<.1 && dot(off,off)<4.) travel=walkers[j].w;
+		}
+	}
+	bool bundle=travel!=.0 && (pb.z==33 || (pb.z==34 && gear==0));
 	bool angler=job==10 || (code>=32 && code<=34);
 	bool coat=pb.z==26 && angler && !scout && !outlaw;
 	bool line=pb.z==29 && gear==27;
@@ -97,7 +107,7 @@ void vertex() {
 	if(pb.x==6 && figure==1 && reg==12 && r3>.28) extras=true;
 	if(highland && pb.x==6 && (reg==11 || reg==12)) extras=true;
 	if(pb.x==6 && figure==2 && (reg==4 || reg==6) && (highland || r2<.78)) extras=true;
-	if (cape || extras || (!mantle && pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
+	if (cape || extras || (!bundle && !mantle && pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
@@ -168,6 +178,7 @@ void vertex() {
 	int face = int(round(fract(INSTANCE_CUSTOM.w)*32.))&7;
 	if(face==0 && respond>.1) face=mood==2?2:(mood==3?1:4);
 	if(face==0 && (code==2 || code==9)) face=2;
+	if(travel!=.0) face=travel<.0?2:1;
 	features=vec3(old,look,r1);
 	if(detail>0 && !calm && (reg==13 || reg==14 || reg==10)){
 		float hem=clamp((1.29-lp.y)*1.61,.0,1.);
@@ -261,7 +272,7 @@ void vertex() {
 	}
 	bool flame = pb.z==24 && VERTEX.y>.551;
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
-	if(pb.z==32){
+	if(pb.z==32 || pb.z==34){
 		// In der freien Gangart gibt es keinen Werkzeuganker. Der Bügel
 		// folgt dem Handballen, die Laterne hängt senkrecht darunter.
 		VERTEX=(m*vec4(.843,1.409,-.051,1.)).xyz+vec3(.049,-.003,.022)+lp;
@@ -408,6 +419,18 @@ void vertex() {
 				VERTEX.z-=weight*sign(lp.x)*.181*(1.-smoothstep(.12,.89,lp.y));
 			}
 		}
+	}
+	if(travel<.0 && upper){
+		float peer=calm?.31:sin(TIME*2.35+look*14.);
+		float tuck=smoothstep(.78,1.63,lp.y);
+		if(pb.x==6) {
+			float a=peer*.816;
+			mat2 turn=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
+			VERTEX.xz=turn*VERTEX.xz;
+			NORMAL.xz=turn*NORMAL.xz;
+		}
+		VERTEX.y-=.187*tuck;
+		VERTEX.z+=.237*tuck;
 	}
 	// Im Vorspiel sitzen die Betenden auf den Fersen. Der Blick geht zuerst
 	// hoch, dann folgen die Schultern, zuletzt strecken sich die Knie.

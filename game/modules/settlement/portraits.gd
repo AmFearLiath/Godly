@@ -57,6 +57,7 @@ func build(path: String, who: int, lod: int, scout := false, outlaw := false, mi
 	else:
 		_equipment()
 		_fishing()
+		if lod<2: _luggage()
 		if mist and lod<2: _highland()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
@@ -906,3 +907,28 @@ func _highland() -> void:
 		for j in range(-4,5):
 			_oval(Vector3(.245*sin(j*.285),1.812,.243*cos(j*.285)+.009),Vector3(.016,.03,.016),cap,8,.52,6)
 	_prop = 0
+
+
+## Nur für die kurze Wanderung von der Inselkante ins Dorf.
+func _luggage() -> void:
+	_origin = Vector3.ZERO
+	_prop=33
+	_bone=4
+	var color := Color("227674").srgb_to_linear() if _female else Color("ab4b34").srgb_to_linear()
+	var p := Vector3(0,1.235,-.298)
+	_oval(p,Vector3(.229,.25,.174),color,8,.07,10)
+	for side in [-1.,1.]:
+		var y:=p+Vector3(.119*side,0,0)
+		_shaft(y+Vector3(0,-.153,-.121),y+Vector3(0,.224,-.163),.03,.024,HIDE,8)
+		_shaft(y+Vector3(0,.166,.12),Vector3(side*.174,1.531,.056),.033,.026,HIDE,8)
+	_shaft(p+Vector3(-.292,.234,-.048),p+Vector3(.292,.234,-.048),.103,.103,LINEN,5,1.,10)
+	for side in [-1.,1.]:
+		_shaft(p+Vector3(.155*side,.234,-.048),p+Vector3(.196*side,.234,-.048),.113,.113,HIDE,8,1.,10)
+	_oval(p+Vector3(0,.008,-.178),Vector3(.052,.049,.023),BRASS,7,.0,7)
+	if not _child:
+		_prop=34
+		_bone=10
+		_shaft(Vector3(0,-.876,.05),Vector3(.021,.778,.024),.023,.031,OAK,8,1.15)
+		_oval(Vector3(.021,.781,.024),Vector3(.048,.073,.047),HONEY,8)
+		_oval(Vector3(.02,.647,.026),Vector3(.034,.051,.035),BRASS,7)
+	_prop=0

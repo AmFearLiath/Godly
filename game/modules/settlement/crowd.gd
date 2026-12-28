@@ -260,3 +260,10 @@ func _blend(people: Object, cam: Vector3, high: float, who: int, lod: int, far: 
 	data.resize(mm.instance_count*16)
 	mm.buffer = data
 	mm.visible_instance_count = n
+
+
+static func travellers(points: PackedVector4Array) -> void:
+	for m in _mats:
+		if m.get_shader_parameter("detail")==0: continue
+		m.set_shader_parameter("party",points.size())
+		if not points.is_empty(): m.set_shader_parameter("walkers",points)

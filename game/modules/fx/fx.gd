@@ -21,6 +21,7 @@ const BURSTS := {
 
 var _root: Node3D
 var _seals: OmgSeals
+var _walkers: Node
 var _flocks: Array[Node3D] = []
 var _cache: Dictionary = {}
 var _surfaces := {}
@@ -182,6 +183,9 @@ func _town_wave(e: Dictionary, what: String) -> void:
 		if what=="converted":
 			_seals.mark(town.center,61.,Color("ff612a") if e.god==1 else Color("ffcd51"),1,.29)
 		else:
+			if e.has("pos") and e.has("count") and _walkers:
+				_walkers.follow(e,town)
+				return
 			_seals.mark(town.center,16.,Color("c4e7ff"),7,.43)
 
 
@@ -236,6 +240,8 @@ func world_begin(_p: Dictionary) -> void:
 		preload("res://modules/fx/downpour.gd").prepare()
 		_seals = OmgSeals.new()
 		_root.add_child(_seals)
+		_walkers=preload("res://modules/fx/wayfarers.gd").new()
+		_root.add_child(_walkers)
 		_root.add_child(preload("res://modules/fx/homestead.gd").new(_material(false,false)))
 		_root.add_child(preload("res://modules/fx/watch.gd").new())
 	for i in VOICES:
@@ -403,6 +409,7 @@ func world_end() -> void:
 	_plinths.clear()
 	_loops.clear()
 	_seals = null
+	_walkers = null
 	_root.queue_free()
 	_root = null
 

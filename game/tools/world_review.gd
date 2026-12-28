@@ -16,12 +16,14 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("family"):
+		await _family9(ground,cam,town)
+		await menu.quit()
+		return
 	if Omg.args.has("ranks"):
 		Omg.speed=.0
 		var ascent:=Omg.mod("ascent")
-		Omg.tools.run("rank 0")
-		hud.triumph.hush()
-		hud.triumph.now={}
+		Omg.world.awaken=true
 		hud.open_air(true)
 		await _photo("asleep",1.3)
 		Omg.tools.run("rank 2")
@@ -1627,3 +1629,37 @@ func _faces9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 	for i in 2:
 		_close(cam,at+Vector3.RIGHT*(i-.5)*3.63,Vector3(.0,1.51,2.38),1.31)
 		await _photo("faces"+str(i))
+
+
+func _family9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
+	var people:=Omg.mod("settlement")
+	var fx:=Omg.mod("fx")
+	var home: Dictionary = people.towns[0]
+	var edge: Vector3 = people._flat(town,62.,96.,5.)
+	cam.set_process(false)
+	Omg.mod("hud").shown=false
+	Omg.mod("discovery").reveal(edge,210.)
+	Omg.mod("hand").enabled=false
+	var new_: Array = Omg.mod("journeys")._family(home,edge)
+	fx._town_wave({"pos":edge,"town":home.id,"count":new_[1]},"pilgrims")
+	assert(fx._walkers.members.size()==new_[1])
+	print("Familie ",fx._walkers.members)
+	var d:=edge.direction_to(town)
+	var off:=d.cross(Vector3.UP)*4.-d*3.1+Vector3.UP*2.47
+	await get_tree().create_timer(1.7).timeout
+	for i in 2:
+		if i==1: Omg.tools.run("alignment -1")
+		await get_tree().create_timer(.92).timeout
+		var p: Dictionary = people.person(new_[0])
+		_close(cam,p.pos,off,.93)
+		await _photo("walk"+str(i),.19)
+		off+=d*6.
+	Omg.speed=3.
+	for j in 180:
+		await get_tree().create_timer(.125).timeout
+		if fx._walkers._welcome:
+			var p: Dictionary = people.person(new_[0])
+			_close(cam,land.on(p.pos.x,p.pos.z),Vector3(2.,6.,11.),1.)
+			await _photo("greet",.17)
+			break
+	print("Willkommen ",fx._walkers._welcome)
