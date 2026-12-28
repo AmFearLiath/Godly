@@ -134,5 +134,11 @@
 	"works.blessing.wild": "Das nächste Ei trägt den Segen der Wildheit.",
 	"works.blessing.magic": "Das nächste Ei trägt den Segen der Wunder.",
 	"works.blessed": "Dieser Segen wartet schon auf das nächste Ei.",
-	"works.herd_full": "Mehr Kreaturen trägt die Insel nicht."
+	"works.herd_full": "Mehr Kreaturen trägt die Insel nicht.",
+	"structures.kind.lodge": "Jagdhütte",
+	"works.about.lodge": "Jäger bringen Fleisch, auch im Winter, und Felle, die wärmen. Nachts halten sie Wölfe fern.",
+	"works.use.hunt_all": "Jagd freigeben",
+	"works.use.hunt_all.tip": "Mehr Beute: auch Kitze, kleine Rudel und im Frühling. Die Rudel können verschwinden.",
+	"works.use.hunt_spare": "Schonung verlangen",
+	"works.use.hunt_spare.tip": "Kitze, kleine Rudel und der Frühling bleiben verschont."
 }

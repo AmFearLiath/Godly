@@ -14,6 +14,7 @@ var cell := 1.0
 var half := 0.0
 var heights := PackedFloat32Array()
 var levels := PackedFloat32Array()          ## Wasserstand je Punkt, 0 = Meer
+var tide := 0                               ## zählt hoch, sobald sich `levels` ändert
 var splat: Image                            ## R Wald, G Weg, B Sand, A Asche
 var cover: Image                            ## R Grasdichte, G Trockenheit, B Acker, A Brand
 var plants := PackedFloat32Array()          ## Bewuchs der Karte: Art, x, z, Größe, Drehung
@@ -269,6 +270,7 @@ func ground_at(map: String, x: float, z: float) -> Color:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_levels() -> void:
+	tide += 1
 	levels.resize(n * n)
 	levels.fill(0.0)
 	for p in info.river:
@@ -285,6 +287,7 @@ func _build_levels() -> void:
 
 
 func _fill_level(l: Array) -> void:
+	tide += 1
 	var a := _index(l[0] - l[3] * 1.1, l[2] - l[4] * 1.1)
 	var b := _index(l[0] + l[3] * 1.1, l[2] + l[4] * 1.1)
 	for j in range(a.y, b.y + 1):

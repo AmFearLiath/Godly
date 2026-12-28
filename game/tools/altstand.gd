@@ -18,6 +18,10 @@ func _ready() -> void:
 	for f in Omg.mod("finds").list.values():
 		near += Omg.mod("structures").near(f.at, 3.0).size()
 	print("nach 60 s: %d Bewohner, %d Funde, davon %d auf Häusern" % [town.people.count(), Omg.mod("finds").list.size(), near])
+	for b in Omg.mod("structures").list.values():
+		if b.kind == "bridge":
+			var at: Vector3 = b.at.origin
+			print("Brücke: %s, Planken %.1f m über dem Grund" % ["begehbar" if town.people.passable(at.x, at.z) == 4 else "FEHLER kein Weg", town.people.height(at.x, at.z) - Omg.mod("terrain").height(at.x, at.z)])
 	Omg.saves.save("neu")
 	print("ok" if Omg.saves.load_slot("neu") else "FEHLER erneut gespeicherter Stand")
 	get_tree().quit(0)

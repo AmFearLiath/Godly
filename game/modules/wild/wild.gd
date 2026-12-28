@@ -22,6 +22,7 @@ var herds: Dictionary = {}              ## Nummer -> Rudel
 var beasts: Dictionary = {}             ## Nummer -> Tier
 var met: Dictionary = {}                ## was der Spieler schon gesehen hat
 var acts := OmgHerds.new(self)
+var hunters := OmgHunters.new(self)
 var rng := OmgRng.new()
 var _next_herd := 1
 var _next_beast := FIRST_BEAST
@@ -29,12 +30,14 @@ var _day := 0
 var _ground: OmgModule
 var _town: OmgModule
 var _things: OmgModule
+var _build: OmgModule
 var _view: Node3D
 
 
 func setup() -> void:
 	Omg.events.define("howl", {"herd": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("kill", {"kind": TYPE_STRING, "by": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("spear", {"from": TYPE_VECTOR3, "to": TYPE_VECTOR3, "hit": TYPE_BOOL})
 	Omg.events.define("wolves_near", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("wolves_over", {"id": TYPE_INT, "town": TYPE_INT, "beaten": TYPE_BOOL})
 	Omg.tools.add_command("wild", "wild.command", _command)
@@ -44,6 +47,7 @@ func start() -> void:
 	_ground = Omg.mod("terrain")
 	_town = Omg.mod("settlement")
 	_things = Omg.mod("things")
+	_build = Omg.mod("structures")
 	if _things != null:
 		_things.settled.connect(_on_rest)
 		_things.hit.connect(_on_hit)
@@ -57,6 +61,7 @@ func world_begin(params: Dictionary) -> void:
 	herds = {}
 	beasts = {}
 	met = {}
+	hunters.clear()
 	_next_herd = 1
 	_next_beast = FIRST_BEAST
 	_day = 0
@@ -91,6 +96,7 @@ func world_end() -> void:
 		_view = null
 	herds = {}
 	beasts = {}
+	hunters.clear()
 
 
 # ---------------------------------------------------------------- Bestand
@@ -172,6 +178,7 @@ func sim_tick(_dt: float) -> void:
 		return
 	_meet()
 	_rot()
+	hunters.tick()
 	var sky := Omg.mod("sky")
 	if sky != null and sky.day != _day:
 		if _day > 0:
@@ -181,6 +188,7 @@ func sim_tick(_dt: float) -> void:
 
 ## Einmal am Tag: altern, Nachwuchs, Teilung, Zuwanderung.
 func _new_day(sky: OmgModule) -> void:
+	hunters.new_day()
 	var many: float = Omg.rule("wildlife", 1.0)
 	if many <= 0.0:
 		for id in beasts.keys():
@@ -495,11 +503,16 @@ func _command(a: Array) -> String:
 					h.shy = {}
 					return "ok" if acts.raid(h, 0) else "kein Weg"
 			return "keine Wölfe"
-	return "wild [deer|wolf [n] | raid]"
+		"hunt":
+			for band in hunters.bands.values():
+				band.rest = 0
+				band.until = 0
+			return "%s %s" % [hunters.bands, hunters.furs]
+	return "wild [deer|wolf [n] | raid | hunt]"
 
 
 func save_state() -> Dictionary:
-	return {"herds": herds, "beasts": beasts, "met": met, "next": [_next_herd, _next_beast], "day": _day, "rng": rng.state}
+	return {"herds": herds, "beasts": beasts, "met": met, "next": [_next_herd, _next_beast], "day": _day, "rng": rng.state, "hunters": hunters.save_state()}
 
 
 func load_state(s: Dictionary) -> void:
@@ -510,3 +523,4 @@ func load_state(s: Dictionary) -> void:
 	_next_beast = s.next[1]
 	_day = s.day
 	rng.state = s.rng
+	hunters.load_state(s.get("hunters", {}))

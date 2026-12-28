@@ -37,6 +37,13 @@ func _begin(hour := 10.0, more := {}, rules := {}) -> void:
 	Omg.begin_world(p)
 	_w = Omg.mod("wild")
 	_town = Omg.mod("settlement")
+	# Das Dorf hätte sonst schon eine Jagdhütte; sie hat ihre eigene Reihe `hunt`.
+	for id in Omg.mod("structures").list.keys():
+		if Omg.mod("structures").list[id].kind == "lodge":
+			Omg.mod("structures").remove(id)
+	Omg.mod("works")._count()
+	_w.hunters.tick()
+	simulate(0.1)
 
 
 func _pack(kind: String) -> Dictionary:

@@ -19,7 +19,8 @@ const REPAIR := 9
 const WELL := 10
 const CAMP := 11
 const TARGET := 12
-const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKSHOP, "square": SQUARE, "field": FIELD, "camp": CAMP}
+const LODGE := 14
+const ROLE := {"home": HOME, "store": STORE, "temple": TEMPLE, "workshop": WORKSHOP, "square": SQUARE, "field": FIELD, "camp": CAMP, "lodge": LODGE}
 ## Kennungen eigener Stätten liegen über denen der Gebäude.
 const PLACES := 100000
 const FIXING := 200000
@@ -43,6 +44,7 @@ var _site_no := 0
 var _specs: Array = []
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
+var _tide := -1                          ## Wasserstand, den die Wegsuche kennt (terrain.tide)
 var _worn: Dictionary = {}               ## Bauten, deren Stufen neu zu vermessen sind
 
 
@@ -74,7 +76,7 @@ func world_begin(params: Dictionary) -> void:
 	people.callv("set_moves", OmgCrowd.moves())
 	_rules()
 	people.set_heights(_ground.n, _ground.cell, -_ground.half, _ground.heights)
-	_block_water()
+	_flow()
 	_things.makers.person = _loose
 	stock = OmgStock.new()
 	add_child(stock)
@@ -140,12 +142,10 @@ func _on_ground(area: Rect2) -> void:
 	people.patch_heights(x0, z0, w, d, out)
 
 
-func _block_water() -> void:
-	for p in _ground.info.river:
-		people.mark_block(p[0], p[1], p[3] + 0.5, 1)
-	var l: Array = _ground.info.lake
-	if l.size() > 0:
-		people.mark_block(l[0], l[2], l[3], 1)
+## Flüsse und Teiche an die Wegsuche weiterreichen, sobald sich das Wasser ändert.
+func _flow() -> void:
+	_tide = _ground.tide
+	people.set_water(_ground.levels)
 
 
 ## Weltregeln an die Bewohnersimulation weiterreichen.
@@ -522,8 +522,17 @@ func _find_plots(town: Dictionary, rings: int) -> void:
 			town.plots.append({"at": at, "yaw": atan2(mid.x - at.x, mid.z - at.z) + _rng.between(-0.35, 0.35), "ring": ring})
 
 
-func _take_plot(town: Dictionary, size: float) -> Dictionary:
-	for p in town.plots:
+## Freier Bauplatz, von der Dorfmitte nach außen gesucht. `edge` nimmt den Rand des bewohnten Dorfs.
+func _take_plot(town: Dictionary, size: float, edge := false) -> Dictionary:
+	var plots: Array = town.plots
+	if edge:
+		var rim := 24.0
+		for h in town.homes:
+			if _build.list.has(h):
+				rim = maxf(rim, _build.list[h].at.origin.distance_to(town.center))
+		plots = plots.duplicate()
+		plots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a.at.distance_to(town.center) - rim - 8.0) < absf(b.at.distance_to(town.center) - rim - 8.0))
+	for p in plots:
 		if not p.get("used", false) and _free(p.at, size):
 			p.used = true
 			return p
@@ -681,19 +690,9 @@ func _bridge() -> void:
 	var yaw := atan2(-way.z, way.x)
 	_build.raise("bridge", at, yaw, {"style": "timber", "town": 0})
 	var u := way.normalized()
-	for i in 14:
-		var p := a - u * 1.0 + way * (i / 13.0)
-		people.mark_block(p.x, p.z, 3.4, 0)
-		people.mark_road(p.x, p.z, 3.0, 1)
-	var n: int = _ground.n
-	for i in 40:
-		for s in range(-2, 3):
-			var p := a + way * (i / 39.0) + Vector3(-u.z, 0, u.x) * s * 0.8
-			var k: Vector2i = _ground._index(p.x, p.z)
-			people.patch_heights(k.x, k.y, 1, 1, PackedFloat32Array([level]))
-	if n > 0:
-		for end in [a - u * 2.2, b + u * 2.2]:
-			_ground.flatten(end, 2.0, level - 0.08, 6.0)
+	for end in [a - u * 2.2, b + u * 2.2]:
+		_ground.flatten(end, 2.0, level - 0.08, 6.0)
+	_treads()
 
 
 # ---------------------------------------------------------------- Laufend
@@ -705,6 +704,8 @@ func sim_tick(dt: float) -> void:
 		people.set_focus(0.0, 0.0, 1e6)
 	elif cam != null:
 		people.set_focus(cam.global_position.x, cam.global_position.z, clampf(cam.global_position.y * 1.5, 220.0, 700.0))
+	if _tide != _ground.tide:
+		_flow()
 	if not _worn.is_empty():
 		_treads()
 	if _sky != null:
@@ -739,19 +740,26 @@ func _event(kind: int, a: int, b: int, c: int) -> void:
 
 
 ## Stufen und Höfe, auf denen man steht: die Oberkanten aller Fundamente, die über dem Boden liegen.
+## Bei Brücken sind es die Planken. Fehlt eine, führt kein Weg mehr hinüber, bis sie geflickt ist.
 func _treads() -> void:
 	for id in _worn:
 		var out := PackedFloat32Array()
+		var deck := PackedFloat32Array()
 		var b: Object = _build.list.get(id)
 		if b != null:
+			var bridge: bool = b.kind == "bridge"
+			if bridge and b.pieces.all(func(p: Object) -> bool: return p.whole or not p.type.ends_with("_floor")):
+				var along: Vector3 = b.at.basis.x.normalized() * _build.info.bridge.w
+				deck = PackedFloat32Array([b.at.origin.x - along.x, b.at.origin.z - along.z, b.at.origin.x + along.x, b.at.origin.z + along.z, 1.9])
 			for p in b.pieces:
-				if not p.whole or not p.type.ends_with("_found"):
+				if not p.whole or not p.type.ends_with("_floor" if bridge else "_found"):
 					continue
 				var box: AABB = _build.box(p.type)
 				var at: Vector3 = p.xf * Vector3(box.get_center().x, box.end.y, box.get_center().z)
 				if at.y > _ground.height(at.x, at.z) + 0.06:
 					out.append_array([at.x, at.z, p.xf.basis.get_euler().y, box.size.x * 0.5, box.size.z * 0.5, at.y])
 		people.set_slabs(id, out)
+		people.set_deck(id, deck)
 	_worn.clear()
 
 
@@ -799,7 +807,8 @@ func busy(town: int) -> int:
 
 ## Holz, das ein Dorf bis zum Frühling noch zum Heizen braucht; es wird nicht verbaut.
 func firewood(town_id: int) -> float:
-	return people.summary(town_id)[0] * _sky.along(_sky.FUEL) if _sky != null else 0.0
+	var warm: float = Omg.mod("wild").hunters.warm(town_id) if Omg.mod("wild") != null else 0.0
+	return people.summary(town_id)[0] * _sky.along(_sky.FUEL) * (1.0 - 0.35 * warm) if _sky != null else 0.0
 
 
 ## Neubau, sobald Wohnraum knapp wird und Vorräte reichen.
@@ -900,7 +909,7 @@ func give(t: OmgThing, town := 0) -> void:
 	if t.kind == "goods":
 		_got(RES[int(t.data.res)], int(t.data.res), float(t.data.amount), t.global_position, town)
 	elif t.kind == "beast":
-		_got("food", 0, Omg.mod("wild").meat(t.data), t.global_position, town)
+		_got("food", 0, Omg.mod("wild").hunters.dress(t.data, town), t.global_position, town)
 	else:
 		var k: Dictionary = _flora.info[t.data.kind]
 		var s: float = t.data.size

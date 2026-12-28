@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
+const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
 
 var _box: PanelContainer
 var _list: VBoxContainer

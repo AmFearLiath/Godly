@@ -134,5 +134,11 @@
 	"works.blessing.wild": "The next egg carries the blessing of wildness.",
 	"works.blessing.magic": "The next egg carries the blessing of miracles.",
 	"works.blessed": "This blessing is already waiting for the next egg.",
-	"works.herd_full": "The island cannot carry more creatures."
+	"works.herd_full": "The island cannot carry more creatures.",
+	"structures.kind.lodge": "Hunting lodge",
+	"works.about.lodge": "Hunters bring meat, even in winter, and furs that keep people warm. At night they fend off wolves.",
+	"works.use.hunt_all": "Allow all hunting",
+	"works.use.hunt_all.tip": "More game: fawns, small herds and spring too. The herds may vanish.",
+	"works.use.hunt_spare": "Demand restraint",
+	"works.use.hunt_spare.tip": "Fawns, small herds and the spring are spared."
 }

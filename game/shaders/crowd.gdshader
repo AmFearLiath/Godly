@@ -47,6 +47,7 @@ int implement(int code, int job, int load){
 	if(code==17 && job==3) return 2;
 	if(code==18 || code==29) return 3;
 	if(code==20 && job==8) return 4;
+	if(job==9 && (code<=2 || code==20)) return 4;
 	if(code==24) return 8;
 	if(code==25) return 9;
 	if(code==28) return 10;
@@ -76,6 +77,13 @@ void vertex() {
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
+	if(job==9 && pb.z==4 && code<=2){
+		// Jäger tragen den Speer im Gehen waagerecht in der Hand, die Spitze leicht angehoben.
+		mat3 carry=mat3(vec3(0.,1.,0.),vec3(-.22,0.,.975),vec3(.975,0.,.22));
+		VERTEX=vec3(.843,1.409,-.051)+carry*(VERTEX-vec3(0.,.25,0.));
+		NORMAL=carry*NORMAL;
+		pb.x=10; pw=vec4(1.,0.,0.,0.);
+	}
 	bool upper = (pb.x>=2 && pb.x<=10) || (pb.x>=15 && pb.x<=18) || pb.x==23;
 	int act = (gear>=5 && gear<=7 && upper) ? 16+gear : code;
 	// Bei den fliehenden Wegelagerern bleibt die Beute am Oberkörper,
@@ -234,9 +242,10 @@ void vertex() {
 		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
 		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
 		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
+		if(job==9) dye = mix(vec3(.052,.071,.021),vec3(.094,.052,.02),r1);
 		if(job==6) dye = mix(vec3(.086,.042,.12),vec3(.054,.125,.11),r2);
 		if(reg==13) col *= outlaw?vec3(.058,.034,.018):dye*.79;
-		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||r3>.69));
+		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||job==9||r3>.69));
 		else col *= dye*1.6;
 	} else if (reg==5) col *= mix(vec3(.69,.66,.57),vec3(1.04,.99,.94),r3);
 	else if (reg==7 || reg==2) rough=.34;

@@ -14,6 +14,7 @@
 		"offering": {"order": 0.02, "tradition": 0.03},
 		"sacrifice": {"mercy": -0.10, "selfless": -0.08, "order": 0.02},
 		"plunder": {"mercy": -0.05, "selfless": -0.07, "tradition": -0.02},
+		"poach": {"mercy": -0.03, "peace": -0.02, "order": -0.02},
 		"feast": {"selfless": 0.04, "peace": 0.03, "mercy": 0.02},
 		"wonder": {"tradition": 0.03, "order": 0.02},
 		"creature_good": {"mercy": 0.012, "selfless": 0.012},

@@ -40,5 +40,17 @@
 	"advisors.say.wolves.1.1": "Wolves! Send your creature, or pick them up by the scruff yourself.",
 	"advisors.say.wolves.1.2": "Let them. They are only hungry. For the miller, say.",
 	"advisors.say.wolves.2.1": "There, at the edge of the woods! A bolt beside them is enough to make them run.",
-	"advisors.say.wolves.2.2": "Or a bolt right in the middle. Then there is roast."
+	"advisors.say.wolves.2.2": "Or a bolt right in the middle. Then there is roast.",
+	"wild.lodge.empty": "No hunters yet. Someone will take up the spear soon.",
+	"wild.lodge.idle": "{n} hunters. At home right now.",
+	"wild.lodge.snare": "{n} hunters. Checking snares in the woods.",
+	"wild.lodge.stalk": "{n} hunters. Stalking deer.",
+	"wild.lodge.fetch": "{n} hunters. Bringing home their catch.",
+	"wild.lodge.furs": "Furs keep {n}% of the village warm.",
+	"wild.lodge.spare": "Fawns and small herds are spared. T: allow all hunting",
+	"wild.lodge.all": "Everything is hunted. T: demand restraint",
+	"wild.lodge.first": "{name} brings the first catch home to {town}. There is meat, and a fur for the winter.",
+	"wild.wolves.hunters": "The hunters of {town} have driven the wolves away.",
+	"advisors.say.wolves.3.1": "A hunting lodge at the edge of the village! Hunters wake up when it howls.",
+	"advisors.say.wolves.3.2": "And skin the wolf afterwards. An honest trade at last."
 }

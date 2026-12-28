@@ -15,8 +15,8 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |
-| 10 | Jagdhütte: Bewohner jagen, Wildbret und Felle, Schutz vor Wölfen; Rudel, Jagd, Futter für die Kreatur und Wölfe im Winter sind da | ein Dorf lebt im Winter von der Jagd |
-| 11 | Erzeugte Inseln: Brücken, Flussbetten | |
+| 10 | Wild ausbauen: Jagd im Spieltest abstimmen, Fischer am Ufer, begehbares Eis; Jagdhütte mit Fallen, Pirsch, Fellen und Schutz vor Wölfen ist da | Jagd und Fischfang tragen ein Dorf auf verschiedene Weise |
+| 11 | Erzeugte Inseln: weitere Brücken, Flussbetten; eine Brücke nahe dem eigenen Dorf ist da und wird benutzt | |
 | 12 | Gamepad, Farbmodi, Steuerungsprofile | |
 
 ## Entscheidungen des Projektgründers

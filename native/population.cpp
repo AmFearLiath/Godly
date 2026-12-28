@@ -17,9 +17,9 @@
 namespace {
 const int STATE_VERSION = 3;
 enum Act { IDLE, SLEEP, EAT, WORK, PRAY, SOCIAL, FLEE, PLAY, BUILD, HAUL, WANDER, CHORE, FETCH, FIGHT, ACTS };
-enum Job { NONE, FARMER, WOODCUTTER, MASON, BUILDER, PRIEST, CRAFTER, CHILD, SOLDIER, JOBS };
-enum Site { S_NONE, S_HOME, S_FIELD, S_FOREST, S_QUARRY, S_STORE, S_TEMPLE, S_SQUARE, S_WORKSHOP, S_REPAIR, S_WELL, S_CAMP, S_TARGET, S_BODY, SITES };   // S_BODY: nur Hindernis
-enum Gift { G_FOOD, G_WOOD, G_STONE, G_CRAFT, G_BUILD, G_PRAY, G_CHEER, G_HEAL, G_CALM, G_LEARN, G_SOCIAL, GIFTS };   // Zuschläge durch Bauwerke
+enum Job { NONE, FARMER, WOODCUTTER, MASON, BUILDER, PRIEST, CRAFTER, CHILD, SOLDIER, HUNTER, JOBS };
+enum Site { S_NONE, S_HOME, S_FIELD, S_FOREST, S_QUARRY, S_STORE, S_TEMPLE, S_SQUARE, S_WORKSHOP, S_REPAIR, S_WELL, S_CAMP, S_TARGET, S_BODY, S_LODGE, S_HUNT, SITES };   // S_BODY: nur Hindernis, S_HUNT: Jagdplatz im Wald, work = Ertrag der Fallen oder 0 auf der Pirsch
+enum Gift { G_FOOD, G_WOOD, G_STONE, G_CRAFT, G_BUILD, G_PRAY, G_CHEER, G_HEAL, G_CALM, G_LEARN, G_SOCIAL, G_WARM, GIFTS };   // Zuschläge durch Bauwerke
 enum Res { FOOD, WOOD, STONE, GOODS, RESOURCES };
 const float BURN = .8f;                    // Holz je Kopf und Tag bei strengem Frost
 enum Trait { COURAGE, KINDNESS, DILIGENCE, SOCIABLE, PIETY, CURIOSITY, TRAITS };
@@ -44,6 +44,11 @@ struct Citizen {
 };
 struct Place { i32 id; u8 type, used, settlement, pad = 0; i16 cap, count; float x, z, r, work, face; i32 field; };
 struct Town { float stock[RESOURCES]; float want[JOBS]; float belief; i32 food_alarm, foreign, target; };   // foreign: gehört einem anderen Gott, target: Angriffsziel (Stätte) oder 0
+
+// So sah eine Siedlung aus, bevor es Jäger gab.
+struct EarlierTown { float stock[RESOURCES]; float want[HUNTER]; float belief; i32 food_alarm, foreign, target; };
+// Berufe, die eine Siedlung selbst verteilt
+const int WORKERS[] = {FARMER, WOODCUTTER, MASON, BUILDER, PRIEST, CRAFTER, HUNTER};
 
 struct Rng { u64 s = 1; u32 u() { u64 o = s; s = o * 6364136223846793005ull + 1442695040888963407ull; u32 x = (u32)(((o >> 18) ^ o) >> 27), r = (u32)(o >> 59); return (x >> r) | (x << ((32 - r) & 31)); }
 	float f() { return u() * (1.0f / 4294967296.0f); } float in(float a, float b) { return a + (b - a) * f(); } int n(int k) { return k > 0 ? (int)(((u64)u() * k) >> 32) : 0; } };
@@ -91,25 +96,62 @@ struct Population {
 		for (i32 i = slab_head[k]; i < slab_head[(size_t)k + 1]; i++) { const Slab &q = slab[slab_list[i]]; if (q.top <= up) continue; float dx = x - q.x, dz = z - q.z, u = std::fabs(dx * q.c - dz * q.s) - q.hx, v = std::fabs(dx * q.s + dz * q.c) - q.hz, d = std::max(std::max(u, v), 0.0f); if (d < RAMP) up = std::max(up, y + (q.top - y) * (1 - d / RAMP)); }
 		return up;
 	}
+	// Wasserstand je Geländepunkt. Durchs Wasser kommt man, aber nur, wenn keine Brücke in der Nähe steht.
+	std::vector<float> tide;
+	float depth(float x, float z) const {
+		if (tide.empty()) return 0; int i = std::clamp((int)std::lround((x - ho) / hs), 0, hn - 1), j = std::clamp((int)std::lround((z - ho) / hs), 0, hn - 1); return tide[(size_t)j * hn + i] - height(x, z);
+	}
+	void set_water(const float *v) { tide.assign(v, v + (size_t)hn * hn); grid_cost(0, 0, gn - 1, gn - 1); }
+	// Brücken: von a nach b, halbe Breite. Das Raster ist gröber als die Planken, daher gehen alle auf einer Brücke deren Achse entlang.
+	struct Deck { i32 owner; float x, z, ux, uz, len, half; };
+	std::vector<Deck> deck; std::vector<u8> deck_of;
+	void set_deck(i32 owner, const float *v, i64 n) {
+		size_t had = deck.size(); deck.erase(std::remove_if(deck.begin(), deck.end(), [&](const Deck &q) { return q.owner == owner; }), deck.end()); if (had == deck.size() && n < 5) return;
+		if (n >= 5) { float l = std::hypot(v[2] - v[0], v[3] - v[1]); if (l > 1 && deck.size() < 255) deck.push_back({owner, v[0], v[1], (v[2] - v[0]) / l, (v[3] - v[1]) / l, l, v[4]}); }
+		deck_of.assign((size_t)gn * gn, 0);
+		for (size_t i = 0; i < deck.size(); i++) { const Deck &b = deck[i]; float w = gs * .5f * (std::fabs(b.ux) + std::fabs(b.uz)); for (int k = 0; k < gn * gn; k++) { float u, s; along(b, go + (k % gn + .5f) * gs, go + (k / gn + .5f) * gs, u, s); if (u > -gs * .5f && u < b.len + gs * .5f && std::fabs(s) <= w) deck_of[k] = (u8)(i + 1); } }
+		grid_cost(0, 0, gn - 1, gn - 1);
+	}
+	static void along(const Deck &b, float x, float z, float &u, float &s) { x -= b.x; z -= b.z; u = x * b.ux + z * b.uz; s = z * b.ux - x * b.uz; }
+	int ahead(const std::vector<u8> &o, int k) const { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; return o[k] > 7 ? -1 : k + DZ[o[k]] * gn + DX[o[k]]; }
+	// Wer an einer Steilstelle in eine gesperrte Zelle geraten ist, steigt zur nächsten zurück, von der ein Weg weiterführt.
+	int refuge(const std::vector<u8> &o, float x, float z) const {
+		int best = -1, k = cell(x, z), X = k % gn, Z = k / gn; float near_ = 1e9f;
+		for (int j = std::max(Z - 3, 0); j <= std::min(Z + 3, gn - 1); j++) for (int i = std::max(X - 3, 0); i <= std::min(X + 3, gn - 1); i++) { if (o[j * gn + i] == 255) continue; float d = std::hypot(go + (i + .5f) * gs - x, go + (j + .5f) * gs - z); if (d < near_) { near_ = d; best = j * gn + i; } }
+		return best;
+	}
+	// Führt der Weg über eine Brücke, zeigt (dx, dz) erst zu ihrem Kopf und dann die Planken entlang. Wer sich begegnet, geht rechts.
+	bool cross(const Citizen &q, const std::vector<u8> &o, float off, float &dx, float &dz) const {
+		if (deck.empty()) return false; int id = 0, first = -1, last = -1, k = cell(q.x, q.z);
+		for (int i = 0; i < 40 && k >= 0; i++, k = ahead(o, k)) { if (!id && deck_of[k]) { id = deck_of[k]; first = i ? k : -1; } if (id && deck_of[k] != id) break; if (id) last = k; else if (i > 1) return false; }
+		if (!id) return false; const Deck &b = deck[id - 1]; float u, s, in, out, w; along(b, q.x, q.z, u, s); along(b, go + (last % gn + .5f) * gs, go + (last / gn + .5f) * gs, out, w); in = u; if (first >= 0) along(b, go + (first % gn + .5f) * gs, go + (first / gn + .5f) * gs, in, w);
+		const bool up = out > b.len * .5f, on = u > -.5f && u < b.len + .5f && std::fabs(s) < b.half + .4f; float lane = b.half * (.3f + .5f * off) * (up ? 1 : -1), to;
+		if (on) { if (up ? u > b.len - .3f : u < .3f) return false; to = u + (up ? 3 : -3); }
+		else { if ((in < b.len * .5f) != up) return false; to = std::fabs(s) <= b.half ? 1.5f : -1.2f; if (!up) to = b.len - to; }
+		dx = b.x + b.ux * to - b.uz * lane - q.x; dz = b.z + b.uz * to + b.ux * lane - q.z; return true;
+	}
 	void grid_cost(int x0, int z0, int x1, int z1) {
 		x0 = std::max(x0, 0); z0 = std::max(z0, 0); x1 = std::min(x1, gn - 1); z1 = std::min(z1, gn - 1);
 		for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
 			float X = go + (x + .5f) * gs, Z = go + (z + .5f) * gs, e = gs * .5f, m = height(X, Z);
 			float s = std::max(std::fabs(height(X + e, Z) - height(X - e, Z)), std::fabs(height(X, Z + e) - height(X, Z - e))) / gs; int k = z * gn + x;
+			if (!deck_of.empty() && deck_of[k]) { cost[k] = 4; continue; }
 			if (m < .25f || s > 1.05f || x == 0 || z == 0 || x == gn - 1 || z == gn - 1) { cost[k] = 0; continue; }
+			float w = depth(X, Z); for (int c = 0; c < 4; c++) w = std::max(w, depth(X + (c & 1 ? e : -e) * .5f, Z + (c & 2 ? e : -e) * .5f));
+			if (w > .15f) { cost[k] = (u8)std::min(250, 60 + (int)(s * s * 60 + w * 70)); continue; }
 			int v = 10 + (int)(s * s * 60) + (block[k] ? 60 : 0); if (road[k]) v = v * 5 / 10; cost[k] = (u8)std::min(250, std::max(3, v));
 		}
 		dirty = true;
 	}
 	void set_heights(int n, float cell, float origin, const float *d) {
 		hn = n; hs = cell; ho = origin; h.assign(d, d + (size_t)n * n); gn = 256; gs = n * cell / gn; go = origin;
-		cost.assign((size_t)gn * gn, 0); block.assign((size_t)gn * gn, 0); road.assign((size_t)gn * gn, 0); grid_cost(0, 0, gn - 1, gn - 1); solid_old = true;
+		cost.assign((size_t)gn * gn, 0); block.assign((size_t)gn * gn, 0); road.assign((size_t)gn * gn, 0); grid_cost(0, 0, gn - 1, gn - 1); solid_old = true; tide.clear(); deck.clear(); deck_of.clear();
 	}
 	// Welches Gebäude steht in welcher Zelle? Damit niemand durch Wände läuft.
 	void find_solids() {
 		solid.assign((size_t)gn * gn, 0); solid_old = false;
 		for (size_t i = 0; i < p.size(); i++) {
-			const Place &q = p[i]; if (!q.used || (q.type != S_HOME && q.type != S_STORE && q.type != S_WORKSHOP && q.type != S_TEMPLE && q.type != S_BODY)) continue;
+			const Place &q = p[i]; if (!q.used || (q.type != S_HOME && q.type != S_STORE && q.type != S_WORKSHOP && q.type != S_LODGE && q.type != S_TEMPLE && q.type != S_BODY)) continue;
 			float r = body(q); int a = (int)((q.x - r - go) / gs), b = (int)((q.x + r - go) / gs), c0 = (int)((q.z - r - go) / gs), d = (int)((q.z + r - go) / gs);
 			for (int z = std::max(c0, 0); z <= std::min(d, gn - 1); z++) for (int x = std::max(a, 0); x <= std::min(b, gn - 1); x++) solid[z * gn + x] = (i16)(i + 1);
 		}
@@ -130,19 +172,25 @@ struct Population {
 		flood(fields[f], q->x, q->z); field_age[f] = 0; computed++;
 	}
 	// Richtungsfeld zum Ziel: Eimer-Dijkstra, Kosten sind kleine Ganzzahlen.
-	void flood(std::vector<u8> &o, float tx, float tz) {
+	// Wild watet durch Flüsse und meidet Brücken.
+	void flood(std::vector<u8> &o, float tx, float tz, bool wild = false) {
 		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 		o.assign((size_t)gn * gn, 255); std::vector<i32> dist((size_t)gn * gn, 1 << 30); const int B = 512; bucket.resize(B); for (auto &b : bucket) b.clear();
 		int s0 = cell(tx, tz); dist[s0] = 0; o[s0] = 254; bucket[0].push_back(s0); int left = 1;
 		for (int d = 0; left > 0; d++) { auto &b = bucket[d % B]; for (size_t i = 0; i < b.size(); i++) { int k = b[i]; left--; if (dist[k] != d) continue; int x = k % gn, z = k / gn;
-			for (int e = 0; e < 8; e++) { int X = x + DX[e], Z = z + DZ[e]; if (X < 0 || Z < 0 || X >= gn || Z >= gn) continue; int m = Z * gn + X; int w = cost[m]; if (!w) continue;
+			for (int e = 0; e < 8; e++) { int X = x + DX[e], Z = z + DZ[e]; if (X < 0 || Z < 0 || X >= gn || Z >= gn) continue; int m = Z * gn + X; int w = cost[m]; if (!w) continue; if (wild) w = !deck_of.empty() && deck_of[m] ? 80 : std::min(w, 80);
 				if ((e & 1) && (!cost[z * gn + X] || !cost[Z * gn + x])) continue; int nd = d + ((e & 1) ? w * 14 / 10 : w); if (nd < dist[m]) { dist[m] = nd; o[m] = (u8)((e + 4) & 7); bucket[nd % B].push_back(m); left++; } } } b.clear(); }
 	}
-	// Weg zwischen zwei Orten für Karren und Boten: x, z, x, z, ...; leer, wenn keiner hinführt.
-	void route(std::vector<float> &out, float ax, float az, float bx, float bz) {
+	// Weg zwischen zwei Orten für Karren und Boten: x, z, x, z, ...; leer, wenn keiner hinführt. Brücken betritt und verlässt er an ihren Köpfen.
+	void route(std::vector<float> &out, float ax, float az, float bx, float bz, bool wild = false) {
 		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
-		if (!gn) return; std::vector<u8> o; flood(o, bx, bz); int k = cell(ax, az), end = cell(bx, bz); out = {ax, az};
-		for (int i = 0; k != end; i++) { if (o[k] > 7 || i > gn * 8) { out.clear(); return; } k += DZ[o[k]] * gn + DX[o[k]]; out.push_back(go + (k % gn + .5f) * gs); out.push_back(go + (k / gn + .5f) * gs); }
+		if (!gn) return; std::vector<u8> o; flood(o, bx, bz, wild); int k = cell(ax, az), end = cell(bx, bz); out = {ax, az};
+		for (int i = 0; k != end; i++) { if (o[k] > 7 || i > gn * 8) { out.clear(); return; } k += DZ[o[k]] * gn + DX[o[k]];
+			if (int id = !wild && !deck_of.empty() ? deck_of[k] : 0) {
+				const Deck &b = deck[id - 1]; int l = k; for (int m = k; m >= 0 && deck_of[m] == id; m = ahead(o, m)) l = m; float in, to, w; along(b, go + (k % gn + .5f) * gs, go + (k / gn + .5f) * gs, in, w); along(b, go + (l % gn + .5f) * gs, go + (l / gn + .5f) * gs, to, w);
+				if ((in < b.len * .5f) != (to < b.len * .5f)) { const bool up = to > in; for (int n = 0; n < 2; n++) { float u = (n == 0) == up ? -.5f : b.len + .5f; out.push_back(b.x + b.ux * u); out.push_back(b.z + b.uz * u); } k = l; continue; }
+			}
+			out.push_back(go + (k % gn + .5f) * gs); out.push_back(go + (k / gn + .5f) * gs); }
 		out.push_back(bx); out.push_back(bz);
 	}
 	// Ein Haushalt zieht in eine andere Siedlung: Paar und Kinder. Den Weg gehen sie zu Fuß.
@@ -201,7 +249,7 @@ struct Population {
 	// ------------------------------------------------------------------ Entscheidungen
 	int nearest(const Citizen &q, int type, bool room) { int b = -1; float bd = 1e18f; for (size_t i = 0; i < p.size(); i++) { const Place &s = p[i]; if (!s.used || s.type != type || s.settlement != q.settlement || (room && s.count >= s.cap)) continue; float d = (s.x - q.x) * (s.x - q.x) + (s.z - q.z) * (s.z - q.z); if (d < bd) { bd = d; b = (int)i; } } return b; }
 	void go_to(Citizen &q, int s, int act) { leave(q); q.site = s; q.act = (u8)act; q.timer = 0; q.spot = rng.u(); q.gesture = 0; if (s >= 0) { p[s].count++; field_for(s); } }
-	int job_site(int job) { return job == SOLDIER ? S_CAMP : job == FARMER ? S_FIELD : job == WOODCUTTER ? S_FOREST : job == MASON ? S_QUARRY : job == PRIEST ? S_TEMPLE : job == CRAFTER ? S_WORKSHOP : S_NONE; }
+	int job_site(int job) { return job == SOLDIER ? S_CAMP : job == HUNTER ? S_LODGE : job == FARMER ? S_FIELD : job == WOODCUTTER ? S_FOREST : job == MASON ? S_QUARRY : job == PRIEST ? S_TEMPLE : job == CRAFTER ? S_WORKSHOP : S_NONE; }
 	bool open_repair(int s) { for (auto &q : p) if (q.used && q.type == S_REPAIR && q.settlement == s && q.work > 0) return true; return false; }
 	// Wählt einen Ort der Siedlung per Los; nähere Orte ziehen stärker an, volle gar nicht.
 	int draw(const Citizen &q, u32 types, float reach) {
@@ -236,7 +284,7 @@ struct Population {
 				case SLEEP: k = home; if (k < 0) { leave(q); q.act = SLEEP; q.timer = 0; return; } break;
 				case EAT: k = home >= 0 ? home : nearest(q, S_STORE, false); break;
 				case HAUL: k = nearest(q, S_STORE, false); break;
-				case WORK: k = q.job == FARMER ? draw(q, 1u << S_FIELD, 30) : q.job == CRAFTER || q.job == PRIEST ? draw(q, 1u << job_site(q.job), 40) : nearest(q, job_site(q.job), true); break;
+				case WORK: k = q.job == FARMER ? draw(q, 1u << S_FIELD, 30) : q.job == CRAFTER || q.job == PRIEST ? draw(q, 1u << job_site(q.job), 40) : nearest(q, q.job == HUNTER ? S_HUNT : job_site(q.job), true); if (k < 0 && q.job == HUNTER) k = nearest(q, S_LODGE, true); break;
 				case PRAY: k = draw(q, 1u << S_TEMPLE, 25); if (k < 0) k = nearest(q, S_TEMPLE, false); break;
 				case SOCIAL: k = meet(q); break;
 				case PLAY: k = draw(q, rng.f() < .45f ? 1u << S_SQUARE : 1u << S_HOME | 1u << S_FIELD, 20); break;
@@ -245,6 +293,8 @@ struct Population {
 				case FETCH: k = nearest(q, S_WELL, true); break;
 				case WANDER: k = draw(q, 1u << S_HOME | 1u << S_SQUARE | 1u << S_FIELD | 1u << S_WORKSHOP | 1u << S_TEMPLE | 1u << S_STORE, 60); break;
 			}
+			// Jäger nehmen Brotzeit mit, sonst liefen sie mittags den ganzen Weg zurück.
+			if (k >= 0 && b == WORK && p[k].type == S_HUNT && q.hunger > .4f && w.stock[FOOD] >= .5f) { w.stock[FOOD] -= .5f; q.hunger = cl(q.hunger - .75f); }
 			if (k >= 0) { go_to(q, k, b); return; } s[b] = -1;                       // kein Ort dafür, nächstbeste Absicht
 		}
 	}
@@ -260,10 +310,11 @@ struct Population {
 	// Verwaltung: verteilt Berufe nach Bedarf, Vorrat und Vorgaben des Spielers.
 	bool administrate(int s) {
 		Town &w = town(s); int n = 0, have[JOBS] = {0}, places[SITES] = {0}; float repair = 0; for (auto &q : c) if (q.alive && q.settlement == s && q.age >= 14) { n++; have[q.job]++; } if (!n) return false; for (auto &q : p) if (q.used && q.settlement == s) { places[q.type] += q.cap; if (q.type == S_REPAIR) repair += q.work; }
-		float need[JOBS] = {0}; need[FARMER] = .34f + (w.stock[FOOD] < n * 2 ? .25f : 0) - (w.stock[FOOD] > n * 12 ? .15f : 0); need[WOODCUTTER] = w.stock[WOOD] > 400 ? .05f : .16f; need[MASON] = w.stock[STONE] > 400 ? .04f : .12f; need[BUILDER] = repair > 0 ? .25f : .08f; need[PRIEST] = .05f; need[CRAFTER] = std::min(.24f, .07f + .0025f * places[S_WORKSHOP]); float sum = .16f;   // so viele bleiben für Haus und Hof
+		if (have[HUNTER] && !places[S_LODGE]) { for (auto &q : c) if (q.alive && q.settlement == s && q.job == HUNTER) { q.job = NONE; if (q.act == WORK) { leave(q); q.act = IDLE; q.timer = 1; } } have[NONE] += have[HUNTER]; have[HUNTER] = 0; }   // ohne Hütte keine Jäger
+		float need[JOBS] = {0}; need[FARMER] = .34f + (w.stock[FOOD] < n * 2 ? .25f : 0) - (w.stock[FOOD] > n * 12 ? .15f : 0); need[WOODCUTTER] = w.stock[WOOD] > 400 ? .05f : .16f; need[MASON] = w.stock[STONE] > 400 ? .04f : .12f; need[BUILDER] = repair > 0 ? .25f : .08f; need[PRIEST] = .05f; need[CRAFTER] = std::min(.24f, .07f + .0025f * places[S_WORKSHOP]); need[HUNTER] = .14f; float sum = .16f;   // so viele bleiben für Haus und Hof
 		if (harvest < 1) need[FARMER] *= .4f + .6f * harvest; if (w.stock[WOOD] < n * fuel) need[WOODCUTTER] += .16f;   // auf ruhenden Feldern gibt es wenig zu tun, vor dem Winter wird Holz gemacht
-		for (int j = 1; j < CHILD; j++) { need[j] *= w.want[j]; if (job_site(j) != S_NONE && !places[job_site(j)]) need[j] = 0; sum += need[j]; }
-		int worst = 0, best = 0; float lo = 0, hi = 0; for (int j = 1; j < CHILD; j++) { float target = need[j] / sum * n; if (job_site(j) != S_NONE) target = std::min(target, (float)places[job_site(j)]); float d = target - have[j]; if (d > hi) { hi = d; best = j; } if (d < lo) { lo = d; worst = j; } }
+		for (int j : WORKERS) { need[j] *= w.want[j]; if (job_site(j) != S_NONE && !places[job_site(j)]) need[j] = 0; sum += need[j]; }
+		int worst = 0, best = 0; float lo = 0, hi = 0; for (int j : WORKERS) { float target = need[j] / sum * n; if (job_site(j) != S_NONE) target = std::min(target, (float)places[job_site(j)]); float d = target - have[j]; if (d > hi) { hi = d; best = j; } if (d < lo) { lo = d; worst = j; } }
 		if (!best || hi < .6f) return false; for (auto &q : c) if (q.alive && q.settlement == s && q.age >= 14 && (q.job == NONE || q.job == CHILD || (have[NONE] + have[CHILD] == 0 && lo < -1 && q.job == worst))) { q.job = (u8)best; q.carry = 0; emit(E_JOB, q.id, best); return true; }
 		return false;
 	}
@@ -272,7 +323,7 @@ struct Population {
 	// Eigener Standplatz am Ort. Häuser haben eine Tür (face); wer nichts drinnen will, bleibt davor.
 	void stand(const Citizen &q, const Place &s, float &x, float &z) const {
 		float a = (q.spot & 1023) / 1023.0f, u = ((q.spot >> 10) & 255) / 255.0f, ang = a * 6.283f, r;
-		if (s.type == S_HOME || s.type == S_STORE || s.type == S_WORKSHOP) { bool in = q.act == SLEEP || q.act == EAT || q.act == HAUL; ang = s.face + (in ? 0 : (a - .5f) * 3.4f); r = in ? s.r * .86f : s.r * (1.02f + .55f * u); }
+		if (s.type == S_HOME || s.type == S_STORE || s.type == S_WORKSHOP || s.type == S_LODGE) { bool in = q.act == SLEEP || q.act == EAT || q.act == HAUL; ang = s.face + (in ? 0 : (a - .5f) * 3.4f); r = in ? s.r * .86f : s.r * (1.02f + .55f * u); }
 		else if (s.type == S_TEMPLE && q.act != WANDER) { ang = s.face + (a - .5f) * 1.5f; r = s.r * (.85f + .55f * u); }
 		else r = (s.type == S_WELL ? .55f + .3f * u : s.type == S_NONE ? .72f + .25f * u : s.type == S_SQUARE ? .37f + .6f * std::sqrt(u) : .25f + .72f * std::sqrt(u)) * s.r;
 		x = s.x + std::sin(ang) * r; z = s.z + std::cos(ang) * r;
@@ -286,20 +337,23 @@ struct Population {
 	bool walk(Citizen &q, float dt) {
 		Place &s = p[q.site]; float tx, tz; stand(q, s, tx, tz); float dx = tx - q.x, dz = tz - q.z, d = std::hypot(dx, dz); if (d < .35f || (q.jam > 5 && d < 9)) { q.jam = 0; return true; }   // liegt der Platz hinter einer Wand, genügt es davor
 		// Das Feld führt zur Ortsmitte; im Ort selbst geht es geradewegs zum eigenen Standplatz.
-		if (std::hypot(s.x - q.x, s.z - q.z) > s.r * 1.6f + gs * 1.5f) { int f = field_for(q.site); if (field_age[f] >= 0) { int k = cell(q.x, q.z); u8 e = fields[f][k]; if (e < 8) { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; int m = k + DZ[e] * gn + DX[e]; u8 e2 = fields[f][m]; float cx = (m % gn) + .5f, cz = (m / gn) + .5f; if (e2 < 8) { cx += DX[e2] * .5f; cz += DZ[e2] * .5f; } float off = ((q.spot >> 18) & 255) / 255.0f - .5f; dx = go + (cx + off * .5f) * gs - q.x; dz = go + (cz - off * .5f) * gs - q.z; } else if (e == 255) { q.act = IDLE; leave(q); q.timer = 3; return false; } } }
-		float v = q.speed * (q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt; stride(q, dx, dz, std::min(v, d), d); turn(q, std::atan2(dx, dz), dt); return false;
+		if (std::hypot(s.x - q.x, s.z - q.z) > s.r * 1.6f + gs * 1.5f) { int f = field_for(q.site); if (field_age[f] >= 0) { int k = cell(q.x, q.z); u8 e = fields[f][k]; if (cross(q, fields[f], ((q.spot >> 18) & 255) / 255.0f - .5f, dx, dz)) {} else if (e < 8) { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; int m = k + DZ[e] * gn + DX[e]; u8 e2 = fields[f][m]; float cx = (m % gn) + .5f, cz = (m / gn) + .5f; if (e2 < 8) { cx += DX[e2] * .5f; cz += DZ[e2] * .5f; } float off = ((q.spot >> 18) & 255) / 255.0f - .5f; dx = go + (cx + off * .5f) * gs - q.x; dz = go + (cz - off * .5f) * gs - q.z; } else if (e == 255) { int m = refuge(fields[f], q.x, q.z); if (m < 0) { q.act = IDLE; leave(q); q.timer = 3; return false; } dx = go + ((m % gn) + .5f) * gs - q.x; dz = go + ((m / gn) + .5f) * gs - q.z; } } }
+		float v = q.speed * (trotting(q) ? 1.85f : q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt; stride(q, dx, dz, std::min(v, d), d); turn(q, std::atan2(dx, dz), dt); return false;
 	}
+	// Jäger traben hinaus und gehen auf den letzten Metern leise.
+	bool trotting(const Citizen &q) const { return q.job == HUNTER && q.act == WORK && q.site >= 0 && p[q.site].type == S_HUNT && std::hypot(p[q.site].x - q.x, p[q.site].z - q.z) > 25; }
 	void turn(Citizen &q, float yaw, float dt) { float d = std::remainder(yaw - q.yaw, 6.2831853f); q.yaw += d * std::min(1.0f, dt * 7); }
-	void drift(Citizen &q, float v, float dt) { float X = q.x + std::sin(q.yaw) * v * dt, Z = q.z + std::cos(q.yaw) * v * dt; if (gn && !cost[cell(X, Z)]) { q.yaw += 2.4f; return; } stride(q, std::sin(q.yaw), std::cos(q.yaw), v * dt); }
+	void drift(Citizen &q, float v, float dt) { float X = q.x + std::sin(q.yaw) * v * dt, Z = q.z + std::cos(q.yaw) * v * dt; if (gn && ((!cost[cell(X, Z)] && cost[cell(q.x, q.z)]) || (depth(X, Z) > .3f && depth(q.x, q.z) <= .3f))) { q.yaw += 2.4f; return; } stride(q, std::sin(q.yaw), std::cos(q.yaw), v * dt); }
 	// Nächster Gegner einer anderen Siedlung im Umkreis.
 	int foe(const Citizen &q, float r) const { int b = -1; float bd = r * r; int g = cell(q.x, q.z), m = (int)(r / gs) + 1; for (int dz = -m; dz <= m; dz++) for (int dx = -m; dx <= m; dx++) { int k = g + dz * gn + dx; if (k < 0 || k >= gn * gn) continue; for (int i = cell_head[k]; i >= 0; i = cell_next[i]) { const Citizen &o = c[i]; if (!o.alive || o.settlement == q.settlement || o.inside || o.mode != FREE || o.age < 14 || o.act == FLEE || (q.job != SOLDIER && o.act != FIGHT)) continue; float d = (o.x - q.x) * (o.x - q.x) + (o.z - q.z) * (o.z - q.z); if (d < bd) { bd = d; b = i; } } } return b; }
 	// Beherzte eilen an einen Ort, an dem es zu kämpfen gilt (Stätte vom Typ S_NONE); wer daneben steht und keinen Mut hat, rennt weg.
 	int rally(int s, float reach, int n) {
 		const Place &w = p[s]; std::vector<std::pair<float, i32>> able; int came = 0;
 		for (Citizen &q : c) {
-			if (!q.alive || q.settlement != w.settlement || q.mode != FREE || q.inside || q.act == SLEEP || q.act == FIGHT) continue; float d = std::hypot(q.x - w.x, q.z - w.z);
-			float will = q.trait[COURAGE] + (q.job == SOLDIER ? 1 : 0) - q.fear * .5f - (q.health < .6f ? 1 : 0); if (d < reach && q.age >= 16 && q.age < 60 && will > -.15f) able.push_back({d - will * 15, q.id});
-			else if (d < 16) { leave(q); q.act = FLEE; q.timer = 5; q.yaw = std::atan2(q.x - w.x, q.z - w.z); }
+			// Jäger weckt der Lärm auch nachts, alle anderen schlafen weiter.
+			if (!q.alive || q.settlement != w.settlement || q.mode != FREE || (q.job != HUNTER && (q.inside || q.act == SLEEP)) || q.act == FIGHT) continue; float d = std::hypot(q.x - w.x, q.z - w.z);
+			float will = q.trait[COURAGE] + (q.job == SOLDIER || q.job == HUNTER ? 1 : 0) - q.fear * .5f - (q.health < .6f ? 1 : 0); if (d < reach * (q.job == HUNTER ? 1.8f : 1) && q.age >= 16 && q.age < 60 && will > -.15f) able.push_back({d - will * 15, q.id});
+			else if (d < 16 && !q.inside) { leave(q); q.act = FLEE; q.timer = 5; q.yaw = std::atan2(q.x - w.x, q.z - w.z); }
 		}
 		std::sort(able.begin(), able.end()); for (auto &e : able) { if (came >= n) break; Citizen &q = c[find(e.second)]; go_to(q, s, FIGHT); q.gesture = 0; came++; }
 		return came;
@@ -307,7 +361,7 @@ struct Population {
 	// Ein Augenblick im Kampf: Zahl und Kraft derer, die angekommen sind, und wie viele noch dabei sind. Einer von ihnen steckt `harm` ein.
 	void brawl(int s, float harm, float *o) {
 		std::vector<int> here; o[0] = o[1] = o[2] = 0;
-		for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.act != FIGHT || q.site != s) continue; o[2]++; if (q.timer > 0) { o[0]++; o[1] += .7f + .3f * q.trait[COURAGE] + (q.job == SOLDIER ? 1.1f : 0); here.push_back((int)i); } }
+		for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.act != FIGHT || q.site != s) continue; o[2]++; if (q.timer > 0) { o[0]++; o[1] += .7f + .3f * q.trait[COURAGE] + (q.job == SOLDIER ? 1.1f : q.job == HUNTER ? .8f : 0); here.push_back((int)i); } }
 		if (harm <= 0 || here.empty()) return; Citizen &q = c[here[rng.n((int)here.size())]]; q.health -= harm; q.fear = cl(q.fear + harm);
 		if (q.health < .35f) { q.health = std::max(q.health, .2f); leave(q); q.act = FLEE; q.timer = 7; q.yaw = std::atan2(q.x - p[s].x, q.z - p[s].z); }
 	}
@@ -332,19 +386,21 @@ struct Population {
 		float days = dt / day_len; q.age += days; q.hunger = cl(q.hunger + days * 1.5f * appetite); if (q.act != SLEEP) q.energy = cl(q.energy - days * 1.35f); q.social = cl(q.social - days * (1.1f + .4f * q.trait[SOCIABLE])); q.fear = cl(q.fear - days * .25f); q.belief = cl(q.belief - days * .03f, .02f); q.love *= 1 - days * .02f; for (Memory &m : q.mem) m.strength *= 1 - days * .06f;
 		const float *gw = gift[q.settlement & 63]; if (gw[G_HEAL] > 0 && q.hunger < 1 && q.health < 1) q.health = std::min(1.0f, q.health + days * gw[G_HEAL]); q.fear = cl(q.fear - days * gw[G_CALM]); if (q.age >= 5 && q.age < 16 && gw[G_LEARN] > 0) { q.trait[DILIGENCE] = std::min(1.0f, q.trait[DILIGENCE] + days * .05f * gw[G_LEARN]); q.trait[CURIOSITY] = std::min(1.0f, q.trait[CURIOSITY] + days * .04f * gw[G_LEARN]); }
 		// In der Kälte brennt der Ofen. Ist das Lager leer, frieren alle: Laune und Kraft sinken, sterben kann daran niemand.
-		bool frost = false; if (cold > 0) { float &wood = town(q.settlement).stock[WOOD]; frost = wood <= 0; wood = std::max(0.0f, wood - days * BURN * cold); }
-		float want = gw[G_CHEER] - (frost ? .35f * cold : 0) + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (frost) q.health = std::max(std::min(q.health, .35f), q.health - days * .5f * cold); else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
+		const float hide = 1 - .65f * gw[G_WARM]; bool frost = false; if (cold > 0) { float &wood = town(q.settlement).stock[WOOD]; frost = wood <= 0; wood = std::max(0.0f, wood - days * BURN * cold * (1 - .35f * gw[G_WARM])); }
+		float want = gw[G_CHEER] - (frost ? .35f * cold * hide : 0) + .35f + .25f * (1 - q.hunger) + .15f * q.energy + .15f * q.social + .12f * q.love - .2f * q.fear + (q.home >= 0 ? .05f : -.1f); q.mood += (cl(want) - q.mood) * std::min(1.0f, days * 6); if (q.hunger >= 1) q.health -= days * .7f; else if (frost) q.health = std::max(std::min(q.health, .35f), q.health - days * .5f * cold * hide); else if (q.health < 1) q.health = std::min(1.0f, q.health + days * .5f);
 		if (q.health <= 0) { die(q, q.hunger >= 1 ? C_HUNGER : C_WOUND); return; } if (q.age > q.span) { die(q, C_AGE); return; } if (q.job == CHILD && q.age >= 14) { q.job = NONE; emit(E_ADULT, q.id); }
 		if (q.react < 0) q.react = std::min(0.0f, q.react + dt); else if (q.react > 0) { if ((q.react -= dt) <= 0) q.react = -10; else if (gazing(q)) { turn(q, q.face, dt); return; } }
 		if (q.act == FLEE) { drift(q, 3.4f, dt); if ((q.timer -= dt) <= 0) decide(q); return; } if (q.act == FIGHT) { battle(q, dt); return; } if (q.act == IDLE) { if ((q.timer -= dt) <= 0) decide(q); return; }
 		if (q.act == SLEEP && q.site < 0) { q.energy = cl(q.energy + days * 2.4f); if (q.energy > .95f && hour > 5.5f) decide(q); return; }
 		if (q.site < 0 || !p[q.site].used) { q.site = -1; decide(q); return; } if (!q.inside && q.timer == 0 && !walk(q, dt)) return; const bool door = q.act == SLEEP || q.act == EAT || q.act == HAUL;
-		Place &s = p[q.site]; Town &w = town(q.settlement); const float *g = gift[q.settlement & 63]; q.timer += dt; if (!door && q.act != SOCIAL && q.act != PLAY && q.act != WANDER) turn(q, std::atan2(s.x - q.x, s.z - q.z), dt); else if (door && s.type != S_HOME) turn(q, s.face + 3.1416f, dt);
+		Place &s = p[q.site]; Town &w = town(q.settlement); const float *g = gift[q.settlement & 63]; q.timer += dt; if (!door && q.act != SOCIAL && q.act != PLAY && q.act != WANDER) turn(q, s.type == S_HUNT && s.work <= 0 ? s.face : std::atan2(s.x - q.x, s.z - q.z), dt); else if (door && s.type != S_HOME) turn(q, s.face + 3.1416f, dt);
 		switch (q.act) {
 			case SLEEP: q.inside = 1; q.energy = cl(q.energy + days * 3.1f); if (q.energy > .97f && hour > 5.5f && hour < 21) decide(q); break;
 			case EAT: q.inside = s.type == S_HOME; if (q.timer > 5) { if (w.stock[FOOD] >= .5f) { w.stock[FOOD] -= .5f; q.hunger = cl(q.hunger - .75f); } decide(q); } break;
 			case HAUL: if (q.timer > 1.5f) { w.stock[q.carry_kind] += q.carry; q.carry = 0; decide(q); } break;
 			case WORK: { float k = (1 + .35f * q.trait[DILIGENCE]) * (.6f + .6f * q.mood); if (q.job == PRIEST) { w.belief += dt * .01f * k; if (q.timer > 40) decide(q); break; } if (q.job == SOLDIER) { q.trait[COURAGE] = cl(q.trait[COURAGE] + days * .05f, -1, 1); if (q.timer > 30) decide(q); break; } if (q.job == CRAFTER) { if (q.timer > 25) { if (w.stock[WOOD] > 12 && w.stock[GOODS] < 400) { w.stock[WOOD] -= .35f; w.stock[GOODS] += .5f * k * (1 + g[G_CRAFT]); } decide(q); } break; }
+				// Auf der Pirsch warten sie, bis das Skript einen Wurf befiehlt; an den Fallen gibt es Kleinwild.
+				if (q.job == HUNTER) { const bool out = s.type == S_HUNT; if (q.timer > (out && s.work <= 0 ? 70 : 24 / k)) { if (out && s.work > 0) { q.carry_kind = FOOD; q.carry = s.work * (.7f + .3f * k); } decide(q); } break; }
 				if (q.timer > 22 / k) { q.carry_kind = q.job == FARMER ? FOOD : q.job == WOODCUTTER ? WOOD : STONE; q.carry = q.job == FARMER ? 3.2f * s.work * harvest * (1 + g[G_FOOD]) : 1.6f * (1 + g[q.job == WOODCUTTER ? G_WOOD : G_STONE]); decide(q); } break; }
 			case BUILD: if (s.work <= 0) { decide(q); break; } if (w.stock[WOOD] > .05f && w.stock[STONE] > .02f) { float k = dt * .10f * (1 + .35f * q.trait[DILIGENCE]) * (1 + g[G_BUILD]); w.stock[WOOD] -= k * .5f; w.stock[STONE] -= k * .25f; s.work -= k; if (s.work <= 0) emit(E_REPAIR, s.id, q.id); } if (q.timer > 35) decide(q); break;
 			case PRAY: w.belief += dt * .02f * (w.foreign ? .5f : q.belief) * (1 + .3f * q.trait[PIETY]) * (1 + g[G_PRAY]); q.mood = cl(q.mood + days * .8f); if (q.timer > 20) { if (!w.foreign) q.belief = cl(q.belief + .01f); decide(q); } break;
@@ -403,10 +459,10 @@ struct Population {
 	int clip(const Citizen &q) const { return alias[wish(q) & 31]; }
 	int wish(const Citizen &q) const {     // Reihenfolge der Bewegungen siehe assets/crowd/clips.json, Wünsche ab 16 siehe crowd.gd
 		if (!q.moving && gazing(q)) return q.pose;
-		if (q.moving) return q.act == FLEE ? 26 : q.act == FIGHT || (q.act == PLAY && q.timer > 0) ? 2 : q.carry > 0 ? 21 + std::min<int>(q.carry_kind, 2) : 1;
+		if (q.moving) return q.act == FLEE ? 26 : q.act == FIGHT || (q.act == PLAY && q.timer > 0) || trotting(q) ? 2 : q.carry > 0 ? 21 + std::min<int>(q.carry_kind, 2) : 1;
 		if (q.act == FIGHT && q.gesture == 3) return 25; if (q.act == IDLE || q.act == FLEE || q.act == FIGHT) return q.gesture; if (q.act == SLEEP) return 12; if (q.site >= 0 && q.timer == 0) return 1;
 		switch (q.act) {
-			case WORK: return q.job == WOODCUTTER ? 3 : q.job == SOLDIER ? 20 : q.job == FARMER ? 16 : q.job == PRIEST ? 19 : q.job == MASON ? 17 : 18;
+			case WORK: if (q.job == HUNTER) return q.site >= 0 && p[q.site].type == S_HUNT ? (p[q.site].work > 0 ? 4 : 0) : 18; return q.job == WOODCUTTER ? 3 : q.job == SOLDIER ? 20 : q.job == FARMER ? 16 : q.job == PRIEST ? 19 : q.job == MASON ? 17 : 18;
 			case BUILD: return 5; case PRAY: return 6; case SOCIAL: return q.talk > 0 ? (q.timer < 5 ? 15 : 7) : 0; case EAT: return 8; case PLAY: return (q.spot >> 20 & 3) ? 14 : 13;
 			case CHORE: return (q.spot >> 20 & 3) == 0 ? 5 : (q.spot >> 20 & 3) == 1 ? 0 : 4; case FETCH: return 24;
 		}
@@ -437,9 +493,9 @@ struct Population {
 	void forget() { fields.clear(); field_age.clear(); want.clear(); dirty = false; for (auto &s : p) s.field = -1; }
 	static constexpr i32 EARLIER = offsetof(Citizen, react);   // Stände aus der Zeit vor dem Innehalten
 	int load(const u8 *d, i64 n) {
-		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || (hd.citizen != sizeof(Citizen) && hd.citizen != EARLIER) || hd.place != sizeof(Place) || hd.town != sizeof(Town) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
-		i64 need = sizeof hd + (i64)hd.nc * hd.citizen + (i64)hd.np * sizeof(Place) + (i64)hd.nt * sizeof(Town) + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
-		c.assign(hd.nc, Citizen{}); if (hd.citizen == sizeof(Citizen)) get(c.data(), c.size() * sizeof(Citizen)); else for (Citizen &a : c) get(&a, hd.citizen); p.resize(hd.np); get(p.data(), p.size() * sizeof(Place)); t.resize(hd.nt); get(t.data(), t.size() * sizeof(Town)); legends.resize(hd.nl); get(legends.data(), legends.size() * 4);
+		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || (hd.citizen != sizeof(Citizen) && hd.citizen != EARLIER) || hd.place != sizeof(Place) || (hd.town != sizeof(Town) && hd.town != sizeof(EarlierTown)) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
+		i64 need = sizeof hd + (i64)hd.nc * hd.citizen + (i64)hd.np * sizeof(Place) + (i64)hd.nt * hd.town + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
+		c.assign(hd.nc, Citizen{}); if (hd.citizen == sizeof(Citizen)) get(c.data(), c.size() * sizeof(Citizen)); else for (Citizen &a : c) get(&a, hd.citizen); p.resize(hd.np); get(p.data(), p.size() * sizeof(Place)); t.resize(hd.nt); if (hd.town == sizeof(Town)) get(t.data(), t.size() * sizeof(Town)); else for (Town &a : t) { EarlierTown e; get(&e, sizeof e); memset(&a, 0, sizeof a); memcpy(a.stock, e.stock, sizeof e.stock); memcpy(a.want, e.want, sizeof e.want); a.want[HUNTER] = 1; a.belief = e.belief; a.food_alarm = e.food_alarm; a.foreign = e.foreign; a.target = e.target; } legends.resize(hd.nl); get(legends.data(), legends.size() * 4);
 		next_id = hd.next_id; next_event = hd.next_event; tick = hd.tick; rng.s = hd.rng; hour = hd.hour; slot.assign(next_id + 256, -1); fields.clear(); field_age.clear(); want.clear(); events.clear(); solid_old = true; for (auto &s : p) { s.field = -1; if (s.settlement >= t.size()) return 0; }
 		for (size_t i = 0; i < c.size(); i++) { Citizen &a = c[i]; if (!a.alive) continue; if (a.id < 1 || a.id >= next_id || a.site >= (i32)p.size() || a.site < -1 || a.settlement >= t.size() || a.job >= JOBS || a.act >= ACTS || a.carry_kind >= RESOURCES) { c.clear(); return 0; } slot[a.id] = (i32)i; } return 1;
 	}
@@ -459,6 +515,9 @@ const Method METHODS[] = {
 	{"hour", FLT, 0, {}, FN { RET_F(P.hour); }},
 	{"set_focus", NIL, 3, {FLT, FLT, FLT}, FN { P.fx = ARG_F(0); P.fz = ARG_F(1); P.fr = ARG_F(2); }},
 	{"set_heights", NIL, 4, {INT, FLT, FLT, PFA}, FN { i64 n = ARG_L(0); if (n > 1 && size(a[3], PFA) >= n * n) P.set_heights((int)n, ARG_F(1), ARG_F(2), floats((void *)a[3])); }},
+	{"set_water", NIL, 1, {PFA}, FN { if (P.hn && size(a[0], PFA) == (i64)P.hn * P.hn) P.set_water(floats((void *)a[0])); }},
+	{"set_deck", NIL, 2, {INT, PFA}, FN { if (P.gn) P.set_deck(ARG_I(0), floats((void *)a[1]), size(a[1], PFA)); }},
+	{"trail", PFA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<float> o; P.route(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3), true); put_floats(r, o); }},
 	{"patch_heights", NIL, 5, {INT, INT, INT, INT, PFA}, FN { if (P.hn && ARG_L(2) > 0 && ARG_L(3) > 0 && size(a[4], PFA) >= ARG_L(2) * ARG_L(3)) P.patch_heights(ARG_I(0), ARG_I(1), ARG_I(2), ARG_I(3), floats((void *)a[4])); }},
 	{"mark_block", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.block, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
 	{"mark_road", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.road, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
@@ -481,6 +540,11 @@ const Method METHODS[] = {
 	{"has_site", INT, 1, {INT}, FN { RET_I(P.site(ARG_I(0)) >= 0); }},
 	{"rally", INT, 3, {INT, FLT, INT}, FN { int k = P.site(ARG_I(0)); RET_I(k < 0 ? 0 : P.rally(k, ARG_F(1), ARG_I(2))); }},
 	{"brawl", PFA, 2, {INT, FLT}, FN { float o[3] = {0, 0, 0}; int k = P.site(ARG_I(0)); if (k >= 0) P.brawl(k, ARG_F(1), o); put_floats(r, std::vector<float>(o, o + 3)); }},
+	// Jagd: wer am Platz angekommen ist, den Platz versetzen, jemandem Beute aufladen, eine Gebärde zeigen
+	{"crew", PIA, 1, {INT}, FN { std::vector<i32> o; int k = P.site(ARG_I(0)); if (k >= 0) for (const Citizen &q : P.c) if (q.alive && q.site == k && q.act == WORK && q.timer > 0) o.push_back(q.id); put_ints(r, o); }},
+	{"move_site", NIL, 3, {INT, FLT, FLT}, FN { int k = P.site(ARG_I(0)); if (k < 0) return; Place &s = P.p[k]; s.x = ARG_F(1); s.z = ARG_F(2); if (s.field >= 0) P.field_age[s.field] = -1; for (Citizen &q : P.c) if (q.alive && q.site == k) { q.timer = 0; q.spot = P.rng.u(); } }},
+	{"burden", INT, 3, {INT, INT, FLT}, FN { int k = P.find(ARG_I(0)), to = -1; if (k >= 0 && P.c[k].mode == FREE && ARG_I(1) >= 0 && ARG_I(1) < RESOURCES) to = P.nearest(P.c[k], S_STORE, false); if (to >= 0) { P.c[k].carry_kind = (u8)ARG_I(1); P.c[k].carry = ARG_F(2); P.go_to(P.c[k], to, HAUL); } RET_I(to >= 0); }},
+	{"pose", NIL, 4, {INT, INT, FLT, FLT}, FN { int k = P.find(ARG_I(0)); if (k >= 0) { Citizen &q = P.c[k]; q.pose = ARG_I(1) & 31; q.face = ARG_F(2); q.show = q.react = ARG_F(3); } }},
 	{"disband", NIL, 2, {INT, INT}, FN { int k = P.site(ARG_I(0)); if (k >= 0) P.disband(k, ARG_I(1) != 0); }},
 	{"remove_site", NIL, 1, {INT}, FN { int k = P.site(ARG_I(0)); if (k < 0) return; for (Citizen &q : P.c) if (q.alive) { if (q.home == ARG_I(0)) q.home = -1; if (q.site == k) { P.leave(q); q.act = IDLE; q.timer = .5f; } } P.p[k].used = 0; P.p[k].count = 0; P.solid_old = true; }},
 	{"site_work", FLT, 1, {INT}, FN { int k = P.site(ARG_I(0)); RET_F(k < 0 ? -1 : P.p[k].work); }},
@@ -498,7 +562,7 @@ const Method METHODS[] = {
 	{"witness", INT, 7, {INT, FLT, FLT, FLT, FLT, FLT, FLT}, FN { RET_I(P.witness(ARG_I(0), ARG_F(1), ARG_F(2), std::max(.1f, ARG_F(3)), ARG_F(4), ARG_F(5), ARG_F(6))); }},
 	{"stock", PFA, 1, {INT}, FN { std::vector<float> o(RESOURCES); if (ARG_I(0) >= 0 && ARG_I(0) < (int)P.t.size()) for (int i = 0; i < RESOURCES; i++) o[i] = P.t[ARG_I(0)].stock[i]; put_floats(r, o); }},
 	{"add_stock", NIL, 3, {INT, INT, FLT}, FN { if (ARG_I(0) >= 0 && ARG_I(0) < 64 && ARG_I(1) >= 0 && ARG_I(1) < RESOURCES) { float &v = P.town(ARG_I(0)).stock[ARG_I(1)]; v = std::max(0.0f, v + ARG_F(2)); } }},
-	{"set_priority", NIL, 3, {INT, INT, FLT}, FN { if (ARG_I(0) >= 0 && ARG_I(0) < 64 && ARG_I(1) > 0 && ARG_I(1) < CHILD) P.town(ARG_I(0)).want[ARG_I(1)] = std::clamp(ARG_F(2), 0.0f, 4.0f); }},
+	{"set_priority", NIL, 3, {INT, INT, FLT}, FN { if (ARG_I(0) >= 0 && ARG_I(0) < 64 && ARG_I(1) > 0 && ARG_I(1) < JOBS && ARG_I(1) != CHILD && ARG_I(1) != SOLDIER) P.town(ARG_I(0)).want[ARG_I(1)] = std::clamp(ARG_F(2), 0.0f, 4.0f); }},
 	{"take_belief", FLT, 1, {INT}, FN { float v = 0; if (ARG_I(0) >= 0 && ARG_I(0) < (int)P.t.size()) { v = P.t[ARG_I(0)].belief; P.t[ARG_I(0)].belief = 0; } RET_F(v); }},
 	{"render", PFA, 5, {FLT, FLT, FLT, FLT, INT}, FN { std::vector<float> o; P.render(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3), ARG_I(4)); put_floats(r, o); }},
 	{"pick", INT, 3, {FLT, FLT, FLT}, FN { RET_I(P.pick(ARG_F(0), ARG_F(1), ARG_F(2))); }},

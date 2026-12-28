@@ -614,7 +614,7 @@ func _show_target() -> void:
 			_target = {}
 			return
 		t = _target
-	if t.get("ref") != null and not is_instance_valid(t.ref):
+	if t.has("ref") and not is_instance_valid(t.ref):  # ein gelöschtes Objekt gilt hier schon als null
 		_card.visible = false
 		return
 	_row_no = 0
@@ -638,6 +638,9 @@ func _show_target() -> void:
 				_meter("hud.condition", Omg.mod("structures").whole(t.id), "good")
 				if b.fire > 0.02:
 					_meter("hud.fire", b.fire, "bad")
+				if b.kind == "lodge" and Omg.mod("wild") != null:
+					for text in Omg.mod("wild").hunters.about(t.id):
+						_line(text)
 		"creature":
 			_creature(Omg.mod("life").list.get(t.id))
 		"beast":

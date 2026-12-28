@@ -47,7 +47,7 @@ Laut [Kapitel 19](../19-art-bible.md) der deutlichste Restabstand zur Vorlage.
 
 ## 6 · Kleinigkeiten
 
-- **Jägerhütte:** Geweih über der Tür, Fell auf dem Spannrahmen, Räucherofen als Zierrat in `structures/trim.gd` unter `antlers`, `hiderack`, `smoker`. Das Gebäude selbst folgt von mir.
+- **Jägerhütte:** Geweih über der Tür, Fell auf dem Spannrahmen, Räucherofen. Das Gebäude `lodge` steht im Spiel, einfache Platzhalter liegen als `antlers.glb`, `hiderack.glb` und `smoker.glb` in `assets/models/decor`; ersetze sie unter denselben Namen und Maßen. Eigene Kleidung und eine Wurfbewegung für Jäger fehlen ebenfalls.
 - **Rinde** der Bäume ist zu dunkel und zu grob.
 - **Felswände** wiederholen sich. Überhänge und Pfützen fehlen.
 - **Äste und Ranken**, die am Bildrand leicht ins Bild ragen, sofern sie die Sicht nicht stören.

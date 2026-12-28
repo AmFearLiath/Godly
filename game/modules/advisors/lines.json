@@ -314,5 +314,15 @@
 			"bad",
 			"torch"
 		]
+	],
+	"wolves.3": [
+		[
+			"good",
+			"point"
+		],
+		[
+			"bad",
+			"laugh"
+		]
 	]
 }
