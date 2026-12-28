@@ -132,6 +132,18 @@ func _ready() -> void:
 			if run.steps.size()>steps.size(): steps = run.steps
 		print("Stufen ",settlement.stairs.count()," Längster Weg ",steps.size()," Maße ",Omg.mod("structures").box("decor_step"))
 		assert(steps.size()>5)
+		var climb: Node = Omg.mod("fx")._root.get_node("Climb")
+		assert(not climb._parts.is_empty())
+		for kind in climb._parts:
+			var group: Array = climb._parts[kind]
+			print(kind," ",group.size())
+			for t: Transform3D in group:
+				assert(not settlement.way_under(t.origin,.25),kind)
+			if kind=="decor_bench":
+				var place: Transform3D = group[0]
+				Omg.mod("discovery").reveal(place.origin,120.)
+				_close(cam,place.origin,place.basis.z*4.+Vector3.UP*2.35+place.basis.x*2.8,.38)
+				await _photo("bench",1.)
 		for i in [1,steps.size()/2,steps.size()-4]:
 			var base: Transform3D = steps[i]
 			_close(cam,base.origin,base.basis.z*5.5+Vector3.UP*2.9+base.basis.x*2.47,.38)
