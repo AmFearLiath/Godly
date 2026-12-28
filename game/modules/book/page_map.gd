@@ -14,6 +14,7 @@ var _more: Label
 var _spots: GridContainer
 var _shown := ""
 var _look: OmgOutlook
+var _said: Array = []
 var _due := 0.0
 var _seen := ""
 
@@ -76,8 +77,13 @@ func _ready() -> void:
 	_refresh()
 
 
+## Antwort unter der Karte, dort, wo man gerade hinsieht.
+func _answer(key: String) -> void:
+	_said = [OmgLoc.t(key), Time.get_ticks_msec() + 4000]
+
+
 func _process(delta: float) -> void:
-	_where.text = _chart.about()
+	_where.text = _said[0] if not _said.is_empty() and Time.get_ticks_msec() < _said[1] else _chart.about()
 	_due -= delta
 	if _due <= 0.0:
 		_due = 0.3
@@ -190,10 +196,12 @@ func _pick(at: Vector3, known: bool) -> void:
 		return
 	if Omg.mod("discovery").spare() <= 0:
 		_chart.flash(at, false)
-		Omg.mod("hud").note(OmgLoc.t("book.map.away"), "bad")
+		_answer("book.map.away")
 		return
-	var ok: bool = Omg.actions.request("scout", {"at": at})
+	# Als Gast im Netz kommt die Antwort später; dann zeigt der Weg auf der Karte, dass es geklappt hat.
+	var ok: bool = Omg.actions.request("scout", {"at": at}) != false
 	_chart.flash(at, ok)
+	_answer("book.map.sent" if ok else "discovery.no_way")
 	if Omg.mod("fx") != null:
 		Omg.mod("fx").ui("tick" if ok else "thud", -10.0)
 	_due = 0.0

@@ -64,5 +64,6 @@
 	"book.effect.dread": "Power from fear",
 	"book.effect.terror": "Terror wins strangers",
 	"book.map.more": "{n|one=One more village lies under the clouds.|other=# more villages lie under the clouds.}",
-	"book.map.sea": "Open sea"
+	"book.map.sea": "Open sea",
+	"book.map.sent": "A scout is on the way and reveals what they see."
 }

@@ -98,3 +98,19 @@ func test_state_survives() -> void:
 	eq(hash(_d.save_state()), was, "Karte und Kundschafter im Spielstand")
 	simulate(1.0)
 	eq(_d.scouts.size(), 1, "er läuft weiter")
+
+
+func test_scout_finds_a_way_to_any_land() -> void:
+	# Auch Klippen und Schluchten lassen sich anklicken; der Kundschafter geht so nah heran wie möglich.
+	var from: Vector3 = _town.towns[0].center
+	var none := 0
+	var all := 0
+	for i in range(3, _d.N * _d.N, 97):
+		if _d.land[i] == 0 or _d.seen[i]:
+			continue
+		var c := _d.cell()
+		all += 1
+		if _d._road(from, Vector3((i % _d.N + 0.5) * c - _d._ground.half, 0, (i / _d.N + 0.5) * c - _d._ground.half)).size() < 6:
+			none += 1
+	ok(all > 20 and none <= all / 50, "%d von %d Zielen ohne Weg" % [none, all])
+	ok(not _d.landfall(Vector3(-_d._ground.half + 4.0, 0, -_d._ground.half + 4.0)).is_finite(), "auf offenem Meer liegt kein Ziel")

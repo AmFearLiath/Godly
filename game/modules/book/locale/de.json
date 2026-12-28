@@ -64,5 +64,6 @@
 	"book.effect.dread": "Kraft aus Furcht",
 	"book.effect.terror": "Schrecken überzeugt Fremde",
 	"book.map.more": "{n|one=Ein weiteres Dorf liegt noch unter den Wolken.|other=Noch # Dörfer liegen unter den Wolken.}",
-	"book.map.sea": "Offenes Meer"
+	"book.map.sea": "Offenes Meer",
+	"book.map.sent": "Ein Kundschafter ist unterwegs. Er deckt auf, was er sieht."
 }
