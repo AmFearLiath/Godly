@@ -271,7 +271,8 @@ const EVENTS:={
 	"built":"build","grown":"build","moved":"conversion","discovered":"find","find":"find",
 	"tale":"chance","wedding":"wedding","wrath":"storm","thrown":"disgrace","wonder":"miracle",
 	"sacrifice":"disgrace","treaty":"feast","oathbreak":"dispute","hatched":"birth",
-	"champion":"contest","beast_guard":"rescue","memory":"find","mischief":"chance"
+	"champion":"contest","beast_guard":"rescue","memory":"find","mischief":"chance",
+	"farewell":"legend","paired":"wedding","elder":"feast","collapse":"rescue","lineage":"birth"
 }
 var _carvings: Array[Node3D]=[]
 
