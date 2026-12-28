@@ -209,6 +209,14 @@ func sample(c: OmgCreature) -> void:
 	if _parent:
 		_target=_peer
 		_peer=Vector3.INF
+	if act in ["feed","cure"] and not is_instance_valid(_care):
+		var works:=Omg.mod("structures")
+		var place: Object=works.list.get(c.goal.get("ref",0)) if works else null
+		var fx:=Omg.mod("fx")
+		if place and fx and place.kind in ["feeder","beastbath"]:
+			var folk: Dictionary=Omg.mod("settlement").town(place.town)
+			_care=fx.festival(c.pos,folk.get("folk","vale")=="mist","feed" if act=="feed" else "brush")
+			if _care: _care.attend(c)
 	if act == "feed":
 		var life := Omg.mod("life")
 		_meat = life.has_method("fare") and life.call("fare",int(c.goal.get("ref",0)),c) == "meat"
@@ -733,6 +741,7 @@ var _again := .0
 var _previous := ""
 var has_treasure:=false
 var _parent:=false
+var _care: Node3D
 var _carrying:=false
 var _set_down:=.0
 var _target := Vector3.INF

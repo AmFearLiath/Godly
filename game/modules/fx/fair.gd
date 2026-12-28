@@ -11,6 +11,8 @@ var _mist:=false
 var _flat:=false
 var _chorus:=false
 var _band:=false
+var _patient: OmgCreature
+var _treatment:=""
 
 
 func begin(at: Vector3, mist: bool, mode: String, flat:=false) -> void:
@@ -78,10 +80,44 @@ func _prop(parent: Node3D,key: String,fest:=true) -> MeshInstance3D:
 	return mesh
 
 
+func attend(c: OmgCreature) -> void:
+	_patient=c
+	_treatment=c.act
+	_end=maxf(c.left,.45)
+	var feeding:=_treatment=="feed"
+	# Erst am Ende der Animation verschwindet der Pfleger wieder. Blick nach +z zum Tier.
+	var side:=Vector3(.65,0,-2.61) if feeding else Vector3(.94,0,-.52)
+	var rel:=Basis(Vector3.UP,c.yaw)*side*c.size()
+	var away:=Vector3(rel.x,0,rel.z).normalized()
+	var at:=c.pos+rel+away*(.56 if feeding else .32)
+	global_position=Omg.mod("terrain").on(at.x,at.z)
+	rotation.y=atan2(-away.x,-away.z)
+	var row: Dictionary=_rows[0]
+	row.p=Vector3.ZERO
+	pose(0.)
+
+
 func _process(dt: float) -> void:
 	if Omg.speed<=.0: return
 	_calm=Omg.config.get_value("access/reduced_motion")
 	_time+=dt
+	if _patient:
+		var row: Dictionary=_rows[0]
+		if not is_instance_valid(_patient.node):
+			queue_free()
+			return
+		if _patient.act!=_treatment or _patient.phase!="do":
+			if _patient.act in ["scare","fight","smash","flee"] and not _calm:
+				row.role="flee"
+				_time=.0
+				_end=2.28
+				_patient=null
+			else:
+				queue_free()
+				return
+		elif _treatment=="cure" and _time>_end*.56 and row.role=="brush":
+			row.role="wash"
+			Omg.mod("fx").play("myth_bath",global_position,1.,-9.)
 	if _time>_end:
 		queue_free()
 		return
