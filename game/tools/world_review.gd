@@ -45,6 +45,36 @@ func _ready() -> void:
 			await get_tree().create_timer(2.84).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("gables"):
+		sky.hour = 11.
+		hud.shown = false
+		cam.set_process(false)
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var build := Omg.mod("structures")
+		var seen := {}
+		for b in build.list.values():
+			if not b.done or b.town<0 or b.at.origin.distance_to(town)>51.: continue
+			for i in b.pieces.size():
+				var p: Object = b.pieces[i]
+				if not p.draw: continue
+				for pair in OmgTrim.of(p.type,(b.at.affine_inverse()*p.xf.origin).y,p.corner,true,b.seed_*977+i):
+					var tag: String = pair[0].get_slice("_",1)
+					if not tag in ["annex","stack","bay","canopy","dormer","stoop"]: continue
+					var bounds: AABB = pair[1]*OmgTrim.mesh(pair[0]).get_aabb()
+					assert(bounds.end.z<=(1.8 if tag=="dormer" else .8),tag)
+					if seen.has(tag): continue
+					seen[tag] = true
+					print(tag," ",p.type," Tiefe ",bounds.end.z)
+					var roof: bool = tag in ["dormer","stack"]
+					_close(cam,p.xf.origin,p.xf.basis.z*6.37+p.xf.basis.x*2.7+Vector3.UP*(5.8 if roof else 2.691),2.1 if roof else 1.65)
+					await _photo(tag)
+		_close(cam,town,Vector3(10.,10.,21.),1.8)
+		await _photo("street")
+		await menu.quit()
+		return
 	if Omg.args.has("dock"):
 		sky.hour = 10.1
 		hud.shown = false

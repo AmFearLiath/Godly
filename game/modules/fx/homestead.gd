@@ -232,16 +232,24 @@ func _houses(build: OmgModule, eye: Vector3) -> void:
 			continue
 		if not _homes.has(b.id):
 			var kit := {}
-			for piece in b.pieces:
-				if piece.type.ends_with("_chimney"):
-					kit.flue = piece
-				elif piece.type.ends_with("_window") and not kit.has("rail") and b.id%3==0 and piece.xf.origin.y<=b.at.origin.y+.15:
-					kit.rail = piece
+			for i in b.pieces.size():
+				var piece: Object = b.pieces[i]
+				var flue: bool = piece.type.ends_with("_chimney")
+				var wash: bool = piece.type.ends_with("_window") and not kit.has("rail") and b.id%3==0 and piece.xf.origin.y<=b.at.origin.y+.15
+				if not flue and not wash: continue
+				if flue: kit.flue = piece
+				# Dieselbe Auswahl wie beim Zusammenbau, nur einmal pro Haus.
+				for bit in OmgTrim.of(piece.type,.0,piece.corner,b.town>=0,b.seed_*977+i):
+					if bit[0]=="trim_stack": kit.cap = bit[1]*Vector3(.22,3.54,0.)
+					if bit[0]=="trim_bay": wash = false
+				if wash: kit.rail = piece
 			_homes[b.id] = kit
 		var kit: Dictionary = _homes[b.id]
 		if kit.has("flue") and kit.flue.whole and not _calm and (not year or not year.frost.has(b.town)):
 			var top: float = build.box(kit.flue.type).end.y
-			flues.append(kit.flue.xf*Vector3(0,top-.12,0))
+			var muzzle := Vector3(0,top-.12,0)
+			if kit.has("cap") and b.at.origin.distance_squared_to(eye)<54.*54.: muzzle = kit.cap
+			flues.append(kit.flue.xf*muzzle)
 		if kit.has("rail") and kit.rail.whole and b.at.origin.distance_squared_to(eye)<46.*46.:
 			active[b.id] = true
 			if not kit.has("sheets"):

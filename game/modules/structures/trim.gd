@@ -13,6 +13,7 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var part := type.get_slice("_", 1) if type.contains("_") else ""
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
+	var bay := false
 	if type=="decor_well":
 		out.append(["trim_spring",Transform3D.IDENTITY])
 	elif type=="decor_planter":
@@ -22,14 +23,21 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if part == "beam" and home and style in ["marble", "stone"] and r.f() < 0.5:
 		out.append(["trim_flag", Transform3D(Basis.IDENTITY, Vector3(0, -0.02, 0))])
 	if home and style in ["timber","wood"]:
+		if part=="chimney" and r.f()<.67:
+			out.append(["trim_stack",Transform3D(Basis.from_scale(Vector3(1 if r.f()<.5 else -1,1,1)),Vector3.ZERO)])
 		if part=="slope" and absf(y-snappedf(y,3.))<.01:
 			out.append(["trim_eaves",Transform3D.IDENTITY])
 			out.append(["trim_icicles",Transform3D.IDENTITY])
-			if r.f()<.38:
-				out.append(["trim_dormer",Transform3D.IDENTITY])
+			if r.f()<.36:
+				# Die Dachzelle beginnt einen Meter hinter der Fassade.
+				var size := Vector3(r.between(.76,1.),r.between(.87,1.14),r.between(.89,1.075))
+				out.append(["trim_dormer",Transform3D(Basis.from_scale(size),Vector3.ZERO)])
 		if part=="gable":
 			out.append(["trim_verge",Transform3D.IDENTITY])
-		if part in ["window","bigwin"]:
+		if part in ["window","bigwin"] and r.f()<(.24 if y<.1 else .41):
+			bay = true
+			out.append(["trim_bay",Transform3D.IDENTITY])
+		elif part in ["window","bigwin"]:
 			out.append(["trim_casement_%d" % int(part=="bigwin"),Transform3D.IDENTITY])
 		if part=="door":
 			out.append(["trim_entrance",Transform3D.IDENTITY])
@@ -43,14 +51,23 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if low and part=="door":
 		out.append(["trim_clear",Transform3D.IDENTITY])
 	if low and style in ["wood", "timber"]:
-		out.append(["trim_plinth_%d" % r.below(3) if part != "door" else "trim_step", Transform3D.IDENTITY])
+		if part != "door":
+			out.append(["trim_plinth_%d" % r.below(3),Transform3D.IDENTITY])
+		elif home and r.f()<.52:
+			out.append(["trim_stoop",Transform3D.IDENTITY])
+		else:
+			out.append(["trim_step",Transform3D(Basis.from_scale(Vector3(1,1,.87)),Vector3.ZERO)])
 		if corner:
 			out.append(["trim_corner_%d" % r.below(2), Transform3D(Basis.IDENTITY, Vector3(1, 0, 0))])
+	if bay: return out
 	if home and low and style in ["timber","wood"]:
-		if part == "door" and r.f()<.39:
-			out.append(["trim_canopy_%d" % r.below(3), Transform3D.IDENTITY])
+		if part=="wall" and not corner and r.f()<.26:
+			out.append(["trim_annex",Transform3D.IDENTITY])
+			return out
+		if part == "door" and r.f()<.55:
+			out.append(["trim_canopy_%d" % r.below(3), Transform3D(Basis.from_scale(Vector3(1,1,.46)),Vector3.ZERO)])
 		elif part == "window" or (part == "wall" and not corner):
-			out.append(["trim_garden_%d" % r.below(3), Transform3D.IDENTITY])
+			out.append(["trim_garden_%d" % r.below(3),Transform3D(Basis.from_scale(Vector3(1,1,.54)),Vector3.ZERO)])
 	var luck := r.f()
 	if part in ["window","bigwin"] and style != "marble" and luck < 0.95:
 		out.append(["trim_box_%d" % r.below(3), Transform3D.IDENTITY])
@@ -61,8 +78,8 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 			out.append(["trim_ivy_%d" % r.below(2), Transform3D(Basis.from_scale(Vector3(1 if r.f() < 0.5 else -1, 1, 1)), Vector3.ZERO)])
 		elif low and luck < 0.49 and (corner or not style in ["timber","wood"]):
 			var what: String = ["decor_woodpile", "decor_barrel", "decor_crate"][r.below(3)]
-			var size := 0.8 if what == "decor_woodpile" else 0.85
-			out.append([what, Transform3D(Basis(Vector3.UP, r.between(-0.12, 0.12)).scaled(Vector3.ONE * size), Vector3(r.between(-0.35, 0.35), -0.22, 0.72))])
+			var size := 0.74 if what == "decor_woodpile" else 0.66
+			out.append([what, Transform3D(Basis(Vector3.UP, r.between(-0.12, 0.12)).scaled(Vector3.ONE * size), Vector3(r.between(-0.35, 0.35), -0.22, 0.513))])
 	return out
 
 
@@ -90,6 +107,10 @@ static func mesh(name: String) -> Mesh:
 			"eaves": m = _eaves()
 			"verge": m = _verge()
 			"dormer": m = _dormer()
+			"bay": m = _bay()
+			"annex": m = _annex()
+			"stack": m = _stack()
+			"stoop": m = _stoop()
 			"frame": m = _frame()
 			"lamp": m = _lamp()
 			"garden": m = _garden(n)
@@ -98,9 +119,11 @@ static func mesh(name: String) -> Mesh:
 			"banner": m = _banner(true)
 			"flag": m = _banner(false)
 		# Bei 1080p verschwinden schmale Zierleisten lange vor dem Dachfirst.
-		if tag in ["lamp","box","posy","garden","icicles","clear","ivy","corner","plinth","step"]:
+		if tag in ["bay","annex","stack","stoop","canopy","dormer"]:
+			m.set_meta("detail_m",56.)
+		elif tag in ["lamp","box","posy","garden","icicles","clear","ivy","corner","plinth","step"]:
 			m.set_meta("detail_m",119.)
-		elif tag in ["casement","eaves","entrance","frame","verge","dormer"]:
+		elif tag in ["casement","eaves","entrance","frame","verge"]:
 			m.set_meta("detail_m",166.)
 		_meshes[name] = m
 	return _meshes[name]
@@ -714,3 +737,86 @@ static func _winter(path: bool) -> ArrayMesh:
 	var mesh := _done([[st,mat]])
 	mesh.set_meta("winter",true)
 	return mesh
+
+
+## Schmaler Straßenraum. Das Dach steht am weitesten vor, die Konsolen
+## bleiben im Schatten darunter. Alle Maße beziehen sich auf die Wandmitte.
+static func _bay() -> ArrayMesh:
+	var oak := _tool()
+	var glass := _tool()
+	var pine := Color(.57,.285,.106)
+	var frame := Color(.279,.136,.078)
+	var r := OmgRng.new(151)
+	for side: float in [-1.,1.]:
+		var x := side*.48
+		_beam(oak,Vector3(x,.26,.124),Vector3(x,.84,.59),.078,.073,pine)
+		_beam(oak,Vector3(side*.8,.92,.16),Vector3(x,.92,.615),.132,.068,pine)
+		_beam(oak,Vector3(side*.78,.99,.175),Vector3(side*.78,2.25,.175),.059,.063,frame)
+		_beam(oak,Vector3(x,.93,.6),Vector3(x,2.24,.6),.061,.066,frame)
+		for y: float in [1.71,2.188]:
+			_beam(oak,Vector3(side*.78,y,.189),Vector3(x,y,.605),.042,.04,pine)
+		_beam(glass,Vector3(side*.77,1.58,.15),Vector3(x,1.58,.582),.57,.026,Color("ffb64f"))
+	_stone(glass,r,Vector3(-.48,1.,.51),Vector3(.48,2.19,.57),Color("ffda78"),"-z")
+	for x: float in [-.166,.166]:
+		_beam(oak,Vector3(x,1.,.595),Vector3(x,2.2,.595),.024,.027,pine)
+	for y: float in [.92,1.71,2.2]:
+		var w := .046 if y>1. else .114
+		_beam(oak,Vector3(-.548,y,.61),Vector3(.548,y,.61),w,w,pine)
+	_little_roof(oak,2.23)
+	return _done([[oak,"beam"],[glass,"goldglass"]])
+
+
+static func _little_roof(oak: SurfaceTool,y: float) -> void:
+	for i in 9:
+		var x := (i-4)*.201
+		var color := Color("913b25").lightened((i*3%5)*.021)
+		_beam(oak,Vector3(x,y+.418,.12),Vector3(x,y,.733),.106,.054,color)
+	_beam(oak,Vector3(-.92,y-.024,.696),Vector3(.92,y-.024,.696),.069,.061,Color("643318"))
+
+
+## Vorratsverschlag mit Doppeltür und zwei eisernen Bändern.
+static func _annex() -> ArrayMesh:
+	var st := _tool()
+	var r := OmgRng.new(706)
+	var rim := Color("61301a")
+	_stone(st,r,Vector3(-.802,-.31,.04),Vector3(.802,1.775,.509),rim,"-z,-y")
+	for i in 8:
+		var x := (i-3.5)*.174
+		_beam(st,Vector3(x,.026,.562),Vector3(x,1.692,.562),.083,.05,Color("985327").darkened(r.f()*.22))
+	for s: float in [-1.,1.]:
+		_beam(st,Vector3(s*.758,-.303,.546),Vector3(s*.758,1.85,.546),.074,.095,rim)
+		_beam(st,Vector3(s*.685,.24,.625),Vector3(s*.061,1.536,.625),.061,.034,rim)
+		for h: float in [.271,1.463]:
+			_beam(st,Vector3(s*.785,h,.677),Vector3(s*.353,h,.677),.046,.028,Color("393339"))
+		_beam(st,Vector3(s*.115,.78,.62),Vector3(s*.115,.958,.686),.047,.048,Color("ffc452"))
+	_little_roof(st,1.826)
+	return _done([[st,"beam"]])
+
+
+static func _stoop() -> ArrayMesh:
+	var st := _tool()
+	var oak := _tool()
+	var r := OmgRng.new(27)
+	for j in 3:
+		var w := .636+.092*j
+		_stone(st,r,Vector3(-w,-.61,.14+j*.18),Vector3(w,.101-j*.153,.345+j*.193),_tone(r),"-y,-z")
+	for side: float in [-1.,1.]:
+		var x := side*.714
+		var pine := Color("864422")
+		_beam(oak,Vector3(x,-.48,.623),Vector3(x,.79,.623),.073,.076,pine)
+		_beam(oak,Vector3(x,1.,.148),Vector3(x,.677,.664),.066,.054,pine)
+		_stone(oak,r,Vector3(x-.105,.731,.547),Vector3(x+.105,.836,.714),Color("db8739"))
+	return _done([[oak,"wood"],[st,"stone"]])
+
+
+## Eine schräge, rußgeschwärzte Esse auf dem vorhandenen Kamin.
+static func _stack() -> ArrayMesh:
+	var st := _tool()
+	var r := OmgRng.new(56)
+	for i in 6:
+		var w := .318 if i==5 else .248
+		var base := Vector3(.009*i*i,2.59+.157*i,0.)
+		var tone := Color("b15c39").darkened(.065*i)
+		_stone(st,r,base-Vector3(w,0,w),base+Vector3(w,.184,w),tone,"-y")
+	_stone(st,r,Vector3(.015,3.535,-.213),Vector3(.429,3.581,.213),Color("1c1615"),"-y")
+	return _done([[st,"stone"]])
