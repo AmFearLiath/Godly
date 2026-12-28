@@ -203,7 +203,7 @@ class Steps extends Control:
 			var words := str(int(of._up.ranks[i].folk))
 			var w := serif.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 			var at: Vector2 = of.hall.on_screen(of.hall.spots.power.position + of.hall.step_at(i) + Vector3(0, -0.20, 0.92))
-			draw_string_outline(serif, at - Vector2(w * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0.02, 0.02, 0.07, 0.7))
+			draw_string_outline(serif, at - Vector2(w * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0.02, 0.02, 0.07, 0.91))
 			draw_string(serif, at - Vector2(w * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffe3a6") if lit else Color("c9c6d6"))
 
 	static func shield(on: Control, c: Vector2, k: float, r: int, lit: bool) -> void:

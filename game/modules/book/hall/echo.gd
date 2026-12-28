@@ -1,6 +1,6 @@
 extends Node
 ## Drei gleich lange Klänge blenden mit den Gewichten der Gesinnung über.
-const SOUNDS:={"map":"basin","tasks":"window","power":"ascent","being":"scales","creature":"breath"}
+const SOUNDS:={"map":"basin","tasks":"window","power":"ascent","being":"scales","creature":"breath","chronicle":"unseal"}
 var voices: Array[AudioStreamPlayer]=[]
 
 

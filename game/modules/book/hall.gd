@@ -652,7 +652,7 @@ func _process(delta: float) -> void:
 
 func _sound(kind: String) -> void:
 	if Omg.mod("fx") != null:
-		Omg.mod("fx").ui(kind, -14.0)
+		Omg.mod("fx").ui("myth_leaf" if kind == "page" and where == "chronicle" else kind, -14.0)
 
 
 ## Der Weg zwischen den Stationen: fünf Zeichen an einem goldenen Faden, daneben die Rückkehr zur Insel.
@@ -753,5 +753,5 @@ class Star extends Control:
 	func _words(at: Vector2, words: String, font: Font, px: int, tint: Color, align: int) -> void:
 		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		at.x -= w * (0.5 if align == 1 else 1.0 if align == 2 else 0.0)
-		draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 7, Color(0.02, 0.02, 0.07, 0.75))
+		draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 7, Color(0.02, 0.02, 0.07, 0.91))
 		draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, tint)
