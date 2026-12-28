@@ -1,8 +1,5 @@
 {
 	"discovery.name": "Hidden map",
-	"discovery.send": "Send scout ({n})",
-	"discovery.pick": "Choose a spot on the map",
-	"discovery.send.tip": "Sends a villager into the unknown. Each watchtower allows one more, three at most.",
 	"discovery.sent": "{name} sets out into the unknown.",
 	"discovery.back": "{name} has returned. {n} % of the island is known.",
 	"discovery.town": "Your people have discovered the village of {town}.",

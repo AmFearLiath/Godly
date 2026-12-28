@@ -52,7 +52,7 @@ func _draw() -> void:
 	if q == null or not q.go:
 		return
 	for id in q.open:
-		var at: Vector3 = q.mark(id)
+		var at: Vector3 = q.way(id)
 		if at.is_finite():
 			_arrow(cam, at + Vector3.UP * 3.0, BLUE if q.data[id].get("side", false) else GOLD)
 

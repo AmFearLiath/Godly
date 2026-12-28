@@ -2,7 +2,7 @@
 
 Runde 9 vom 28. Dezember 2026 auf `feature/nebel-und-goetter`. Ausgangspunkt war `b90f8f3`. Der Mittagsnachtrag einschließlich HUD, Startsequenz und Aufstieg kam mit `1d19ec2` hinzu.
 
-[Auftrag und Nachtrag](auftrag-astra.md) · [Runde 8](astra-8.md) · [Herkunft der Arbeiten](../../LIZENZEN.md)
+[Auftrag und Nachtrag](auftrag-astra-9.md) · [Runde 8](astra-8.md) · [Herkunft der Arbeiten](../../LIZENZEN.md)
 
 ## 1 · Derselbe Platz in drei Welten
 

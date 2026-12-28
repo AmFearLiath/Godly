@@ -83,7 +83,7 @@ func start() -> void:
 	var ev := Omg.events
 	ev.on("land_shaped",_shaped)
 	ev.on("work_used",_used)
-	for name in ["converted","pilgrims"]:
+	for name in ["converted","pilgrims","family_walk"]:
 		ev.on(name,_town_wave.bind(name))
 	ev.on("feast",func(e: Dictionary) -> void:
 		if _seals:
@@ -183,8 +183,8 @@ func _town_wave(e: Dictionary, what: String) -> void:
 		if what=="converted":
 			_seals.mark(town.center,61.,Color("ff612a") if e.god==1 else Color("ffcd51"),1,.29)
 		else:
-			if e.has("pos") and e.has("count") and _walkers:
-				_walkers.follow(e,town)
+			if what=="family_walk":
+				if _walkers: _walkers.follow(e,town)
 				return
 			_seals.mark(town.center,16.,Color("c4e7ff"),7,.43)
 

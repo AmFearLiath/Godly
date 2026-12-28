@@ -14,6 +14,8 @@ const STYLES := {
 	"wood": {"hold": 5.0, "dense": 420.0, "reach": 3.0, "burn": 1.0, "sound": "wood"},
 	"timber": {"hold": 8.0, "dense": 620.0, "reach": 3.0, "burn": 0.7, "sound": "wood"},
 	"mist": {"hold": 8.0, "dense": 620.0, "reach": 3.0, "burn": 0.7, "sound": "wood"},
+	"pearl": {"hold": 8.0, "dense": 620.0, "reach": 3.0, "burn": 0.6, "sound": "wood"},
+	"thorn": {"hold": 8.0, "dense": 620.0, "reach": 3.0, "burn": 0.5, "sound": "wood"},
 	"stone": {"hold": 26.0, "dense": 1500.0, "reach": 2.0, "burn": 0.0, "sound": "stone"},
 	"marble": {"hold": 30.0, "dense": 1650.0, "reach": 2.0, "burn": 0.0, "sound": "stone"},
 	"decor": {"hold": 3.0, "dense": 500.0, "reach": 1.0, "burn": 0.8, "sound": "wood"},

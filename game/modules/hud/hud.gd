@@ -15,7 +15,8 @@ var _dial: OmgDial
 var _miracles: Dictionary = {}
 var _spells: HBoxContainer
 var _forge: Button                      ## öffnet die Wunderwerkstatt
-var _atlas: Control
+var bar: Control                        ## Leiste oben links, für alles, was ihr ausweichen muss
+var _folk: Button                       ## Volk bis zum nächsten Rang, unter der Kraftanzeige
 var _card: PanelContainer
 var _card_box: VBoxContainer
 var _bubble: PanelContainer
@@ -70,7 +71,7 @@ func _hail() -> void:
 	Omg.events.on("quest_done", func(e: Dictionary) -> void:
 		# Ein Kapitelende hat sein eigenes Fenster.
 		if _end == null:
-			cheer.call("quest", OmgLoc.t("quests.%s.title" % e.id), {}, e.end == "bad"))
+			cheer.call("quest", OmgLoc.t(Omg.mod("quests").words(e.id, "title")), {}, e.end == "bad"))
 	Omg.events.on("tale_told", func(e: Dictionary) -> void:
 		var u: Dictionary = Omg.mod("tales").info[e.id].steps[e.step][e.choice]
 		if not u.has("next"):
@@ -154,7 +155,8 @@ func world_begin(_p: Dictionary) -> void:
 	plates.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plates.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(plates)
-	plates.reserved = _build_stats()
+	bar = _build_stats()
+	plates.reserved = bar
 	_build_miracles()
 	_build_card()
 	_build_bubble()
@@ -162,7 +164,7 @@ func world_begin(_p: Dictionary) -> void:
 	side = VBoxContainer.new()
 	side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
 	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	side.offset_top = 132
+	side.offset_top = 184 if _folk != null else 132
 	side.offset_right = -18
 	side.add_theme_constant_override("separation", 10)
 	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -200,7 +202,8 @@ func world_end() -> void:
 	_band = null
 	_end = null
 	triumph = null
-	_atlas = null
+	bar = null
+	_folk = null
 	_land_button = null
 	_air_row = null
 	layer.queue_free()
@@ -227,23 +230,18 @@ func _build_stats() -> Control:
 	crest.texture = preload("res://modules/shell/sigil.svg")
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crest.custom_minimum_size = Vector2(57,57)
+	crest.custom_minimum_size = Vector2(66,66)
 	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_child(crest)
 	Art.crest(crest)
-	if Omg.mod("terrain") and Omg.mod("camera"):
-		_atlas = preload("res://modules/hud/atlas.gd").new()
-		_atlas.size = Vector2(254,254)
-		_atlas.position = Vector2(18,114)
-		_atlas.hide()
-		root.add_child(_atlas)
+	if Omg.mod("book") != null:
 		crest.mouse_filter = Control.MOUSE_FILTER_STOP
 		crest.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		OmgLoc.bind(crest,"tooltip_text","hud.map")
 		crest.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 				crest.accept_event()
-				_toggle_map())
+				Omg.mod("book").open("map"))
 		crest.mouse_entered.connect(func() -> void: crest.modulate = Color(1.35,1.35,1.35))
 		crest.mouse_exited.connect(func() -> void: crest.modulate = Color.WHITE)
 	var v := VBoxContainer.new()
@@ -251,7 +249,7 @@ func _build_stats() -> Control:
 	var top := _row(14)
 	v.add_child(top)
 	var name_ := OmgStyle.label("", "Strong")
-	name_.add_theme_font_size_override("font_size",21)
+	name_.theme_type_variation = "Heading"
 	_stats.name = name_
 	top.add_child(name_)
 	_clock = OmgStyle.label("", "Small")
@@ -267,11 +265,11 @@ func _build_stats() -> Control:
 		var h := _row(6)
 		h.mouse_filter = Control.MOUSE_FILTER_PASS
 		OmgLoc.bind(h, "tooltip_text", "hud.stat." + s)
-		var icon := OmgGlyph.make(s,25,Art.hue(s))
-		h.add_child(icon)
-		Art.stat_color(icon,s)
+		h.add_child(OmgKit.medal(s, 34, Art.hue(s)))
 		var l := OmgStyle.label("", "Strong")
-		l.custom_minimum_size.x = 38
+		l.add_theme_font_size_override("font_size", 20)
+		l.custom_minimum_size.x = 44
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		h.add_child(l)
 		_stats[s] = l
 		row.add_child(h)
@@ -284,6 +282,8 @@ func _build_stats() -> Control:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				_dial.accept_event()
 				Omg.mod("ascent").open())
+		if Omg.mod("ascent").on():
+			_build_folk()
 	root.add_child(_dial)
 	if Omg.mod("faith") != null:
 		_foe_button = Button.new()
@@ -307,17 +307,37 @@ func _build_stats() -> Control:
 	return p
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if shown and _atlas and e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_M:
-		if Omg.mod("camera").enabled:
-			get_viewport().set_input_as_handled()
-			_toggle_map()
+## Kleine Marke unter der Kraftanzeige: so viele Gläubige bis zum nächsten Rang.
+func _build_folk() -> void:
+	_folk = Button.new()
+	_folk.theme_type_variation = "Row"
+	_folk.focus_mode = Control.FOCUS_NONE
+	_folk.custom_minimum_size = Vector2(150, 44)
+	_folk.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	_folk.offset_top += 110
+	_folk.offset_bottom += 110
+	_folk.pressed.connect(func() -> void: Omg.mod("ascent").open())
+	OmgLoc.bind(_folk, "tooltip_text", "hud.folk")
+	var h := OmgKit.box(false, 8)
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
+	_folk.add_child(h)
+	h.add_child(OmgKit.medal("people", 28, OmgKit.SKY))
+	var v := OmgKit.box(true, 2)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	OmgKit.text(v, "", "Small", {}, false).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	OmgKit.bar(v, OmgKit.SKY, 8.0)
+	root.add_child(_folk)
 
 
-func _toggle_map() -> void:
-	_atlas.size = Vector2.ONE*clampf(root.size.y*.32,158.,254.)
-	Art.fold(_atlas,not Art.showing(_atlas))
-	_card.visible = false
+func _show_folk() -> void:
+	if _folk == null:
+		return
+	var g: Dictionary = Omg.mod("ascent").view()[0]
+	var v := _folk.get_child(0).get_child(1)
+	(v.get_child(0) as Label).text = "%d / %d" % [int(g.have), int(g.need)]
+	(v.get_child(1) as OmgKit.Gauge).value = clampf(g.have / maxf(g.need, 1.0), 0.0, 1.0)
 
 
 func _build_miracles() -> void:
@@ -629,7 +649,7 @@ func note(text: String, tone := "") -> void:
 	p.add_child(l)
 	_notes.add_child(p)
 	Art.inlay(p)
-	while _notes.get_child_count() > 5:
+	while _notes.get_child_count() > 3:
 		_notes.get_child(0).free()
 	var t := p.create_tween()
 	if not Omg.config.get_value("access/reduced_motion"):
@@ -705,6 +725,7 @@ func _process(delta: float) -> void:
 		var year := Omg.mod("year")
 		_clock.tooltip_text = year.outlook() if year != null else ""
 	_goals.refresh()
+	_show_folk()
 	_show_target()
 
 
@@ -723,7 +744,8 @@ func _place_bubble() -> void:
 ## Infokarte zum Ziel unter der Hand. Sie erscheint erst nach kurzem Verweilen und bleibt
 ## einen Moment stehen, damit sie beim Überfahren nicht flackert.
 func _show_target() -> void:
-	if _atlas and _atlas.visible:
+	if Omg.mod("book") != null and Omg.mod("book").is_shown():
+		_card.visible = false
 		return
 	var hand := Omg.mod("hand")
 	if hand == null:

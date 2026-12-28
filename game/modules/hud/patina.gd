@@ -73,6 +73,26 @@ static func skin() -> Theme:
 	for kind in ["TabBar","TabContainer"]:
 		for key in ["selected","hovered","unselected"]:
 			_skin.set_stylebox("tab_"+key,kind,_styles.normal if key=="unselected" else _styles.hover)
+	# Ruhige Flächen innerhalb einer Tafel: ohne Zierrahmen, nur eine Stufe heller oder dunkler.
+	for slot in ["plate","plaque","tab","tab_on"]:
+		var box := StyleBoxFlat.new()
+		box.content_margin_left = 20
+		box.content_margin_right = 20
+		box.content_margin_top = 8 if "tab" in slot else 16
+		box.content_margin_bottom = box.content_margin_top
+		_styles[slot] = box
+	_skin.set_type_variation("Plate","PanelContainer")
+	_skin.set_stylebox("panel","Plate",_styles.plate)
+	_skin.set_type_variation("Plaque","PanelContainer")
+	_skin.set_stylebox("panel","Plaque",_styles.plaque)
+	for kind in ["Row","Tab"]:
+		_skin.set_type_variation(kind,"Button")
+		for state in ["normal","hover","hover_pressed","pressed","disabled","focus"]:
+			_skin.set_stylebox(state,kind,_styles.tab_on if "pressed" in state else _styles.hover if state=="hover" else _styles.focus if state=="focus" else _styles.plate if kind=="Row" else _styles.tab)
+	for entry: Array in [["Huge","schwer",52],["Big","schwer",30],["Heading","fett",22]]:
+		_skin.set_type_variation(entry[0],"Label")
+		_skin.set_font("font",entry[0],load("res://assets/fonts/Inter-%s.ttf" % entry[1]))
+		_skin.set_font_size("font_size",entry[0],entry[2])
 	_skin.set_stylebox("background","ProgressBar",_styles.bar)
 	_skin.set_stylebox("fill","ProgressBar",_styles.fill)
 	_skin.set_stylebox("slider","HSlider",_styles.bar)
@@ -119,7 +139,14 @@ static func refresh() -> void:
 		var radius := roundi(l.value("curve"))
 		b.set_corner_radius_all(4 if bar else radius if frame else mini(14,radius))
 		b.set_border_width_all(0 if bar else 2 if frame or slot=="focus" else 1)
-		b.border_color = light if slot in ["focus","pressed","hover"] else rim
+		b.border_color = light if slot in ["focus","pressed","hover","plaque","tab_on"] else rim
+		if slot=="plate":
+			b.border_color = Color(rim,.34)
+		elif slot=="plaque":
+			b.set_border_width_all(2)
+			b.border_color = rim
+		elif slot=="tab":
+			b.border_color = Color(rim,.45)
 		b.shadow_color = Color(l.color("rim_shadow").lerp(light,.18*l.weights.x),.53)
 		b.corner_detail = 9
 		var tint := base
@@ -129,7 +156,13 @@ static func refresh() -> void:
 			"focus": tint = Color.TRANSPARENT
 			"bar": tint = l.color("seal")
 			"fill": tint = light
-		b.bg_color = tint if bar or slot=="focus" else readable(tint,text)
+			"plate": tint = base.lerp(mount,.09)
+		# Dunkle Flächen tragen immer helle Schrift (siehe OmgKit.night) und bleiben in jeder Gesinnung dunkel.
+		if slot in ["plaque","tab","tab_on"]:
+			tint = Color("141c38").lerp(l.color("seal"),.35)
+			tint = tint if slot=="plaque" else tint.lerp(rim,.1 if slot=="tab" else .34)
+			tint = tint.darkened(clampf((tint.get_luminance()-.17)*3.,0.,.6))
+		b.bg_color = tint if bar or slot in ["focus","plaque","tab","tab_on"] else readable(tint,text)
 		if _badges.has(slot):
 			var badge: StyleBoxFlat = _badges[slot]
 			badge.set_block_signals(true)
@@ -147,7 +180,7 @@ static func refresh() -> void:
 			if view.is_visible_in_tree():
 				view.propagate_call("queue_redraw")
 		return
-	for kind in ["Label","Small","Title","Strong","Button","LineEdit","CheckButton","OptionButton","PopupMenu","ItemList","TabBar","TabContainer","SpinBox","Goal"]:
+	for kind in ["Label","Small","Title","Strong","Huge","Big","Heading","Row","Tab","Button","LineEdit","CheckButton","OptionButton","PopupMenu","ItemList","TabBar","TabContainer","SpinBox","Goal"]:
 		for key in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_hover_pressed_color","font_hovered_color","font_disabled_color","font_unselected_color","font_selected_color","font_hovered_selected_color","font_placeholder_color","caret_color"]:
 			_skin.set_color(key,kind,text)
 	_skin.set_color("default_color","RichTextLabel",text)

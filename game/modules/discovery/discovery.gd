@@ -120,6 +120,23 @@ func knows(at: Vector3) -> bool:
 	return seen[i] > 0 or land[i] == 0
 
 
+## Das nächste Land zu einem Punkt der Karte, höchstens fünf Felder weit; auf offenem Meer INF.
+func landfall(at: Vector3) -> Vector3:
+	if land.is_empty():
+		return at
+	var here := _index(at)
+	if land[here]:
+		return at
+	var best := Vector3.INF
+	var s := cell()
+	for y in range(-5, 6):
+		for x in range(-5, 6):
+			var p := Vector3(at.x + x * s, 0, at.z + y * s)
+			if absf(p.x) < _ground.half and absf(p.z) < _ground.half and land[_index(p)] and (not best.is_finite() or Vector2(x, y).length() < Vector2(best.x - at.x, best.z - at.z).length() / s):
+				best = p
+	return _ground.on(best.x, best.z) if best.is_finite() else best
+
+
 ## Anteil des bekannten Landes, 0 bis 1.
 func known() -> float:
 	if _open:
@@ -217,10 +234,14 @@ func _follow(quests: Object, id: String) -> void:
 		var p: Dictionary = _town.person(int(o.who))
 		if not p.is_empty():
 			reveal(p.pos, SIGHT.quest)
-	elif str(quests.data[id].steps[o.step].get("mark", "")) in ["egg", "quarry:0", "quarry"]:
+	elif str(quests.data[id].steps[o.step].get("mark", "")) in ["egg", "nest", "quarry:0", "quarry"]:
 		var at: Vector3 = quests.mark(id)
 		if at != Vector3.INF:
 			reveal(at, SIGHT.quest)
+	if o.has("egg"):
+		var t: OmgThing = Omg.mod("things").by_id(int(o.egg))
+		if t != null:
+			reveal(t.global_position, SIGHT.quest)
 
 
 # ---------------------------------------------------------------- Kundschafter

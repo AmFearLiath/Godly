@@ -846,7 +846,7 @@ func _ready() -> void:
 		sky.set_weather("clear",true)
 		cam.jump(town,85.,.46,.63)
 		await _photo("marks",1.3)
-		hud._toggle_map()
+		Omg.mod("book").toggle("map")
 		sky.hour = 22.
 		print(Omg.tools.run("alignment -1"))
 		sky.set_weather("rain",true)
@@ -1024,21 +1024,21 @@ func _ready() -> void:
 		key.pressed = true
 		get_viewport().push_input(key,true)
 		await get_tree().process_frame
-		print("Karte per M ",hud._atlas.visible)
+		print("Karte per M ",Omg.mod("book").is_shown())
 		await _photo("large")
 		var here: Vector3 = cam.focus
 		var click := InputEventMouseButton.new()
 		click.pressed = true
 		click.button_index = MOUSE_BUTTON_LEFT
-		click.position = hud._atlas.global_position+hud._atlas.size*.56
+		click.position = get_viewport().get_visible_rect().size*.42
 		get_viewport().push_input(click,true)
 		var release := click.duplicate() as InputEventMouseButton
 		release.pressed = false
 		get_viewport().push_input(release,true)
 		await get_tree().create_timer(1.25).timeout
 		print("Kartenflug ",cam.focus.distance_to(here))
-		if hud._atlas.visible:
-			hud._toggle_map()
+		if Omg.mod("book").is_shown():
+			Omg.mod("book").toggle("map")
 		cam.jump(town,50.,.48,.47)
 		hud.open_plans(false)
 		Omg.config.set_value("access/text",1.)
@@ -1641,7 +1641,7 @@ func _family9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 	Omg.mod("discovery").reveal(edge,210.)
 	Omg.mod("hand").enabled=false
 	var new_: Array = Omg.mod("journeys")._family(home,edge)
-	fx._town_wave({"pos":edge,"town":home.id,"count":new_[1]},"pilgrims")
+	fx._town_wave({"pos":edge,"town":home.id,"count":new_[1],"ids":new_[2]},"family_walk")
 	assert(fx._walkers.members.size()==new_[1])
 	print("Familie ",fx._walkers.members)
 	var d:=edge.direction_to(town)

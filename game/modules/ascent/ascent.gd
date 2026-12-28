@@ -5,21 +5,19 @@ extends OmgModule
 ## Kraft folgt dagegen dem Volk, wie es gerade ist (siehe `miracles.gain`).
 ##
 ## Gilt nur in Welten mit `awaken`; in allen anderen sind alle Wunder wach und der Rang bleibt ohne Wirkung.
-## Hier wohnen auch die Startsequenz (`arrival.gd`) und das Fenster „Dein Weg“ (`path.gd`).
+## Hier wohnt auch die Startsequenz (`arrival.gd`). Rang und Wesen zeigt das Götterbuch (Modul `book`).
 
 var ranks: Array = []
 var rank := 0                           ## höchster erreichter Rang
 var folk := 0                           ## Menschen in allen Dörfern des Spielers
 var _data: Dictionary = {}
 var _fresh := true                      ## noch kein Takt seit dem Weltstart: Ränge gelten dann ohne Feier
-var _path: OmgPath
 
 
 func setup() -> void:
 	_data = JSON.parse_string(FileAccess.get_file_as_string("res://modules/ascent/ascent.json"))
 	ranks = _data.ranks
 	Omg.events.define("ascended", {"rank": TYPE_INT})
-	Omg.events.define("path_opened", {})
 	Omg.tools.add_command("rank", "ascent.command", func(a: Array) -> String:
 		if a.size() > 0 and a[0].is_valid_int() and Omg.authority and not Omg.shared:
 			Omg.world.awaken = true
@@ -31,10 +29,6 @@ func world_begin(_p: Dictionary) -> void:
 	rank = 0
 	folk = 0
 	_fresh = true
-
-
-func world_end() -> void:
-	close()
 
 
 ## Zählt der Aufstieg in dieser Welt?
@@ -114,7 +108,7 @@ func gives(r: int) -> String:
 		"thrift": roundi((1.0 - float(d.get("thrift", 1.0))) * 100.0), "gain": roundi((float(d.get("gain", 1.0)) - 1.0) * 100.0)})
 
 
-# ---------------------------------------------------------------- Auftrag und Fenster
+# ---------------------------------------------------------------- Auftrag
 
 ## Der große Auftrag für die Aufgabenleiste: das Volk bis zum nächsten Rang vergrößern.
 func view() -> Array:
@@ -126,41 +120,10 @@ func view() -> Array:
 		"args": {"n": need}, "have": float(folk), "need": float(need), "count": true, "bar": false}]
 
 
-func is_shown() -> bool:
-	return _path != null
-
-
+## Die Seite „Macht“ im Götterbuch.
 func open() -> void:
-	if Omg.is_headless() or _path != null:
-		return
-	_path = OmgPath.new()
-	_path.setup(self)
-	add_child(_path)
-
-
-func close() -> void:
-	if _path != null:
-		_path.queue_free()
-		_path = null
-
-
-## Esc schließt zuerst das Fenster, bevor das Menü es als Pause versteht.
-func _input(e: InputEvent) -> void:
-	if is_shown() and e.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
-		close()
-
-
-func _unhandled_input(e: InputEvent) -> void:
-	var cam := Omg.mod("camera")
-	if cam == null or not cam.enabled or Omg.world.is_empty():
-		return
-	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_P:
-		get_viewport().set_input_as_handled()
-		if is_shown():
-			close()
-		else:
-			open()
+	if Omg.mod("book") != null:
+		Omg.mod("book").open("power")
 
 
 func save_state() -> Dictionary:

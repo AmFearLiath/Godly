@@ -122,7 +122,7 @@ func test_pilgrims_come_on_foot() -> void:
 	_world({"id": "genesis"})
 	_town.people.add_stock(0, 0, 400.0)
 	var came := [0]
-	Omg.events.on("pilgrims", func(e: Dictionary) -> void: came[0] += e.count)
+	Omg.events.on("family_walk", func(e: Dictionary) -> void: came[0] += e.count)
 	Omg.mod("journeys").walkers = Omg.tick + 20
 	simulate(Omg.mod("journeys").BEAT / 10.0 + 2.0)
 	ok(came[0] >= 1, "eine Familie kommt zu Fuß: %d" % came[0])

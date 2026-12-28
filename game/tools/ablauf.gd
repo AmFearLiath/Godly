@@ -68,10 +68,18 @@ func _ready() -> void:
 					await get_tree().create_timer(0.05).timeout
 				await get_tree().create_timer(float(p[2]) if p.size() > 2 else 3.0).timeout
 				continue
+			"book":
+				# book[:seite] schlägt das Götterbuch auf oder schließt es
+				if p.size() > 1:
+					Omg.mod("book").open(p[1])
+				else:
+					Omg.mod("book").close()
+				await get_tree().create_timer(0.8).timeout
+				continue
 			"path":
 				# path[:zu] öffnet oder schließt „Dein Weg“
 				if p.size() > 1:
-					Omg.mod("ascent").close()
+					Omg.mod("book").close()
 				else:
 					Omg.mod("ascent").open()
 				await get_tree().create_timer(0.8).timeout
@@ -107,6 +115,7 @@ func _ready() -> void:
 			"quest":
 				# quest:<id> beginnt eine Aufgabe sofort
 				Omg.mod("quests").go = true
+				Omg.mod("quests").open.clear()
 				Omg.mod("quests")._begin(p[1])
 				await get_tree().create_timer(0.4).timeout
 				continue

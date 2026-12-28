@@ -71,5 +71,15 @@ Diese Anforderungen präzisieren G-002, G-014, G-017, G-020 und G-026. Universel
 | G-047 | MUSS | Eigene hochwertige Effekte, Animationen und Sounds |
 | G-048 | MUSS | Prozedurale Welten mit Seed-Eingabe |
 | G-049 | MUSS | Konfigurierbare Welt- und Spieleinstellungen |
+| G-050 | MUSS | Einzigartige Persönlichkeit jeder Kreatur mit Vorlieben, Ängsten, Eigenheiten und Erinnerungen |
+| G-051 | MUSS | Lebenslauf und Generationen: Kindheit bis Alter, Familie, Stammbaum, Lernen von Eltern |
+| G-052 | MUSS | Acht ausbaufähige Kreaturengebäude mit Gestalt nach Gesinnung und Kultur |
+| G-053 | MUSS | Körperliche und geistige Entwicklung aus Erbgut, Kost, Übung, Erholung und Beziehung |
+| G-054 | MUSS | Völker unterscheiden sich in Kultur und Spielweise, nicht nur im Bild |
+| G-055 | MUSS | Humor und Geschichten aus dem Zusammenspiel der Systeme, ohne schnelle Wiederholung |
+| G-056 | MUSS | Lebende Chroniken der Welt und jeder Kreatur mit Folgen in der Welt |
+| G-057 | MUSS | Wettbewerbe und Turniere der Kreaturen, auch ohne Kampfregel und im Mehrspielermodus |
+| G-058 | MUSS | Automatische Tests bei jedem Push, Langzeitläufe, Netz mit Verzögerung, Linux |
+| G-059 | MUSS | Spielbare Solo-Kampagne |
 
-Details und vorläufige Designvorschläge: [Kapitel 14](14-gameplay-expansion.md).
+Details und vorläufige Designvorschläge: [Kapitel 14](14-gameplay-expansion.md), zu G-050 bis G-058 [Kapitel 20](20-living-world.md).

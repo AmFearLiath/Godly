@@ -263,6 +263,8 @@ func _process(delta: float) -> void:
 		if s.size() > 0 and s[0] < Omg.mod("settlement").people.count() * 0.7:
 			var up := Omg.mod("ascent")
 			remark("hungry_early" if up != null and up.needs("food") > 0 else "hungry")
+			if Omg.mod("quests") != null:
+				Omg.mod("quests").show_food()
 	_place(delta)
 
 

@@ -4,6 +4,9 @@ extends OmgModule
 
 signal shifted(deed: String, change: Dictionary)
 
+## Bauweisen des Nebelvolks zu den drei Baustilen der Gesinnung
+const MISTY := {"marble": "pearl", "timber": "mist", "stone": "thorn"}
+
 var axes: Dictionary = {}
 var data: Dictionary = {}
 var _style := ""
@@ -153,20 +156,26 @@ func sim_tick(_dt: float) -> void:
 		return
 	_style = style
 	var center: Vector3 = Omg.mod("terrain").place("temple")
+	var town := Omg.mod("settlement")
 	var best := 0
+	var into := ""
 	var low := 1e9
 	for id in build.list:
 		var b: Object = build.list[id]
-		if b.style == "mist":
-			continue                         # das Nebelvolk bleibt bei Schindeln und Wolle
-		if b.town < 0 or b.style == style or b.aim != "" or b.kind == "bridge" or build.info[b.kind].has("model") or style == "timber" and (b.kind == "temple" or build.info[b.kind].has("style")):
+		if b.town < 0 or b.aim != "" or b.kind == "bridge" or build.info[b.kind].has("model"):
+			continue
+		# Das Nebelvolk behält seine Bauweise: Mondholz im Guten, Dornen im Bösen.
+		var misty: bool = town != null and town.town(b.town).get("folk", "vale") == "mist"
+		var want: String = MISTY[style] if misty else style
+		if b.style == want or not misty and style == "timber" and (b.kind == "temple" or build.info[b.kind].has("style")):
 			continue
 		var d: float = b.at.origin.distance_to(center)
 		if d < low:
 			low = d
 			best = id
+			into = want
 	if best:
-		build.restyle(best, style)
+		build.restyle(best, into)
 
 
 func save_state() -> Dictionary:

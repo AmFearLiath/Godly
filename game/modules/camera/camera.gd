@@ -7,6 +7,7 @@ extends OmgModule
 const NEAR := 5.0
 const FAR := 1450.0
 
+var faces: Array = []                   ## Schauseiten: [Ort, Drehung der Kamera davor]
 var node: Camera3D
 var focus := Vector3.ZERO               ## Bodenpunkt, um den sich alles dreht
 var dist := 90.0
@@ -48,6 +49,7 @@ func world_begin(_p: Dictionary) -> void:
 
 
 func world_end() -> void:
+	faces = []
 	node.queue_free()
 	node = null
 	enabled = false
@@ -70,6 +72,16 @@ func fly(at: Vector3, d: float, seconds := 1.6, turn: float = yaw, tilt := -1.0)
 		jump(at, d, turn, tilt)
 		return
 	_flight = {"t": 0.0, "len": seconds, "from": [_focus, _dist, _yaw, _pitch], "to": [at, d, _yaw + angle_difference(_yaw, turn), tilt if tilt >= 0.0 else natural(d)]}
+
+
+## Fliegt zu einem Ort. Hat er eine Schauseite, dreht sich die Kamera davor.
+func visit(at: Vector3, d := 60.0, seconds := 1.4) -> void:
+	var turn := yaw
+	for f: Array in faces:
+		if f[0].distance_to(at) < 14.0:
+			turn = f[1]
+			d = minf(d, 34.0)
+	fly(Omg.mod("terrain").on(at.x, at.z), d, seconds, turn)
 
 
 func natural(d: float) -> float:

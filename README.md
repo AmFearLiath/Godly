@@ -58,6 +58,7 @@ Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei
 | [17 – Tests & Leistung](documents/17-tests-performance.md) | Testreihen und Messwerte |
 | [18 – Entwicklungsplan](documents/18-plan.md) | Nächste Aufgaben, offene Entscheidungen, Risiken |
 | [19 – Gestaltungsregeln](documents/19-art-bible.md) | Zielbild und Abstand dazu |
+| [20 – Kreaturen, Völker und Chroniken](documents/20-living-world.md) | Bestand und Plan der großen Erweiterung |
 | [Präsentation](documents/presentation/README.md) | Titel, Intro, Menü, Dorf und Bewohner: Gestaltung, Werkstatt, Bilder |
 | [Lizenzen](LIZENZEN.md) | Herkunft aller fremden Bestandteile |
 

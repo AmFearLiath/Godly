@@ -273,6 +273,39 @@ def nest(s):
 
 
 @model
+def cave(s):
+    """Bruthöhle: Findlinge wölben sich über einem Strohnest, Leuchtkristalle weisen den Eingang (vorn)."""
+    r = rng(58)
+    def rock(p, w, d, h, turn=0, dark=1.0):
+        c = light(r); s.box(p, (w, d, h), "rock", T(turn) @ X(r.uniform(-.16, .16)) @ Y(r.uniform(-.16, .16)), min(w, d, h) * .2, .2, shade=tuple(q * dark for q in c), seed=int(r.random() * 900))
+    # Drei Lagen im Halbrund, nach vorn offen; je höher, desto weiter lehnen sie sich nach innen.
+    for z, rad, size, gap, n in ((.9, 4.3, 2.5, .62, 9), (2.75, 3.75, 2.3, .66, 8), (4.3, 2.5, 2.35, .42, 6)):
+        for k in range(n):
+            q = -math.pi / 2 + gap + (math.tau - 2 * gap) * k / (n - 1); g = size * r.uniform(.88, 1.16)
+            rock((math.cos(q) * rad, math.sin(q) * rad + .7, z + r.uniform(-.15, .15)), g * 1.08, g * .92, g, q)
+    rock((0, .9, 5.35), 3.5, 3.3, 1.5, .4); rock((-.15, -1.95, 4.35), 4.7, 1.7, 1.55, .05); rock((1.1, 1.6, 6.05), 1.7, 1.5, 1.0, .9)
+    for m in (-1, 1): rock((3.15 * m, -2.3, .6), 1.5, 1.4, 1.5, m * .5); rock((4.6 * m, -1.2, .35), 1.0, 1.1, .9, m)
+    s.ball((0, 1.1, 1.7), 2.75, "rock", 16, 9, (.05, .055, .09))
+    for k in range(13): q = k * 2.4; rock((math.cos(q) * (1.2 + k * .17), -3.1 - abs(math.sin(q)) * 1.3, .05), r.uniform(.35, .7), r.uniform(.3, .6), .16, q)
+    # Nest auf der Schwelle, von oben zu sehen
+    o = Vector((0, -2.6, 0))
+    s.lathe(o, [(2.15, .06), (1.9, .62), (1.3, .34), (0, .2)], "thatch", 20, (1, .86, .55))
+    s.straw(r, 110, lambda k: (tuple(o + Vector((math.cos(k * 2.4) * (2.0 - (k % 4) * .28), math.sin(k * 2.4) * (2.0 - (k % 4) * .28), .45))), (math.cos(k * 2.4 + 1.2), math.sin(k * 2.4 + 1.2), .5)), .5)
+    for k in range(7): q = k * 2.1; s.lathe(o + Vector((math.cos(q) * 1.1, math.sin(q) * 1.1, .42)), [(0, 0), (.16, .04), (.05, .3), (0, .42)], "cloth", 5, ((.98, .96, .9), (.75, .86, .95))[k % 2])
+    # Leuchtkristalle beiderseits, dazu das Zeichen des Eis über dem Eingang
+    for m in (-1, 1):
+        for k, (x, y, h) in enumerate(((2.55, -3.1, 1.9), (3.05, -3.5, 1.2), (2.2, -3.75, .85), (3.5, -2.9, .9))): s.lathe((x * m, y, 0), [(.24, 0), (.34, h * .55), (0, h)], "ember", 6, (1, .95, .8))
+    s.lathe((-.1, -2.98, 4.0), [(0, 0), (.3, .12), (.43, .42), (.36, .78), (.17, 1.02), (0, 1.1)], "brass", 14, squash=.45)
+    # Efeu hängt über den Sturz, Gras wächst auf dem Dach
+    for k in range(15):
+        x = -2.4 + k * .34; y = -2.75 - .16 * math.sin(k * 1.9); z = 4.35 - .1 * abs(x); n = r.randint(3, 7)
+        if abs(x + .1) < .55: continue
+        s.line([(x, y, z + .2), (x + .05, y - .12, z - n * .11), (x - .04, y - .1, z - n * .24)], .035, "cloth", 4)
+        for j in range(n): s.lathe((x + .1 * math.sin(j * 2.6), y - .13, z - j * .24), [(0, 0), (.14, .05), (0, .17)], "cloth", 5, GREEN if j % 3 else (.46, .7, .34))
+    s.straw(r, 70, lambda k: ((math.cos(k * 2.4) * (k % 9) * .24, .9 + math.sin(k * 2.4) * (k % 9) * .22, 6.0), (math.cos(k) * .25, math.sin(k) * .25, 1)), .5, (.5, .78, .34))
+
+
+@model
 def bath(s):
     """Heilbad der Kreatur: weites Kräuterbecken, dahinter das wachende Wesen mit der Schale."""
     r = rng(31); s.lathe((0, 0, 0), [(3.9, 0), (3.85, .14), (3.2, .16)], "cut", 20)

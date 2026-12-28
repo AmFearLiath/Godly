@@ -1,13 +1,12 @@
 {
 	"hud.name": "Game interface",
-	"hud.map": "Toggle island map (M)",
-	"hud.map.fly": "Click the map to fly there.",
+	"hud.map": "Book of the gods with the island map (M)",
 	"hud.stat.people": "Villagers",
 	"hud.stat.food": "Food in store",
 	"hud.stat.wood": "Wood in store",
 	"hud.stat.stone": "Stone in store",
 	"hud.stat.mood": "Mood in the village",
-	"hud.dial": "Outside: your alignment. Inside: belief to power miracles. Click or P: your path.",
+	"hud.dial": "Outside: your nature. Inside: power for miracles. Click or P opens the Power page.",
 	"hud.paused": "Paused",
 	"hud.time": "Day {day}, {hour}",
 	"hud.time.year": "{season}, day {day}, {hour}",
@@ -68,5 +67,10 @@
 	"hud.weather": "Weather (V)",
 	"hud.sleeps": "at {n}",
 	"hud.triumph.rise": "Your rank rises",
-	"hud.triumph.rise.good": "{what}"
+	"hud.triumph.rise.good": "{what}",
+	"hud.folk": "Believers until the next rank",
+	"hud.goal.way": "Click or J: fly there",
+	"hud.goal.map": "Click or M: open the map",
+	"hud.goal.build": "Click or B: choose a building",
+	"hud.goal.land": "Click or L: shape the land"
 }

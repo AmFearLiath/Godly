@@ -48,6 +48,8 @@ var _town: OmgModule
 var _things: OmgModule
 var _sky: OmgModule
 var _root: Node3D
+var _lair: OmgLair                      ## Bruthöhle am Nestplatz
+var _cleared := false                   ## der Platz vor der Höhle ist geräumt
 
 
 func setup() -> void:
@@ -141,6 +143,7 @@ func world_begin(params: Dictionary) -> void:
 	_root = Node3D.new()
 	_root.name = "Life"
 	add_child(_root)
+	_cleared = false
 
 
 func world_ready() -> void:
@@ -158,6 +161,7 @@ func world_end() -> void:
 	_next = 1
 	_root.queue_free()
 	_root = null
+	_lair = null
 
 
 func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
@@ -671,6 +675,11 @@ func _shore(p: Vector3) -> Vector3:
 # ---------------------------------------------------------------- Handeln
 
 func sim_tick(dt: float) -> void:
+	if not _cleared:
+		_cleared = true
+		var nest: Vector3 = _ground.place("nest")
+		if Omg.mod("structures") == null or Omg.mod("structures").near(nest, 10.0).is_empty():
+			OmgLair.settle(nest)
 	for id in list:
 		_step(list[id], dt)
 	if Omg.tick % 10 == 2:
@@ -1124,9 +1133,18 @@ func _show_at(c: OmgCreature, alpha: float) -> void:
 	c.node.global_transform = Transform3D((Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tilt * 0.7)).scaled(Vector3.ONE * s), at)
 
 
+## Die Höhle erscheint, sobald ihr Platz geräumt ist.
+func _show_lair() -> void:
+	if _lair == null and _cleared and Omg.mod("structures") != null and Omg.mod("structures").near(_ground.place("nest"), 6.0).is_empty():
+		_lair = OmgLair.new()
+		_root.add_child(_lair)
+		_lair.place(_ground.place("nest"))
+
+
 func _process(_delta: float) -> void:
 	if _root == null:
 		return
+	_show_lair()
 	var cam := get_viewport().get_camera_3d()
 	for id in list:
 		var c: OmgCreature = list[id]
@@ -1193,12 +1211,13 @@ func sync_apply(s: Dictionary) -> void:
 	book = s.all.book
 	blessing = s.all.blessing
 	fares = s.all.fares
+	_cleared = s.all.get("cleared", true)
 	_next = s.all.next
 	_rng.state = s.all.rng
 
 
 func save_state() -> Dictionary:
-	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "fares": fares, "rng": _rng.state}
+	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "fares": fares, "rng": _rng.state, "cleared": _cleared}
 
 
 func load_state(s: Dictionary) -> void:
@@ -1216,6 +1235,7 @@ func load_state(s: Dictionary) -> void:
 	book = s.book
 	blessing = s.get("blessing", "")
 	fares = s.get("fares", {})
+	_cleared = s.get("cleared", false)
 	_next = s.next
 	_rng.state = s.rng
 

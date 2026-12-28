@@ -1371,13 +1371,13 @@ func person(id: int) -> Dictionary:
 	return {"id": id, "name": full_name(id), "female": i[2] == 1, "folk": OmgFolks.of_family(i[1]), "job": i[3], "act": i[4], "partner": i[5], "mother": i[6], "father": i[7], "home": i[8], "town": i[10], "pos": Vector3(f[0], f[1], f[2]), "age": f[3], "hunger": f[4], "energy": f[5], "social": f[6], "health": f[7], "mood": f[8], "love": f[9], "fear": f[10], "belief": f[11], "traits": f.slice(12, 18), "scores": f.slice(18)}
 
 
-## Figur für die Hand oder den Flug, passend zum Bewohner.
+## Figur für die Hand oder den Flug, passend zum Bewohner und mit erschrockener Miene.
 func figure(id: int, clip: int) -> Node3D:
 	var p := person(id)
 	if p.is_empty() or Omg.is_headless():
 		return null
 	var look: float = people.look(id)
-	return OmgCrowd.single(2 if p.age < 14 else int(p.female), Color(clip, 0.0, look, p.job + (0.5 if p.age > 58 else 0.0)), 0.52 + 0.42 * p.age / 14 if p.age < 14 else 1.0)
+	return OmgCrowd.single(2 if p.age < 14 else int(p.female), Color(clip, 0.0, look, p.job + (0.5 if p.age > 58 else 0.0) + (0.25 if p.folk == "mist" else 0.0) + 2.0 / 32.0), 0.52 + 0.42 * p.age / 14 if p.age < 14 else 1.0)
 
 
 func _process(_delta: float) -> void:

@@ -34,7 +34,7 @@ var _ship: Ferry
 
 
 func setup() -> void:
-	Omg.events.define("pilgrims", {"town": TYPE_INT, "count": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("family_walk", {"town": TYPE_INT, "count": TYPE_INT, "pos": TYPE_VECTOR3, "ids": TYPE_ARRAY})
 	Omg.events.define("moved", {"from": TYPE_INT, "to": TYPE_INT, "count": TYPE_INT})
 	Omg.events.define("caravan", {"id": TYPE_INT, "from": TYPE_INT, "to": TYPE_INT})
 	Omg.events.define("traded", {"from": TYPE_INT, "to": TYPE_INT, "what": TYPE_STRING, "got": TYPE_STRING})
@@ -172,7 +172,7 @@ func _pilgrims() -> void:
 		var n := _family(t, at)
 		if Omg.mod("discovery") != null:
 			Omg.mod("discovery").reveal(at, 26.0)
-		Omg.events.send("pilgrims", {"town": t.id, "count": n[1], "pos": at})
+		Omg.events.send("family_walk", {"town": t.id, "count": n[1], "pos": at, "ids": n[2]})
 		Omg.events.send("notice", {"key": "journeys.pilgrims.fear" if being != null and being.side() < -0.15 else "journeys.pilgrims", "args": {"town": t.name, "name": _town.full_name(n[0]), "n": n[1]}, "tone": "good"})
 		return
 
@@ -230,17 +230,18 @@ func _land(t: Dictionary, at: Vector3) -> void:
 		Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(f[0]), "n": f[1]}, "tone": "good"})
 
 
-## Eltern und bis zu zwei Kinder, die an diesem Ort ankommen: [Nummer der Mutter, Kopfzahl]
+## Eltern und bis zu zwei Kinder, die an diesem Ort ankommen: [Nummer der Mutter, Kopfzahl, alle Nummern]
 func _family(t: Dictionary, at: Vector3) -> Array:
 	var family := _rng.below(64)
 	var a: int = _town.people.add(t.id, at.x, at.z, _rng.between(20.0, 32.0), 1, _rng.below(64), family)
 	var o: int = _town.people.add(t.id, at.x + 1.0, at.z, _rng.between(20.0, 34.0), 0, _rng.below(64), family)
 	_town.people.marry(a, o)
-	var n := 2
+	var all := [a, o]
 	for i in _rng.below(3):
-		_town.people.kin(_town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family), a, o)
-		n += 1
-	return [a, n]
+		var kid: int = _town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family)
+		_town.people.kin(kid, a, o)
+		all.append(kid)
+	return [a, all.size(), all]
 
 
 # ---------------------------------------------------------------- Handel

@@ -21,18 +21,9 @@ func _exit_tree() -> void:
 
 func follow(e: Dictionary, town: Dictionary) -> void:
 	if not e.has("pos") or not e.has("count") or not _town: return
-	var people: Object = _town.people
-	# Beim Ereignis wurden gerade zwei Erwachsene und ihre Kinder angelegt.
-	# Freie Plätze im Personenpuffer dürfen die Reihenfolge wechseln.
-	var newest := 0
-	for id in people.ids(): newest=maxi(newest,id)
 	members.clear()
-	for i in 12:
-		if members.size()>=mini(4,e.count): break
-		var id := newest-i
-		var p: Dictionary = _town.person(id)
-		if not p.is_empty() and p.town==e.town and Vector2(p.pos.x-e.pos.x,p.pos.z-e.pos.z).length()<4.25:
-			members.append(id)
+	for id: int in e.get("ids",[]).slice(0,4):
+		if not _town.person(id).is_empty(): members.append(id)
 	_home=town.center
 	_edge=maxf(28.,_home.distance_to(e.pos)*.56)
 	_expiry=Omg.tick+Omg.SIM_HZ*154

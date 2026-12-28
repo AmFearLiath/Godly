@@ -73,7 +73,7 @@
 	"shell.level.1": "Mittel",
 	"shell.level.2": "Hoch",
 	"shell.level.3": "Höchste",
-	"shell.keys": "Linke Maustaste: greifen, ziehen, streicheln\nRechte Maustaste: drehen, Mausrad: Entfernung\nUmschalt + Mausrad: Last heben oder senken\nWASD oder Pfeile: bewegen, Q und E: drehen\nB: bauen, R: Bauplatz drehen, C: Tier rufen, T: Auftrag geben\nUmschalt + Klick auf dein Tier: hochheben\nL: Land formen, Umschalt/Strg + Mausrad: Größe und Stärke\nJ: zur Aufgabe fliegen, N: dorthin, wo etwas los ist, M: Karte, P: dein Weg\n1 bis 6: Wunder, Esc: Menü\nLeertaste: anhalten, F: schneller\nF5: schnell speichern, F9: schnell laden\nH: Anzeigen ausblenden, F10: Entwicklerwerkzeuge",
+	"shell.keys": "Linke Maustaste: greifen, ziehen, streicheln\nRechte Maustaste: drehen, Mausrad: Entfernung\nUmschalt + Mausrad: Last heben oder senken\nWASD oder Pfeile: bewegen, Q und E: drehen\nB: bauen, R: Bauplatz drehen, C: Tier rufen, T: Auftrag geben\nUmschalt + Klick auf dein Tier: hochheben\nL: Land formen, Umschalt/Strg + Mausrad: Größe und Stärke\nJ: zur Aufgabe fliegen, N: dorthin, wo etwas los ist\nM: Karte, O: Aufträge, P: Macht und Wesen\n1 bis 6: Wunder, Esc: Menü\nLeertaste: anhalten, F: schneller\nF5: schnell speichern, F9: schnell laden\nH: Anzeigen ausblenden, F10: Entwicklerwerkzeuge",
 	"shell.saved": "Gespeichert.",
 	"shell.failed": "Das hat nicht geklappt.",
 	"shell.menu.multi": "Mehrspieler",

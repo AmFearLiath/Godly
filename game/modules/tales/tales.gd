@@ -79,7 +79,8 @@ func sim_tick(_dt: float) -> void:
 					break
 			if running.has(e) and e.asked and Omg.tick >= e.until:
 				e.until = Omg.tick + TIME
-	if Omg.tick >= _next and Omg.rule("tales", true):
+	# Während der ersten Aufgaben kommt nichts dazwischen.
+	if Omg.tick >= _next and Omg.rule("tales", true) and not (Omg.mod("quests") != null and Omg.mod("quests").early()):
 		_next = Omg.tick + int(GAP[0]) + _rng.below(GAP[1] - GAP[0])
 		if not running.any(func(e: Dictionary) -> bool: return e.asked):
 			_draw_one()

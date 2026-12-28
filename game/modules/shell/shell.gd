@@ -596,9 +596,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			# Zum Ziel der wichtigsten Aufgabe fliegen
 			var q := Omg.mod("quests")
 			if state == "game" and q != null and q.go and q.open.size() > 0:
-				var at: Vector3 = q.mark(q.view()[0].id)
+				var at: Vector3 = q.way(q.open.keys()[0])
 				if at.is_finite():
-					Omg.mod("camera").fly(Omg.mod("terrain").on(at.x, at.z), 60.0, 1.4)
+					Omg.mod("camera").visit(at)
 		KEY_H:
 			if state == "game":
 				Omg.mod("hud").shown = not Omg.mod("hud").shown

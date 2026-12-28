@@ -118,12 +118,65 @@ func test_everything_is_told() -> void:
 
 func test_state_survives() -> void:
 	_q._begin("child")
-	_q._begin("egg")
+	_q._begin("egg")                        # so sahen ältere Stände aus: mehrere Aufgaben zugleich
 	var s: Dictionary = bytes_to_var(var_to_bytes(_q.save_state()))
 	_q.open.clear()
 	_q.load_state(s)
-	ok(_q.open.has("child") and _q.open.egg.egg > 0, "Aufgaben überstehen das Speichern")
-	ok(_q.mark("egg").is_finite(), "das Ei wird wiedergefunden")
+	eq(_q.open.keys(), ["child"], "nur die dringendste bleibt offen")
+	ok(int(_q._held.get("egg", {}).get("egg", 0)) > 0, "die andere wartet samt ihrem Ei")
+	s = bytes_to_var(var_to_bytes(_q.save_state()))
+	_q.load_state(s)
+	_q._finish("child", "good")
+	_q._begin("egg")
+	ok(_q.mark("egg").is_finite() and _q._egg().is_finite(), "das Ei wird wiedergefunden")
+
+
+func test_one_after_another() -> void:
+	var most := 0
+	for i in 900:
+		Omg.sim_step()
+		most = maxi(most, _q.open.size())
+		if i % 60 == 59 and not _q.open.is_empty():
+			var id: String = _q.open.keys()[0]
+			_q._finish(id, "good" if _q.data[id].has("ends") else "")
+	eq(most, 1, "nie mehr als eine Aufgabe zugleich")
+	var order: Array = _q.data.keys()
+	eq(_q.done.keys(), order.slice(0, _q.done.size()), "sie folgen der Reihenfolge des Buchs")
+	ok(_q.done.size() >= 3, "es geht zügig weiter (%d)" % _q.done.size())
+
+
+func test_food_is_near_and_shown() -> void:
+	simulate(6.0)
+	var store: Vector3 = _q._store(0)
+	var at: Array = _q.sources("berry")
+	ok(at.size() >= 4, "mindestens vier Beerensträucher werden gezeigt (%d)" % at.size())
+	for p: Vector3 in at:
+		ok(Vector2(p.x - store.x, p.z - store.z).length() < 60.0, "Beeren stehen nah am Lager")
+	eq(_q.fetch("offer"), "berry", "die erste Aufgabe zeigt Beeren")
+	eq(_q.way("offer"), at[0], "der Weg führt zuerst zur Fundstelle")
+
+
+func test_side_tasks_can_wait() -> void:
+	_q._begin("child")
+	ok(not _q.postpone("child"), "ein verirrtes Kind wartet nicht")
+	_q._finish("child", "good")
+	_q._begin("pet")
+	ok(Omg.actions.request("quest_later", {"id": "pet"}), "das Tier darf warten")
+	ok(_q.open.is_empty() and _q.upcoming() != "pet", "die nächste Aufgabe rückt vor")
+
+
+func test_brood_cave_stands() -> void:
+	simulate(1.0)
+	var nest: Vector3 = Omg.mod("terrain").place("nest")
+	eq(Array(Omg.mod("flora").around(nest, 8.0)).size(), 0, "der Platz vor der Höhle ist frei")
+	_q._begin("egg")
+	ok(_q.mark("egg").distance_to(nest) < 0.5, "das Licht steht an der Höhle")
+	eq(_q.sources("egg").size(), 1, "ein Zeiger weist auf das Ei")
+	var egg: OmgThing = Omg.mod("things").by_id(int(_q.open.egg.egg))
+	egg.global_position = nest + Vector3.UP
+	egg.spot = nest                         # so meldet es die Physik, sobald das Ei liegt
+	simulate(3.0)
+	eq(int(_q.open.egg.step), 1, "im Nest zählt das Ei als heimgebracht")
 
 
 func test_building_plots() -> void:

@@ -1,0 +1,67 @@
+# 20 · Kreaturen, Völker und lebende Chroniken
+
+Vorgabe des Projektgründers vom 28. Dezember 2026. Dieses Kapitel hält fest, was davon schon da ist, was fehlt und in welcher Reihenfolge es entsteht. Der Stand der Umsetzung steht wie immer in [Kapitel 14](14-status.md), der Auftrag an Astra in [Runde 10](presentation/auftrag-astra.md).
+
+## Leitgedanke
+
+Die Kreatur ist das Alleinstellungsmerkmal. Man soll sie kennen wie ein Haustier: mit Lieblingsstein, Lieblingsnachbar und schlechter Laune beim Baden. Die Welt erinnert sich an das, was geschah, und erzählt es übertrieben weiter. Jede neue Funktion wird daran gemessen, ob daraus Bindung, eine Geschichte oder ein Lacher entsteht.
+
+## Bestand
+
+| Wunsch | Schon da | Es fehlt |
+|---|---|---|
+| Persönlichkeit | 32 Gene, davon neun für das Wesen; Bedürfnisse, Stimmungen, Vorlieben je Art, Lernen aus Lob, Strafe, Zusehen und eigener Erfahrung; jede Entscheidung nennt ihre Gründe (`mind.gd`) | Lieblinge, Ängste, Gewohnheiten, Schabernack, Stolz, Eifersucht als Eigenschaft eines einzelnen Tiers |
+| Erinnerungen | Erlebnisse mit Ort und Gefühl, daraus Zu- und Abneigung gegen Orte | Erinnerung an Personen, Dinge und andere Kreaturen; Anzeige für den Spieler |
+| Lebenslauf | Ei, Brut, Kindheit, Jugend, Reife, Wachstum nach Erbgut, Balz, Mutter und Vater | Alter, Fürsorge der Eltern, Lernen von Eltern, Geschwister, Stammbaum |
+| Körper und Geist | Muskeln, Leibesfülle, Pflegeplan, Kost, vier Zauberkünste | Ausdauer, Geschick, Selbstvertrauen |
+| Gebäude | zehn Stätten für die Kreatur, eine Stufe, eine Gestalt | acht Gebäude mit Ausbaustufen, Gestalt je Gesinnung, Personal |
+| Völker | zwei Völker mit Bau, Tracht, Namen, Vorlieben; Geweiheule | Musik, Feste, Aberglaube, Küche, eigene Bauten, Vermischung |
+| Geschichten | zwölf Begebenheiten, Gerüchte und Legenden im nativen Teil | gemeinsames Gedächtnis der Welt, Denkmäler, Feiertage, Kreaturenchronik |
+| Prüfung | 31 Testreihen, Netztest, Leistungsmessung, alte Spielstände | Prüfung bei jedem Push, Langzeitlauf, echte Internetprobe, Linux |
+
+## Aus zehn Stätten werden acht Gebäude
+
+Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusammengelegte Bauten sind nicht mehr baubar, stehen und wirken in alten Welten aber weiter.
+
+| Gebäude | Schlüssel | Geht darin auf | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|---|---|
+| Kreaturenheim | `den` | Schlafplatz | Schlafen, Schatzecke | Dach gegen Regen, Besuch | großes Lager, Wache über das Heim |
+| Trainingsgelände | `training` | Trainingsplatz | Steine und Stämme | Parcours, Zielwurf | Klettern, Balancieren, Zugschlitten |
+| Kreaturenarena | `arena` | Arena | Vorführung, Wettbewerbe | Turniere | Ruhmeshalle, Gegner anderer Götter |
+| Kreaturenakademie | `beastschool` | Kreaturenschule, Wunderarena (`spellyard`) | Beobachten, Handwerk | Wunderschule | Rätsel, Bibliothek |
+| Versorgungshof | `feeder` | Futterstätte | Krippe | Küche, Lieblingsspeise | Vorrat, Jungtierkost |
+| Lebensheiligtum | `beastbath` | Heilbad | Baden, Pflegen | Heilung von Krankheit und Wunden | Ruhebereich gegen Stress |
+| Genomheiligtum | `geneshrine` | Genomheiligtum, Nest (`breeding`) | Nest, Eier | Erbgut, Stammbaum | Kinderstube, Partnersuche |
+| Kreaturengarten | `playground` | Spielplatz | Spielzeug | Wasser und Versteck | Treffpunkt mit Bewohnern und Tieren |
+
+**Wie eine Stufe entsteht:** Der Spieler oder das Dorf bestellt den Ausbau. Bewohner bringen Holz und Stein und setzen die neuen Teile einzeln, wie bei jedem Bau. Jede Stufe besteht aus eigenen Bauteilen, die brechen, brennen und geflickt werden können. Fällt die Hälfte einer Stufe aus, ruht ihre Wirkung, die darunter bleibt.
+
+**Wo es steht:** `works.json` nennt Bedarf und Wirkung je Stufe, `stages.json` die Teile und ihre Plätze. Ein Teil namens `x` erscheint bei gütigen Göttern als `x_light`, bei schrecklichen als `x_dark`, sofern es das Modell gibt.
+
+## Reihenfolge
+
+| Schritt | Inhalt | Fertig, wenn |
+|---|---|---|
+| 1 | Laufende Liste: Aufgaben nacheinander, Götterbuch, Solo-Kampagne | ein neuer Spieler kommt ohne Hilfe durch das erste Kapitel |
+| 2 | **Wesen:** Lieblinge, Ängste, Eigenheiten, Schätze, Erinnerungen an Personen und Dinge; Seite „Kreatur“ im Götterbuch mit Gedanken in ganzen Sätzen | zwei Tiere derselben Art verhalten sich im Test messbar verschieden, und der Spieler kann sagen, warum |
+| 3 | **Acht Gebäude** mit Stufen, Bestellung, Reparatur und eigenständiger Nutzung | jede Stufe ist gebaut, benutzt, zerstört, geflickt, gespeichert und im Netz geprüft |
+| 4 | **Lebende Chroniken:** Ereignisse der Welt, Legenden mit Ausschmückung, Denkmäler, Feiertage; Lebenslauf jeder Kreatur | eine Rettung wird Jahre später gefeiert, und das Buch erzählt beide Fassungen |
+| 5 | **Generationen:** Alter, Eltern und Junge, Geschwister, Stammbaum, Partnerwahl nach Sympathie | drei Generationen laufen im Test durch |
+| 6 | **Völker:** Feste, Musik, Aberglaube, Küche und je ein eigener Bau, alles in `folks.json` | ein Volk ist mit geschlossenen Augen und im Spielverlauf zu erkennen |
+| 7 | **Situationskomik:** Baukasten für kleine Vorfälle aus Tat, Zeuge, Ding und Missverständnis | in einer Stunde Spiel wiederholt sich kein Vorfall |
+| 8 | **Wettbewerbe** in der Arena, auch gegen andere Spieler ohne Kampfregel | Turnier im Netztest |
+| 9 | **Prüfung:** Tests bei jedem Push, Langzeitlauf, Linux-Server, Verzögerungen im Netz | Bericht liegt neben Kapitel 17 |
+
+Schritt 2 geht den Gebäuden voraus: Ein Heim ohne Schätze und ein Bad ohne Vorliebe wären nur weitere Häuser.
+
+## Grundsätze für die Umsetzung
+
+- **Keine Tabellen für den Spieler.** Wesen und Gründe erscheinen als kurze Sätze und Bilder. Zahlen bleiben im Entwicklerwerkzeug.
+- **Natürliches Leben zählt als Übung.** Wer im Wald Bäume schleppt, braucht kein Trainingsgelände. Die Gebäude machen es leichter und schöner.
+- **Eigensinn hat Gründe.** Eine Weigerung nennt immer den Anlass: Angst vor Wasser, beleidigt, müde.
+- **Kein Witz zweimal kurz hintereinander.** Jeder Vorfall hat eine Ruhezeit, die Welt merkt sie sich.
+- **Alles gespeichert, alles im Netz.** Neue Felder sind freiwillig; fehlt eines, gilt der alte Wert.
+
+## Offene Entscheidung des Projektgründers
+
+**Sterblichkeit der eigenen Kreatur.** Vorschlag: Weltregel mit drei Stufen. „Unsterblich“ (sie altert, stirbt aber nie, Voreinstellung), „Erschöpfung“ (tödliche Wunden kosten sie Tage im Heim) und „Vergänglich“ (sie stirbt im hohen Alter, ihre Linie lebt weiter). Bis zur Entscheidung gilt „Unsterblich“, das entspricht dem heutigen Verhalten.

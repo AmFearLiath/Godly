@@ -523,13 +523,15 @@ struct Population {
 	}
 	// Schreibt je sichtbarem Bewohner 16 Werte (Lage 3x4, dann Bewegung, Schrittphase, Aussehen, Bauart). kind 0 = nah, 1 = fern.
 	// Bewegung = laufende + Restanteil der vorigen beim Übergang (0..1). Aussehen in 256 Stufen + Last (0 leer, 1 Nahrung, 2 Holz, 3 Stein).
-	// Beruf + 16 * vorige Bewegung, +0,5 im Alter. Die Grafikkarte rechnet mit halber Genauigkeit, größere Zahlen verlören die Nachkommastellen.
+	// Beruf + 16 * vorige Bewegung, +0,5 im Alter, +0,25 vom Nebelvolk, + Miene / 32. Die Grafikkarte rechnet mit halber Genauigkeit, größere Zahlen verlören die Nachkommastellen.
+	// Miene für das Bild: 0 wie das Dorf, 1 Freude, 2 Furcht, 3 Hunger, 4 Staunen.
+	static int mien(const Citizen &q) { return q.act == FLEE || q.fear > .55f ? 2 : gazing(q) ? 4 : q.hunger > .8f ? 3 : q.mood > .8f ? 1 : 0; }
 	void render(std::vector<float> &o, float cx, float cz, float r0, float r1, int body) {
 		float a = r0 * r0, b = r1 * r1; o.clear(); for (const Citizen &q : c) { if (!q.alive || q.inside || (q.mode != FREE && q.mode != LOST)) continue; float d = (q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz); if (d < a || d >= b) continue; int bd = q.age < 14 ? 2 : q.female; if (bd != body) continue;
 			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + (facing(q) - q.pyaw) * k;
 			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / BLEND, 0, q.shown < 32 ? .996f : .96f), ph = q.phase - q.dphase * (1 - k); ph -= std::floor(ph);   // im Stand bleibt die letzte Schrittphase stehen, sonst spränge das Bein beim Anhalten
 			
-			float v[16] = {C, 0, S, X, 0, s, 0, stand(X, Z), -S, 0, C, Z, (float)(q.shown & 63) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 63)) + (q.age > 58 ? .5f : 0) + (q.family >= 64 ? .25f : 0)}; o.insert(o.end(), v, v + 16); }
+			float v[16] = {C, 0, S, X, 0, s, 0, stand(X, Z), -S, 0, C, Z, (float)(q.shown & 63) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 63)) + (q.age > 58 ? .5f : 0) + (q.family >= 64 ? .25f : 0) + mien(q) / 32.0f}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }

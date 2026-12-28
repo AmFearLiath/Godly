@@ -83,9 +83,9 @@ func _clear(p: Vector2) -> Vector2:
 	if guide and guide.figures.has("good") and guide.figures.good.visible:
 		if p.x < _root.size.x * 0.22 or p.x > _root.size.x * 0.78:
 			p.y = minf(p.y, _root.size.y * 0.425)
-	if left and hud and hud._atlas and hud._atlas.visible:
-		var map_rect: Rect2 = hud._atlas.get_global_rect().grow(SIZE * 0.68)
-		if map_rect.has_point(p): p.x = map_rect.end.x
+	if left and hud and hud.bar:
+		var stats: Rect2 = hud.bar.get_global_rect().grow(SIZE * 1.05)
+		if stats.has_point(p): p.y = stats.end.y
 	if hud != null and hud.side != null:
 		var r: Rect2 = hud.side.get_global_rect().grow(SIZE * 0.6)
 		if r.has_point(p):
