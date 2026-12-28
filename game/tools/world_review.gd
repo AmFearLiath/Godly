@@ -16,6 +16,35 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("steps"):
+		sky.hour = 10.1
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,650.)
+		cam.set_process(false)
+		var settlement := Omg.mod("settlement")
+		var steps: Array = []
+		for way in settlement.all_ways():
+			var run := OmgStairs.plan(way[0],way[1],ground.height,settlement.steppable)
+			if run.steps.size()>steps.size(): steps = run.steps
+		print("Stufen ",settlement.stairs.count()," Längster Weg ",steps.size()," Maße ",Omg.mod("structures").box("decor_step"))
+		assert(steps.size()>5)
+		for i in [1,steps.size()/2,steps.size()-4]:
+			var base: Transform3D = steps[i]
+			_close(cam,base.origin,base.basis.z*5.5+Vector3.UP*2.9+base.basis.x*2.47,.38)
+			await _photo("stair"+str(i),.87)
+			if i==1:
+				_close(cam,base.origin,base.basis.z*9.5+Vector3.UP*3.1,.53)
+				await _photo("trail")
+				for distance: float in [7.,13.,23.]:
+					var at := base.origin+base.basis.z*distance
+					_close(cam,ground.on(at.x,at.z),base.basis.z*3.1+Vector3.UP*3.5+base.basis.x*1.1,.04)
+					await _photo("edge"+str(int(distance)))
+		await menu.quit()
+		return
 	if Omg.args.has("triumph"):
 		cam.jump(town,48.,.45,.38)
 		sky.hour = 10.
