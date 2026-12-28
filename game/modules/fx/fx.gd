@@ -314,6 +314,17 @@ func _warm(world: Node3D) -> void:
 				sample.mesh = bush
 				sample.scale = Vector3.ONE*.005
 				probes.append(sample)
+	# Einschläge lösen Wand- und Dachteile aus den Instanzgruppen. Auch die
+	# Einzelvariante ihrer Materialien und Schatten beim Laden einmal zeichnen.
+	var structures := Omg.mod("structures")
+	if structures:
+		for kind in ["timber_wall","timber_slope","timber_window","timber_door","stone_wall","timber_found","decor_barrel"]:
+			var part: Mesh = structures._meshes.get(kind)
+			if not part: continue
+			var sample := MeshInstance3D.new()
+			sample.mesh = part
+			sample.scale = Vector3.ONE*.005
+			probes.append(sample)
 	flash._lamp.light_energy = .001
 	for probe in probes:
 		probe.position = at+Vector3.UP*2.

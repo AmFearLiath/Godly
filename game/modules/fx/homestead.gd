@@ -73,6 +73,8 @@ func _init(puff: Material) -> void:
 
 
 func _option(key: String, on: Variant) -> void:
+	if key=="graphics/quality":
+		_reach.call_deferred()
 	if key=="access/reduced_motion":
 		_calm = bool(on)
 		_crop_mat.set_shader_parameter("calm",_calm)
@@ -105,9 +107,19 @@ func _process(delta: float) -> void:
 		_houses(build,eye)
 
 
+func _reach() -> void:
+	var build := Omg.mod("structures")
+	if build and build.trim:
+		for n in build.trim.get_children(): _detail(n)
+
+
 func _detail(n: Node) -> void:
-	if n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh and n.multimesh.mesh.has_meta("winter"):
-		_snow_details.append(n)
+	if not n is MultiMeshInstance3D or not n.multimesh or not n.multimesh.mesh: return
+	var shape: Mesh = n.multimesh.mesh
+	if shape.has_meta("winter") and n not in _snow_details: _snow_details.append(n)
+	if shape.has_meta("detail_m"):
+		n.visibility_range_end = minf(n.visibility_range_end,shape.get_meta("detail_m"))
+		n.visibility_range_end_margin = 8.
 
 
 ## Die Häuser behalten ihre Silhouetten und Schatten. Kleine Ausstattung

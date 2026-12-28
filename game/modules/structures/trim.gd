@@ -103,6 +103,11 @@ static func mesh(name: String) -> Mesh:
 			"box": m = _box(n)
 			"banner": m = _banner(true)
 			"flag": m = _banner(false)
+		# Bei 1080p verschwinden schmale Zierleisten lange vor dem Dachfirst.
+		if tag in ["lamp","box","posy","garden","icicles","clear","ivy","corner","plinth","step"]:
+			m.set_meta("detail_m",119.)
+		elif tag in ["casement","eaves","entrance","frame","verge","dormer"]:
+			m.set_meta("detail_m",166.)
 		_meshes[name] = m
 	return _meshes[name]
 

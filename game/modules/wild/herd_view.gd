@@ -78,17 +78,29 @@ func _process(delta: float) -> void:
 	var used := {"deer": 0, "doe": 0, "fawn": 0, "wolf": 0}
 	var map := Omg.mod("discovery")
 	var eye := cam.global_position
+	var frustum := cam.get_frustum()
 	for id in _catches.keys():
 		_catch(id,now,used)
 	for h in wild.herds.values():
 		if Vector2(eye.x, eye.z).distance_to(h.mid) > FAR or map != null and not map.knows(wild._ground.on(h.mid.x, h.mid.y)):
 			continue
 		for id in h.ids:
-			_show(wild.beasts[id], now, delta, used)
+			var animal: Dictionary = wild.beasts[id]
+			var horizontal := wild.pos(animal,now)
+			var point: Vector3 = wild._ground.on(horizontal.x,horizontal.y)
+			if _inside(frustum,point):
+				_show(animal,now,delta,used)
 		if not h.meal.is_empty():
 			_carcass(h.meal, used)
 	for kind in _packs:
 		_packs[kind].multimesh.visible_instance_count = used[kind]
+
+
+## Etwas Platz lassen für tief stehende Sonne, Geweih und die Schrecksekunde.
+func _inside(planes: Array[Plane], point: Vector3) -> bool:
+	for plane in planes:
+		if plane.distance_to(point)>19.: return false
+	return true
 
 
 func _catch(id: int, now: float, used: Dictionary) -> void:
