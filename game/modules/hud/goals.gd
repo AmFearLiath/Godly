@@ -7,6 +7,8 @@ const Art = preload("res://modules/hud/ornament.gd")
 
 var _card: Button
 var _medal: OmgKit.Medal
+const Miniature=preload("res://modules/book/miniature.gd")
+var _painting: Control
 var _title: Label
 var _text: Label
 var _line: HBoxContainer
@@ -85,6 +87,15 @@ func _fill() -> void:
 	var g := _now
 	if g.id != _last:
 		_last = g.id
+		if is_instance_valid(_painting):
+			_painting.hide()
+			_painting.queue_free()
+		_medal.visible=not Miniature.QUESTS.has(g.id)
+		if not _medal.visible:
+			_painting=Miniature.new(g.id,54.)
+			_painting.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+			_medal.get_parent().add_child(_painting)
+			_medal.get_parent().move_child(_painting,0)
 		_medal.sign_ = g.get("sign", "star")
 		_medal.tint = OmgKit.SKY if g.side else OmgKit.GOLD
 		if not Omg.config.get_value("access/reduced_motion"):
