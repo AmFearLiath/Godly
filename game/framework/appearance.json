@@ -2,7 +2,7 @@
 	"divine": {
 		"mount": "#70a4bc", "seal": "#18254a", "jewel": "#a5efff", "metal_edge": "#cb9445", "curve": 17, "carving": 1.0, "flourish": 1.0,
 		"dark_text": "#101934", "light_text": "#fffaee", "rim_shadow": "#0b1027",
-		"glow": "#ffc861", "metal": "#f1be62", "panel": "#e1f8ff", "panel_deep": "#cde9f9", "ink": "#101934", "ink_soft": "#76613a", "accent": "#2f8fc4", "good": "#3f8f3a", "bad": "#b8402e", "sun": "#fff0d2",
+		"glow": "#ffc861", "metal": "#f1be62", "panel": "#e1f8ff", "panel_deep": "#cde9f9", "ink": "#3b2c14", "ink_soft": "#76613a", "accent": "#2f8fc4", "good": "#3f8f3a", "bad": "#b8402e", "sun": "#fff0d2",
 		"fog": "#cfe4f5", "corner": 26, "border": 2.0, "sat": 1.12, "contrast": 1.0, "wobble": 0.35
 	},
 	"mortal": {
