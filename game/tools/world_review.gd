@@ -32,14 +32,20 @@ func _ready() -> void:
 		var citizen := OmgCrowd.single(0,Color(1.,.08,.113,0.),1.)
 		add_child(citizen)
 		citizen.position = ground.on(town.x,town.z+5.25)
-		citizen.rotation.y = .6
-		_close(cam,citizen.position,Vector3(-1.,1.4,4.42),1.)
+		citizen.rotation.y = -.681
+		var ids: PackedByteArray = citizen.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]
+		print("Lampe ",ids.count(32)," Uhr ",sky.hour," Nacht ",sky.night)
+		_close(cam,citizen.position,Vector3(1.16,1.4,3.54),1.)
 		await _photo("lantern",1.23)
 		if not ground.info.river.is_empty():
 			var p = ground.info.river[ground.info.river.size()/2]
 			var brook := Vector3(p[0],p[2],p[1])
+			var dots: MultiMeshInstance3D = Omg.mod("fx")._root.find_child("Uferlichter",false,false)
+			if dots and dots.multimesh:
+				print("Ufer ",dots.visible," ",dots.multimesh.instance_count)
+				brook=dots.multimesh.get_instance_transform(dots.multimesh.instance_count/2).origin
 			Omg.mod("discovery").reveal(brook,180.)
-			_close(cam,brook,Vector3(0,4,12),.51)
+			_close(cam,brook,Vector3(0,1.6,6),.21)
 			await _photo("brook",2.)
 		print(Omg.tools.run("season 3"))
 		sky.hour=23.

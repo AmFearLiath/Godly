@@ -1,13 +1,14 @@
 extends MultiMeshInstance3D
 ## Pro Ufergruppe ein paar warme Punkte. Die Bewegung läuft auf der Grafikkarte.
 func _ready() -> void:
+	name = "Uferlichter"
 	var land := Omg.mod("terrain")
 	var river = land.info.river
 	if river.size()<3: return
 	var dots := MultiMesh.new()
 	dots.transform_format = MultiMesh.TRANSFORM_3D
 	dots.mesh = QuadMesh.new()
-	dots.mesh.size = Vector2(.198,.198)
+	dots.mesh.size = Vector2(.276,.276)
 	dots.instance_count = 0
 	var sites := PackedVector3Array()
 	var last := Vector3.INF
@@ -19,7 +20,7 @@ func _ready() -> void:
 		var edge := Vector3(b[1]-a[1],0,a[0]-b[0]).normalized()
 		for i in 12:
 			var p := at+edge*float(a[3])*(.92+.19*cos(j+i*1.78))*(1. if i%2 else -1.)+Vector3(sin(53.*i),0,cos(i*17.))*4.
-			p.y = maxf(land.height(p.x,p.z),at.y)+.54+.34*sin(i*7.75)
+			p.y = maxf(land.height(p.x,p.z),at.y)+.918+.467*sin(i*7.75)
 			sites.append(p)
 		last = at
 	var m := ShaderMaterial.new()

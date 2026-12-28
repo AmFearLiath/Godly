@@ -16,5 +16,5 @@ void vertex(){
 void fragment(){
 	float d=length(UV-.5);
 	ALBEDO=mix(vec3(2.,2.46,.27),vec3(3.,.46,.028),omg_infernal);
-	ALPHA=pulse*(.29*pow(1.-min(1.,d*2.),3.)+.8*(1.-smoothstep(.032,.16,d)));
+	ALPHA=pulse*(.52*pow(1.-min(1.,d*2.),3.)+1.25*(1.-smoothstep(.046,.135,d)));
 }
