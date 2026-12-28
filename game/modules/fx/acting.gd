@@ -184,6 +184,14 @@ func sample(c: OmgCreature) -> void:
 		var to: Vector3 = c.goal.pos-c.pos
 		_to_go = Vector2(to.x,to.z).length()/maxf(c.size(),.1)
 	act = c.act if c.phase=="do" or weight else ""
+	# Ein wirklicher Schatz bleibt in der Obhut des Spiels. Die Pfoten zeichnen nur das Absetzen nach.
+	var bearing:=c.phase=="carry" and c.act=="treasure" and is_instance_valid(c.load_)
+	if _carrying and not bearing:
+		_set_down=1.69
+	_carrying=bearing
+	has_treasure=bearing or _set_down>.0 or (act=="treasure" and c.goal.get("kind","") in ["tree","toy","hoard"])
+	if act=="admire" and c.goal.get("kind","")=="hoard": has_treasure=true
+	if bearing or (_set_down>.0 and act.is_empty()): act="treasure"
 	_left = c.left
 	_target=c.goal.get("pos",Vector3.INF) if act in ["admire","greet_friend","cradle","tease"] else Vector3.INF
 	if act == "feed":
@@ -636,6 +644,7 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
 	if together: _duet(_duet_weight)
 	_story(_action,dt)
+	_set_down=maxf(.0,_set_down-dt)
 	for i in 2: paw[i] = (paw[i] as Vector3).lerp(_offset[i]*motion,1.-exp(-dt*19.))
 	shift *= motion
 	roll *= motion
@@ -707,6 +716,9 @@ var mood_icon := ""
 var icon_left := .0
 var _again := .0
 var _previous := ""
+var has_treasure:=false
+var _carrying:=false
+var _set_down:=.0
 var _target := Vector3.INF
 var _gesture := Vector2.ZERO
 
@@ -732,6 +744,10 @@ func _story(act_time: float, dt: float) -> void:
 		_previous=act
 		thought(QUIRKS[act])
 	story=clampf(act_time/length,0.,1.)
+	if act=="treasure" and _carrying:
+		story=.077
+	elif act=="treasure" and _set_down>.0:
+		story=lerpf(.28,1.,1.-_set_down/1.69)
 	var u:=story
 	var swell:=smoothstep(.0,.11,u)*(1.-smoothstep(.91,1.,u))
 	var late:=smoothstep(.53,.73,u)

@@ -7,6 +7,10 @@ func _ready() -> void:
 	var menu := Omg.mod("shell")
 	Omg.args.menu = "1"
 	await menu.open()
+	if Omg.args.has("skybook"):
+		await _skybook(menu)
+		await menu.quit()
+		return
 	await menu.play({"guide":false, "seed":7})
 	var sky := Omg.mod("sky")
 	var cam := Omg.mod("camera")
@@ -1669,3 +1673,47 @@ func _family9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 			await _photo("greet",.17)
 			break
 	print("Willkommen ",fx._walkers._welcome)
+
+
+## Eigener Testordner. Die drei abgeschlossenen Inseln werden nur im Speicher vorgespielt.
+func _skybook(menu: OmgModule) -> void:
+	var camp:=Omg.mod("campaign")
+	var actual: Dictionary=camp.progress
+	camp.progress={"at":"","done":{}}
+	for i in 3:
+		camp.progress.done[camp.order[i]]={"days":12,"folk":184,"end":["good","even","bad"][i]}
+	menu.star_path("call")
+	await get_tree().create_timer(1.35).timeout
+	for id in camp.order:
+		menu._path.go(camp.order.find(id),true)
+		await _photo(id,.67)
+	camp.progress=actual
+	menu._path.close()
+	await get_tree().create_timer(.6).timeout
+	await menu.play({"guide":false,"seed":7})
+	await get_tree().create_timer(3.2).timeout
+	menu.pause()
+	await _photo("pause")
+	menu.resume()
+	var site:=Omg.mod("terrain")
+	var cam:=Omg.mod("camera")
+	cam.jump(site.place("village"),120.,.41,.63)
+	await _photo("pin120",1.3)
+	var book:=Omg.mod("book")
+	var disc:=Omg.mod("discovery")
+	disc.reveal(site.place("village"),site.half*2.)
+	book.open("map")
+	await _photo("basin",1.4)
+	book.open("creature")
+	await get_tree().create_timer(.4).timeout
+	var items:=["rock_s","bush","mushroom","log","herb"]
+	book._hall.gallery.collection.arrange(items)
+	await _photo("hoard")
+	book.close()
+	Omg.mod("hud").shown=false
+	for ending in ["good","bad","even"]:
+		var seal:=OmgEpilogue.new()
+		menu.add_child(seal)
+		seal.open("call",{"end":ending,"days":14,"how":"","folk":93,"good":4,"bad":2})
+		await _photo("end_"+ending,3.8)
+		seal.queue_free()

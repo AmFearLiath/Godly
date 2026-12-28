@@ -5,7 +5,6 @@ extends Control
 var book: OmgBook
 var hall: OmgHall
 var _main: VBoxContainer
-var keepsakes: Control
 var _id := -1
 var _does: Label
 var _bars: Array = []                   ## [Balken, Callable]
@@ -41,9 +40,7 @@ func _choose(id: int) -> void:
 		l.custom_minimum_size.x = 170
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_bars.append([OmgKit.ray(h, e[2]), e[3]])
-	keepsakes=preload("res://modules/book/keepsakes.gd").new()
-	_main.add_child(keepsakes)
-	OmgKit.gap(_main, 4.0)
+	OmgKit.gap(_main, 12.0)
 	var foot := OmgKit.box(false, 16)
 	_main.add_child(foot)
 	OmgKit.rune(foot, "book.creature.visit", func() -> void:

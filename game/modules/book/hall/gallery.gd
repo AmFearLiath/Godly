@@ -15,12 +15,14 @@ const SEATS := {
 var _h: OmgHall
 var _tiers: Array=[[],[],[],[],[],[]]
 var _rank:=-1
+var collection:=preload("res://modules/book/keepsakes.gd").new()
 var _wings: Array[Node3D]=[]
 var _pairs: Array[OmgAdvisor]=[]
 var _white: Array[Node3D]=[]
 var _red: Array[Node3D]=[]
 var _atlas: Node3D
 var _seen:=-1
+var _fraction:=-1.
 var _crowns: Array[Node3D]=[]
 var _stones: Array[Node3D]=[]
 var _icons: Array[MeshInstance3D]=[]
@@ -78,6 +80,7 @@ func build(hall: OmgHall) -> void:
 	basin.add_child(_atlas)
 	_h._part("tracery",_h.spots.tasks,Vector3(0,0,-1.6))
 	_h._part("reliquary",_h.spots.creature)
+	_h.spots.creature.add_child(collection)
 	for j in 6:
 		var p:=_h.step_at(j)
 		var altar:=_h._part("altar%d"%j,_h.spots.power,p)
@@ -144,7 +147,9 @@ func _miniatures() -> void:
 	var known:=0
 	for t in towns.towns:
 		if disc.knows(t.center): known+=1
-	if _seen==known and _atlas.get_child_count()>0: return
+	var fraction: float=disc.known()
+	if _seen==known and _fraction==fraction and _atlas.get_child_count()>0: return
+	_fraction=fraction
 	_seen=known
 	for n in _atlas.get_children(): n.queue_free()
 	for t in towns.towns:
@@ -162,7 +167,7 @@ func _miniatures() -> void:
 		if p.y<2. or not disc.knows(p): continue
 		var mountain:=p.y>47.
 		var point: Vector3=_h.to_bowl(p)-_h.spots.map.position
-		if point.length()>2.45: continue
+		if Vector2(point.x,point.z).length()>2.45: continue
 		var o:=_h._part("peak" if mountain else "pine",_atlas,point)
 		o.scale=Vector3.ONE*(.105 if mountain else .061+.015*(i%3))
 

@@ -86,6 +86,9 @@ func start() -> void:
 	var ev := Omg.events
 	ev.on("land_shaped",_shaped)
 	ev.on("work_used",_used)
+	ev.on("building_done",func(e: Dictionary)->void:
+		if _seals and e.kind in ["manor","bridge","store","temple","workshop","house","cottage","arena","den","beastschool","training"]:
+			play("myth_timber",e.pos,.95,-10.))
 	for name in ["converted","pilgrims","family_walk"]:
 		ev.on(name,_town_wave.bind(name))
 	ev.on("feast",func(e: Dictionary) -> void:

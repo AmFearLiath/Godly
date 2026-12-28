@@ -236,7 +236,6 @@ func _tone() -> void:
 	s.ground_horizon_color = s.sky_horizon_color
 	camera.environment.ambient_light_energy = .53 - .22 * w.x
 	(_made.light1 as Light3D).light_energy=2.62-.62*w.x
-	camera.environment.tonemap_exposure=.98-.13*w.x
 	camera.environment.tonemap_exposure = 1.0 - 0.10 * w.x
 	s.ground_bottom_color = mix.call(Color("c9d2f0"), Color("6f74a8"), Color("240a14"))
 
@@ -489,10 +488,11 @@ func _weigh(delta: float) -> void:
 
 ## Das Tier als lebendes Ebenbild. Es atmet, schaut und fühlt wie das echte.
 func model(c: OmgCreature) -> void:
+	if c!=null: gallery.collection.exhibit(c)
 	if c == null or (pet != null and pet_id == c.id):
 		return
 	if pet != null:
-		pet.queue_free()
+		pet.get_parent().queue_free()
 	pet_id = c.id
 	pet = load(c.genome.trait_("puppet")).new()
 	pet.ground = func(_x: float, _z: float) -> float: return 0.5

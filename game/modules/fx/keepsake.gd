@@ -71,7 +71,7 @@ func animate(actor: Node3D,dt: float) -> void:
 		if a.calm: target=clampf(target,-.42,.42)
 	twist=lerp_angle(twist,target,1.-exp(-dt*7.))
 	actor.body.rotation.y=twist
-	token.visible=key in ["treasure","admire","hide"]
+	token.visible=not a.has_treasure and key in ["treasure","admire","hide"]
 	heap.visible=key=="hide"
 	bush.visible=key=="startle"
 	var place:=Vector3(.0,.22,-2.14 if actor._model()=="ringel" else -2.52)
