@@ -77,6 +77,10 @@
 	"book.tasks.count": "{n} of {all} fulfilled",
 	"book.tasks.hidden": "Still hidden",
 	"book.tasks.beside": "MEANWHILE",
+	"book.creature.traits": "What you know about {name}",
+	"book.creature.more": "There is more to discover. Watch what {name} does on its own.",
+	"book.creature.none": "You hardly know {name} yet. Watch what it loves, avoids and collects.",
+	"book.creature.past": "Remember?",
 	"book.creature.visit": "Fly to it",
 	"book.creature.next": "Next creature"
 }

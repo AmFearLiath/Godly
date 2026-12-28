@@ -400,7 +400,7 @@ func _build_creature() -> Control:
 		now.id = id
 		fill.call()))
 	var mind := _text()
-	mind.custom_minimum_size.y = 210
+	mind.custom_minimum_size.y = 300
 	mind.size_flags_vertical = Control.SIZE_FILL
 	v.add_child(mind)
 	_watch(mind, func() -> void:
@@ -412,6 +412,15 @@ func _build_creature() -> Control:
 			for k in part:
 				out += "%s %.2f   " % [k, part[k]]
 			out += "\n"
+		var s := c.soul
+		out += "[b]%s[/b]  %s / %s / %s / %s  %.1f h\n" % [OmgLoc.t("devtools.soul"), s.snack, s.yuck, s.fun, s.collects, s.hour]
+		for part in [s.ways, s.dread]:
+			for k in part:
+				out += "%s %.2f   " % [k, part[k]]
+		out += "\n"
+		for k in s.friends:
+			out += "%s %.2f   " % [s.friends[k][1], s.friends[k][0]]
+		out += "\n"
 		out += "[b]%s[/b]\n" % OmgLoc.t("devtools.reasons")
 		for e in life.explain(now.id, 4):
 			out += "%.2f %s: %s\n" % [e.total, e.act, ", ".join(PackedStringArray(e.why))]
@@ -423,6 +432,16 @@ func _build_creature() -> Control:
 	row.add_child(OmgStyle.button("devtools.child", func() -> void:
 		if ids.size() > 1:
 			life.breed(ids[0], ids[1])))
+	v.add_child(row)
+	row = HBoxContainer.new()
+	row.add_child(OmgStyle.button("devtools.know", func() -> void:
+		var c: OmgCreature = life.list.get(now.id)
+		if c != null:
+			for w: String in ["snack", "yuck", "fun", "collects", "hour"] + c.soul.dread.keys().map(func(d: String) -> String: return "dread_" + d) + OmgSoul.WAYS.filter(func(w: String) -> bool: return c.soul.ways[w] > 0.5):
+				life.soul.reveal(c, w)))
+	row.add_child(OmgStyle.button("devtools.offend", func() -> void:
+		if life.list.has(now.id):
+			life.soul.offend(life.list[now.id], "unfair")))
 	v.add_child(row)
 	row = HBoxContainer.new()
 	for kind: String in OmgGenome.species:

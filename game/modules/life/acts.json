@@ -800,5 +800,191 @@
 		"trait": {
 			"playful": 0.12
 		}
+	},
+	"treasure": {
+		"needs": {
+			"bored": -0.35
+		},
+		"base": -0.04,
+		"time": 2,
+		"pose": "toss",
+		"show": "treasure",
+		"kinds": [
+			"tree",
+			"toy",
+			"hoard"
+		],
+		"trait": {
+			"playful": 0.1,
+			"curiosity": 0.1
+		}
+	},
+	"admire": {
+		"needs": {
+			"bored": -0.25,
+			"lonely": -0.1
+		},
+		"base": -0.02,
+		"time": 7,
+		"pose": "look",
+		"show": "admire",
+		"kinds": [
+			"hoard"
+		]
+	},
+	"stash": {
+		"needs": {
+			"bored": -0.3
+		},
+		"base": -0.22,
+		"time": 3,
+		"pose": "dig",
+		"show": "hide",
+		"kinds": [
+			"store"
+		],
+		"moral": -0.1,
+		"trait": {
+			"playful": 0.15
+		}
+	},
+	"eat_stash": {
+		"needs": {
+			"hunger": -0.35
+		},
+		"base": 0.02,
+		"time": 4,
+		"pose": "eat",
+		"kinds": [
+			"hoard"
+		]
+	},
+	"tease": {
+		"needs": {
+			"bored": -0.45,
+			"lonely": -0.15
+		},
+		"base": -0.16,
+		"time": 2.5,
+		"pose": "nuzzle",
+		"show": "tease",
+		"kinds": [
+			"person"
+		],
+		"moral": -0.05,
+		"trait": {
+			"playful": 0.25
+		}
+	},
+	"mimic": {
+		"needs": {
+			"lonely": -0.3,
+			"bored": -0.2
+		},
+		"base": -0.1,
+		"time": 4,
+		"pose": "dance",
+		"show": "mimic",
+		"kinds": [
+			"hand"
+		],
+		"trait": {
+			"affection": 0.15,
+			"curiosity": 0.1
+		}
+	},
+	"view": {
+		"needs": {
+			"bored": -0.12,
+			"fatigue": -0.06
+		},
+		"base": -0.06,
+		"time": 14,
+		"pose": "sit",
+		"kinds": [
+			"spot"
+		]
+	},
+	"bathe": {
+		"needs": {
+			"comfort": -0.3,
+			"bored": -0.35
+		},
+		"base": -0.1,
+		"time": 7,
+		"pose": "sit",
+		"show": "bathe",
+		"kinds": [
+			"water"
+		]
+	},
+	"romp": {
+		"needs": {
+			"lonely": -0.5,
+			"bored": -0.45
+		},
+		"base": -0.02,
+		"time": 5,
+		"pose": "dance",
+		"kinds": [
+			"creature"
+		],
+		"trait": {
+			"social": 0.2,
+			"playful": 0.2
+		}
+	},
+	"growl": {
+		"needs": {
+			"bored": -0.1
+		},
+		"base": -0.24,
+		"time": 2.5,
+		"pose": "roar",
+		"kinds": [
+			"creature"
+		],
+		"trait": {
+			"aggression": 0.25
+		},
+		"mood": {
+			"anger": 0.5
+		}
+	},
+	"mourn": {
+		"needs": {},
+		"base": -0.05,
+		"time": 12,
+		"pose": "sit",
+		"show": "mourn",
+		"kinds": [
+			"grave"
+		]
+	},
+	"sulk": {
+		"needs": {},
+		"base": -0.1,
+		"time": 8,
+		"pose": "sit",
+		"show": "sulk",
+		"kinds": [
+			"self"
+		]
+	},
+	"cower": {
+		"needs": {},
+		"base": -0.3,
+		"time": 5,
+		"pose": "cower",
+		"show": "startle",
+		"kinds": [
+			"den",
+			"hand",
+			"bush",
+			"self"
+		],
+		"mood": {
+			"fear": 0.9
+		}
 	}
 }
