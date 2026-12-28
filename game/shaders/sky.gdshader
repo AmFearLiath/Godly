@@ -2,6 +2,7 @@ shader_type sky;
 render_mode use_quarter_res_pass;
 global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
 uniform bool calm = false;
+uniform float gust=0.;
 uniform float winter_light = 0.;
 uniform vec3 sun = vec3(0.4, 0.5, 0.3); uniform vec3 moon = vec3(-0.4, 0.5, -0.3); uniform float day = 1.0; uniform float dusk = 0.0;  uniform float clouds = 0.45; uniform float storm = 0.0;
 global uniform float omg_divine; global uniform float omg_infernal;
@@ -11,7 +12,7 @@ void sky() {
 	vec3 d = EYEDIR; float h = max(d.y, 0.0); float sd = max(dot(d, sun), 0.0);
 	if (AT_QUARTER_RES_PASS) {
 		vec4 o = vec4(0.0);
-		if (d.y > 0.015) { vec2 u = d.xz / (d.y + 0.16) * 0.9; float t = TIME * 0.0016; float n = cl(u, t); float th = mix(0.70, 0.43, clouds); float c = smoothstep(th, th + 0.17, n); float n2 = cl(u + sun.xz * 0.10 / (abs(sun.y) + 0.25), t); float lit = clamp(0.66 + (n - n2) * 5.0 - smoothstep(th + 0.10, th + 0.34, n) * 0.38, 0.06, 1.30);
+		if (d.y > 0.015) { vec2 u = d.xz / (d.y + 0.16) * 0.9; float t = TIME * 0.0016; u += vec2(.09,.044)*gust; float n = cl(u, t); float th = mix(0.70, 0.43, clouds); float c = smoothstep(th, th + 0.17, n); float n2 = cl(u + sun.xz * 0.10 / (abs(sun.y) + 0.25), t); float lit = clamp(0.66 + (n - n2) * 5.0 - smoothstep(th + 0.10, th + 0.34, n) * 0.38, 0.06, 1.30);
 			vec3 lc = mix(vec3(0.10, 0.12, 0.22), mix(vec3(1.18, 1.15, 1.10), vec3(1.45, 0.72, 0.40), dusk), day); vec3 dc = mix(vec3(0.035, 0.045, 0.10), mix(vec3(0.36, 0.45, 0.62), vec3(0.36, 0.24, 0.42), dusk), day);
 			vec3 cc = mix(dc, lc, lit) + lc * pow(sd, 10.0) * (1.0 - c * 0.7) * 0.9 * day; cc = mix(cc, cc * vec3(0.42, 0.45, 0.50), storm * 0.8); cc = mix(cc, mix(vec3(.079,.065,.09), vec3(.87,.41,.235), lit * lit * lit) * mix(0.35, 1.0, day), omg_infernal * 0.78); cc = mix(cc, cc * vec3(1.10, 1.03, 0.92), omg_divine); o = vec4(cc, c * smoothstep(0.015, 0.17, d.y) * 0.94); }
 		COLOR = o.rgb; ALPHA = o.a;

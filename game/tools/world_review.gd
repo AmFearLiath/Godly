@@ -16,6 +16,14 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("meter"):
+		await _meter9(sky,cam,town)
+		await menu.quit()
+		return
+	if Omg.args.has("banks"):
+		await _weather9(sky,cam,town)
+		await menu.quit()
+		return
 	if Omg.args.has("lanterns"):
 		hud.shown = false
 		Omg.mod("hand").enabled = false
@@ -1387,3 +1395,58 @@ func _farm(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
 	assert(OmgCrowd.material(2).get_shader_parameter("calm"))
 	Omg.config.set_value("access/reduced_motion",false)
 	print("Bewegungsoption geprüft")
+
+
+func _weather9(sky: OmgModule, cam: OmgModule, town: Vector3) -> void:
+	var m := Omg.mod("miracles")
+	var hud := Omg.mod("hud")
+	cam.set_process(false)
+	hud.shown = false
+	Omg.mod("hand").enabled = false
+	Omg.mod("discovery").reveal(town,650.)
+	sky.hour = 10.5
+	sky.set_weather("fog",true)
+	_close(cam,town,Vector3(14.,26.,34.),1.)
+	await _photo("fog45",2.84)
+	_close(cam,town,Vector3(24.,10.,21.),2.46)
+	await _photo("fog")
+	hud.shown = true
+	hud.open_air(true)
+	m.power = 10000.
+	print("Ruf ",m.call_weather("clear")," Dorf ",town," Strahl ",sky._banks._center, " Gitter ",sky.env.volumetric_fog_enabled)
+	await _photo("call",2.04)
+	hud.open_air(false)
+	hud.shown = false
+	await _photo("sun")
+	print("Sturm ",m.call_weather("storm"))
+	await _photo("front",2.15)
+
+
+## Abwechselnd dieselbe Szene mit und ohne Bodenvolumen, inkl. Flussnebel.
+func _meter9(sky: OmgModule,cam: OmgModule,town: Vector3) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Omg.config.set_value("graphics/quality",2)
+	cam.jump(town,28.,.4)
+	sky.hour = 12.
+	sky.set_weather("fog",true)
+	await get_tree().create_timer(1.75).timeout
+	Omg.speed = .0
+	sky.set_process(false)
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid,true)
+	var series := [[],[]]
+	for i in 12:
+		var active := 1 if i%4 in [0,3] else 0
+		sky._banks.visible = active==1
+		sky._mist.visible = active==1 and sky._mist.multimesh!=null
+		for j in 17: await get_tree().process_frame
+		var samples := PackedFloat32Array()
+		for j in 58:
+			await get_tree().process_frame
+			samples.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		samples.sort()
+		series[active].append(samples[29])
+	sky.set_process(true)
+	print("28m GPU ohne/mit ",series)
+	for a in series: a.sort()
+	print("Mehrkosten ms ",(series[1][2]+series[1][3]-series[0][2]-series[0][3])*.5)

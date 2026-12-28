@@ -54,6 +54,7 @@ var _sky: ShaderMaterial
 var _drops: GPUParticles3D
 var _drift: MultiMeshInstance3D
 var _mist: MultiMeshInstance3D
+var _banks: FogVolume
 var _rng := OmgRng.new()
 var _left := 120.0
 var _flash := 0.0
@@ -224,6 +225,8 @@ func _build() -> void:
 	_root.add_child(_drift)
 	_mist = preload("res://modules/sky/river_mist.gd").new()
 	_root.add_child(_mist)
+	_banks = preload("res://modules/sky/banks.gd").new()
+	_root.add_child(_banks)
 	quality(int(Omg.config.get_value("graphics/quality", 2)))
 	apply(0.0)
 
@@ -266,7 +269,7 @@ func apply(delta: float) -> void:
 	var dusk := smoothstep(-0.16, 0.02, e) * smoothstep(0.42, 0.06, e)
 	var morning := smoothstep(4.93,6.53,hour)*(1.-smoothstep(6.9,9.24,hour))
 	var evening := smoothstep(16.1,18.65,hour)*(1.-smoothstep(19.8,20.45,hour))*(1.-storm)
-	_mist.morning(morning*(1.-.73*storm))
+	_mist.morning(maxf(morning*(1.-.73*storm),fog*(.86 if env.volumetric_fog_enabled else 1.65)))
 	var moon := Vector3(cos(a) * 0.7, maxf(-sin(a), 0.0) * 0.9 + 0.22, -0.55).normalized()
 	night = 1.0 - smoothstep(-0.06, 0.14, e)
 	var w := Omg.look.weights
@@ -275,7 +278,7 @@ func apply(delta: float) -> void:
 	_sky.set_shader_parameter("moon", moon)
 	_sky.set_shader_parameter("day", light)
 	_sky.set_shader_parameter("dusk", dusk)
-	_sky.set_shader_parameter("clouds", minf(cloud + w.z * 0.18, 1.0))
+
 	_sky.set_shader_parameter("storm", storm)
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
@@ -297,6 +300,11 @@ func apply(delta: float) -> void:
 	sun.directional_shadow_split_1 = 0.07 if sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS else .307
 	sun.directional_shadow_split_2 = 0.19
 	sun.directional_shadow_split_3 = 0.46
+	var call_: float = _banks.drift(delta,self,light,up)
+	var bank := clampf(cloud+call_*.81,.0,1.)
+	_sky.set_shader_parameter("clouds",minf(bank+w.z*.18,1.))
+	_sky.set_shader_parameter("gust",.0 if Omg.config.get_value("access/reduced_motion") else call_)
+	sun.light_energy *= 1.-.215*call_
 	season = _year()
 	var spring := 1.-smoothstep(.15,.84,minf(season,4.-season))
 	var autumn := 1.-smoothstep(.13,.74,absf(season-2.))
@@ -329,7 +337,7 @@ func apply(delta: float) -> void:
 	haze = haze.lerp(Color(0.72, 0.77, 0.82) * lerpf(0.32, 1.0, light), fog * 0.75)
 	env.fog_light_color = haze.lerp(Color("f3c59a"),.24*morning)
 	env.fog_light_energy = lerpf(0.75, 0.85, light)
-	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005 + fog * 0.0062) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
+	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005 + fog * (0.0024 if env.volumetric_fog_enabled else 0.0048)) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
 	env.fog_height = 3.0
 	env.fog_height_density = (0.0008 + 0.00032 * dusk) * clampf(90.0 / up, 0.0, 1.0)
 	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.00106
@@ -339,7 +347,7 @@ func apply(delta: float) -> void:
 	Omg.shader_global("omg_night", night)
 	Omg.shader_global("omg_late",smoothstep(20.64,26.8,hour+24. if hour<8. else hour))
 	Omg.shader_global("omg_wind", wind)
-	Omg.shader_global("omg_cloud", cloud)
+	Omg.shader_global("omg_cloud", bank)
 
 
 ## Wetterleuchten.

@@ -91,7 +91,9 @@ func _draw() -> void:
 				pts.append([sin(i * TAU / 10) * r, -cos(i * TAU / 10) * r])
 			poly.call(pts, c)
 		"leaf":
-			poly.call([[0.0, -0.8], [0.62, 0.0], [0.0, 0.8], [-0.62, 0.0]], c)
+			poly.call([[-.48,.43],[-.67,.04],[-.55,-.36],[-.13,-.55],[.29,-.57],[.75,-.81],[.65,-.04],[.48,.36],[.16,.58],[-.18,.59]],c)
+			poly.call([[-.48,.43],[.69,-.73],[.57,.013],[.29,.34],[-.08,.51]],c.darkened(.24))
+			draw_line(p.call(-.73,.79),p.call(.44,-.38),c.lightened(.61),w*.72,true)
 		"build":
 			draw_line(p.call(-0.55, 0.7), p.call(0.2, -0.15), c, s * 0.12, true)
 			poly.call([[-0.25, -0.5], [0.15, -0.85], [0.8, -0.1], [0.4, 0.25]], c)
@@ -204,10 +206,16 @@ func _draw() -> void:
 			draw_rect(Rect2(p.call(-.36,.1),Vector2(s*.39,s*.19)),c)
 			draw_circle(p.call(.02,-.24),s*.13,c.lightened(.6),true,-1,true)
 		"fog":
-			for i in 4:
-				var y := -.48+.32*i
-				var shift := .14*(1-2*(i%2))
-				draw_line(p.call(-.62+shift,y),p.call(.62+shift,y),c.lightened(.12*i),w*1.5,true)
+			draw_circle(p.call(.21,-.35),s*.189,Color("f9d690"),true,-1,true)
+			for i in 3:
+				var wave := PackedVector2Array()
+				var y := -.24+.329*i
+				for j in 18:
+					var f := j/17.
+					wave.append(p.call(-.753+1.36*f+.15*(i%2),y+.081*sin(f*TAU+.73*i)))
+				draw_polyline(wave,Color("25384d"),w*1.96,true)
+				draw_polyline(wave,c.lightened(.12*i),w*1.25,true)
+				draw_circle(wave[0],w*.68,c,true,-1,true)
 		"thunder":
 			draw_circle(p.call(-.34,-.3),s*.16,c.darkened(.18),true,-1,true)
 			draw_circle(p.call(.04,-.46),s*.21,c.darkened(.18),true,-1,true)

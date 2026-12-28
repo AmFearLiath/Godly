@@ -8,11 +8,13 @@ const Art = preload("res://modules/hud/ornament.gd")
 
 var tip: Callable                       ## zeigt einen Hinweis: tip(Knopf, Text), leerer Text blendet aus
 var tiles: Dictionary = {}
+var _focus := " "
+var _current := " "
 
 
 func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 11)
 	for k in ["clear", "cloudy", "fog", "rain", "storm", ""]:
 		add_child(_tile(k))
 
@@ -34,8 +36,8 @@ func _tile(k: String) -> Button:
 	g.position = Vector2(21, 14 if k != "" else 21)
 	g.size = Vector2(40, 40)
 	b.add_child(g)
-	b.mouse_entered.connect(func() -> void: tip.call(b, about(k)))
-	b.mouse_exited.connect(func() -> void: tip.call(b, ""))
+	b.mouse_entered.connect(func() -> void: _highlight(k,b))
+	b.mouse_exited.connect(func() -> void: _highlight(" ",b))
 	b.pressed.connect(func() -> void: Omg.actions.request("weather", {"kind": k}))
 	tiles[k] = b
 	if k == "":
@@ -59,6 +61,9 @@ func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	var sky := Omg.mod("sky")
+	if _current!=sky.called or (not _focus.begins_with(" ") and sign_of(_focus) != tiles[_focus].get_child(0).kind):
+		_current = sky.called
+		queue_redraw()
 	var m := Omg.mod("miracles")
 	for k: String in tiles:
 		var b: Button = tiles[k]
@@ -73,3 +78,49 @@ func _process(_delta: float) -> void:
 		var rest := int(sky.held())
 		(b.get_child(1) as Label).text = "%d:%02d" % [rest / 60, rest % 60] if k == sky.called else str(int(price))
 		g.modulate.a = 1.0 if m.power >= price else 0.4
+
+
+func _highlight(k: String, tile: Button) -> void:
+	_focus = k
+	tip.call(tile,about(k) if k!=" " else "")
+	queue_redraw()
+
+
+func _draw() -> void:
+	var which := _current if _focus==" " else _focus
+	if which==" ": which = ""
+	var hue := Color(HUES[which])
+	var lip: Color = Omg.look.color("metal_edge")
+	var brass := Color("bd853e").lerp(lip,.42)
+	var deep := Color("101829f8")
+	var half := size.x*.5
+	var mid := Vector2(half,size.y*.5)
+	var plaque := StyleBoxFlat.new()
+	plaque.bg_color = deep
+	plaque.border_color = brass
+	plaque.set_corner_radius_all(41)
+	plaque.set_border_width_all(2)
+	plaque.shadow_size = 8
+	plaque.shadow_color = Color(0,0,0,.49)
+	draw_style_box(plaque,Rect2(Vector2(-17,-9),size+Vector2(34,18)))
+	var title := about(which).get_slice("\n",0)
+	var font := get_theme_default_font()
+	var w := maxf(78.,font.get_string_size(title,HORIZONTAL_ALIGNMENT_CENTER,-1,18).x*.5+22.)
+	var top := Vector2(half,-21.)
+	plaque.set_corner_radius_all(17)
+	plaque.shadow_size = 2
+	draw_style_box(plaque,Rect2(top-Vector2(w,17.),Vector2(w*2.,33.)))
+	draw_string(font,top+Vector2(-w,6.),title,HORIZONTAL_ALIGNMENT_CENTER,w*2.,18,hue.lightened(.38))
+	for side: int in [-1,1]:
+		var start := top+Vector2(w*side,.0)
+		for j in 3:
+			var a := mid+Vector2(side*(half+8-j*4),-12.+13.*j)
+			var b := a+Vector2(side*(39-j*7),-25.+6.*j)
+			var d := a+Vector2(side*(27-j*6),3.)
+			draw_colored_polygon(PackedVector2Array([a,b,d,a+Vector2(0,16)]),brass.darkened(.34))
+			draw_line(a,b,lip,2.,true)
+			draw_line(start+Vector2(side*8.,j*3.),start+Vector2(side*(59.-j*14.),j*3.),brass,1.4,true)
+		var cen := mid+Vector2(side*(half+16),0.)
+		draw_circle(cen,8.,brass,true,-1,true)
+		draw_circle(cen,5.,hue,true,-1,true)
+		draw_circle(cen-Vector2(1,2),1.75,Color.WHITE,true,-1,true)
