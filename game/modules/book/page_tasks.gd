@@ -90,6 +90,7 @@ func _fill_rim(q: Object, open_: String) -> void:
 		var tint := OmgKit.SKY if id == open_ else DARK if not known else Color("7c86b0") if ended == "?" else OmgKit.EMBER if ended == "bad" else OmgKit.GOLD
 		var gem: MeshInstance3D = hall.sockets[i]
 		gem.set_instance_shader_parameter("tint", tint)
+		hall.gallery.shaft(gem,ended!="?",id==open_)
 		gem.set_instance_shader_parameter("power", 0.5 if not known else 0.6 if ended == "?" and id != open_ else 1.15)
 		var g := OmgGlyph.make(q.data[id].get("sign", "star") if known else "", 22, Color("1a1430") if known else Color.TRANSPARENT)
 		g.size = Vector2.ONE * 22.0

@@ -5,6 +5,7 @@ global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
 global uniform float omg_divine;
 global uniform float omg_infernal;
 uniform float clock;
+uniform vec2 island;
 uniform vec3 sun = vec3(-.40, .235, -.88);
 varying vec3 dir;
 void vertex() { dir = VERTEX; }
@@ -62,5 +63,8 @@ void fragment() {
 		sea = mix(sea, mix(rim, puff, .35), far * .8);
 		c = mix(c, sea, smoothstep(.02, -.05, y));
 	}
-	ALBEDO = c;
+	vec3 dusk=mix(c,vec3(.09,.12,.32)+.33*c,.30);
+	c=mix(dusk,c,max(omg_divine,omg_infernal));
+	c=mix(c,c*vec3(.24,.35,.64),.7*island.x);
+	ALBEDO=mix(c,vec3(.09,.12,.18)+vec3(dot(c,vec3(.13,.21,.08))),.53*island.y);
 }

@@ -50,5 +50,6 @@ void fragment() {
 	n = normalize(mix(n, normalize(vec3((r1 + r2).x * .5, 1., (r1 + r2).y * .5)), wet));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.)).xyz);
 	ALBEDO = c; ROUGHNESS = mix(.92, .12, wet); SPECULAR = mix(.25, .6, wet);
-	EMISSION = c * .10;
+	float glint=pow(max(0.,dot(n,normalize(vec3(.13,1.,.12)))),144.)*wet;
+	EMISSION = c * .10+vec3(.48,.73,.92)*glint*smoothstep(.43,.68,r1.y+r2.x);
 }

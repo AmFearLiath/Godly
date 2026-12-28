@@ -45,7 +45,7 @@ static func sky() -> Theme:
 			_sky.set_font("font", e[0], e[1])
 		_sky.set_font_size("font_size", e[0], e[2])
 		_sky.set_color("font_color", e[0], e[3])
-		_sky.set_color("font_outline_color", e[0], Color(0.02, 0.02, 0.07, 0.62))
+		_sky.set_color("font_outline_color", e[0], Color(0.02, 0.02, 0.07, 0.91))
 		_sky.set_constant("outline_size", e[0], 7)
 		_sky.set_constant("line_spacing", e[0], -6 if e[1] == serif else 3)
 	var gold := Color(0.95, 0.78, 0.44)
@@ -58,7 +58,7 @@ static func sky() -> Theme:
 		_sky.set_font_size("font_size", kind, 26)
 		for state in ["", "hover_", "pressed_", "focus_", "hover_pressed_"]:
 			_sky.set_color("font_%scolor" % state, kind, Color("fff6df") if "hover" in state else Color("ffe3a6"))
-		_sky.set_color("font_outline_color", kind, Color(0.02, 0.02, 0.07, 0.6))
+		_sky.set_color("font_outline_color", kind, Color(0.02, 0.02, 0.07, 0.91))
 		_sky.set_constant("outline_size", kind, 6)
 		_sky.set_stylebox("focus", kind, StyleBoxEmpty.new())
 	var pad := Vector2(44, 10)

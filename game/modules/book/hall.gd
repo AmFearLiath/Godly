@@ -30,6 +30,8 @@ var span := 5.0                         ## Kantenlänge der ganzen Karte im Beck
 var tall := 0.6
 var beam: Node3D
 var flames: Array = []
+var steps: Array[MeshInstance3D]=[]
+var gallery:=preload("res://modules/book/hall/gallery.gd").new()
 var pet: OmgPuppet
 var pet_id := -1
 var lean := 0.0                         ## Neigung der Waage, -1 schrecklich .. 1 gütig
@@ -83,6 +85,8 @@ func _ready() -> void:
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_layer)
 	_stage()
+	add_child(gallery)
+	gallery.build(self)
 	_star = Star.new()
 	_star.hall = self
 	_root.add_child(_star)
@@ -161,6 +165,7 @@ func _stage() -> void:
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.05
 	camera = Camera3D.new()
+	camera.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.environment = env
 	camera.fov = 40.0
 	camera.near = 0.1
@@ -195,7 +200,7 @@ func _stage() -> void:
 		_part("boden", root)
 		_part("vorplatz", root, Vector3(0, 0, 9.0))
 		_part("bruestung", root)
-		_part("saeule", root, Vector3(-WIDE * 0.5, 0, -2.7))
+		gallery._tiers[1].append(_part("saeule", root, Vector3(-WIDE * 0.5, 0, -2.7)))
 		if i >= 0 and i < ids.size():
 			spots[ids[i]] = root
 	_basin(spots.map)
@@ -229,7 +234,9 @@ func _tone() -> void:
 	s.sky_top_color = mix.call(Color("4f86dc"), Color("3a4c9a"), Color("1c0c22"))
 	s.sky_horizon_color = mix.call(Color("ffe9c4"), Color("ffb27c"), Color("d8401c"))
 	s.ground_horizon_color = s.sky_horizon_color
-	camera.environment.ambient_light_energy = 0.62 - 0.14 * w.x
+	camera.environment.ambient_light_energy = .53 - .22 * w.x
+	(_made.light1 as Light3D).light_energy=2.62-.62*w.x
+	camera.environment.tonemap_exposure=.98-.13*w.x
 	camera.environment.tonemap_exposure = 1.0 - 0.10 * w.x
 	s.ground_bottom_color = mix.call(Color("c9d2f0"), Color("6f74a8"), Color("240a14"))
 
@@ -371,21 +378,14 @@ func gems(count: int) -> void:
 	var r := 1.99
 	var side := 3.2 - 0.95
 	var all := side * 2.0 + PI * r
-	var ball := SphereMesh.new()
-	ball.radius = 0.155
-	ball.height = 0.31
-	ball.radial_segments = 20
-	ball.rings = 10
 	for i in count:
 		var t := all * (i + 0.5) / count
 		var p := Vector2(-r, 0.95 + t) if t < side else Vector2(r, 0.95 + all - t) if t > all - side else Vector2(-cos((t - side) / r) * r, 3.2 + sin((t - side) / r) * r)
-		var m := MeshInstance3D.new()
-		m.mesh = ball
+		var m:=_part("cut_%02d"%(i%16),spots.tasks)
 		m.material_override = _glow(Color.WHITE)
 		m.position = Vector3(p.x, p.y, -1.6 + 0.29)
 		m.scale.z = 0.6
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		spots.tasks.add_child(m)
 		sockets.append(m)
 
 
@@ -398,7 +398,7 @@ func step_at(i: int) -> Vector3:
 func _stairs(into: Node3D) -> void:
 	for i in 6:
 		var at := step_at(i)
-		_part("stufe%d" % i, into, Vector3(at.x, 0, at.z), PI / 6.0)
+		steps.append(_part("stufe%d" % i, into, Vector3(at.x, 0, at.z), PI / 6.0))
 		var f := MeshInstance3D.new()
 		f.mesh = QuadMesh.new()
 		f.mesh.size = Vector2(0.95, 1.25)
@@ -436,6 +436,7 @@ func _stairs(into: Node3D) -> void:
 
 ## Stufe, auf der der Gott steht, und die Zahl seiner Gläubigen als Lichtpunkte.
 func stand(rank: int, folk: int) -> void:
+	gallery.raise_level(rank)
 	for i in flames.size():
 		flames[i].visible = i <= rank
 	_pillar.position = step_at(rank) + Vector3(0, 3.4, -0.3)
@@ -536,7 +537,7 @@ func turn(k: String) -> void:
 	else:
 		_was = camera.transform
 		_go = 0.0
-		_sound("myth_leaf")
+	gallery.visit(k,first)
 	page = book.PAGES[k][2].new()
 	page.book = book
 	page.hall = self
@@ -559,12 +560,13 @@ func enter() -> void:
 	set_process(true)
 	_calm = Omg.config.get_value("access/reduced_motion")
 	_fade(1.0, 0.0, 0.0 if _calm else 0.24)
-	_sound("myth_unseal")
+	_sound("myth_gate")
 	_world(false)
 
 
 func leave() -> void:
-	_sound("myth_shut")
+	_sound("myth_farewell")
+	gallery.silence()
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_world(true)
 	_shot.visible = false
@@ -643,6 +645,7 @@ func _process(delta: float) -> void:
 	mat.set_shader_parameter("veil", _veil)
 	mat.set_shader_parameter("clock", _clock)
 	_weigh(delta)
+	gallery.update(_clock)
 	if where == "creature" and pet != null and Omg.mod("life").list.has(pet_id):
 		_live(Omg.mod("life").list[pet_id])
 

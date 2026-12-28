@@ -7,7 +7,8 @@ uniform float clock;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 void fragment() {
 	vec2 u = UV; float d = 0.; vec4 s = max(sides, vec4(.0001));
-	d = max(d, (1. - smoothstep(.42, 1., u.x / s.x)) * step(.001, sides.x));
+	float stair = step(.38, sides.x) * (1.-step(.01,sides.y));
+	d = max(d, (1. - smoothstep(.42, 1., u.x / s.x)) * step(.001, sides.x) * (1.-stair*smoothstep(.26,.55,u.y)));
 	d = max(d, (1. - smoothstep(.42, 1., (1. - u.x) / s.y)) * step(.001, sides.y));
 	d = max(d, (1. - smoothstep(.0, 1., u.y / s.z)) * step(.001, sides.z));
 	d = max(d, (1. - smoothstep(.0, 1., (1. - u.y) / s.w)) * step(.001, sides.w));
