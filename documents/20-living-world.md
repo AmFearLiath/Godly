@@ -42,8 +42,8 @@ Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusamm
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| 1 | Laufende Liste: Aufgaben nacheinander, Götterbuch, Solo-Kampagne | ein neuer Spieler kommt ohne Hilfe durch das erste Kapitel |
-| 2 | **Wesen:** Lieblinge, Ängste, Eigenheiten, Schätze, Erinnerungen an Personen und Dinge; Seite „Kreatur“ im Götterbuch mit Gedanken in ganzen Sätzen | zwei Tiere derselben Art verhalten sich im Test messbar verschieden, und der Spieler kann sagen, warum |
+| 1 | Laufende Liste: Aufgaben nacheinander, Göttersaal, Solo-Kampagne | ein neuer Spieler kommt ohne Hilfe durch das erste Kapitel |
+| 2 | **Wesen:** Lieblinge, Ängste, Eigenheiten, Schätze, Erinnerungen an Personen und Dinge; Seite „Kreatur“ im Göttersaal mit Gedanken in ganzen Sätzen | zwei Tiere derselben Art verhalten sich im Test messbar verschieden, und der Spieler kann sagen, warum |
 | 3 | **Acht Gebäude** mit Stufen, Bestellung, Reparatur und eigenständiger Nutzung | jede Stufe ist gebaut, benutzt, zerstört, geflickt, gespeichert und im Netz geprüft |
 | 4 | **Lebende Chroniken:** Ereignisse der Welt, Legenden mit Ausschmückung, Denkmäler, Feiertage; Lebenslauf jeder Kreatur | eine Rettung wird Jahre später gefeiert, und das Buch erzählt beide Fassungen |
 | 5 | **Generationen:** Alter, Eltern und Junge, Geschwister, Stammbaum, Partnerwahl nach Sympathie | drei Generationen laufen im Test durch |

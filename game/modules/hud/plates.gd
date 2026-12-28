@@ -19,7 +19,7 @@ func _draw() -> void:
 	if cam_ == null or town == null or Omg.world.is_empty():
 		return
 	var cam: Camera3D = cam_.node
-	var font := get_theme_font("font", "Strong")
+	var font := get_theme_font("font", "Heading")
 	var faith := Omg.mod("faith")
 	for t in town.towns:
 		if Omg.mod("discovery") != null and not Omg.mod("discovery").knows(t.center):
@@ -30,19 +30,17 @@ func _draw() -> void:
 			continue
 		var fade := clampf((d - 95.0) / 40.0, 0.0, 1.0)
 		var p := cam.unproject_position(at)
-		var wide := maxf(font.get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 26.0, 116.0)
+		var wide := maxf(font.get_string_size(t.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 26.0, 116.0)
 		if faith == null or not faith.grip.has(t.id) or p.x < -wide or p.x > size.x + wide:
 			continue
 		var r := Rect2(p - Vector2(wide / 2, 20), Vector2(wide, 40))
 		if reserved and reserved.get_rect().grow(5.).intersects(r):
 			r.position.y = reserved.get_rect().end.y+6.
-		var box := StyleBoxFlat.new()
-		box.set_corner_radius_all(mini(17,roundi(Omg.look.value("curve"))))
-		box.bg_color = Color(get_theme_stylebox("panel","Card").bg_color, fade)
-		box.border_color = Color({0: GOLD, 1: RED}.get(t.god, Color(0.7, 0.72, 0.74)), fade)
-		box.set_border_width_all(2)
-		draw_style_box(box, r)
-		draw_string(font, r.position + Vector2(0, 20), t.name, HORIZONTAL_ALIGNMENT_CENTER, wide, 17, Color(Patina.ink(), fade))
+		var tint := Color({0: GOLD, 1: RED}.get(t.god, Color(0.7, 0.72, 0.74)), fade)
+		OmgBand.strip(get_canvas_item(), r.grow_individual(26, 0, 26, 0), Color(Omg.look.color("panel"), 0.78 * fade), 40.0, 40.0)
+		for y in [r.position.y, r.end.y - 1.5]:
+			OmgBand.strip(get_canvas_item(), Rect2(r.position.x - 26, y, r.size.x + 52, 1.5), tint, 60.0, 60.0)
+		draw_string(font, r.position + Vector2(0, 22), t.name, HORIZONTAL_ALIGNMENT_CENTER, wide, 21, Color(Color("ffe7b4"), fade))
 		var g: Array = faith.grip[t.id]
 		var bar := Rect2(r.position + Vector2(12, 28), Vector2(wide - 24, 5))
 		draw_rect(bar.grow(1.), Color(Omg.look.color("rim_shadow"),fade))

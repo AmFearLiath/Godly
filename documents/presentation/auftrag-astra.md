@@ -1,8 +1,8 @@
-# Auftrag an Astra, Runde 10: Ein Tier zum Liebhaben, acht Häuser für es und ein Buch voller Geschichten
+# Auftrag an Astra, Runde 10: Ein Saal für einen Gott, acht Häuser für sein Tier
 
 Stand 28. Dezember 2026. Runde 9 ist vollständig übernommen: Mondholz und Dornen wechseln mit der Gesinnung, die Mienen folgen der Laune jeder Person, Familien wandern sichtbar ein. Frühere Aufträge: [1](auftrag-astra-1.md), [2](auftrag-astra-2.md), [3](auftrag-astra-3.md), [4](auftrag-astra-4.md), [5](auftrag-astra-5.md), [6](auftrag-astra-6.md), [7](auftrag-astra-7.md), [8](auftrag-astra-8.md), [9](auftrag-astra-9.md).
 
-**Bitte von `origin/entwicklung` einen neuen Zweig anlegen**, zum Beispiel `feature/kreaturenhaeuser`. Die Punkte sind nach Wirkung sortiert. Lieber die ersten drei ganz fertig als alles halb.
+**Bitte von `origin/entwicklung` einen neuen Zweig anlegen**, zum Beispiel `feature/kreaturenhaeuser`. Die Punkte sind nach Wirkung sortiert. Lieber die ersten drei ganz fertig als alles halb. **Punkt 1 ist dem Projektgründer am wichtigsten.**
 
 Der Projektgründer hat eine große Erweiterung beschrieben: Die Kreatur wird das Herz des Spiels, mit eigenem Wesen, acht ausbaufähigen Gebäuden und einer Welt, die sich an alles erinnert. Bestand, Plan und Reihenfolge stehen in [Kapitel 20](../20-living-world.md). Bitte zuerst lesen, es erklärt, warum die Dinge unten so geschnitten sind.
 
@@ -14,12 +14,45 @@ Der Projektgründer hat eine große Erweiterung beschrieben: Die Kreatur wird da
 
 ## Neu im Spiel
 
-- **Das Götterbuch** (`modules/book/`) ersetzt „Dein Weg“ und die kleine Karte: Karte (M), Aufträge (O), Macht (P), Wesen. Bausteine liegen in `kit.gd`, Stile in `hud/patina.gd` (`Plate`, `Plaque`, `Row`, `Tab`).
+- **Der Göttersaal** (`modules/book/hall.gd`) ersetzt alle Übersichtsfenster. Er ist ein echter 3D-Raum über den Wolken mit fünf Stationen, siehe Punkt 1.
+- **Bänder statt Kästen:** Alle Tafeln im Spiel sind jetzt dunkle, seitlich auslaufende Bänder mit zwei goldenen Fäden (`hud/band.gd`, Oberfläche `patina.gdshader`). Überschriften stehen in der Antiqua Crimson Text.
 - **Immer nur eine Aufgabe.** Eine Lichtsäule zeigt das Ziel, schwebende Zeiger die Fundstellen (`quests/signs.gd`, `pin.gdshader`).
 - **Die Bruthöhle** steht als Modell am Nest (`decor/cave.glb`, `life/lair.gd`).
-- **Solo-Kampagne** ist in Arbeit, siehe Punkt 5.
+- **Solo-Kampagne** ist in Arbeit, siehe Punkt 6.
 
-## 1 · Acht Häuser für die Kreatur
+## 1 · Der Göttersaal
+
+Der Gründer sagt: „Die Panels gefallen mir immer noch nicht, gestaltet die bitte vollständig neu, alles muss viel mehr nach einer Göttersimulation aussehen.“ Eine eigene Vorstellung hat er nicht. Die Richtung steht deshalb hier: **Ein Gott liest keine Fenster. Er geht durch seinen Saal.**
+
+Gerüst, Kamerafahrten, Bedienung und Daten sind fertig. Was fehlt, ist die Pracht. Die Modelle aus `art/saal.py` sind schlichte Grundformen und dürfen alle ersetzt werden.
+
+| Station | Schlüssel | Was dort steht | Was du daraus machst |
+|---|---|---|---|
+| Weltenbecken | `map` | Marmorbecken mit der Insel als Relief unter Wolken, Klick schickt Kundschafter | Miniaturhäuser je Volk, Bäume und Berge im Relief, glitzerndes Wasser mit Strömung, der Kundschafter als winzige Figur mit Leuchtspur, Beckenrand mit Reliefs der zwölf Taten |
+| Schicksalsfenster | `tasks` | Bleiglasfenster mit Live-Ausblick auf das Ziel, ein Edelstein je Aufgabe | Glasbilder rund um den Ausblick, Steinmetzarbeit im Bogen, Edelsteine in 16 Schliffen, die beim Erfüllen aufleuchten und ihr Licht auf den Boden werfen |
+| Himmelstreppe | `power` | sechs Stufen mit deinen Wappen | je Rang ein eigenes Podest: vom flackernden Feuer bis zum Thron im Sonnenlicht; erreichte Stufen leben, kommende sind noch Rohstein |
+| Seelenwaage | `being` | Waage mit Blüten und Glut | die Waage als Kunstwerk, getragen von Pip und Grimm als Statuen; Schalen füllen sich sichtbar mit dem, was der Spieler tat |
+| Ebenbild | `creature` | die lebende Kreatur auf einem Podest | Podest mit fünf Nischen für Andenken, Halsbänder und Spielzeug am Boden, Tatzenabdrücke im Marmor |
+
+**Für alle Stationen**
+
+- **Der Saal wandelt sich mit der Gesinnung** (`omg_divine`, `omg_infernal`). Gütig: Ranken, Blüten, Vögel, weiße Vorhänge im Wind, Springbrunnen. Schrecklich: Obsidian, Lavaadern, Ketten, Kohlebecken, zerrissene Banner. Neutral: warmer Marmor in der blauen Stunde. Die Übergänge laufen stufenlos.
+- **Der Saal wächst mit dem Rang:** Am Anfang eine leere Terrasse mit rissigem Boden, am Ende Säulenhalle, Kuppel und Chor. Den Rang gibt `Omg.mod("ascent").rank` (0 bis 5). Bitte in drei Abschnitten bauen, damit jeder Aufstieg etwas Neues zeigt.
+- **Leben:** Pip und Grimm sitzen irgendwo im Saal und tun etwas Albernes, je Station etwas anderes.
+- **Himmel** (`hall/heaven.gdshader`): Tageszeit und Wetter der Insel dürfen durchscheinen. Hinter Schrift bleibt er dunkel.
+- **Klang:** ein leiser Grundton je Gesinnung, dazu ein eigener Klang je Station (Wasser, Glas, Schritte auf Stein, Metall, Atem).
+- **Bänder im Spiel** (`hud/band.gd`, `patina.gdshader`): feinere Enden und Zierstücke, Leiste oben links, Aufgabenkarte, Machtanzeige und Wunderleiste als zusammengehörige Familie. Menütasten im Pausenmenü an die Bänder angleichen.
+
+**Technische Vorgaben**
+
+- Neue Modelle nach `game/assets/models/hall/<name>.glb`, geladen über `_part(name, …)` in `hall.gd`. Behältst du Namen, Nullpunkt und Maße, ist kein Code nötig. Flächen heißen `marble`, `brass` oder `glow`, daraus wird der Shader gewählt.
+- Jede Station ist ein Feld von 11 m Breite. Kameraort, Blickziel und Schatten hinter der Schrift stehen in `STAND`.
+- Texte liegen rechts (Becken, Fenster, Ebenbild), oben links und unten (Treppe) oder an beiden Seiten (Waage). Dort bleibt es ruhig und dunkel. Kontrast mindestens 5,3, auch gütig und bei 1280 × 720.
+- **Tempo:** Während der Saal offen ist, pausiert das Bild der Insel. Gemessen bei 1920 × 1061: 230 Bilder je Sekunde am Becken und am Fenster, 201 am Ebenbild. Unter 100 soll keine Station fallen. Messen: `fps:3` im Ablauf.
+- „Bewegung verringern“ schaltet Kamerafahrten und Wehen ab (`_calm`).
+- **Abnahme:** alle fünf Stationen in gütig, neutral und schrecklich, dazu die Treppe bei Rang 0, 3 und 5.
+
+## 2 · Acht Häuser für die Kreatur
 
 Aus zehn kleinen Stätten werden acht große, jede mit drei Ausbaustufen. Sie sollen aussehen, als hätten Bewohner sie für ein Tier gebaut, das größer wird als ihre Häuser: Tore zu hoch, Bänke zu breit, Leitern an der Badewanne.
 
@@ -45,7 +78,7 @@ Aus zehn kleinen Stätten werden acht große, jede mit drei Ausbaustufen. Sie so
 - **Reihenfolge:** Heim, Garten, Lebensheiligtum, Versorgungshof, Training, Akademie, Genomheiligtum, Arena.
 - **Abnahme:** jedes Haus in drei Stufen nebeneinander, dazu Stufe 3 gut, neutral und böse. Danach einmal `sh tools/stufen.sh`.
 
-## 2 · Die Kreatur bekommt Eigenheiten
+## 3 · Die Kreatur bekommt Eigenheiten
 
 Ab jetzt hat jedes Tier Lieblinge, Ängste und Macken. Das muss man sehen, ohne ein Fenster zu öffnen. Ich baue das Verhalten, du die Bewegungen. Jede Zeile ist eine Haltung in `puppet.gd` und `fx/acting.gd`, für beide Arten.
 
@@ -66,19 +99,15 @@ Ab jetzt hat jedes Tier Lieblinge, Ängste und Macken. Das muss man sehen, ohne 
 
 Dazu **Gedankenblasen**: kleine gemalte Zeichen über dem Kopf statt Text, ruhig und selten. Gebraucht werden Hunger, Durst, Schlaf, Langeweile, Lieblingsding, Lieblingsmensch, Angst, Trotz, Stolz, Eifersucht, Neugier, Idee (heckt etwas aus). Bitte als Symbole im vorhandenen Zeichensatz (`OmgGlyph`), Namen `mind_<wort>`.
 
-## 3 · Das Götterbuch und die lebenden Chroniken
+## 4 · Die lebenden Chroniken
 
-Der Gründer fand die Fenster bisher „eine Ansammlung von Informationen ohne eine schicke Optik“. Das Buch ist jetzt aufgeräumt, aber noch schlicht. Aufbau, Texte und Bedienung stehen, die Gestaltung gehört dir.
+Die Chronik bekommt eine sechste Station im Saal (baue ich in dieser Runde): eine **Halle der Erinnerung** mit einem Fries, der mit der Geschichte der Welt wächst.
 
-- **Rahmen und Reiter:** Es soll sich wie ein göttliches Buch anfühlen, mit Lesezeichen, Kantenlicht und Umblättern. Höchstens 0,25 s, abschaltbar über „Bewegung verringern“.
-- **Karte:** gemalte Insel mit Bergen, Wald und Küstenlinien statt eines Luftbilds, weiche Wolken, Kundschafter als kleine Figur mit Spur.
-- **Aufträge:** ein Bild je Aufgabe statt des einzelnen Zeichens (16 Stück, `quests/quests.json`), Siegel für Erledigtes.
-- **Macht und Wesen:** Rangweg mit deinen sechs Wappen als Himmelstreppe, Waage mit Blüten und Glut.
-- **Neue Seite Kreatur** (baue ich in dieser Runde): Bühne mit dem lebenden Tier, daneben Lieblinge, Ängste, Freunde und ein Gedanke. Bitte einen Hintergrund je Gesinnung und Rahmen für fünf Andenken.
-- **Neue Seite Chronik** (baue ich danach): Einträge mit kleinen Bildern wie in einer Handschrift. Gebraucht werden 14 Vignetten: Wunder, Unwetter, Bau, Rettung, Zerstörung, Geburt, Hochzeit, Wettkampf, Götterstreit, Bekehrung, Fest, Fund, Zufall, Schandtat.
-- Alles muss bei 1280 × 720 ins Bild passen und in allen drei Gesinnungen lesbar bleiben.
+- **14 Reliefs** für den Fries, je 1,2 × 0,8 m, Tiefe höchstens 12 cm: Wunder, Unwetter, Bau, Rettung, Zerstörung, Geburt, Hochzeit, Wettkampf, Götterstreit, Bekehrung, Fest, Fund, Zufall, Schandtat. Namen `fries_<wort>.glb`. Ruhig mit Witz: Bei „Zufall“ stolpert jemand über ein Huhn.
+- **Rahmen und Tafel** für eine Legende, dazu ein leeres Feld, das auf die nächste wartet.
+- **Fünf Andenken-Nischen** am Ebenbild für die Schätze der Kreatur.
 
-## 4 · Denkmäler, Feste und Aberglaube
+## 5 · Denkmäler, Feste und Aberglaube
 
 Dörfer setzen dem, was sie erlebt haben, Denkmäler. Dafür brauche ich einen kleinen Baukasten.
 
@@ -89,7 +118,7 @@ Dörfer setzen dem, was sie erlebt haben, Denkmäler. Dafür brauche ich einen k
 - **Tänze und Bräuche:** Reigen, Eulenruf (alle legen die Hände an den Mund), dreimal um den Brunnen gehen, Schutzzeichen gegen Unglück.
 - **Pfleger der Kreatur:** Tracht mit Lederschürze, Bürste, Eimer und Leiter. Bewegungen für Bürsten, Füttern, Waschen, Wegrennen.
 
-## 5 · Kampagne
+## 6 · Kampagne
 
 Sechs Kapitel auf sechs Inseln: Der erste Ruf, Hinter den Wolken, Winter der Wölfe, Grollmar, Das Nebelvolk, Der Thron der Götter.
 
@@ -98,17 +127,16 @@ Sechs Kapitel auf sechs Inseln: Der erste Ruf, Hinter den Wolken, Winter der Wö
 - **Ende eines Kapitels:** ein kurzes Schlussbild mit Siegel im Stil von `hud/triumph.gd`.
 - **Thron der Götter** als Bauwerk in der Welt für das letzte Kapitel, in drei Fassungen.
 
-## 6 · Feinschliff an Neuem
+## 7 · Feinschliff an Neuem
 
 - **Bruthöhle:** Fels, Moos und Wurzeln wie bei deinen Felsen, warmes Licht und schwebender Staub aus dem Inneren. Sie muss aus 150 m als Höhle zu erkennen sein. Quelle: `art/staetten.py`, Modell `cave`. Der Eingang zeigt nach +z, das Nest liegt davor frei.
 - **Zeiger über Fundstellen und Lichtsäule** (`quests/pin.gdshader`): gern schöner, aber aus 120 m sichtbar.
-- **Leiste oben links und Aufgabenkarte** (`hud/hud.gd`, `hud/goals.gd`) an das Buch angleichen.
 
-## 7 · Klang
+## 8 · Klang
 
-Liste der Geräusche, die noch fehlen: Baden, Bürsten, Hämmern an großen Balken, Kinder und Publikum in der Arena, Buch auf und zu, Umblättern, sechs Instrumente, zufriedenes und beleidigtes Brummen je Art. Quellen nur mit klarer Lizenz (CC0 oder selbst erzeugt), Eintrag in `LIZENZEN.md`.
+Liste der Geräusche, die noch fehlen: Baden, Bürsten, Hämmern an großen Balken, Kinder und Publikum in der Arena, Betreten und Verlassen des Saals, sechs Instrumente, zufriedenes und beleidigtes Brummen je Art. Quellen nur mit klarer Lizenz (CC0 oder selbst erzeugt), Eintrag in `LIZENZEN.md`.
 
-## 8 · Luft behalten
+## 9 · Luft behalten
 
 - „Hoch“ bleibt an allen fünf Messorten über 60 Bildern je Sekunde. Deine Einzelmessung aus Runde 9 steht noch aus, weil die Grafikkarte belegt war. Bitte `sh tools/leistung.sh` allein laufen lassen und eintragen.
 - Alle acht Häuser in Stufe 3 im selben Dorf dürfen aus 85 m höchstens 1,5 ms kosten.
@@ -118,9 +146,9 @@ Liste der Geräusche, die noch fehlen: Baden, Bürsten, Hämmern an großen Balk
 Es gelten die neun Regeln aus [Runde 3](auftrag-astra-3.md#spielregeln-für-die-zusammenarbeit) und die Zusätze aus [Runde 4](auftrag-astra-4.md#spielregeln-für-die-zusammenarbeit).
 
 - **Bei mir in Arbeit, bitte nicht anfassen:** `native/`, `campaign/`, `quests/quests.gd` und `quests.json`, `works/works.gd` und `works.json`, `structures/structures.gd`, `life/life.gd`, `creature.gd`, `mind.gd`, `genome.gd`, `acts.json`, `shell/shell.gd`, `settlement/`, `tales/`, `alignment/alignment.gd`, `ascent/ascent.gd`, `faith/`.
-- **Frei für dich:** `book/kit.gd`, `book/sheet.gd`, `book/chart.gd` und die Shader im Buch, `hud/`, `fx/`, `puppet.gd`, `puppet_ringel.gd`, `quests/signs.gd`, `works/stages.json`, `art/`, alle Shader und Modelle. In den Buchseiten `page_*.gd` bitte nur Aussehen ändern.
+- **Frei für dich:** `book/hall.gd`, `book/hall/`, `book/kit.gd`, `book/chart.gd`, `book/outlook.gd`, `art/saal.py`, `hud/`, `fx/`, `puppet.gd`, `puppet_ringel.gd`, `quests/signs.gd`, `works/stages.json`, `art/`, alle Shader und Modelle. In den Stationsseiten `page_*.gd` bitte nur Aussehen ändern; `page_creature.gd` erweitere ich gerade um Lieblinge und Erinnerungen.
 - **Fehlt dir ein Ereignis oder ein Wert,** schreib es in deine Übergabe, statt die Simulation zu ändern.
 - **Keine Platzhalter als fertig melden.** Was nur eine Skizze ist, bitte so nennen.
 - **Übergabe** in `astra.md`, der vorige Bericht wird `astra-9.md`.
 
-Zum Ansehen: `sh tools/bild.sh ablauf probe plan="welt:7,book:map,shot"` öffnet das Buch (`map`, `tasks`, `power`, `being`), `site:den:village` stellt ein Haus auf.
+Zum Ansehen: `sh tools/bild.sh ablauf probe plan="welt:7,book:map,shot"` öffnet den Saal (`map`, `tasks`, `power`, `being`, `creature`), `being:1` und `being:-1` stellen die Gesinnung ein, `fps:3` misst das Tempo, `site:den:village` stellt ein Haus auf.

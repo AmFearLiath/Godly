@@ -7,11 +7,11 @@ uniform float clock;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 void fragment() {
 	vec2 u = UV; float d = 0.; vec4 s = max(sides, vec4(.0001));
-	d = max(d, (1. - smoothstep(.1, 1., u.x / s.x)) * step(.001, sides.x));
-	d = max(d, (1. - smoothstep(.1, 1., (1. - u.x) / s.y)) * step(.001, sides.y));
+	d = max(d, (1. - smoothstep(.42, 1., u.x / s.x)) * step(.001, sides.x));
+	d = max(d, (1. - smoothstep(.42, 1., (1. - u.x) / s.y)) * step(.001, sides.y));
 	d = max(d, (1. - smoothstep(.0, 1., u.y / s.z)) * step(.001, sides.z));
 	d = max(d, (1. - smoothstep(.0, 1., (1. - u.y) / s.w)) * step(.001, sides.w));
 	float n = texture(noise, u * vec2(1.1, .62) + clock * .01).r * .6 + texture(noise, u * vec2(2.7, 1.5) - clock * .02).g * .4;
 	float fog = smoothstep(1. - veil * 1.6, 1.35 - veil * 1.6, n + abs(u.y - .5) * .25);
-	COLOR = mix(vec4(night, smoothstep(.0,.68,d) * .79), vec4(mix(vec3(.80, .86, 1.), vec3(1.), n), 1.), clamp(fog, 0., 1.));
+	COLOR = mix(vec4(night, smoothstep(.0,.68,d) * .88), vec4(mix(vec3(.80, .86, 1.), vec3(1.), n), 1.), clamp(fog, 0., 1.));
 }

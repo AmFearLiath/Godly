@@ -61,6 +61,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-55 | Die Herkunft eines Bewohners steckt in der Familiennummer (Volk × 64 + Name) | kein neues Feld in Spielstand und Netz, alte Stände laden unverändert, und Zugezogene behalten Namen und Tracht | höchstens 64 Familiennamen je Volk |
 | E-56 | Das Nebelvolk wechselt den Gott nur nachts, wenn seine Eule wach ist | eine Eigenheit, die man spürt und über die man lachen kann | die Bekehrung kann bis zum Abend warten, eine Meldung sagt es dem Spieler |
 | E-57 | Grollmar hält jede Abmachung, der Spieler darf sie brechen | der Wortbruch ist eine Entscheidung mit Folgen, kein Zufall | in der Waffenruhe sind Überfälle und Strafblitze ausgesetzt, um freie Dörfer wirbt er weiter |
+| E-58 | Übersichten sind keine Fenster mehr, sondern Stationen in einem Göttersaal über den Wolken (`book/hall.gd`): Weltenbecken, Schicksalsfenster, Himmelstreppe, Seelenwaage, Ebenbild | „alles muss viel mehr nach einer Göttersimulation aussehen“ | eigene 3D-Welt im Unterbild; solange sie offen ist, pausiert das Bild der Insel, die Simulation läuft weiter |
+| E-59 | Tafeln im Spiel sind dunkle Bänder mit goldenen Fäden (`hud/band.gd`), in jeder Gesinnung mit heller Schrift; Überschriften in Crimson Text | eine Formensprache für Saal, Spiel und Menü; vorher standen weiße Kästen vor der Insel | der Marmorrahmen aus Runde 7 entfällt |
+| E-60 | Esc fragt zuerst jedes Modul, ob es etwas zu schließen hat (`dismiss`), und öffnet erst danach die Pause | das Pausenmenü legte sich über offene Gespräche | neue Fenster brauchen nur diese eine Methode |
 
 ## Widersprüche in den Vorgaben
 

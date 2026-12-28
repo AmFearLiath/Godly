@@ -394,7 +394,8 @@ func alerts() -> Array:
 	return [{"id": "raid:%d" % foe.raid.site, "pos": _build.list[foe.raid.house].at.origin, "sign": "sword", "tone": "bad", "level": 3, "text": "alerts.raid", "args": {"town": t.name}}] if not t.is_empty() and t.god == 0 else []
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if parley.is_shown() and e.is_action_pressed("ui_cancel"):
+func dismiss() -> bool:
+	var was := parley.is_shown()
+	if was:
 		parley.close()
-		get_viewport().set_input_as_handled()
+	return was

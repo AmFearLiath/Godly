@@ -44,6 +44,12 @@ func sim_tick(_dt: float) -> void:
 	pass
 
 
+## Esc im Spiel: das oberste eigene Fenster oder Werkzeug schließen. `true` heißt, es war etwas offen;
+## erst wenn kein Modul mehr etwas zu schließen hat, erscheint das Pausenmenü.
+func dismiss() -> bool:
+	return false
+
+
 ## Zustand für den Spielstand; nur einfache Werte, keine Objekte.
 func save_state() -> Dictionary:
 	return {}

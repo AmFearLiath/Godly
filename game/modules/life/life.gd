@@ -1177,6 +1177,17 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
+## Auftragsmenü und Erbgutkarte.
+func dismiss() -> bool:
+	if menu != null and menu._open:
+		menu.close()
+		return true
+	if card != null and card._box.visible:
+		card.close()
+		return true
+	return false
+
+
 const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "held", "air", "air_was", "fly", "patience", "from"]
 
 

@@ -424,6 +424,16 @@ func _input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func dismiss() -> bool:
+	if tool != "":
+		drop()
+		return true
+	if bar != null and bar.is_open():
+		bar.open(false)
+		return true
+	return false
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	var hand := Omg.mod("hand")
 	if hand == null or not hand.enabled or Omg.world.is_empty() or bar == null:

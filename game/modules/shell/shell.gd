@@ -553,13 +553,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			elif state == "pause":
 				resume()
 			elif state == "game":
-				var m := Omg.mod("miracles")
-				if m != null and m.kind != "":
-					m.disarm()
-				elif Omg.mod("plans") != null and Omg.mod("plans").kind != "":
-					Omg.mod("plans").drop()
-				else:
-					pause()
+				for m in Omg.modules.ordered():
+					if m.dismiss():
+						get_viewport().set_input_as_handled()
+						return
+				pause()
 		KEY_SPACE:
 			if state == "game" and Omg.authority:
 				Omg.speed = 1.0 if Omg.speed <= 0.0 else 0.0
