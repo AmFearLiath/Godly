@@ -24,6 +24,7 @@ instance uniform bool mist_people=false;
 instance uniform vec3 transition=vec3(0.);
 varying flat float mix_lod;
 varying flat int cloth;
+varying flat vec3 features;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
 mat4 bone(int b, int row) { vec4 x = texelFetch(bones, ivec2(b * 3, row), 0), y = texelFetch(bones, ivec2(b * 3 + 1, row), 0), z = texelFetch(bones, ivec2(b * 3 + 2, row), 0); return mat4(vec4(x.x, y.x, z.x, 0.0), vec4(x.y, y.y, z.y, 0.0), vec4(x.z, y.z, z.z, 0.0), vec4(x.w, y.w, z.w, 1.0)); }
@@ -86,13 +87,15 @@ void vertex() {
 	if(gear==0 && (code==1 || code==2) && look<.59 && omg_night>.47 && figure!=2) gear=32;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
+	float r1=fract(look*17.31);
 	float r2=fract(look*41.77),r3=fract(look*97.13);
 	bool highland=(mist_people || fract(INSTANCE_CUSTOM.w*2.)>.41) && !(scout || outlaw);
-	bool mantle=highland && (pb.z==30 || (pb.z==31 && !angler && job!=9));
+	bool mantle=highland && (pb.z==30 || (pb.z==31 && !angler && job!=9 && (r3>.39 || omg_year.z>.34)));
 	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && job!=9 && omg_year.z<.24+.44*r2));
-	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1 && !angler));
-	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
+	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && (job!=1 || r1<.52) && !angler));
+	if(pb.x==6 && figure==1 && reg==12 && r3>.28) extras=true;
 	if(highland && pb.x==6 && (reg==11 || reg==12)) extras=true;
+	if(pb.x==6 && figure==2 && (reg==4 || reg==6) && (highland || r2<.78)) extras=true;
 	if (cape || extras || (!mantle && pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
@@ -158,9 +161,20 @@ void vertex() {
 	if(pb.z==24 && VERTEX.y>.551){
 		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
 	}
-	float r1=fract(look*17.31);
 	cloth = (pb.z==32 && COLOR.r>.96)?18:(pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
-	float stout = smoothstep(.16,.88,r1);
+
+	// Die unteren drei freien Bits folgen Alter und Herkunft. 0 nutzt die Dorfreaktion.
+	int face = int(round(fract(INSTANCE_CUSTOM.w)*32.))&7;
+	if(face==0 && respond>.1) face=mood==2?2:(mood==3?1:4);
+	if(face==0 && (code==2 || code==9)) face=2;
+	features=vec3(old,look,r1);
+	if(detail>0 && !calm && (reg==13 || reg==14 || reg==10)){
+		float hem=clamp((1.29-lp.y)*1.61,.0,1.);
+		float wind=sin(phase*6.283+lp.x*5.+lp.y*3.);
+		VERTEX.z+=hem*(.009*sin(TIME*2.7+look*9.)+gait*(.055*wind-.033)*sign(lp.z));
+		VERTEX.x+=.035*hem*wind*gait;
+	}
+	float stout = smoothstep(.19,.8,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(angler){
 		if(reg==11){
@@ -174,13 +188,34 @@ void vertex() {
 		}
 	}
 	if(pb.x==6) {
+		if(reg==12 && figure==1){ VERTEX.xz*=1.067; VERTEX.y+=.018; }
 		// Augenlider und Iris schließen gemeinsam. Die Haarwurzeln folgen der Kopfform.
 		if(reg==9){
 			float blink = smoothstep(.001,.017,abs(fract(TIME*.265+look)-.5));
-			VERTEX.y = 1.68+(VERTEX.y-1.68)*blink;
+			float open_eye=face==2?1.26:face==3?.63:face==4?1.33:face==1?.86:1.;
+			VERTEX.y = 1.68+(VERTEX.y-1.68)*blink*open_eye;
+			VERTEX.x += .003*sin(look*64.+floor(TIME*.65))*step(.15,lp.z);
+		}
+		if(detail>0 && reg==1 && lp.z>.118 && lp.y>1.697 && lp.y<1.755){
+			float arch=1.-smoothstep(.015,.096,abs(lp.x));
+			VERTEX.y+=face==4?.023:face==2?.027*arch:face==3?.023*arch-.016:face==1?.009:.0;
+		}
+		if(detail>0 && pb.w==0 && reg==1 && lp.y>1.565 && (lp.z<.113 || lp.y>1.75)){
+			// Acht Schnitte vom kurzen, glatten Schopf bis zum hohen Lockenkamm.
+			int cut=int(look*8.);
+			float crest=smoothstep(1.72,1.889,lp.y);
+			float ends=(1.-crest)*smoothstep(.091,.161,abs(lp.x));
+			if(cut==0){ VERTEX.xz*=1.+.139*crest; VERTEX.y-=.041*crest; }
+			if(cut==1){ VERTEX.y+=.084*crest; VERTEX.x*=1.-.33*crest; }
+			if(cut==2){ VERTEX.x+=.075*crest; VERTEX.y+=.038*crest; }
+			if(cut==3){ VERTEX.x*=1.+.24*ends; VERTEX.y-=.084*ends; }
+			if(cut==4){ VERTEX.z-=.127*crest; VERTEX.y+=.064*crest; }
+			if(cut==5){ VERTEX.xz*=1.-.142*crest; VERTEX.y-=.032*crest; }
+			if(cut==6){ VERTEX.x-=.081*crest; VERTEX.y-=.108*ends; }
+			if(cut==7){ VERTEX.xz*=1.+.135*crest; VERTEX.y+=.068*crest+.016*sin(lp.x*91.)*crest; }
 		}
 		// Unterschiedliche Scheitel, Lockenlänge, Bartfülle und Mimik.
-		if(reg==1 || (figure==1 && (reg==4 || reg==7))){
+		if(pb.w==0 && (reg==1 || (figure==1 && (reg==4 || reg==7)))){
 			if (r3>.59) { VERTEX.x = -VERTEX.x; NORMAL.x = -NORMAL.x; }
 			if (lp.y>1.744 && job!=1 && !angler) {
 				float fringe = smoothstep(1.744,1.874,lp.y);
@@ -188,23 +223,31 @@ void vertex() {
 				VERTEX.x += (r2-.5)*.11*fringe;
 			}
 		}
-		if(reg==1 && figure==0 && job!=1 && r1>.68){
+		if(pb.w==0 && reg==1 && figure==0 && job!=1 && r1>.68){
 			float crest=smoothstep(1.7,1.89,lp.y);
 			VERTEX.xz*=1.-.24*crest;
 			VERTEX.y+=.083*crest;
 		}
-		if(reg==1 && figure==1 && r3<=.41 && lp.y>1.75) VERTEX.y-=.042;
+		if(reg==1 && pb.w==0 && lp.y>1.75 && ((figure==1 && r3<=.28) || (figure==2 && r2>=.78) || (highland && r3>.39))){
+			float tucked=smoothstep(1.75,1.874,lp.y);
+			VERTEX.y-=.061*tucked;
+			VERTEX.xz*=1.-.19*tucked;
+		}
 		if (reg==3){
 			float chin=smoothstep(.0,.185,1.576-lp.y);
 			VERTEX.y-=(.122*old+.153*r3-.032)*chin;
 			VERTEX.x*=1.-chin*.53*r3;
 		}
-		if (reg==8 && lp.y<1.611){
+		if (reg==8 && lp.y<1.608 && abs(lp.x)<.091 && lp.z>.126){
+			float corner=smoothstep(.018,.075,abs(lp.x));
+			VERTEX.y+=(face==1?.012:face==2?-.038:face==3?-.034:face==4?-.024:.0)*corner;
+			if(face==4 || face==2){ VERTEX.x*=.67; VERTEX.y-=.017*(1.-corner); }
+			if(face==3) VERTEX.y=1.582+(VERTEX.y-1.582)*.56;
 			float laugh = .5+.5*sin(TIME*1.41+look*64.);
 			VERTEX.y += (.018*old+.012*r3-.004)*smoothstep(.0,.08,abs(lp.x));
 			VERTEX.y -= .011*laugh*smoothstep(.0,.038,1.592-lp.y);
 		}
-		float girth = figure==2 ? 1.153 : figure==0 ? 1.076 : 1.;
+		float girth = figure==2 ? 1.215 : figure==0 ? 1.076 : 1.;
 		VERTEX.xz *= girth*(.935+.15*r2);
 		VERTEX.y = 1.671+(VERTEX.y-1.671)*(.955+.10*r3);
 		if(figure==2) VERTEX.y+=.037;
@@ -237,13 +280,13 @@ void vertex() {
 		torso=0.;
 		arm=1.;
 	}
-	VERTEX.xz *= 1.04+torso*(.04+stout*.31);
-	VERTEX.x *= 1.+arm*(.064+.118*stout);
+	VERTEX.xz *= 1.04+torso*(-.084+stout*.525);
+	VERTEX.x *= 1.+arm*(.021+.186*stout);
 
 	VERTEX.y -= (.066+.132*stout)*smoothstep(.15,1.17,VERTEX.y);
 	// Altersbedingte Haltung folgt dem Brustkorb, nicht den Füßen.
 	if(upper && (old>.5 || figure==2)){
-		float angle=(old>.5?.228:-.078)*smoothstep(.77,1.29,VERTEX.y);
+		float angle=(old>.5?.268:-.098)*smoothstep(.77,1.29,VERTEX.y);
 		float ca=cos(angle),sa=sin(angle);
 		mat2 tilt=mat2(vec2(ca,sa),vec2(-sa,ca));
 		VERTEX.yz=tilt*(VERTEX.yz-vec2(.91,0.))+vec2(.91,0.);
@@ -370,9 +413,10 @@ void vertex() {
 	back = vec3(0.);
 	vec2 pos = MODEL_MATRIX[3].xz;
 	if(reg==0) {
-		col *= mix(vec3(1.12,1.05,1.),vec3(.39,.30,.27),pow(r1,1.65));
+		col *= mix(vec3(1.12,1.05,1.),vec3(.46,.371,.342),pow(r1,1.65));
 		rough = .6;
-		back = vec3(.075,.019,.012);
+		back = vec3(.117,.029,.014);
+		if(pb.x==6) back+=vec3(.39,.091,.042)*max(smoothstep(.136,.172,abs(lp.x)),smoothstep(.144,.192,lp.z));
 	} else if (reg==1 || reg==3) {
 		vec3 h = ramp(vec3(.115,.039,.014),vec3(.055,.028,.019),vec3(.276,.113,.034),vec3(.34,.075,.016),r2+.29*r1);
 		col *= mix(h,vec3(.49,.408,.31),old)*1.08;
@@ -437,6 +481,17 @@ void fragment() {
 	if (detail>0 && (cloth==4||cloth==5||cloth==6||cloth==10||cloth==11||cloth==12||cloth==13||cloth==14)){
 		// Leinwand, gewachstes Leder und die gewebte Rautenborte.
 		bool is_hide = cloth==6 || cloth==14;
+		if(!is_hide && lp.y<1.22 && detail==2){
+			float seam=1.-smoothstep(.68,.92,lp.y);
+			float dirt=texture(omg_noise,lp.xy*1.14+features.y).r;
+			col=mix(col,col*vec3(.67,.54,.42),seam*dirt);
+			vec2 patch_uv=abs((lp.xy-vec2(.121,.857))*vec2(8.,6.6));
+			float edge=max(patch_uv.x,patch_uv.y);
+			if(features.y>.46 && lp.z>.0 && edge<.46){
+				col=mix(col,col.bgr*1.22,.55);
+				col+=.18*step(.35,edge)*step(.51,fract((lp.x+lp.y)*54.));
+			}
+		}
 		vec3 pattern = is_hide ? texture(hide_a,uv*2.1).rgb : texture(weave,uv*2.65).rgb;
 		vec3 thread = texture(cloth_n,uv*3.1).rgb;
 		float grain = dot(pattern,vec3(.44,.42,.14));
@@ -470,8 +525,26 @@ void fragment() {
 		float fine = texture(omg_noise,UV*vec2(2.42,.105)).g;
 		col *= (.21+1.28*streak)*(.28+fine*1.45);
 		col *= mix(.64,1.02,smoothstep(.04,.45,UV.y));
+		float strand = sin(UV.x*641.+11.*fine+UV.y*29.);
+		col *= 1.+strand*.18;
+		EMISSION=col*(.066+.114*rim);
 		n = normalize(n+vec3((fine-.5)*.38,0.,0.));
 		col += (.016+col*.25)*rim;
+	}
+	if(cloth==0 && detail>0){
+		vec3 p = lp-vec3(0.,1.671,.005);
+		if(detail==2 && p.y>-.196 && p.z>.063){
+			float cheek=1.-smoothstep(.013,.072,length(vec2(abs(p.x)-.083,p.y+.039)));
+			float spot=texture(omg_noise,p.xy*3.13+features.y).r;
+			float dot_=smoothstep(.634,.737,spot)*step(.31,features.y);
+			col=mix(col,col*vec3(1.21,.65,.59),cheek*(.48+.38*features.z));
+			col*=1.-.46*cheek*dot_;
+			if(figure==0) col=mix(col,col.bgr*.54,smoothstep(.074,.143,-p.y)*(.24+.44*features.z));
+			float fold=abs(sin((p.y+.04*sin(p.x*11.)+.011*spot)*214.));
+			float corner=smoothstep(.078,.12,abs(p.x))*(1.-smoothstep(.0,.074,abs(p.y)));
+			col*=1.-.24*features.x*max(corner,smoothstep(.061,.099,p.y))*smoothstep(.7,.99,fold);
+		}
+		EMISSION=col*(.181-.111*omg_night);
 	}
 	if(cloth==0 && detail==2){
 		float grain = texture(omg_noise,uv*2.7).b;
@@ -480,7 +553,7 @@ void fragment() {
 	}
 	if(cloth==9){
 		// Augenweiß und kleine Glanzpunkte auch unter der Hutkrempe lesen.
-		EMISSION=col*mix(.113,.061,omg_night);
+		EMISSION=col*mix(.224,.073,omg_night)+vec3(.8)*smoothstep(.82,.98,col.b);
 		if(col.b>.73) EMISSION+=vec3(.39,.34,.26);
 	}
 	if(cloth==17){
@@ -495,7 +568,7 @@ void fragment() {
 	AO = local_ao;
 	AO_LIGHT_AFFECT = .48;
 	ROUGHNESS = cloth==17?.65:cloth==9?.28:rough;
-	SPECULAR = .27;
+	SPECULAR = cloth==0?.114:.27;
 	METALLIC = cloth==17?.22:(cloth==7 || cloth==2) ? .64 : 0.;
 	BACKLIGHT = back;
 	NORMAL = n;

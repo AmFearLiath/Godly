@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("faces"):
+		await _faces9(ground,cam,town)
+		await menu.quit()
+		return
 	if Omg.args.has("verge"):
 		await _trail9(ground,cam,town)
 		await menu.quit()
@@ -1544,3 +1548,42 @@ func _trail9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 			await get_tree().create_timer(.72).timeout
 			sky.set_weather("clear",true)
 			await _photo("pools",1.14)
+
+
+func _faces9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
+	Omg.speed = .0
+	Omg.mod("hud").shown = false
+	Omg.mod("hand").enabled = false
+	Omg.mod("sky").hour = 12.
+	cam.set_process(false)
+	Omg.mod("discovery").reveal(town,360.)
+	_close(cam,town,Vector3(6.,17.,sqrt(351.)),1.)
+	await _photo("market",1.56)
+	var best := INF
+	var at := town
+	for i in 156:
+		var r := 79.+i*.65
+		var candidate: Vector3 = land.on(town.x+r*sin(i*2.4),town.z+r*cos(i*2.4))
+		if candidate.y<3. or not Omg.mod("structures").near(candidate,10.).is_empty(): continue
+		var cost := .0
+		for j in range(-5,6):
+			cost += absf(candidate.y-land.height(candidate.x+j,candidate.z))+land.ground_at("cover",candidate.x+j,candidate.z).b*25.
+		if cost<best:
+			at = candidate
+			best = cost
+	Omg.mod("discovery").reveal(at,210.)
+	for i in 8:
+		var who: int = [0,1,2,0,1,0,1,2][i]
+		var phase_: float = [.082,.178,.296,.425,.536,.699,.805,.929][i]
+		var age := .5 if i==3 or i==6 else .0
+		var face := (1+i%4)/32.
+		var actor := OmgCrowd.single(who,Color(0,i*.068,phase_,age+face),.71 if who==2 else 1.)
+		add_child(actor)
+		actor.global_position = land.on(at.x+(i-3.5)*.906,at.z+.09*cos(i))
+		actor.rotation.y = .178*cos(i)
+	cam.node.fov = 52.
+	_close(cam,at,Vector3(0.,1.24,5.),1.13)
+	await _photo("eight",1.8)
+	for i in 2:
+		_close(cam,at+Vector3.RIGHT*(i-.5)*3.63,Vector3(.0,1.51,2.38),1.31)
+		await _photo("faces"+str(i))

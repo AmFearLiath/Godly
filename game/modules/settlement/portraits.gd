@@ -21,6 +21,7 @@ var _ids := PackedByteArray()
 var _weights := PackedFloat32Array()
 var _tris := PackedInt32Array()
 var _lod := 0
+var _roots := false
 var _bone := HEAD
 var _prop := 0
 var _man := false
@@ -76,7 +77,7 @@ func _put(p: Vector3, n: Vector3, c: Color, region: int, bone := -1, second := 0
 	_n.append(n.normalized())
 	_uv.append(Vector2(p.x+p.z*.49,p.y))
 	_col.append(Color(c,(float(region)+.5)/16.))
-	_ids.append_array(PackedByteArray([_bone if bone<0 else bone,second,_prop,0]))
+	_ids.append_array(PackedByteArray([_bone if bone<0 else bone,second,_prop,int(_roots)]))
 	_weights.append_array(PackedFloat32Array([1.-blend,blend,0.,0.]))
 
 
@@ -236,14 +237,14 @@ func _face() -> void:
 
 func _eye(s: float) -> void:
 	var x := .054*s
-	var h := .014 if _man else .016 if _female else .019
+	var h := .018 if _man else .020 if _female else .022
 	var iris := h*.94
 	var eye := Vector3(x,.009,.128)
-	_oval(eye,Vector3(.031,h,.021),Color(.79,.65,.52),9,0.,14)
-	_oval(eye+Vector3(-s*.003,.001,.018),Vector3(iris,iris,.005),Color(.118,.054,.021),9,0.,12)
+	_oval(eye,Vector3(.034,h,.023),Color(.79,.65,.52),9,0.,14)
+	_oval(eye+Vector3(-s*.003,.001,.021),Vector3(iris,iris,.005),Color(.118,.054,.021),9,0.,12)
 	if _lod==0:
-		_oval(eye+Vector3(-s*.003,.003,.021),Vector3(iris*.68,iris*.76,.003),Color(.012,.006,.003),9)
-		_oval(eye+Vector3(-s*.003-.004,.009,.025),Vector3.ONE*.0037,Color.WHITE,9,0.,8)
+		_oval(eye+Vector3(-s*.003,.003,.024),Vector3(iris*.68,iris*.76,.003),Color(.012,.006,.003),9)
+		_oval(eye+Vector3(-s*.003-.005,.009,.027),Vector3.ONE*.0046,Color.WHITE,9,0.,8)
 		_curve(Vector3(.023*s,.007,.155),Vector3(.035*s,.012+h*1.52,.157),Vector3(.074*s,.008+h*1.22,.146),Vector3(.092*s,.007,.12),.004,SHADOW,9)
 		_curve(Vector3(.022*s,.007,.153),Vector3(.038*s,-h,.146),Vector3(.074*s,-h*.8,.15),Vector3(.09*s,.01,.126),.005,ROSE,0)
 		_curve(Vector3(.026*s,.019,.152),Vector3(.042*s,h+.026,.156),Vector3(.071*s,h+.019,.145),Vector3(.096*s,.008,.121),.008,SKIN*.83,0)
@@ -361,9 +362,11 @@ func _outlaw() -> void:
 
 func _locks() -> void:
 	# Haaransatz unter gestaffelten, geschwungenen Strähnen.
+	_roots = true
 	_oval(Vector3(0,.053,-.065),Vector3(.171,.184,.146),HAIR*.44,1,0.,20)
 	_oval(Vector3(0,.133,-.012),Vector3(.176,.105,.174),HAIR*.44,1,0.,20)
-	_oval(Vector3(0,.144,-.016),Vector3(.164,.089,.169),HAIR*.74,1,0.,18)
+	_oval(Vector3(0,.132,-.003),Vector3(.161,.096,.167),HAIR*.63,1,0.,18)
+	_roots = false
 	if _female:
 		# Gefaltetes Tuch, im Nacken zu einem Doppelknoten gebunden.
 		_loft([[.065,.199,.182,-.034,6],[.103,.218,.204,-.026,6],
@@ -386,7 +389,7 @@ func _locks() -> void:
 			var t := i*.2 if _lod==0 else i*.4
 			var z := .082-t*.23
 			var reach := -.084 if _man else -.182
-			_curve(Vector3(s*.078,.176,z*.44),Vector3(s*.19,.103,z),Vector3(s*(.139+.048*t),-.055,z-.032),Vector3(s*(.163-.082*t),reach*t-.038,z-.073),.047,HAIR*(.62+.23*sin(i*2.)),1,true,.83,8)
+			_curve(Vector3(s*.078,.176,z*.44),Vector3(s*.19,.103,z),Vector3(s*(.139+.048*t),-.055,z-.032),Vector3(s*(.163-.082*t),reach*t-.038,z-.073),.036,HAIR*(.62+.23*sin(i*2.)),1,true,.73,8)
 		if _female:
 			_braid(s)
 		if _man:
@@ -402,7 +405,7 @@ func _locks() -> void:
 		if i==12:
 			tip = Vector3(.075,.054,.152)
 		var tone := HAIR*(.62+.28*sin(2.31*i))
-		_curve(root,a,b,tip,.043 if _man else .041,tone,1,true,.71,10)
+		_curve(root,a,b,tip,.032 if _man else .03,tone,1,true,.67,9)
 		if _lod==0:
 			_curve(root,a+Vector3.UP*.037,b+Vector3.BACK*.05,tip+Vector3.DOWN*.026,.009,tone*1.28,1,true,.6,9)
 			_curve(root,a+Vector3.UP*.023,b+Vector3.BACK*.056,tip+Vector3(.006,.021,.003),.003,HAIR*.49,1,true,.62,9)
@@ -581,15 +584,19 @@ func _limbs() -> void:
 				_oval(Vector3(.728*s,1.416,-.062),Vector3(.021,.078,.074),SHADE,6)
 		_bone = arm+2
 		if _lod!=0:
-			_oval(palm,Vector3(.126,.064,.071),SKIN,0)
+			_oval(palm,Vector3(.113,.053,.064),SKIN,0)
+			if _lod==1:
+				_oval(palm+Vector3(s*.039,-.029,.073),Vector3(.055,.029,.028),SKIN,0,.26*s,6)
+				for k in 3:
+					_oval(palm+Vector3(s*.093,-.025,(k-1)*.039),Vector3(.051,.026,.021),SKIN,0,-.52*s,6)
 		else:
 			# Locker gekrümmte Finger, die bei der Arbeit dem Handgelenk folgen.
 			_oval(palm,Vector3(.089,.053,.072),SKIN,0,0.,12)
 			for i in 4:
-				var root := palm+Vector3(s*.039,.004,(i-1.5)*.031)
+				var root := palm+Vector3(s*.039,.004,(i-1.5)*.034)
 				var reach := .104-absf(i-1.)*.013
 				var tip := root+Vector3(s*reach,-.055,0.)
-				_curve(root,root+Vector3(s*.068,.007,0.),tip+Vector3(s*.023,.029,0.),tip,.019,SKIN,0,false,1.,5)
+				_curve(root,root+Vector3(s*.068,.007,0.),tip+Vector3(s*.023,.029,0.),tip,.016,SKIN,0,false,1.,6)
 				_oval(tip,Vector3(.018,.021,.018),SKIN,0,0.,6)
 			var thumb := palm+Vector3(s*.062,-.037,.076)
 			_curve(wrist,palm+Vector3(0,0,.098),palm+Vector3(s*.042,0,.099),thumb,.028,SKIN,0,false)
