@@ -22,10 +22,12 @@ float thick(vec2 p) {
 }
 void vertex() { local = VERTEX.xz; level = UV2.x; }
 void fragment() {
-	float d = thick(local), e = .05; float there = smoothstep(level * .92, level * .92 + .16, d);
+	float d = thick(local); float there = smoothstep(level * .92, level * .92 + .16, d);
+	// Steigung zur Sonne aus dem Pixelquad, ohne acht weitere Texturzugriffe.
+	vec2 slope = vec2(dFdx(d),dFdy(d))/max(fwidth(local),vec2(.0001));
+	float sun = clamp(.5 + .13 * dot(slope,vec2(1.,.7)),0.,1.);
 	if (there < .01) discard;
-	float sun = clamp((d - thick(local + vec2(-e, -e * .7))) * 2.6 + .5, 0., 1.);
 	vec3 deep = mood(vec3(.60, .70, .93), vec3(.55, .54, .80), vec3(.26, .11, .24)), puff = mood(vec3(1., .985, .96), vec3(1., .93, .86), vec3(.80, .36, .30));
 	ALBEDO = mix(deep, puff, clamp(level * .55 + sun * .80 - .18, 0., 1.)) + vec3(.9, .16, .02) * omg_infernal * (1. - level) * (1.-smoothstep(.2,.6,d)) * .6;
-	ALPHA = there * mix(.95, .55, level);
+	ALPHA = there * mix(.98, .72, level);
 }

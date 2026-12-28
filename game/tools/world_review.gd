@@ -24,6 +24,36 @@ func _ready() -> void:
 		await _gallery()
 		await menu.quit()
 		return
+	if Omg.args.has("annals"):
+		var book:=Omg.mod("book")
+		for kind in ["rescue_cold","wedding","wonder","built","champion","saga","fest"]:
+			Omg.tools.run("chronicle "+kind)
+		print("Jahrestag ",is_instance_valid(Omg.mod("fx")._feasts.get(0)))
+		var annals:=Omg.mod("chronicle")
+		for kind in annals.rules:
+			var ink: Texture2D=load("res://assets/ui/chronicle/%s.png"%kind)
+			assert(ink and ink.get_size()==Vector2(560,220))
+		print("Tusche ",annals.rules.size())
+		book.open("chronicle")
+		await _photo("annals",2.4)
+		await _measure_station(book.page)
+		for pair in [["hatched",1],["wrath",-1]]:
+			Omg.tools.run("alignment %d"%pair[1])
+			Omg.tools.run("chronicle "+pair[0])
+			book._hall.page._pick=annals.list.back().n
+			book._hall.page._refresh(true)
+			await _photo(pair[0],2.35)
+		assert(book._hall.gallery._carvings.size()==8)
+		if Omg.args.has("allstations"):
+			Omg.tools.run("alignment 0")
+			for page in book.pages():
+				if page=="chronicle": continue
+				book.open(page)
+				await get_tree().create_timer(1.25).timeout
+				await _measure_station(page)
+		book.close()
+		await menu.quit()
+		return
 	if Omg.args.has("legibility"):
 		await _legibility()
 		await menu.quit()
@@ -1850,3 +1880,12 @@ func _legibility() -> void:
 	book.close()
 	print("Minimum ",worst)
 	if worst<5.3: push_error("Saaltext zu blass")
+
+
+func _measure_station(page: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await get_tree().create_timer(1.).timeout
+	var frames:=Engine.get_frames_drawn()
+	var start:=Time.get_ticks_msec()
+	await get_tree().create_timer(3.).timeout
+	print(page," Bilder/s ",1000.*(Engine.get_frames_drawn()-frames)/(Time.get_ticks_msec()-start))

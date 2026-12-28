@@ -67,7 +67,7 @@ func _ready() -> void:
 	add_child(_root)
 	view = SubViewport.new()
 	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_4X
+	view.msaa_3d = Viewport.MSAA_2X
 	view.positional_shadow_atlas_size = 1024
 	_root.add_child(view)
 	_shot = TextureRect.new()
@@ -296,9 +296,10 @@ func _basin(into: Node3D) -> void:
 func _shells() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 14:
-		var y := 0.015 + 0.021 * k
-		st.set_uv2(Vector2((k + 0.5) / 14.0, 0))
+	const LAYERS := 8
+	for k in LAYERS:
+		var y := 0.015 + 0.273 * k / (LAYERS - 1.0)
+		st.set_uv2(Vector2((k + 0.5) / LAYERS, 0))
 		st.set_normal(Vector3.UP)
 		for i in 48:
 			var a := i / 48.0 * TAU
@@ -515,7 +516,7 @@ func _on_leaf(x: float, v: float, above: float) -> Vector3:
 func quill(t: float) -> void:
 	var line := fposmod(t * 6.0, 1.0)
 	var at := _on_leaf(0.45 + 1.8 * line, 0.55 - 1.5 * t, 0.24 + 0.03 * absf(sin(t * 90.0)))
-	var rest := _on_leaf(2.95, -1.0, 0.05)
+	var rest := _on_leaf(2.91, -1.26, 0.05)
 	_quill.position = at.lerp(rest, smoothstep(0.92, 1.0, t))
 	_quill.rotation = Vector3(-0.55, 0.0, -0.10 * sin(t * 70.0) * (1.0 - t) - 0.12)
 
@@ -573,6 +574,7 @@ func turn(k: String) -> void:
 	else:
 		_was = camera.transform
 		_go = 0.0
+	_fields(_go < 1.0)
 	gallery.visit(k,first)
 	page = book.PAGES[k][2].new()
 	page.book = book
@@ -601,7 +603,7 @@ func enter() -> void:
 
 
 func leave() -> void:
-	_sound("myth_farewell")
+	_sound("myth_shut" if where == "chronicle" else "myth_farewell")
 	gallery.silence()
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_world(true)
@@ -664,6 +666,7 @@ func _process(delta: float) -> void:
 	var s: Vector4 = STAND[where][3]
 	if _go < 1.0:
 		_go = minf(_go + delta / 0.24, 1.0)
+		if _go >= 1.0: _fields(false)
 		var t := smoothstep(0.0, 1.0, _go)
 		var way := _was.interpolate_with(want, t)
 		way.origin += Vector3(0, 0.25, 1.1) * sin(t * PI)
@@ -680,10 +683,18 @@ func _process(delta: float) -> void:
 	mat.set_shader_parameter("sides", s if _calm else had.lerp(s, 1.0 - exp(-delta * 5.0)))
 	mat.set_shader_parameter("veil", _veil)
 	mat.set_shader_parameter("clock", _clock)
-	_weigh(delta)
+	if where == "being" or _go < 1.0: _weigh(delta)
 	gallery.update(_clock)
 	if where == "creature" and pet != null and Omg.mod("life").list.has(pet_id):
 		_live(Omg.mod("life").list[pet_id])
+
+
+## Auf der Fahrt bleiben alle Stationen sichtbar. Im Stand brauchen entfernte
+## Stationen weder Schatten noch Licht. Die Nachbarfelder bilden den Rand.
+func _fields(travel: bool) -> void:
+	var span_ := WIDE * maxf(1.05, extent().x / extent().y * .58)
+	for id in spots:
+		spots[id].visible = travel or absf(spots[where].position.x - spots[id].position.x) <= span_
 
 
 func _sound(kind: String) -> void:
