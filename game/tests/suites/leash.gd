@@ -55,9 +55,9 @@ func test_follows_the_hand() -> void:
 	var goal := _dry(_c.pos, Vector3(45, 0, 15))
 	_point(goal)
 	var start := _off(goal)
-	simulate(13.0)
+	simulate(7.0)
 	ok(_off(goal) < start - 10.0 and _c.act == "come", "läuft der Hand nach: noch %.0f von %.0f m" % [_off(goal), start])
-	simulate(20.0)
+	simulate(26.0)
 	var room: float = _life.leash.room(_c)
 	ok(_off(goal) <= room + 1.0, "kommt an: %.1f m" % _off(goal))
 	var worst := 0.0

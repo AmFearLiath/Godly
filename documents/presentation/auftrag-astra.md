@@ -56,7 +56,7 @@ Vorlage ist dein [Entwurf C](art-c.jpg): goldenes Fell, weiße Mähne und Bart, 
 
 ## 5 · Kleinigkeiten
 
-- **Treppen:** Steile Wege werden bald zu Treppen, daran baue ich gerade. Dafür brauche ich `decor/step.glb`, eine ausgetretene Steinstufe von 3,0 m Breite, 0,55 m Tiefe und 0,22 m Höhe mit dem Nullpunkt in der Mitte der Vorderkante oben, und `decor/step_post.glb`, einen niedrigen Pfosten für den Rand. Bis dahin stehen Platzhalter unter denselben Namen.
+- **Treppen:** Steile Wege werden bald zu Treppen, daran baue ich gerade. Dafür brauche ich `decor/step.glb`, eine ausgetretene Steinstufe von 3,0 m Breite, 0,55 m Tiefe und 0,22 m Höhe mit dem Nullpunkt in der Mitte der Vorderkante oben (die Stufe reicht von dort nach hinten: in Blender +Y, im Spiel −Z; `art/treppe.py` zeigt es), und `decor/step_post.glb`, einen niedrigen Pfosten für den Rand. Bis dahin stehen Platzhalter unter denselben Namen.
 - **Wege** in Dörfern und außerhalb werden schmaler und schlängeln sich. Ein schöner Rand aus Gras, Kieseln und Trittspuren im Bodenshader wäre passend.
 
 ## Spielregeln für die Zusammenarbeit

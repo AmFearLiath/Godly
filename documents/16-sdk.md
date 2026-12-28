@@ -172,6 +172,15 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 
 `Omg.mod("hud").triumph.proclaim(kopf, titel, zeile, dark)` zeigt eine feierliche Meldung in der Bildmitte. Sie erscheint von selbst nach erledigten Aufgaben, am Ende einer Begebenheit, nach Siegen über Wölfe, Räuber und Überfälle und wenn ein Dorf sich bekehrt. Mehrere stellen sich an, offene Fenster gehen vor. Konsole: `triumph good` oder `triumph bad`, abschaltbar mit `game/triumph`.
 
+## Wege, Gassen und Treppen
+
+Landstraßen kommen aus dem Weltgenerator und stehen in `terrain.info.paths`. Im Dorf ersetzt sie ein Gassennetz (`settlement/lanes.gd`): eine Hauptgasse über den Platz, davon abzweigende Gassen mit mindestens 16 m Abstand zwischen zwei Einmündungen, Bauplätze zu beiden Seiten. Sind die Plätze vergeben, legt das Dorf neue Gassen an.
+
+- `settlement.all_ways()` liefert alle Wege als `[[Linie, halbe Breite], …]`.
+- `settlement.way_under(ort, r)` sagt, ob ein Weg durch diesen Kreis führt. **Wer etwas baut, pflanzt oder abstellt, fragt das vorher ab.** Bauplätze des Spielers, Funde, Pflanzwunder und die Kreatur tun das bereits.
+- Treppen (`settlement/stairs.gd`) entstehen von selbst ab 30 % Steigung und mindestens 0,9 m Höhe. Modelle: `decor/step.glb` und `decor/step_post.glb`, Nullpunkt an der Vorderkante oben, die Stufe reicht nach −Z.
+- Grundriss von oben, ohne Grafikkarte: `sh tools/godot.sh --headless res://tools/grundriss.tscn -- out=<datei.png> map=random seed=77 span=240 at=village`; `span=0` zeigt die ganze Insel, `paths=1` nennt die Steigungen, Treppen sind violett.
+
 ## Fassungen der Landschaft
 
 Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Ergebnis von `native/worldgen.cpp` braucht eine neue `GEN_VERSION` und eine Abzweigung `version >= n`, damit ältere Welten gleich bleiben. Der Test `worlds` vergleicht die Prüfsumme jeder Fassung.

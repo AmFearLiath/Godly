@@ -5,7 +5,7 @@
 | Aufruf | Prüft | Letztes Ergebnis (28.12.2026) |
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
-| `sh tools/test.sh` | 25 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
+| `sh tools/test.sh` | 26 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
 | `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 29 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
@@ -15,8 +15,8 @@
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
 | texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 428 |
-| population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände | 9 | 34 |
-| world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 90 |
+| population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände, weiche Bewegungsübergänge | 10 | 38 |
+| world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 91 |
 | life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 125 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 57 |
@@ -24,7 +24,7 @@
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 7 | 42 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
-| worlds | erzeugte Inseln, Regeln, Austauschcode, kleiner Start, Prüfsumme je Fassung | 6 | 61 |
+| worlds | erzeugte Inseln, Regeln, Austauschcode, kleiner Start, Prüfsumme je Fassung | 6 | 62 |
 | works | jede Stätte steht stabil, Bedarf, Zuschläge, Nutzungen, Kreaturenstätten, Speichern | 12 | 237 |
 | journeys | Umzüge zu Fuß, Boot mit Anfahrt und Abfahrt, Händlerkarren, Verlust durch Blitz, Speichern | 5 | 24 |
 | discovery | Verdeckte Karte, Wunder nur bei Sicht, Kundschafter hin und zurück, Wachturm, Regel, Speichern | 7 | 22 |
@@ -38,6 +38,7 @@
 | wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände, Rudel meiden den Fluss | 10 | 42 |
 | hunt | Jagdhütte: Beute heimbringen, Schonung, Winter mit und ohne Hütte, Felle, Wecken bei Wölfen, liegende Tiere holen, Speichern, ältere Stände | 10 | 37 |
 | bridge | über die Brücke statt durchs Wasser auf drei Inseln, Karren, Wild, beschädigte Brücke, Laden, niemand bleibt an Steilstellen stecken, Wege schließen an beiden Enden an | 6 | 36 |
+| lanes | höchstens vier Arme je Kreuzung, nichts steht oder wächst auf Wegen, Wege schlängeln sich, alle Häuser erreichbar, Dorf wächst mit neuen Gassen, Treppen nur am Steilhang, Speichern, ältere Stände | 5 | 41 |
 
 **Netztest:** falsches Passwort, neun Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 16 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,2 MB.
 
@@ -73,6 +74,8 @@ Mit laufendem Kalender auf „hoch“ im Frühling: 60, 61, 79, 59 und 68 Bilder
 Astras Meldung zum Netztest ist geklärt: Der zweite Teilnehmer verfälschte absichtlich auch den Holzvorrat. War der noch nicht berichtigt, fiel im Dorf deshalb ein weiterer Baum, was als vierte Abweichung zählte. Die Gegenprobe zeigte 345 statt 344 fehlende Pflanzen. Der Test verfälscht nun den Warenvorrat; zwei Läufe hintereinander blieben ohne Fehler.
 
 Nach Astras Runde 5 (Horizont, Nutztiere, Dorfalarm, weniger Zeichenaufrufe) am 28. Dezember auf „hoch“: 66, 67, 86, 65 und 74 Bilder je Sekunde, die Zeichenaufrufe im Dorf sanken von 2.697 auf 2.013. Mit Wildtieren in der Simulation: 65, 66, 85, 65 und 73, im Winter 65, 67, 86, 66 und 74. Die Rudel kosten im Mittel 0,02 ms je Takt, ein einzelner Takt mit Wegsuche bis zu 8 ms. Grafikspeicher 555 MB.
+
+Mit verschachtelten Dörfern, freien Wegen und Treppen auf „hoch“: 61, 63, 83, 63 und 68 Bilder je Sekunde. Das Dorf aus 85 m verliert damit 3 und das Gewitter 4 Bilder gegenüber der Tabelle, die Reserve über 60 ist dort aufgebraucht. Grafikspeicher 568 MB. Das Anlegen aller Treppen kostet zusammen 16 bis 32 ms, verteilt auf einen Weg je Bild (höchstens 4 ms).
 
 Mit Jagdhütte und neuer Wegsuche am 28. Dezember auf „hoch“: 65, 64, 83, 62 und 71 Bilder je Sekunde, ein zweiter Lauf 59, 63, 82, 62 und 71. Der vorherige Stand kam im selben Durchgang an den drei hinteren Orten auf 81, 63 und 71; seine beiden Dorfwerte (27 und 30) fielen in den Anlauf der Grafikkarte und zählen nicht.
 

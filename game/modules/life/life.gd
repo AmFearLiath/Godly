@@ -859,7 +859,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"comfort":
 			_town.people.heal(at.x, at.z, 5.0, 0.4)
 		"plant":
-			ok = not _ground.is_wet(at.x, at.z) and _build.near(at, 2.0).is_empty()
+			ok = not _ground.is_wet(at.x, at.z) and _build.near(at, 2.0).is_empty() and not _town.way_under(at, 2.0)
 			if ok:
 				_flora.plant(["oak", "birch", "blossom", "pine"][c.mind.rng.below(4)], at, c.mind.rng.between(0.8, 1.2), 0.3, c.mind.rng.f() * TAU)
 		"fight":

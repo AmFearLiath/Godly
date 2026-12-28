@@ -42,6 +42,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-36 | Der Landschaftsgenerator kennt alle seine Fassungen (`set_version`); eine Welt entsteht immer nach der Fassung, mit der sie begann | Verbesserungen erreichen neue Welten, ohne bestehende Spielstände zu verändern | alter Code bleibt neben neuem stehen, Prüfsummen für jede Fassung im Test `worlds` |
 | E-37 | Der Körper der Kreatur folgt aus zwei Zahlen, Leibesfülle und Muskeln (`physique.gd`); das Bild mischt daraus drei Formen | jede Haltung ist sichtbar und hat Folgen, billig, netzfähig | kein Zunehmen an einzelnen Körperstellen |
 | E-38 | Zweite Kreaturenart ist Entwurf C, der Ringelschweif; gewählt vom Projektgründer am 28.12.2026 | Umriss und Wesen unterscheiden sich klar von Brumm | gleicher Knochen- und Formenvertrag für beide Arten |
+| E-39 | Bewegungen der Bewohner gehen über 0,42 s ineinander über, Wendungen sind in der Geschwindigkeit begrenzt | Sprünge zwischen Gehen und Arbeiten fielen am stärksten auf | der Übergang liegt im nativen Teil, die Zeichnung bekommt nur Mischwerte |
+| E-40 | Wege bilden ein Netz mit einzelnen Einmündungen, Dörfer ein Netz aus Gassen; ab Landschaftsfassung 3 | Wunsch des Projektgründers: keine riesigen Kreuzungen, verschachtelte Dörfer, geschwungene Wege | gilt für neue Welten, bestehende Spielstände behalten Landschaft und Dörfer |
+| E-41 | Treppen entstehen aus Wegverlauf und Gelände und stehen nicht im Spielstand | sie passen immer zum Boden, auch nach Landformung und in alten Welten | Stufen sind Bild, die Simulation läuft auf dem Boden darunter |
 
 ## Widersprüche in den Vorgaben
 

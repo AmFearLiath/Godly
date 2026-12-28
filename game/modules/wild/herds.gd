@@ -567,7 +567,8 @@ func _stalk(h: Dictionary, all: Array) -> void:
 	if d < 21.0 or prey.mood == "flee" and d < 46.0:
 		h.mood = "chase"
 		h.prey = 0
-		h.until = Omg.tick + 260
+		# Wer lange nichts gefangen hat, gibt nicht so schnell auf.
+		h.until = Omg.tick + int(260.0 * (1.0 + 0.7 * clampf(h.hunger - 0.8, 0.0, 1.0)))
 	elif there:
 		h.until = 0
 

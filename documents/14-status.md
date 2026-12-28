@@ -71,10 +71,10 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 |---|---|---|
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
 | Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
-| Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen springen |
+| Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen laufen weich ineinander; Füße stehen auf Treppenstufen nicht genau auf |
 | Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; nur eine Art |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont und Nutztiere sind da, es fehlen Brücken, Terrassen und dichtere Gassen, siehe [19](19-art-bible.md) |
+| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen, es fehlen weitere Brücken und Terrassen, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
 | Oberfläche | 3+ | eigenständig und lesbar, wandelt sich stufenlos mit der Gesinnung; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
@@ -104,6 +104,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
 - Erzeugte Inseln haben höchstens eine Brücke, nahe dem eigenen Dorf.
+- Gassennetz, freie Wege und Bergpfad gibt es nur in neu erzeugten Welten; Treppen auch in alten. Auf der ersten Insel führt eine Landstraße weiter zwischen den Feldern hindurch. Die Stufen sind Platzhalter, bis Astras Modelle da sind. Was Spieler von Hand auf einen Weg pflanzen, bleibt dort stehen.
 - Bewohner, Karren und Boten nehmen die Brücke, wenn der Umweg vertretbar ist, sonst waten sie weiter durch den Fluss. Wild watet immer. Eine beschädigte Brücke gilt als gesperrt, bis sie geflickt ist.
 - Jagdhütte: Gerechnet wurden acht Inseln mit 36 Leuten über zwei Wintertage ohne Eingriff des Spielers. Ohne Hütte schrumpfte der Vorrat um 36 Nahrung am Tag, mit Hütte im Mittel um 1; der schlechteste Einzelfall lag bei 35, der beste bei einem Plus von 30. Über ein ganzes Jahr blieben auf zwei Inseln 239 und 272 Nahrung übrig, ohne Hütte null, und der Hirschbestand hielt sich. Das meiste Fleisch kommt aus Fallen, große Beute ist selten. Holz geht kleinen Dörfern im Spätwinter weiter aus. Die Jäger nehmen die Hirsche einzeln, erlegen aber keine Wölfe auf eigene Faust.
 - Volle böse Gesinnung färbt das Bild stark rot. Wege und Häuser sind seit [Runde 3](presentation/astra-3.md) besser zu erkennen, Leute heben sich aus der Ferne weiter schwach ab.

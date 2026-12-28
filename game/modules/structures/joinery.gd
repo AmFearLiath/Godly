@@ -131,6 +131,9 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 				"cut": mesh.surface_set_material(i,finish(Surface.STONE))
 				"glass","crystal": mesh.surface_set_material(i,finish(Surface.SPRAY))
 		return mesh
+	# Treppenstufen behalten ihren schlichten, hellen Stein.
+	if type in ["decor_step","decor_step_post"]:
+		return mesh
 	if type=="decor_signpost":
 		mesh.surface_set_material(0,finish(Surface.SIGN))
 		return mesh

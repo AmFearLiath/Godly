@@ -106,7 +106,7 @@ func _spot(rng: OmgRng, k: Dictionary) -> Vector3:
 			continue
 		if list.values().any(func(f: Dictionary) -> bool: return _flat(f.at, at) < APART * ease_):
 			continue
-		if _ground.info.places.values().any(func(p: Array) -> bool: return Vector2(p[0] - x, p[2] - z).length() < 38.0):
+		if _ground.info.places.values().any(func(p: Array) -> bool: return Vector2(p[0] - x, p[2] - z).length() < 38.0) or _town.way_under(at, k.size + 2.0):
 			continue
 		return at
 	return Vector3.INF
