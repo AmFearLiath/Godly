@@ -1,0 +1,36 @@
+{
+	"appearance": {
+		"file": "appearance.json",
+		"version": 1,
+		"shape": "map",
+		"key": {"type": "pick", "of": ["divine", "mortal", "infernal"]},
+		"entry": {
+			"mount": {"type": "color", "must": true},
+			"seal": {"type": "color", "must": true},
+			"jewel": {"type": "color", "must": true},
+			"metal_edge": {"type": "color", "must": true},
+			"curve": {"type": "int", "must": true, "min": 0, "unit": "px"},
+			"carving": {"type": "float", "min": -1, "max": 1},
+			"flourish": {"type": "float", "min": 0, "max": 1},
+			"dark_text": {"type": "color", "must": true},
+			"light_text": {"type": "color", "must": true},
+			"rim_shadow": {"type": "color", "must": true},
+			"glow": {"type": "color", "must": true},
+			"metal": {"type": "color", "must": true},
+			"panel": {"type": "color", "must": true},
+			"panel_deep": {"type": "color", "must": true},
+			"ink": {"type": "color", "must": true},
+			"ink_soft": {"type": "color"},
+			"accent": {"type": "color", "must": true},
+			"good": {"type": "color", "must": true},
+			"bad": {"type": "color", "must": true},
+			"sun": {"type": "color", "must": true},
+			"fog": {"type": "color"},
+			"corner": {"type": "int", "must": true, "min": 0, "unit": "px"},
+			"border": {"type": "float", "min": 0},
+			"sat": {"type": "float", "must": true, "min": 0},
+			"contrast": {"type": "float", "must": true, "min": 0},
+			"wobble": {"type": "float", "min": 0}
+		}
+	}
+}

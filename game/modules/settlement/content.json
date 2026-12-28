@@ -1,0 +1,66 @@
+{
+	"folks": {
+		"file": "folks.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["settlement.folk.{id}", "worlds.folk.{id}"],
+			"may": [{"key": "settlement.folk.{id}.met", "when": {"has": "owl"}}]
+		},
+		"entry": {
+			"id": {"type": "int", "must": true, "min": 0, "unique": true},
+			"style": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"rough": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"temple": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"owl": {"type": "bool", "std": false},
+			"likes": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "faith/faith.impress"},
+				"of": {"type": "float", "min": 0}
+			},
+			"feel": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "alignment/deeds.deeds"},
+				"of": {"type": "float", "min": -1, "max": 1}
+			},
+			"m": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
+			"f": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
+			"family": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}}
+		}
+	},
+	"names": {
+		"file": "names.json",
+		"version": 1,
+		"shape": "parts",
+		"parts": {
+			"m": {"type": "list", "must": true, "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
+			"f": {"type": "list", "must": true, "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
+			"family": {"type": "list", "must": true, "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}}
+		}
+	},
+	"towns": {
+		"file": "towns.json",
+		"version": 1,
+		"shape": "list",
+		"min": 1,
+		"unique_by": "id",
+		"entry": {
+			"id": {"type": "int", "must": true, "min": 0},
+			"name": {"type": "text", "must": true, "non_empty": true},
+			"place": {"type": "pick", "must": true, "of": ["village", "temple", "quarry", "harbour", "fields", "clearing", "ruin", "nest", "crater", "hamlet", "outpost", "hideout"]},
+			"temple": {"type": "pick", "of": ["village", "temple", "quarry", "harbour", "fields", "clearing", "ruin", "nest", "crater", "hamlet", "outpost", "hideout"]},
+			"quarry": {"type": "pick", "of": ["village", "temple", "quarry", "harbour", "fields", "clearing", "ruin", "nest", "crater", "hamlet", "outpost", "hideout"]},
+			"fields": {"type": "pick", "of": ["village", "temple", "quarry", "harbour", "fields", "clearing", "ruin", "nest", "crater", "hamlet", "outpost", "hideout"]},
+			"people": {"type": "int", "min": 1},
+			"style": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"rough": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
+			"god": {"type": "pick", "must": true, "of": [-1, 0, 1]},
+			"rings": {"type": "int", "must": true, "min": 1, "max": 10},
+			"greens": {"type": "int", "must": true, "min": 0, "max": 12},
+			"wells": {"type": "int", "must": true, "min": 0, "max": 8},
+			"works": {"type": "refs", "to": "works/works.kinds", "unique": true}
+		}
+	}
+}

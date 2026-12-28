@@ -1,0 +1,44 @@
+{
+	"deeds": {
+		"file": "deeds.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "deeds",
+		"parts": {
+			"axes": {
+				"type": "list",
+				"must": true,
+				"min": 1,
+				"unique": true,
+				"of": {"type": "text", "non_empty": true}
+			},
+			"weights": {
+				"type": "map",
+				"must": true,
+				"key": {"type": "ref", "to": "alignment/deeds.axes"},
+				"of": {"type": "float", "min": 0, "max": 1}
+			},
+			"effects": {
+				"shape": "map",
+				"must": true,
+				"entry": {
+					"good": {"type": "float", "must": true, "min": 0},
+					"bad": {"type": "float", "must": true, "min": 0}
+				}
+			},
+			"deeds": {
+				"shape": "map",
+				"must": true,
+				"texts": {
+					"must": ["alignment.deed.{id}"],
+					"own_prefix": "alignment.deed."
+				},
+				"entry": {
+					"type": "map",
+					"key": {"type": "ref", "to": "alignment/deeds.axes"},
+					"of": {"type": "float", "min": -1, "max": 1}
+				}
+			}
+		}
+	}
+}

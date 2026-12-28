@@ -1,0 +1,33 @@
+{
+	"ascent": {
+		"file": "ascent.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "ranks",
+		"parts": {
+			"ranks": {
+				"shape": "list",
+				"must": true,
+				"min": 1,
+				"texts": {
+					"must": [
+						"ascent.rank.{index}",
+						"ascent.gives.{index}",
+						{"key": "ascent.goal.{index}", "min_index": 1},
+						{"key": "ascent.rise.{index}.1", "min_index": 1},
+						{"key": "ascent.rise.{index}.2", "min_index": 1}
+					]
+				},
+				"entry": {
+					"folk": {"type": "int", "must": true, "min": 0},
+					"limit": {"type": "int", "must": true, "min": 1},
+					"wakes": {"type": "picks", "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "weather"], "unique": true},
+					"reach": {"type": "float", "min": 0.1, "std": 1.0},
+					"thrift": {"type": "float", "min": 0.0, "max": 1.0, "std": 1.0},
+					"gain": {"type": "float", "min": 0.0, "std": 1.0}
+				}
+			},
+			"gift": {"type": "int", "must": true, "min": 0}
+		}
+	}
+}

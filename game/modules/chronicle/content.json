@@ -1,0 +1,50 @@
+{
+	"chronicle": {
+		"file": "chronicle.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": [
+				"chronicle.{id}.title",
+				{"key": "chronicle.{id}.true", "when": {"!has": "text"}},
+				{"key": "chronicle.{id}.told.#", "count": 3, "when": {"weight": {">=": 4}}},
+				{"key": "chronicle.{id}.day", "when": {"weight": {">=": 4}}}
+			]
+		},
+		"entry": {
+			"on": {"type": "text", "non_empty": true},
+			"if": {
+				"type": "map",
+				"of": {
+					"type": "either",
+					"of": [
+						{"type": "bool"},
+						{"type": "int"},
+						{"type": "float"},
+						{"type": "text"},
+						{"type": "list", "of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}}
+					]
+				}
+			},
+			"during": {"type": "tuple", "of": [{"type": "text", "non_empty": true}, {"type": "text", "non_empty": true}]},
+			"weight": {"type": "int", "must": true, "min": 1, "max": 5},
+			"tone": {"type": "pick", "must": true, "of": [-1, 0, 1]},
+			"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+			"theme": {"type": "pick", "of": ["good", "dark", "beast"]},
+			"town": {"type": "text", "non_empty": true},
+			"building": {"type": "text", "non_empty": true},
+			"person": {"type": "text", "non_empty": true},
+			"home": {"type": "bool", "std": false},
+			"any": {"type": "bool", "std": false},
+			"private": {"type": "bool", "std": false},
+			"pet": {"type": "text", "non_empty": true},
+			"once": {"type": "bool", "std": false},
+			"first": {"type": "text"},
+			"merge": {"type": "int", "min": 1, "std": 1, "unit": "d"},
+			"add": {"type": "text", "non_empty": true},
+			"text": {"type": "text", "non_empty": true},
+			"take": {"type": "text", "non_empty": true},
+			"args": {"type": "map", "of": {"type": "text", "non_empty": true}}
+		}
+	}
+}

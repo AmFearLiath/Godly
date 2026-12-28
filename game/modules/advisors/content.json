@@ -1,0 +1,22 @@
+{
+	"lines": {
+		"file": "lines.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": [{"from": ".", "key": "advisors.say.{id}.#", "max_len": 150}],
+			"own_prefix": "advisors.say."
+		},
+		"entry": {
+			"type": "list",
+			"min": 1,
+			"of": {
+				"type": "tuple",
+				"of": [
+					{"type": "pick", "of": ["good", "bad"]},
+					{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"land": {
+		"file": "land.json",
+		"version": 1,
+		"shape": "map",
+		"texts": {
+			"must": ["land.tool.{id}", "land.tip.{id}"],
+			"own_prefix": ["land.tool.", "land.tip."]
+		},
+		"entry": {
+			"group": {"type": "pick", "must": true, "of": ["form", "paint", "water"]},
+			"price": {"type": "float", "must": true, "min": 0},
+			"size": {"type": "tuple", "must": true, "of": [{"type": "float", "min": 0.5, "unit": "m"}, {"type": "float", "min": 0.5, "unit": "m"}, {"type": "float", "min": 0.5, "unit": "m"}]},
+			"rate": {"type": "float", "min": 0.01, "max": 1.0, "std": 1.0},
+			"drag": {"type": "bool", "std": false},
+			"once": {"type": "bool", "std": false}
+		}
+	}
+}
