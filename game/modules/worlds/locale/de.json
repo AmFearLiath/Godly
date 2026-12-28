@@ -100,5 +100,7 @@
 	"worlds.folk.vale": "Talvolk",
 	"worlds.folk.mist": "Nebelvolk",
 	"worlds.awaken": "Aufstieg",
-	"worlds.awaken.tip": "Ob Wunder erst mit der Zahl deiner Gläubigen erwachen und Güte oder Schrecken spürbare Folgen haben"
+	"worlds.awaken.tip": "Ob Wunder erst mit der Zahl deiner Gläubigen erwachen und Güte oder Schrecken spürbare Folgen haben",
+	"worlds.holidays": "Feiertage",
+	"worlds.holidays.tip": "Ob Dörfer die Jahrestage großer Ereignisse feiern"
 }

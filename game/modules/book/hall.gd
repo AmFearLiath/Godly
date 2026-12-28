@@ -1,6 +1,6 @@
 class_name OmgHall
 extends CanvasLayer
-## Der Göttersaal: eine Terrasse über den Wolken mit fünf Stationen. Statt Fenstern aufzuklappen, wandert der
+## Der Göttersaal: eine Terrasse über den Wolken mit sechs Stationen. Statt Fenstern aufzuklappen, wandert der
 ## Blick von Station zu Station. Die Bühne liegt in einer eigenen 3D-Welt und bleibt zwischen zwei Besuchen
 ## stehen; die Seiten (`page_*.gd`) schreiben nur Schrift darüber und lesen ihre Werte selbst.
 
@@ -9,6 +9,7 @@ const SH := "res://modules/book/hall/"
 const WIDE := 11.0                      ## Breite eines Felds der Terrasse
 const HIGH := 1.0                       ## Wasserspiegel im Weltenbecken
 const BOWL := 2.52
+const LEAF := 0.6632                    ## Neigung des Buchs, 38 Grad (siehe art/saal.py)
 ## Station: Kamera und Blickziel relativ zur Feldmitte, Versatz nach links (Anteil des Bildes), Schatten l/r/o/u
 const STAND := {
 	"map": [Vector3(0, 7.55, 5.15), Vector3(0, 0.9, 0.12), 0.27, Vector4(0, 0.44, 0.0, 0.20)],
@@ -16,6 +17,7 @@ const STAND := {
 	"power": [Vector3(0, 3.5, 9.6), Vector3(0, 2.35, -0.6), 0.0, Vector4(0.42, 0.0, 0.0, 0.36)],
 	"being": [Vector3(0, 4.7, 11.2), Vector3(0, 2.4, 0), 0.0, Vector4(0.36, 0.36, 0.12, 0.17)],
 	"creature": [Vector3(0, 2.7, 7.8), Vector3(0, 1.75, 0), 0.24, Vector4(0, 0.58, 0.0, 0.17)],
+	"chronicle": [Vector3(0, 5.60, 4.56), Vector3(0, 2.15, 0.15), 0.0, Vector4(0, 0, 0.0, 0.15)],
 }
 
 var book: OmgBook
@@ -34,6 +36,7 @@ var steps: Array[MeshInstance3D]=[]
 var gallery:=preload("res://modules/book/hall/gallery.gd").new()
 var pet: OmgPuppet
 var pet_id := -1
+var _quill: MeshInstance3D
 var lean := 0.0                         ## Neigung der Waage, -1 schrecklich .. 1 gütig
 var _root: Control
 var _shot: TextureRect
@@ -122,7 +125,9 @@ func _part(name_: String, into: Node3D, at := Vector3.ZERO, turn := 0.0) -> Mesh
 	for i in out.mesh.get_surface_count():
 		var old := out.mesh.surface_get_material(i)
 		var id := old.resource_name if old != null else "marble"
-		if id in ["marble", "brass"]:
+		if id == "paper" and name_ == "buch":
+			out.set_surface_override_material(i, _mat("leaf"))
+		elif id in ["marble", "brass"]:
 			out.set_surface_override_material(i, _mat(id))
 		elif id in ["glowing", "ember"]:
 			out.set_surface_override_material(i, _glow(Color("ffe08a") if id == "glowing" and name_ in ["waage", "schale_gut", "balken"] else Color("8fdcff") if id == "glowing" else Color("ff8a3c")))
@@ -219,6 +224,17 @@ func _stage() -> void:
 	triptych.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	triptych.position=Vector3(0,2.8,-2.62)
 	spots.creature.add_child(triptych)
+	for n in ["buch", "lesepult"]:
+		_part(n, spots.chronicle)
+	_quill = _part("feder", spots.chronicle)
+	quill(1.0)
+	for m: float in [-1.0, 1.0]:
+		var l := OmniLight3D.new()
+		l.position = Vector3(3.3 * m, 3.4, 1.0)
+		l.light_color = Color("ffb45e")
+		l.light_energy = 1.3
+		l.omni_range = 4.5
+		spots.chronicle.add_child(l)
 	Omg.look.changed.connect(_tone)
 	_tone()
 
@@ -484,6 +500,26 @@ func _weigh(delta: float) -> void:
 		p[0].position = beam.position + Vector3(2.6 * p[1], 0.0, 0).rotated(Vector3.BACK, _tilt)
 
 
+# ---------------------------------------------------------------- Buch der Erinnerung
+
+## Punkt auf der Buchseite (x nach rechts, v nach oben, Meter ab Mitte) -> Bühnenwelt.
+func leaf(x: float, v: float, above := 0.2) -> Vector3:
+	return spots.chronicle.position + _on_leaf(x, v, above)
+
+
+func _on_leaf(x: float, v: float, above: float) -> Vector3:
+	return Vector3(x, 2.35 + v * cos(LEAF) + above * sin(LEAF), above * cos(LEAF) - v * sin(LEAF))
+
+
+## Die Feder schreibt die rechte Seite (0..1) und legt sich danach an den Rand.
+func quill(t: float) -> void:
+	var line := fposmod(t * 6.0, 1.0)
+	var at := _on_leaf(0.45 + 1.8 * line, 0.55 - 1.5 * t, 0.24 + 0.03 * absf(sin(t * 90.0)))
+	var rest := _on_leaf(2.95, -1.0, 0.05)
+	_quill.position = at.lerp(rest, smoothstep(0.92, 1.0, t))
+	_quill.rotation = Vector3(-0.55, 0.0, -0.10 * sin(t * 70.0) * (1.0 - t) - 0.12)
+
+
 # ---------------------------------------------------------------- Podest
 
 ## Das Tier als lebendes Ebenbild. Es atmet, schaut und fühlt wie das echte.
@@ -668,7 +704,7 @@ class Star extends Control:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		resized.connect(queue_redraw)
 		Omg.loc.language_changed.connect(queue_redraw)
-		for i in 6:
+		for i in hall.STAND.size() + 1:
 			var g := OmgGlyph.make("", 30)
 			add_child(g)
 
@@ -712,7 +748,7 @@ class Star extends Control:
 		var a := _spot(0)
 		var z := _spot(ids.size() - 1)
 		OmgBand.strip(get_canvas_item(), Rect2(a.x - 170.0, a.y - 0.75, z.x - a.x + 340.0, 1.5), Color(gold, 0.8), 160.0, 160.0)
-		for i in 6:
+		for i in get_child_count():
 			var g := get_child(i) as OmgGlyph
 			g.visible = i <= ids.size()
 			if not g.visible:

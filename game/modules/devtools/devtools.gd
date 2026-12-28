@@ -11,7 +11,7 @@ var _out: RichTextLabel
 
 func setup() -> void:
 	var t := Omg.tools
-	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"]]:
+	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"], ["yards", "life"], ["chronicle", "story"]]:
 		t.add_panel(p[0], "devtools." + p[0], "devtools.group." + p[1], Callable(self, "_build_" + p[0]))
 	t.add_command("help", "devtools.help", func(_a: Array) -> String:
 		var names: Array = t.commands.keys()
@@ -373,7 +373,7 @@ func _build_creature() -> Control:
 			life.refit(c)
 			years.text = "%.1f  (%.1f)" % [x, c.size()]))
 		genes.add_child(years)
-		for e: Array in [["fat", -1.0], ["might", 0.0]]:
+		for e: Array in [["fat", -1.0], ["might", 0.0], ["wind", 0.0], ["poise", 0.0]]:
 			genes.add_child(OmgStyle.label("devtools.body." + e[0], "Small"))
 			var shown := OmgStyle.label("", "Small")
 			shown.text = "%.2f" % c.get(e[0])
@@ -453,6 +453,73 @@ func _build_creature() -> Control:
 	v.add_child(OmgStyle.label("devtools.gene.note", "Small"))
 	fill.call()
 	v.add_child(_scroll(genes))
+	return v
+
+
+## Kreaturengebäude: Stufen setzen, Gestalt wechseln, Wettkampf ausrufen.
+func _build_yards() -> Control:
+	var v := _box()
+	var works := Omg.mod("works")
+	if works == null:
+		return v
+	var build := Omg.mod("structures")
+	var of := func(kind: String) -> int:
+		for id in build.list:
+			if build.list[id].kind == kind:
+				return id
+		return 0
+	for k: String in works.info:
+		if not works.info[k].has("stages"):
+			continue
+		var row := HBoxContainer.new()
+		for n in [1, 2, 3]:
+			var b := OmgStyle.button("", func() -> void: Omg.tools.run("stage %d %s" % [n, k]))
+			b.text = str(n)
+			row.add_child(b)
+		for lean in [["devtools.lean.light", 1], ["devtools.lean.dark", 2]]:
+			row.add_child(OmgStyle.button(lean[0], func() -> void:
+				if of.call(k) > 0:
+					build.dress(of.call(k), lean[1])))
+		v.add_child(_pair("structures.kind." + k, row))
+	v.add_child(OmgStyle.button("works.use.tourney", func() -> void:
+		if of.call("arena") > 0:
+			works.use(of.call("arena"), "tourney")))
+	var state := _text()
+	state.custom_minimum_size.y = 260
+	v.add_child(state)
+	_watch(state, func() -> void:
+		var out := ""
+		for id in build.list:
+			var b: Object = build.list[id]
+			if works.info.get(b.kind, {}).has("stages"):
+				out += "%s #%d  %d / %d  %.0f %%  %s\n" % [OmgLoc.t("structures.kind." + b.kind), id, build.grade(id), b.level, build.whole(id) * 100.0, ", ".join(PackedStringArray(works.stages.offers(b.kind, build.grade(id))))]
+		state.text = out)
+	return _scroll(v)
+
+
+## Chronik: Beispiele eintragen, Sagen und Feste auslösen, beide Fassungen nebeneinander lesen.
+func _build_chronicle() -> Control:
+	var v := _box()
+	var c := Omg.mod("chronicle")
+	if c == null:
+		return v
+	var row := HBoxContainer.new()
+	var pick := {"kind": c.rules.keys()[0]}
+	row.add_child(_pick(c.rules.keys(), func(k: String) -> String: return k, func(k: String) -> void: pick.kind = k))
+	row.add_child(OmgStyle.button("devtools.chronicle.add", func() -> void: Omg.tools.run("chronicle " + pick.kind)))
+	row.add_child(OmgStyle.button("devtools.chronicle.saga", func() -> void: Omg.tools.run("chronicle saga")))
+	row.add_child(OmgStyle.button("devtools.chronicle.feast", func() -> void: Omg.tools.run("chronicle fest")))
+	v.add_child(row)
+	var state := _text()
+	v.add_child(state)
+	state.bbcode_enabled = true
+	_watch(state, func() -> void:
+		var out := ""
+		for e: Dictionary in c.book().slice(0, 40):
+			out += "[b]%s[/b]  %d · %d · %d · %d\n%s\n" % [c.title(e), e.day, e.weight, e.told, e.fest, c.truth(e)]
+			if e.told > 0:
+				out += "[i]%s[/i]\n" % c.told(e)
+		state.text = out, 1.0)
 	return v
 
 

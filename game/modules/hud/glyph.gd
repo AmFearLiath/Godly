@@ -232,6 +232,11 @@ func _draw() -> void:
 				for j in [-1.,1.]:
 					for q in [-1.,1.]:
 						draw_line(o+arm*s*.24*j,o+arm*s*.24*j+arm.rotated(q*.8)*s*.15*j,c,w*.8,true)
+		"book":
+			for m: float in [-1.0, 1.0]:
+				poly.call([[0.0, -0.42], [0.30 * m, -0.58], [0.80 * m, -0.50], [0.80 * m, 0.48], [0.30 * m, 0.40], [0.0, 0.58]], c if m > 0.0 else c.darkened(0.12))
+				for k in 3:
+					draw_line(p.call(0.18 * m, -0.24 + k * 0.24), p.call(0.62 * m, -0.28 + k * 0.24), Color("4b2933"), w * 0.7, true)
 		"moon":
 			draw_arc(o,s*.306,.06,4.14,24,c,w*2.,true)
 		"grab":

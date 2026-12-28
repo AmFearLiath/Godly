@@ -178,6 +178,70 @@ def podest(s):
     for k, p in enumerate(ring(12, 2.48, .25)): s.lathe(p, [(0, 0), (.055, .02), (0, .05)], "glowing" if k % 2 else "ember", 6, (.7, .85, 1))
 
 
+TILT = math.radians(38)
+def lie(x, v, w): return Vector((x, v * math.sin(TILT) - w * math.cos(TILT), 2.35 + v * math.cos(TILT) + w * math.sin(TILT)))
+def swell(x): return .02 + .30 * math.sin(min(abs(x) / 2.62, 1) ** .55 * math.pi * .86) ** 1.0
+
+
+@model
+def buch(s):
+    """Buch der Erinnerung: aufgeschlagen auf 5,5 × 3,5 m, um 38 Grad geneigt, Mitte auf 2,35 m (siehe hall.gd, LEAF)."""
+    r = rng(21); H = 1.72; L = Matrix.Rotation(TILT - math.pi / 2, 3, "X").inverted()
+    turn = Matrix((lie(1, 0, 0) - lie(0, 0, 0), lie(0, 1, 0) - lie(0, 0, 0), lie(0, 0, 1) - lie(0, 0, 0))).transposed()
+    for m in (-1, 1):
+        s.box(lie(1.43 * m, 0, -.13), (2.86, 3.68, .1), "leather", turn, .03, .004, shade=(.62, .2, .22) if m < 0 else (.58, .18, .2), seed=3 + m)
+        for q in (-1, 1):
+            s.box(lie(2.62 * m, 1.6 * q, -.115), (.52, .52, .14), "brass", turn, .04); s.lathe(lie(2.62 * m, 1.6 * q, -.05), [(.1, 0), (.07, .06), (0, .09)], "ember", 8)
+        s.box(lie(2.87 * m, 0, -.1), (.1, .7, .16), "brass", turn, .03)
+        n = 26
+        for lay in range(5):                                            # Blattlagen, jede ein wenig kürzer
+            top = 1 - lay * .17; far = 2.62 + lay * .025
+            for k in range(n):
+                a, b = far * k / n, far * (k + 1) / n; z = lambda x: swell(x) * top + .0
+                g = lambda x: 1.0 if lay == 0 else .7
+                pts = [lie(a * m, -H, z(a)), lie(b * m, -H, z(b)), lie(b * m, H, z(b)), lie(a * m, H, z(a))]; t = (1, .955, .86) if lay == 0 else (.93, .86, .72)
+                s.face(pts if m > 0 else pts[::-1], "paper", [Vector((p.x * .22 + 3, i // 2 * .7)) for i, p in enumerate(pts)] if m > 0 else [Vector((p.x * .22 + 3, i // 2 * .7)) for i, p in enumerate(pts[::-1])], tuple(c * g((a + b) / 2) for c in t), 1.0)
+        for lay in range(9):                                            # Schnitt vorn, unten und oben
+            w0, w1 = -.08 + lay * .03, -.08 + (lay + .82) * .03; e = 2.62 + .012 * (lay % 3); c = (.98 - .07 * (lay % 2), .88 - .07 * (lay % 2), .70)
+            pts = [lie(e * m, -H, w0), lie(e * m, H, w0), lie(e * m, H, w1), lie(e * m, -H, w1)]; s.face(pts if m > 0 else pts[::-1], "paper", [Vector((0, 0)), Vector((2, 0)), Vector((2, .1)), Vector((0, .1))], c, .9)
+        for q in (-1, 1):
+            for k in range(n):
+                a, b = 2.62 * k / n, 2.62 * (k + 1) / n; pts = [lie(a * m, H * q, -.08), lie(b * m, H * q, -.08), lie(b * m, H * q, swell(b)), lie(a * m, H * q, swell(a))]
+                s.face(pts if (m * q) < 0 else pts[::-1], "paper", [Vector((0, 0)), Vector((.2, 0)), Vector((.2, .2)), Vector((0, .2))], (.92, .82, .66), .85)
+    s.rod(lie(0, -1.86, -.16), lie(0, 1.86, -.16), .13, "leather", "leather", 12)
+    band = [lie(x, v, swell(x + .13) + .02) for x, v in ((.10, 1.74), (.09, 1.2), (.05, .6), (.05, 0), (.07, -.6), (.10, -1.2), (.16, -1.76))] + [ lie(.22, -2.05, -.05), lie(.34, -2.3, -.42)]
+    s.cloth([(a, b, b + Vector((.13, 0, 0)), a + Vector((.13, 0, 0))) for a, b in zip(band, band[1:])], (.80, .12, .16))
+    for m in (-1, 1):                                                   # Pult
+        s.line(curve([lie(1.7 * m, -1.75, -.25), lie(1.75 * m, -.4, -.5), Vector((1.2 * m, .3, 1.3)), Vector((.55 * m, .2, .62))], 6), .13, "brass", 10, .09); s.spiral(lie(1.72 * m, -1.98, -.25), .22, w=.06)
+    s.box(lie(0, 0, -.28), (4.4, 3.0, .18), "marble", turn, .05, .01); s.box(lie(0, -1.9, -.12), (4.6, .16, .34), "brass", turn, .05)
+    s.lathe((0, .2, 0), [(1.25, 0), (1.25, .16), (1.1, .22), (.62, .3), (.46, .46), (.42, 1.1), (.6, 1.5), (.95, 1.75)], "marble", 32); s.lathe((0, .2, .24), [(1.08, 0), (1.12, .04), (1.08, .08)], "brass", 32)
+
+
+@model
+def lesepult(s):
+    """Rund um das Buch: Kerzenständer, Bücherstapel, Schriftrollen und die Feder, die von selbst schreibt."""
+    r = rng(22); tone = ((.72, .22, .2), (.2, .34, .62), (.22, .48, .34), (.62, .44, .16), (.45, .24, .5), (.82, .74, .6))
+    for m in (-1, 1):
+        at = Vector((3.62 * m, -.5, 0)); s.lathe(at, [(.42, 0), (.44, .06), (.2, .14), (.07, .3), (.06, 1.2), (.13, 1.3), (.06, 1.4), (.055, 2.3), (.3, 2.46), (.34, 2.54), (.1, 2.5)], "brass", 18)
+        for k, p in enumerate(ring(3, .2, 2.5, .2)):
+            h = .34 + .14 * k; s.lathe(at + p, [(.075, 0), (.072, h), (.03, h + .02)], "paper", 10, (1, .94, .82)); s.lathe(at + p + Vector((0, 0, h + .02)), [(.02, 0), (.05, .07), (0, .24)], "ember", 8)
+        for k in range(7):
+            w = r.uniform(.72, .95); d = r.uniform(.5, .66); h = r.uniform(.13, .2); z = .0 + sum([.17] * k); t = T(r.uniform(-.35, .35) + .3 * m); c = tone[(k + (m > 0) * 2) % 6]; o = Vector((3.35 * m + r.uniform(-.05, .05), -2.0, z + h / 2))
+            s.box(o, (w, d, h), "leather", t, .025, shade=c, seed=k); s.box(o + t @ Vector((0, -.03, 0)), (w - .06, d, h * .62), "paper", t, .01, shade=(.98, .9, .74)); s.box(o + t @ Vector((-w * .3, .0, 0)), (.05, d + .01, h + .012), "brass", t, .006)
+        for k in range(5):
+            a = T(.2 * k - .4 + .5 * m); p = Vector((2.75 * m, -2.75 - .02 * k, .11 + .19 * (k // 3))) + a @ Vector((0, .24 * (k % 3) - .2, 0)); q = a @ Vector((.52, 0, 0)); s.rod(p - q, p + q, .1, "paper", "paper", 12); s.rod(p - q * .16, p + q * .16, .108, "cloth", None, 12)
+            for e in (-1, 1): s.ball(p + q * 1.04 * e, .06, "brass", 8, 5)
+
+
+@model
+def feder(s):
+    """Schreibfeder, 1,3 m, Spitze im Nullpunkt, zeigt nach oben."""
+    pts = curve([(0, 0, 0), (.05, 0, .3), (.16, 0, .7), (.36, 0, 1.2), (.62, 0, 1.5)], 6); s.line(pts, .018, "paper", 6, .008); s.lathe((0, 0, 0), [(0, 0), (.022, .1), (.018, .16)], "brass", 6); r = rng(23)
+    for i in range(7, len(pts) - 1):
+        t = (i - 7) / (len(pts) - 8); w = .24 * math.sin(min(t * 1.05 + .12, 1) * math.pi) ** .7 + .02; d = (pts[i + 1] - pts[i]); u = d.normalized(); n = Vector((u.z, 0, -u.x)); up = u * w * .5
+        for m in (-1, 1): s.cloth([(pts[i], pts[i + 1], pts[i + 1] + n * m * w + up, pts[i] + n * m * w * r.uniform(.93, 1) + up)], (1, .97, .9) if m < 0 else (.93, .86, .78), "paper", .004)
+
+
 for name, fn in MADE.items():
     if ONLY and name not in ONLY: continue
     s = Shape(); fn(s)

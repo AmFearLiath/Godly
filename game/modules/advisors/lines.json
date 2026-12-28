@@ -189,6 +189,30 @@
 			"facepalm"
 		]
 	],
+	"holiday.1": [
+		[
+			"good",
+			"cheer"
+		]
+	],
+	"holiday.2": [
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"holiday_dark.1": [
+		[
+			"bad",
+			"torch"
+		]
+	],
+	"holiday_dark.2": [
+		[
+			"good",
+			"talk"
+		]
+	],
 	"legend.1": [
 		[
 			"bad",

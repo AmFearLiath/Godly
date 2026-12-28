@@ -213,5 +213,11 @@
 	"works.foe.charm.3": "Chor mit neuem Hut",
 	"works.foe.charm.4": "Kalb mit Schleife",
 	"works.foe.grand": "Knurrgrimm, das Untier des Rivalen",
-	"works.fame.line": "Tag {n}: {name} besiegt {foe}"
+	"works.fame.line": "Tag {n}: {name} besiegt {foe}",
+	"structures.kind.memorial": "Denkmal der Güte",
+	"structures.kind.memorial_dark": "Denkmal des Zorns",
+	"structures.kind.memorial_beast": "Denkmal der Kreatur",
+	"works.about.memorial": "Hier erinnert sich ein Dorf an deine gute Tat.",
+	"works.about.memorial_dark": "Hier erinnert sich ein Dorf an deinen Zorn. Sehr leise.",
+	"works.about.memorial_beast": "Hier erinnert sich ein Dorf an dein Tier."
 }

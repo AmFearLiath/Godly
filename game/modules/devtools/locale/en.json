@@ -63,5 +63,14 @@
 	"devtools.lang.runtime": "Missed at runtime: {key}",
 	"devtools.lang.same": "Identical in all languages (check): {n}",
 	"devtools.body.fat": "Fatness (-1 thin, 1 round)",
-	"devtools.body.might": "Muscles"
+	"devtools.body.might": "Muscles",
+	"devtools.yards": "Creature buildings",
+	"devtools.chronicle": "Chronicle",
+	"devtools.chronicle.add": "Add",
+	"devtools.chronicle.saga": "Turn into sagas",
+	"devtools.chronicle.feast": "Celebrate now",
+	"devtools.lean.light": "kind",
+	"devtools.lean.dark": "terrible",
+	"devtools.body.wind": "Stamina",
+	"devtools.body.poise": "Nimbleness"
 }

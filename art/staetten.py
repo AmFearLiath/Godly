@@ -816,6 +816,52 @@ def lodge_bounds(s, name):
 
 
 MADE.update(well=well, stall=stall)
+
+
+def plinth(s, r, dark=False):
+    """Sockel eines Denkmals mit Schrifttafel nach vorn; Oberkante auf 1,25 m."""
+    mat, tint = ("rock", (.52, .48, .5)) if dark else ("marble", (1, 1, 1))
+    base = "stone" if dark else "marble"
+    slabs(s, r, (0, 0, 0), 2.7, 2.7, .16, base, nx=3, ny=3); s.box((0, 0, .25), (1.9, 1.9, .2), base, bevel=.05, rough=.02, shade=(.86, .84, .8), seed=5)
+    s.box((0, 0, .74), (1.25, 1.25, .82), mat, bevel=.07, rough=.05 if dark else .012, shade=tint, seed=6); s.box((0, 0, 1.18), (1.5, 1.5, .14), base, bevel=.04, rough=.015, shade=(.9, .88, .84), seed=7)
+    s.box((0, -.645, .76), (.86, .05, .5), "brass", bevel=.02)
+    for k in range(4): s.box((r.uniform(-.03, .03), -.675, .92 - k * .1), (.62 - .1 * (k == 3), .012, .026), "metal", bevel=.004)
+
+
+@model
+def memorial(s):
+    """Denkmal einer guten Tat: offene Hand, die eine Sonne hält."""
+    r = rng(41); plinth(s, r)
+    s.lathe((0, 0, 1.25), [(.42, 0), (.4, .1), (.27, .2), (.25, .5), (.31, .74)], "marble", 14, squash=.8)
+    s.lathe((0, 0, 1.86), [(.3, 0), (.42, .16), (.46, .34), (.38, .44), (0, .38)], "marble", 14, squash=.72)
+    for k in range(4):
+        x = -.33 + k * .22; h = (.42, .54, .52, .4)[k]; a = Vector((x, .12, 2.12)); s.line([a, a + Vector((x * .16, .16, h * .5)), a + Vector((x * .2, .1, h * .86)), a + Vector((x * .16, -.05, h * 1.1))], .098, "marble", 9, .07); s.ball(a + Vector((x * .16, -.05, h * 1.1)), .072, "marble", 9, 5)
+    s.line([(.38, -.05, 2.0), (.58, -.16, 2.2), (.58, -.22, 2.42)], .11, "marble", 9, .08); s.ball((.58, -.22, 2.42), .082, "marble", 9, 5)
+    s.ball((0, -.1, 2.5), .21, "glowing", 14, 9, (1, .86, .5)); s.lathe((0, -.1, 2.5), [(.25, -.02), (.29, 0), (.25, .02)], "brass", 20)
+    for p in around(4, 1.18, .3, .5): s.lathe(p, [(.16, 0), (.2, .1), (.16, .16), (0, .14)], "cut", 9); [s.ball(p + Vector((r.uniform(-.1, .1), r.uniform(-.1, .1), .2)), .055, "cloth", 6, 4, (RED, CREAM, OCHRE)[j % 3]) for j in range(5)]
+
+
+@model
+def memorial_dark(s):
+    """Denkmal eines Zorns: gespaltener Fels, in dem es noch glimmt, von Ketten gehalten."""
+    r = rng(42); plinth(s, r, True)
+    for m in (-1, 1):
+        for k in range(4): w = .52 - k * .09; s.box((m * (.27 + .05 * k), r.uniform(-.03, .03), 1.45 + k * .44), (w, .66 - k * .1, .5), "rock", T(m * .08 * k) @ Y(m * .1), .07, .09, shade=(.42, .38, .42), seed=k * 5 + m)
+        s.lathe((m * .47, 0, 3.1), [(.1, -.06), (.08, .1), (0, .42)], "rock", 6, (.4, .36, .4))
+    s.line([(.0, -.08, 1.28), (.07, -.1, 1.6), (-.06, -.1, 1.95), (.06, -.08, 2.3), (-.03, -.05, 2.65), (.02, 0, 3.0)], .085, "ember", 6, .04); s.ball((0, 0, 1.32), .2, "ember", 9, 6, (1, 1, 1), .6)
+    for z in (1.66, 2.24):
+        for k in range(18): a = k / 18 * math.tau; s.box((math.cos(a) * .72, math.sin(a) * .47, z + .05 * math.sin(a * 2)), (.17, .07, .09) if k % 2 else (.17, .1, .05), "metal", T(a + math.pi / 2), .02)
+    for p in around(4, 1.18, .3, .5): s.lathe(p, [(.13, 0), (.09, .1), (.08, .34), (.19, .42), (.17, .48), (0, .44)], "metal", 8); s.ball(p + Vector((0, 0, .54)), .1, "ember", 7, 5, (1, 1, 1), 1.5)
+
+
+@model
+def memorial_beast(s):
+    """Denkmal der Kreatur: sitzendes Götterwesen mit Kranz."""
+    r = rng(43); plinth(s, r); beast(s, (0, 0, 1.25), 1.15, "marble")
+    for k in range(22): a = k / 22 * math.tau; s.box((math.cos(a) * .82, math.sin(a) * .82, .4), (.2, .09, .12), "cloth", T(a + 1.2) @ X(.5), .03, shade=(.30 + .1 * (k % 2), .56, .28), seed=k)
+    for k in range(7): a = k / 7 * math.tau; s.ball((math.cos(a) * .86, math.sin(a) * .86, .47), .07, "cloth", 7, 5, (RED, CREAM, OCHRE)[k % 3])
+
+
 for name, fn in MADE.items():
     if ONLY and name not in ONLY: continue
     s = Shape()

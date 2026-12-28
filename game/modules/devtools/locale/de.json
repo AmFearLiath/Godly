@@ -63,5 +63,14 @@
 	"devtools.lang.runtime": "Zur Laufzeit vermisst: {key}",
 	"devtools.lang.same": "In allen Sprachen gleich (prüfen): {n}",
 	"devtools.body.fat": "Leibesfülle (-1 dürr, 1 rund)",
-	"devtools.body.might": "Muskeln"
+	"devtools.body.might": "Muskeln",
+	"devtools.yards": "Kreaturengebäude",
+	"devtools.chronicle": "Chronik",
+	"devtools.chronicle.add": "Eintragen",
+	"devtools.chronicle.saga": "Zur Sage machen",
+	"devtools.chronicle.feast": "Jetzt feiern",
+	"devtools.lean.light": "gütig",
+	"devtools.lean.dark": "schrecklich",
+	"devtools.body.wind": "Ausdauer",
+	"devtools.body.poise": "Geschick"
 }
