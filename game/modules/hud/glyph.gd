@@ -145,7 +145,9 @@ func _draw() -> void:
 			poly.call([[-.72,-.86],[-.3,-.44],[.3,-.44],[.72,-.86],[.7,.02],[.3,.42],[.12,.84],[-.12,.84],[-.3,.42],[-.7,.02]],c)
 			poly.call([[-.3,-.44],[.3,-.44],[.1,.3],[-.1,.3]],c.lightened(.38))
 			for side in [-1.,1.]:
-				draw_circle(p.call(.29*side,.0),s*.05,Color("ffd36b"))
+				poly.call([[.46*side,-.11],[.12*side,.02],[.24*side,.17],[.39*side,.1]],Color("301f29"))
+				draw_circle(p.call(.29*side,.045),s*.038,Color("ffd36b"))
+				poly.call([[.4*side,-.35],[.64*side,-.66],[.6*side,-.19]],c.darkened(.44))
 			draw_circle(p.call(0.,.72),s*.07,Color("2a1c22"))
 		"deer":
 			poly.call([[-.26,-.2],[.26,-.2],[.2,.42],[.1,.86],[-.1,.86],[-.2,.42]],c)
@@ -154,7 +156,8 @@ func _draw() -> void:
 				draw_line(p.call(.14*side,-.22),p.call(.46*side,-.9),c,w,true)
 				draw_line(p.call(.27*side,-.5),p.call(.7*side,-.66),c,w*.8,true)
 				draw_line(p.call(.2*side,-.36),p.call(.06*side,-.74),c,w*.8,true)
-				draw_circle(p.call(.13*side,.1),s*.036,Color("2a1c22"))
+				draw_circle(p.call(.15*side,.1),s*.049,Color("2a1c22"))
+			poly.call([[-.14,.61],[.14,.61],[.09,.8],[-.09,.8]],Color("39242a"))
 		"sword":
 			poly.call([[-.43,.17],[.48,-.77],[.81,-.81],[.77,-.48],[-.17,.43]],c)
 			draw_line(p.call(-.71,.71),p.call(-.17,.17),c,w,true)

@@ -127,6 +127,7 @@ class Model:
 # Schulterhöhe, Brustbreite und -tiefe, Länge, Hals, Stirn, Schnauze, Fellfarben
 KINDS = {
     'deer': (1.38,.22,.295,.58,.54,.145,.32,'aa6338','60352b','f3d09a'),
+    'fawn': (1.05,.157,.216,.455,.39,.151,.22,'d88139','863e20','fff3ce'),
     'doe': (1.05,.20,.275,.55,.49,.138,.29,'ce8147','8e4727','ffe2b7'),
     'wolf': (.88,.235,.312,.635,.37,.197,.355,'77747a','343341','f5dec2'),
     'dog': (.55,.235,.325,.60,.34,.212,.31,'c77c36','813d1b','fff1ce'),
@@ -141,7 +142,8 @@ def animal(name):
     eyes,highlight = color('180f1c'),color('fff7ce')
     wolf = name=='wolf'
     buck,roe = name=='deer',name=='doe'
-    deer = buck or roe
+    fawn = name=="fawn"
+    deer = buck or roe or fawn
     pet = name in ('cat','dog')
     cat,sheep,cow = name=='cat',name=='sheep',name=='cow'
     pawed = wolf or pet
@@ -171,10 +173,15 @@ def animal(name):
         for i in range(19):
             a=TAU*(i%5)/5
             m.oval(V(w*sin(a)*.78,height+.11+h*.57*cos(a),L*(-.71+.46*(i//5))),.159,.163,.19,pale*(.78+.09*(i%3)),sides=6,rings=3)
-    if roe:
+    if fawn:
         for side in (-1,1):
-            for i in range(8):
-                m.oval(V(side*w*(.9-.04*(i%3)),height+.083+.04*(i%2),(.07*i-.27)),.02,.022,.028,pale,sides=5,rings=3)
+            for row in range(2):
+                for i,rx in enumerate([.95,1.,1.02,1.01,.98,.93,.85,.82,.86,.89]):
+                    z=-.63+i*.148+.046*row
+                    a=.17+.41*row+.075*sin(i*2+side)
+                    p=V(side*w*(rx*cos(a)-.033),height+h*(sin(a)*.88+.045*z),z*L)
+                    r=.019+.005*cos(4*i+row+side)
+                    m.oval(p,.016,r,r*1.35,pale,sides=6,rings=3)
     if cow:
         m.oval(V(0,height-h*.77,.26),.153,.125,.18,color("e69e86"))
         for side in (-1,1):
@@ -208,9 +215,12 @@ def animal(name):
         m.oval(p+V(hw*.169*side,hw*.095,-hw*.378),hw*.067,hw*.067,hw*.068,highlight,sides=5,rings=3)
         m.limb(p+V(hw*.22*side,hw*.27,0),p+V(-hw*.27*side,hw*(.275 if wolf else .45),-hw*.246),hw*.074,hw*.117,pale,6)
         ear=skull+V(hw*.67*side,hw*.59,0)
+        head_index=m.j
+        if deer or wolf: m.joint("ear"+str(side),ear)
         dr=V(side*hw*(1.22 if deer or sheep or cow else .44),hw*(-.49 if sheep or name=='dog' else .23 if cow else 1.23),.034)
         m.tube([(ear+dr*k,hw*r,hw*r*.52) for k,r in [(0,.26),(.44,.48 if deer else .42),(.91,.21),(1.12,.025)]],dark,8)
         m.limb(ear+dr*.21+V(0,0,-hw*.184),ear+dr*.94+V(0,0,-hw*.12),hw*.265,hw*.04,color('cf8974'),6,.34)
+        m.j=head_index
         if wolf or cat:
             m.limb(skull+V(side*hw*.72,-.044,-.03),skull+V(side*hw*1.35,-hw*.76,.072),hw*.53,.008,pale,6)
         if buck or cow:
@@ -253,7 +263,7 @@ def animal(name):
             hip=(front if fore else back)+V(side*w*.601,0,0)
             knee=V(hip[0],hip[1]*.49,hip[2]+(.042 if fore else .143))
             foot=V(hip[0],.066,hip[2]+(-.038 if fore else .086))
-            thick=.046 if deer else .068
+            thick=.036 if fawn else .046 if deer else .068
             legs.append((tag,side,fore,hip,knee,foot))
             m.joint(tag,hip)
             m.tube([(hip+V(0,.1,0),thick*1.52,thick*2.25),
@@ -273,7 +283,8 @@ def animal(name):
                 for k in (-1,1):
                     m.limb(foot+V(.014*k,.039,0),foot+V(.024*k,-.046,-.034),thick*.58,thick*.74,eyes,6,1.58)
     def frame(clip,phase):
-        t=TAU*phase
+        dead,alert,held=clip=="dead",clip=="alert",clip=="held"
+        t=0. if dead else TAU*phase
         idle=clip=='idle'
         rest=clip=='lie'
         eat=clip=='eat'
@@ -290,7 +301,14 @@ def animal(name):
         ang=.11*sin(t) if idle else .042*sin(t*2)
         gape=.025
         turn=.205*sin(t) if idle or rest else .022*sin(t)
-        if eat:
+        if dead:
+            ang,bend,turn=-.83,-.25,-.11
+        elif alert:
+            ang,bend,turn=.39,.17,.061*sin(t)
+        elif held:
+            ang,bend,turn=-.48+.134*sin(t),-.42+.27*cos(t),.19*sin(t*2)
+            gape=.17+.14*cos(t)
+        elif eat:
             ang=-(2.53-slope)+.065*sin(t*2)
             bend=-.86+.087*cos(t*2)
             gape=.13+.102*cos(t*5)
@@ -315,6 +333,12 @@ def animal(name):
         neckq=quat(ang,turn)
         newhead=pole+shift+rotate(neckq,skull-pole)
         headq=quat(bend,turn,.071*sin(t) if idle else 0)
+        if deer or wolf:
+            for side in (-1,1):
+                key="ear"+str(side)
+                # Ohren zum Geräusch drehen, abwechselnd zucken lassen.
+                tilt=.46 if alert else -.44 if held or dead else .105*max(0,sin(t*2+side))**8
+                pose[key]=(newhead+rotate(headq,m.bind[key]-skull),quat(bend-tilt*.72,turn+side*tilt,side*tilt))
         pose['neck']=(pole+shift,neckq)
         pose['head']=(newhead,headq)
         pose['jaw']=(newhead+rotate(headq,jaw-skull),quat(bend-gape,turn))
@@ -322,7 +346,14 @@ def animal(name):
         for tag,side,fore,hip,knee,foot in legs:
             top=hip+shift
             base=foot.copy()
-            if move:
+            if held:
+                swing=t*2+side*1.61+(1.24 if fore else 0)
+                base[2]+=.24*sin(swing)
+                base[1]+=.092+.057*cos(swing)+.065*sin(t+side)
+            elif dead:
+                base[1]+=.13+.072*side
+                base[2]+=.18*side+(-.19 if fore else .04)
+            elif move:
                 phase0=(phase+(0 if fore else .47 if run else .245)+(.132 if run else .5)*(side==1))%1
                 stance=.354 if run else .62
                 if phase0<stance:
@@ -353,10 +384,17 @@ def animal(name):
                 q=quat(atan2(-d1[2],-d1[1])-atan2(-d0[2],-d0[1]),0,atan2(d1[0],max(.02,-d1[1])))
                 pose[key]=(origin,q)
             pose[tag+'foot']=(base,quat(0.))
+        if dead:
+            # Feste Seitenlage um den Brustkorb, auch die Gelenkachsen mitdrehen.
+            r=quat(0,0,1.51)
+            for tag,(p,q) in pose.items():
+                xyz=r[3]*q[:3]+q[3]*r[:3]+np.cross(r[:3],q[:3])
+                pose[tag]=(V(0,w,0)+rotate(r,p-m.bind["body"]),V(*xyz,r[3]*q[3]-np.dot(r[:3],q[:3])))
         return pose
 
     times={'idle':3.2,'walk':1.02,'run':.59,'eat':2.8,'lie':3.6}
     if wolf: times.update(howl=2.3,snap=.64)
+    if wolf or deer: times.update(dead=1.,alert=1.,held=.86)
     for clip,duration in times.items():
         frames=[frame(clip,k/32) for k in range(33)]
         m.clips[clip]=(duration,frames)

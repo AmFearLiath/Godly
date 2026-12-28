@@ -51,6 +51,7 @@ var _proud := .0
 var _clock := .0
 var _action := .0
 var _learn := ""
+var _catch_tick := -100000
 var _left := 0.
 var _joy := .0
 var _air := .0
@@ -88,6 +89,10 @@ func sample(c: OmgCreature) -> void:
 	if sky:
 		_snow = 1.-smoothstep(.0,.75,absf(sky.season-3.))
 		_rain = sky.rain
+
+
+func catch_game() -> void:
+	_catch_tick = Omg.tick
 
 
 func contact(side: float, along: float, speed: float) -> void:
@@ -321,6 +326,12 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			ear -= .5*charge
 			_offset[0] = Vector3(.0,.35,-.28)*charge
 			_offset[1] = Vector3(.0,.35,-.28)*charge
+	var eating := float(Omg.tick-_catch_tick)/Omg.SIM_HZ
+	if eating<2.6:
+		var close := smoothstep(2.04,2.6,eating)
+		tilt += (-.32+.51*smoothstep(.04,.52,eating))*(1.-close)
+		jaw = (.61+.12*sin(eating*8.))*(1.-close)
+		tongue = 0.
 	arm = move_toward(arm,float(trunk or radius>.43),dt*5.7)
 	side = clampf(radius,.32,1.97)
 	if radius>.0:

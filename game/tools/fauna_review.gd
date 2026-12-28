@@ -1,7 +1,7 @@
 extends Node3D
 ## Vergleicht die gleichen Ansichten abwechselnd mit und ohne 50 Tiere.
 const Batch := preload("res://modules/fx/fauna.gd")
-const KIND := ["deer","doe","wolf","cow","sheep","dog","cat"]
+const KIND := ["deer","doe","wolf","cow","sheep","dog","cat","fawn"]
 var _camera := Camera3D.new()
 var _groups := []
 func _ready() -> void:
@@ -37,7 +37,10 @@ func _ready() -> void:
 		_groups.append(b)
 	_camera.position = Vector3(-1.,2.5,-9.6)
 	_camera.look_at(Vector3(0,1.3,0))
-	for clip in 5:
+	for clip in [0,1,2,3,4,7,8,9]:
+		if clip>=7:
+			_groups[7].pose(0,Transform3D(Basis(Vector3.UP,1.15).scaled(Vector3.ONE*.66),Vector3(-1.32,0,-.97)),clip,.19,.0)
+			_groups[7].multimesh.visible_instance_count = 1
 		for i in 3:
 			var b: Batch = _groups[i]
 			b.pose(0,Transform3D(Basis(Vector3.UP,-.91),Vector3(3.2-i*3.1,0.,0)),clip,.28 if i==0 else .19,.0)
