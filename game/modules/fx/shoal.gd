@@ -52,7 +52,11 @@ func _process(_dt: float) -> void:
 	var build := Omg.mod("structures")
 	for id in _schools.keys():
 		var b: Object = build.list.get(id)
-		if b and b.done: continue
+		if b and b.done:
+			var works := Omg.mod("works")
+			if works and works.fishers:
+				_schools[id].set_instance_shader_parameter("bite",works.fishers.bite(id))
+			continue
 		_schools[id].queue_free()
 		_schools.erase(id)
 

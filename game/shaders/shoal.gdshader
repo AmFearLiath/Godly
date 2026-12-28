@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 #include "ground.gdshaderinc"
 uniform bool calm;
+instance uniform float bite=1.;
 varying vec3 tone;
 varying float leap;
 
@@ -12,7 +13,7 @@ void vertex(){
 	vec2 dir = vec2(cos(a),-sin(a));
 	vec2 side = vec2(-dir.y,dir.x);
 	vec2 at = side*(3.46+sin(id*2.7)*1.45)+dir*cos(id*1.77);
-	float hop = calm || id>1. ? -1. : fract(t*.079+id*.47+.19)*27.-1.;
+	float hop = calm || id>floor(bite*2.42-.63) || omg_year.z>.62 ? -1. : fract(t*.079+id*.37+.19)*27.-1.;
 	float air = max(0.,1.-hop*hop);
 	float size = (.91+.26*cos(id*7.))*(1.+air*.5);
 	vec3 p = VERTEX*size;
