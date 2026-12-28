@@ -97,9 +97,14 @@ Treppen sind im Spiel. Dazu fehlen Trockenmauern am Hang, Geländer auf der Tals
 - **Schnittstelle:** `settlement.all_ways()` liefert alle Wege, `OmgStairs.plan(…)` die Stufen und Pfosten. Alles ist reines Bild und kommt nicht in den Spielstand.
 - **Der Weg bleibt frei.** Wunsch des Gründers: Nichts darf auf einem Weg stehen. `settlement.way_under(ort, r)` sagt dir, ob eine Stelle frei ist.
 
-## 10 · Ein Bild für jede Begebenheit
+## 10 · Häuser mit eigenem Gesicht
 
-`tales/tale_window.gd` zeigt ein Bild, sobald `assets/ui/tales/<name>.png` da ist. Bitte prüfe, welche der zwölf fehlen oder nicht zum neuen Stil der Tafeln passen: `minstrel`, `fence`, `fever`, `goat`, `stranger`, `feast`, `prophet`, `castaway`, `turncoat`, `ride`, `hunger`, `star`. Mit Humor, Herkunft wie immer in `LIZENZEN.md`.
+Die Häuser stehen jetzt an Gassen, haben aber überall dieselben Grundformen.
+
+- Anbauten, Erker, Gauben, Außentreppen, Vordächer und schiefe Schornsteine als Zierrat über `structures/trim.gd`: Er hängt am Bauteil, fällt mit ihm und steht weder im Bauplan noch im Spielstand.
+- Der Zufall kommt aus dem Startwert des Hauses. Nachbarn sollen sich erkennbar unterscheiden.
+- Zur Gasse hin darf höchstens 0,8 m überstehen, sonst ragt etwas in den Weg.
+- Aus 85 m muss der Aufwand gleich bleiben, also Fernstufen ohne das Beiwerk.
 
 ## 11 · Klang und Bild je Baustein der Werkstatt
 
