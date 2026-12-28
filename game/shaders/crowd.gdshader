@@ -18,6 +18,7 @@ uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
 uniform vec3 alarm_at = vec3(0.0);
 instance uniform bool injured = false;
 instance uniform bool ringer = false;
+instance uniform vec2 vigil=vec2(0.);
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
 instance uniform bool mist_people=false;
@@ -407,6 +408,30 @@ void vertex() {
 				VERTEX.z-=weight*sign(lp.x)*.181*(1.-smoothstep(.12,.89,lp.y));
 			}
 		}
+	}
+	// Im Vorspiel sitzen die Betenden auf den Fersen. Der Blick geht zuerst
+	// hoch, dann folgen die Schultern, zuletzt strecken sich die Knie.
+	if(vigil.x>.0){
+		float lower=vigil.x;
+		float answer=vigil.y;
+		float angle=(.47-.95*answer)*smoothstep(1.33,1.65,lp.y);
+		mat2 turn=mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
+		vec3 bow=VERTEX;
+		if(pb.x==6) {
+			bow.yz=turn*(bow.yz-vec2(1.32,.0))+vec2(1.32,.0);
+			NORMAL.yz=turn*NORMAL.yz;
+		}
+		if((pb.x>=11 && pb.x<=13) || (pb.x>=19 && pb.x<=21)){
+			float leg=lp.y-.46;
+			bow.y=.103+max(leg,.0)*.75+.28*lp.z;
+			bow.z=.229+min(leg,.0)*1.12-max(leg,.0)*.56+.58*lp.z;
+			bow.x=lp.x*1.14;
+		}else{
+			bow.y-=.50*smoothstep(.04,.561,lp.y);
+			bow.y=max(.034,bow.y);
+			bow.z+=.21*(1.-answer)*smoothstep(.72,1.51,lp.y);
+		}
+		VERTEX=mix(VERTEX,bow,lower);
 	}
 	vec3 col = COLOR.rgb;
 	rough = .8;

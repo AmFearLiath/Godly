@@ -66,7 +66,7 @@ func _hail() -> void:
 		return t if t.get("god", -1) == 0 else {}
 	var cheer := func(what: String, title: String, args := {}, dark := false) -> void:
 		if triumph != null:
-			triumph.proclaim(OmgLoc.t("hud.triumph." + what), title, OmgLoc.t("hud.triumph.%s.%s" % [what, "bad" if dark else "good"], args), dark)
+			triumph.proclaim(OmgLoc.t("hud.triumph." + what), title, OmgLoc.t("hud.triumph.%s.%s" % [what, "bad" if dark else "good"], args), dark, args.get("emblem",-1))
 	Omg.events.on("quest_done", func(e: Dictionary) -> void:
 		# Ein Kapitelende hat sein eigenes Fenster.
 		if _end == null:
@@ -89,7 +89,7 @@ func _hail() -> void:
 		if not t.is_empty():
 			cheer.call("faith", t.name))
 	Omg.events.on("ascended", func(e: Dictionary) -> void:
-		cheer.call("rise", OmgLoc.t("ascent.rank.%d" % e.rank), {"what": Omg.mod("ascent").gives(e.rank)}))
+		cheer.call("rise", OmgLoc.t("ascent.rank.%d" % e.rank), {"what": Omg.mod("ascent").gives(e.rank), "emblem":e.rank}))
 
 
 func start() -> void:
@@ -666,11 +666,13 @@ func _process(delta: float) -> void:
 			g.tint = Color(OmgWeatherBar.HUES[Omg.mod("sky").weather])
 	var m := Omg.mod("miracles")
 	if m != null:
+		if is_instance_valid(_air_button): preload("res://modules/hud/awakening.gd").mark(_air_button,m.asleep("weather"))
 		_dial.power = m.power
 		_dial.limit = m.limit()
 		for k in _miracles:
 			_miracles[k].set_pressed_no_signal(m.kind == k)
 			var need: int = m.asleep(k)
+			preload("res://modules/hud/awakening.gd").mark(_miracles[k],need)
 			_miracles[k].disabled = need > 0 or m.power < m.cost(k)
 			# Der Preis folgt Rang, Wesen und Akademien; ein schlafendes Wunder nennt stattdessen, wie viele Gläubige es weckt.
 			var tag: Label = _miracles[k].get_child(2)

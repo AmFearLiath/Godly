@@ -21,8 +21,8 @@ float hidden(vec2 p) {
 // als auch Frequenz. Die Partien am Horizont bleiben frei von Bildrauschen.
 float puff(vec3 p) {
 	vec2 wind=vec2(.38,.21)*TIME;
-	vec2 w = (p.xz+wind)*.00119;
-	vec4 band = textureLod(omg_noise,w + p.y*vec2(.00039,-.00051),1.);
+	vec2 w = (p.xz+wind)*.00158;
+	vec4 band = textureLod(omg_noise,w + p.y*vec2(.00133,-.00117),1.);
 	vec2 fine = (w+band.rg*.017)*2.71 + p.y*vec2(-.00161,.00137);
 	vec4 loft = textureLod(omg_noise,fine,1.);
 	float curl=1.-abs(loft.g*2.-1.);
@@ -66,14 +66,15 @@ void fragment() {
 		float h=hidden(p.xz);
 		if(h<.018) continue;
 		float n=puff(p);
-		float cap=smoothstep(.15,.83,n);
-		float roof=9.+cap*28.;
-		float tuft=1.-smoothstep(roof-10.,roof+1.,p.y);
-		float m=smoothstep(.105,.74,h+.43*(n-.52))*tuft*min(span,12.)*.153;
+		float cap=smoothstep(.294,.746,n);
+		float roof=7.+cap*29.;
+		float tuft=1.-smoothstep(roof-14.,roof+1.,p.y);
+		float upper=smoothstep(3.,21.,p.y);
+		float m=smoothstep(.09,.74,h+.51*(n-.52))*tuft*min(span,12.)*mix(.148,.053,upper);
 		if(m<.002) continue;
 		float self_shadow=puff(p+sun_dir*11.);
 		float top=smoothstep(.27,1.,p.y/roof);
-		float lit=clamp(.24+.54*top+(n-self_shadow)*1.57+.32*(n-.47),.0,1.);
+		float lit=clamp(.16+.51*top+(n-self_shadow)*1.93+.49*(n-.47),.0,1.);
 		float alpha=1.-exp(-m);
 		float weight=trans*alpha;
 		glow+=weight*lit;
@@ -87,9 +88,14 @@ void fragment() {
 	float lit=(glow+.032)/(cover+.064);
 	// Hoch gelegene Bergkämme schimmern durch, der unbekannte Boden bleibt verdeckt.
 	float ridge=smoothstep(29.,67.,end.y)*cone;
+	if(cover>.04 && found){
+		vec3 front = eye + dir*(near+span*2.);
+		float pearl=puff(front);
+		lit+=.269*(pearl-.5)+.195*(pearl-puff(front+sun_dir*17.));
+	}
 	cover=max(g,cover*(1.-.49*ridge)*(1.-smoothstep(.084,.32,dir.y)));
 	float dusk=1.-smoothstep(.02,.53,abs(sun_dir.y));
-	vec3 shade=mix(vec3(.253,.362,.563),haze,.52);
+	vec3 shade=mix(vec3(.178,.255,.445),haze,.37);
 	vec3 bright=mix(vec3(.96,.969,1.),sun_tint,.36);
 	bright=mix(bright,vec3(1.,.621,.393),dusk*.59);
 	shade=mix(shade,vec3(.042,.063,.151),omg_night);

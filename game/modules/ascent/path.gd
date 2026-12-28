@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Gottes. Links steht, was Güte bringt, rechts, was Schrecken bringt, jeweils mit den Zahlen, die gerade
 ## gelten. Unten die letzten Taten, damit man sieht, was einen wohin gezogen hat.
 
-const WIDE := 1040.0
+const WIDE := 1158.0
 ## Folgen je Seite: [Schlüssel in `effects` (deeds.json), Text]. Kleiner als 1 heißt billiger oder seltener.
 const GOOD := [["bright", "ascent.effect.bright"], ["pilgrims", "ascent.effect.pilgrims"], ["charm", "ascent.effect.charm"]]
 const BAD := [["dark", "ascent.effect.dark"], ["dread", "ascent.effect.dread"], ["terror", "ascent.effect.terror"]]
@@ -17,6 +17,7 @@ var _folk: Label
 var _flow: Label
 var _bar: ProgressBar
 var _steps: Array[Label] = []
+var _crests := []
 var _scale: Control
 var _being: Label
 var _lines: Array = []                  ## [Label, Schlüssel, Text, Seite]
@@ -38,7 +39,7 @@ func _ready() -> void:
 	_box.add_to_group("omg_skin")
 	skin.inlay(_box)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 5)
 	v.custom_minimum_size.x = WIDE
 	_box.add_child(v)
 	var head := HBoxContainer.new()
@@ -77,10 +78,17 @@ func _power(v: VBoxContainer) -> void:
 		row.add_theme_constant_override("v_separation", 4)
 		v.add_child(row)
 		for i in range(0, _up.ranks.size()):
-			var l := OmgStyle.label("")
+			var strip := HBoxContainer.new()
+			row.add_child(strip)
+			var crest := preload("res://modules/hud/rank.gd").new()
+			crest.rank=i
+			strip.add_child(crest)
+			_crests.append(crest)
+			var l := OmgStyle.label("","Small")
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = (WIDE - 28.0) / 3.0
-			row.add_child(l)
+			l.custom_minimum_size.x = (WIDE - 28.0) / 3.0 - 70.
+			l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			strip.add_child(l)
 			_steps.append(l)
 		_text(v, "ascent.path.grow")
 	_flow = _text(v, "")
@@ -97,7 +105,7 @@ func _nature(v: VBoxContainer) -> void:
 	_being = OmgStyle.label("", "Strong")
 	head.add_child(_being)
 	_scale = Control.new()
-	_scale.custom_minimum_size = Vector2(WIDE, 30)
+	_scale.custom_minimum_size = Vector2(WIDE, 115)
 	_scale.draw.connect(_draw_scale)
 	v.add_child(_scale)
 	var both := HBoxContainer.new()
@@ -109,6 +117,10 @@ func _nature(v: VBoxContainer) -> void:
 		c.add_theme_constant_override("separation", 4)
 		c.custom_minimum_size.x = (WIDE - 26.0) * 0.5
 		both.add_child(c)
+		var bevel:=ColorRect.new()
+		bevel.custom_minimum_size.y=2.
+		bevel.color=GOLD if good else EMBER
+		c.add_child(bevel)
 		var top := HBoxContainer.new()
 		top.add_theme_constant_override("separation", 8)
 		c.add_child(top)
@@ -119,7 +131,13 @@ func _nature(v: VBoxContainer) -> void:
 		_text(c, "ascent.path.%s.life" % side, "", c.custom_minimum_size.x)
 		if _up.on():
 			for e in GOOD if good else BAD:
-				var row := _text(c, "", "", c.custom_minimum_size.x)
+				var effect := HBoxContainer.new()
+				c.add_child(effect)
+				var symbol: String = {"bright":"sun","pilgrims":"people","charm":"leaf","dark":"fireball","dread":"lightning","terror":"horns"}[e[0]]
+				effect.add_theme_constant_override("separation",9)
+				effect.add_child(OmgGlyph.make(symbol,31,GOLD if good else EMBER))
+				var row := _text(effect, "", "Small", c.custom_minimum_size.x-43.)
+				row.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 				_lines.append([row, e[0], e[1], 1.0 if good else -1.0])
 	v.add_child(HSeparator.new())
 	_recent = _text(v, "")
@@ -139,18 +157,38 @@ func _draw_scale() -> void:
 	var a := Omg.mod("alignment")
 	if a == null:
 		return
-	var w := _scale.size.x
-	var y := 15.0
-	var n := 60
-	for i in n:
-		var t := (i + 0.5) / n
-		var tint := GOLD.lerp(Color("8fa3b8"), smoothstep(0.0, 0.5, t)) if t < 0.5 else Color("8fa3b8").lerp(EMBER, smoothstep(0.5, 1.0, t))
-		_scale.draw_rect(Rect2(w * i / n, y - 4.0, w / n + 1.0, 8.0), tint)
-	_scale.draw_line(Vector2(w * 0.5, y - 9.0), Vector2(w * 0.5, y + 9.0), Color(1, 1, 1, 0.6), 2.0)
-	# Der Zeiger folgt der vollen Neigung; ab der Hälfte ist ein Wesen ausgeprägt.
-	var at := w * (0.5 - clampf(a.lean() / 0.75, -1.0, 1.0) * 0.48)
-	_scale.draw_colored_polygon(PackedVector2Array([Vector2(at - 11, y), Vector2(at, y - 14), Vector2(at + 11, y), Vector2(at, y + 14)]), Color("101934"))
-	_scale.draw_colored_polygon(PackedVector2Array([Vector2(at - 7, y), Vector2(at, y - 9), Vector2(at + 7, y), Vector2(at, y + 9)]), Color("fff3d4"))
+	var pivot := Vector2(_scale.size.x*.5,32)
+	var lean := clampf(a.lean()/.75,-1.,1.)
+	var beam := Vector2(231.,-23.*lean)
+	var edge := Color("75442e")
+	var rim := Color("fff3c9")
+	for i in 2:
+		var col := edge if i==0 else GOLD
+		var pen := 9. if i==0 else 5.
+		_scale.draw_line(pivot-beam,pivot+beam,col,pen,true)
+		_scale.draw_line(pivot-Vector2(0,12),pivot+Vector2(0,62),col,pen,true)
+		_scale.draw_line(pivot+Vector2(-56,65),pivot+Vector2(56,65),col,pen,true)
+	for s: float in [-1.,1.]:
+		var hook := pivot+beam*s
+		var tint := GOLD if s<0. else EMBER
+		var center := hook+Vector2(0,34)
+		_scale.draw_circle(hook,7.,GOLD,true,-1.,true)
+		for side in [-1.,1.]:
+			_scale.draw_line(hook,center+Vector2(side*53,0),rim,1.8,true)
+			_scale.draw_line(pivot+Vector2(0,28),pivot+Vector2(side*39,65),GOLD,3.8,true)
+		var dish:=PackedVector2Array()
+		for j in 17:
+			dish.append(center+Vector2((j-8)*6.8,sin(j*PI/16.)*18.))
+		_scale.draw_colored_polygon(dish,tint.darkened(.24))
+		_scale.draw_polyline(dish,GOLD,3.,true)
+		_scale.draw_line(dish[0],dish[-1],rim,3.,true)
+		var gem := center-Vector2(0,14)
+		_scale.draw_circle(gem,14.,Color("271938"),true,-1.,true)
+		_scale.draw_arc(gem,14.,0.,TAU,32,tint,2.,true)
+		preload("res://modules/hud/rank.gd").engrave(_scale,gem,10.,5 if s<.0 else 2,tint,rim)
+	_scale.draw_circle(pivot,18.,GOLD,true,-1.,true)
+	_scale.draw_circle(pivot,14.,Color("1a3352"),true,-1.,true)
+	_scale.draw_colored_polygon(PackedVector2Array([pivot-Vector2(9,0),pivot-Vector2(0,13),pivot+Vector2(9,0),pivot+Vector2(0,13)]),Color("72defb"))
 
 
 # ---------------------------------------------------------------- Zahlen
@@ -176,7 +214,10 @@ func _refresh() -> void:
 		var to: float = from if last else float(_up.ranks[_up.rank + 1].folk)
 		_bar.value = 1.0 if last else clampf((folk - from) / maxf(to - from, 1.0), 0.0, 1.0)
 		for i in _steps.size():
-			_steps[i].text = "%s %s: %s" % ["★" if i <= _up.rank else "☆", OmgLoc.t("ascent.rank.%d" % i) if i <= _up.rank else OmgLoc.t("ascent.path.at", {"what": OmgLoc.t("ascent.rank.%d" % i), "n": int(_up.ranks[i].folk)}), _up.gives(i)]
+			if _crests[i].active!=_up.rank:
+				_crests[i].active=_up.rank
+				_crests[i].queue_redraw()
+			_steps[i].text = "%s\n%s" % [OmgLoc.t("ascent.rank.%d" % i) if i <= _up.rank else OmgLoc.t("ascent.path.at", {"what": OmgLoc.t("ascent.rank.%d" % i), "n": int(_up.ranks[i].folk)}), _up.gives(i)]
 			_steps[i].modulate.a = 1.0 if i <= _up.rank + 1 else 0.6
 	var a := Omg.mod("alignment")
 	if a == null:
@@ -185,11 +226,18 @@ func _refresh() -> void:
 	_being.text = OmgLoc.t("ascent.being." + ("good" if s > 0.6 else "kind" if s > 0.12 else "bad" if s < -0.6 else "grim" if s < -0.12 else "open"))
 	for l in _lines:
 		var now := _percent(a.factor(l[1]))
-		l[0].text = "• " + OmgLoc.t(l[2], {"full": _percent(a.factor(l[1], l[3])), "now": now})
+		l[0].text = OmgLoc.t(l[2], {"full": _percent(a.factor(l[1], l[3])), "now": now})
 	var deeds: Array = a.recent.map(func(d: Array) -> String:
 		return "%s %s" % [OmgLoc.t("alignment.deed." + d[0]), "(+)" if d[1] > 0.0 else "(−)"])
 	_recent.text = OmgLoc.t("ascent.path.recent", {"what": ", ".join(PackedStringArray(deeds))}) if deeds.size() > 0 else OmgLoc.t("ascent.path.recent.none")
 	_scale.queue_redraw()
+	_fit.call_deferred()
+
+
+func _fit() -> void:
+	var space := get_viewport().get_visible_rect().size-Vector2(36,40)
+	_box.pivot_offset=_box.size*.5
+	_box.scale=Vector2.ONE*minf(1.,minf(space.x/_box.size.x,space.y/_box.size.y))
 
 
 static func _percent(f: float) -> String:

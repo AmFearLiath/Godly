@@ -65,8 +65,11 @@ func _process(_delta: float) -> void:
 		_current = sky.called
 		queue_redraw()
 	var m := Omg.mod("miracles")
+	var need: int = m.asleep("weather")
 	for k: String in tiles:
 		var b: Button = tiles[k]
+		b.disabled = need>0
+		preload("res://modules/hud/awakening.gd").mark(b,need)
 		b.set_pressed_no_signal(k == sky.called)
 		var g: OmgGlyph = b.get_child(0)
 		if g.kind != sign_of(k):
@@ -76,7 +79,7 @@ func _process(_delta: float) -> void:
 			continue
 		var price: float = m.weather_cost(k)
 		var rest := int(sky.held())
-		(b.get_child(1) as Label).text = "%d:%02d" % [rest / 60, rest % 60] if k == sky.called else str(int(price))
+		(b.get_child(1) as Label).text = OmgLoc.t("hud.sleeps",{"n":need}) if need>0 else "%d:%02d" % [rest / 60, rest % 60] if k == sky.called else str(int(price))
 		g.modulate.a = 1.0 if m.power >= price else 0.4
 
 

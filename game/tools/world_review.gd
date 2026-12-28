@@ -16,6 +16,24 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("ranks"):
+		Omg.speed=.0
+		var ascent:=Omg.mod("ascent")
+		Omg.tools.run("rank 0")
+		hud.triumph.hush()
+		hud.triumph.now={}
+		hud.open_air(true)
+		await _photo("asleep",1.3)
+		Omg.tools.run("rank 2")
+		await _photo("waking",.32)
+		await _photo("rank",1.5)
+		hud.open_air(false)
+		hud.triumph.hush()
+		ascent.open()
+		await _photo("path",1.42)
+		ascent.close()
+		await menu.quit()
+		return
 	if Omg.args.has("faces"):
 		await _faces9(ground,cam,town)
 		await menu.quit()
@@ -1559,6 +1577,28 @@ func _faces9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 	Omg.mod("discovery").reveal(town,360.)
 	_close(cam,town,Vector3(6.,17.,sqrt(351.)),1.)
 	await _photo("market",1.56)
+	if Omg.args.has("landscape"):
+		var sky := Omg.mod("sky")
+		var at: Vector3 = town
+		for b in Omg.mod("structures").list.values():
+			if b.kind=="plaza" and b.at.origin.distance_to(town)<80.:
+				at=b.at.origin
+				break
+		_close(cam,at,Vector3(2.,3.5,9.),1.56)
+		await _photo("fount",1.2)
+		_close(cam,town,Vector3(-21.,6.4,6.1),3.7)
+		await _photo("horizon")
+		_close(cam,town,Vector3(32.,63.,49.),.5)
+		await _photo("meadow")
+		_close(cam,town,Vector3(11.,31.,30.6),.5)
+		sky.set_weather("rain",true)
+		await _photo("shower",2.3)
+		sky.set_weather("clear",true)
+		sky.hour=23.
+		_close(cam,town,Vector3(12.,15.,23.),1.)
+		await _photo("moon",1.5)
+		sky.hour=12.
+
 	var best := INF
 	var at := town
 	for i in 156:

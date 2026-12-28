@@ -24,6 +24,11 @@ var _bars: Array[ColorRect] = []
 var _shade: ColorRect
 var _who: Label
 var _line: Label
+var _sign: Control
+var _omens := .0
+var _beat := -1
+var _petals: MultiMeshInstance3D
+var _prism: ColorRect
 var _title: Label
 var _small: Label
 var _hint: Label
@@ -102,8 +107,8 @@ func _answer() -> void:
 	if Omg.mod("camera") != null:
 		Omg.mod("camera").shake(0.35)
 	for c in _stage.get_children():
-		if c is MultiMeshInstance3D:
-			c.multimesh.set_instance_custom_data(0, Color(9.0, 0.0, randf(), 6.0))
+		if c is MultiMeshInstance3D and c!=_petals:
+			c.multimesh.set_instance_custom_data(0, Color(9.0, 0.0, c.multimesh.get_instance_custom_data(0).b, 6.125))
 	_headline("ascent.arrival.answer", "ascent.arrival.answer.small", 5.0)
 
 
@@ -312,6 +317,7 @@ func _finish(skipped: bool) -> void:
 
 
 func _exit_tree() -> void:
+	preload("res://modules/structures/joinery.gd").vision(.0)
 	var a := Omg.mod("advisors")
 	if a != null:
 		a.staged = false
@@ -388,7 +394,10 @@ func _place(delta: float) -> void:
 		l.size = Vector2(view.x * 0.84, 0)
 		l.position.x = view.x * 0.08
 	_title.position.y = view.y * 0.34 + (0.0 if _calm else 16.0 * (1.0 - smoothstep(0.0, 1.1, _card_age)))
-	_small.position.y = _title.position.y + _title.get_combined_minimum_size().y + 6.0
+	_sign.modulate.a=a
+	_sign.size=view
+	_sign.position.y=_title.position.y+_title.get_combined_minimum_size().y
+	_small.position.y=_sign.position.y+18.*unit
 
 
 ## Lichtsäule über dem Tempel und Funken, die von den Menschen zum Himmel steigen.
@@ -406,6 +415,35 @@ func _glow(delta: float) -> void:
 	_beam.set_meta("power", now)
 	_beam.visible = now > 0.01
 	_beam_mat.set_shader_parameter("tint", Color(1.0, 0.86, 0.52) * now)
+	var next := move_toward(_omens,.0 if _leaving else _mood,delta*(2. if _calm else .88))
+	if next!=_omens:
+		_omens=next
+		preload("res://modules/structures/joinery.gd").vision(_omens)
+		_prism.material.set_shader_parameter("strength",maxf(.0,_omens))
+		_petals.visible=absf(_omens)>.05
+		_petals.material_override.set_shader_parameter("promise",_omens)
+	if _petals.visible and not _calm:
+		_petals.material_override.set_shader_parameter("clock",_t)
+	if _at<=2:
+		var answer := smoothstep(.0,.72,_t) if _at==2 else .0
+		var knee := (1.-smoothstep(.96,2.58,_t)) if _at==2 else (smoothstep(.0,1.36,_t) if _at==1 else .0)
+		if _calm: knee=1. if _at==1 else .0
+		for c in _stage.get_children():
+			if c is MultiMeshInstance3D and c!=_petals: c.set_instance_shader_parameter("vigil",Vector2(knee,answer))
+	elif not _stage.has_meta("risen"):
+		for c in _stage.get_children():
+			if c is MultiMeshInstance3D and c!=_petals: c.set_instance_shader_parameter("vigil",Vector2.ZERO)
+		_stage.set_meta("risen",true)
+	var index := floori(_t*3.)
+	if not _calm and index!=_beat and Omg.mod("fx"):
+		_beat=index
+		if _at==2 and _t<3.:
+			Omg.mod("fx").burst("magic",_shrine+Vector3(sin(index)*2.,.41,cos(index)*2.),1.24,Color("ffca4d"))
+		elif absf(_omens)>.13:
+			var p:=_village+Vector3(sin(index*2.39),0,cos(index*2.39))*(7.+index%8*3.)
+			p.y=Omg.mod("terrain").height(p.x,p.z)+1.
+			var tint:=Color.from_hsv(fposmod(index*.127,1.),.52,1.) if _omens>.0 else Color("ff570e")
+			Omg.mod("fx").burst("heal" if _omens>.0 else "spark",p,1.92,tint)
 	if _motes <= 0.0 or Omg.mod("fx") == null:
 		return
 	var before := int(_motes * 5.0)
@@ -427,6 +465,11 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	_prism=ColorRect.new()
+	_prism.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_prism.material=ShaderMaterial.new()
+	_prism.material.shader=preload("res://shaders/prism.gdshader")
+	_root.add_child(_prism)
 	_shade = ColorRect.new()
 	_shade.modulate.a = 0.0
 	var ramp := ShaderMaterial.new()
@@ -440,7 +483,13 @@ func _build() -> void:
 		_bars.append(b)
 	for c in _root.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title = _text("Title", Color("fff1bf"), 12)
+	_sign = preload("res://modules/ascent/answer.gd").new()
+	_sign.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_sign)
+	_title = _text("Title", Color("ffe9ab"), 9)
+	_title.add_theme_font_override("font",preload("res://assets/fonts/Inter-schwer.ttf"))
+	_title.add_theme_color_override("font_shadow_color",Color("521f0c"))
+	_title.add_theme_constant_override("shadow_offset_y",5)
 	_small = _text("Strong", Color("ffffff"), 8)
 	_who = _text("Strong", Color("ffd98a"), 7)
 	_line = _text("", Color("ffffff"), 8)
@@ -471,15 +520,33 @@ func _cast() -> void:
 	_shrine = ground.on(_temple.x + d.x * away, _temple.z + d.z * away)
 	var side := d.cross(Vector3.UP)
 	var town := Omg.mod("settlement")
+	var mist:=_up_town_folk(town)==1
 	for i in 15:
 		var row := i / 5
 		var p: Vector3 = _shrine + d * (row * 1.9 - 1.0 + 0.35 * sin(i * 3.1)) + side * ((i % 5 - 2) * 1.75 + 0.4 * sin(i * 5.7))
 		if ground.is_wet(p.x, p.z):
 			continue
 		var man := OmgCrowd.single([0, 1, 0, 1, 2][i % 5], Color(PRAY, 0.0, fposmod(i * 0.37, 1.0), 6.0))
+		if mist: OmgCrowd.outfit_mist(man)
 		_stage.add_child(man)
 		man.global_position = Vector3(p.x, town.people.height(p.x, p.z), p.z)
 		man.look_at(Vector3(_temple.x, man.global_position.y, _temple.z), Vector3.UP, true)
+	_petals=MultiMeshInstance3D.new()
+	_petals.multimesh=MultiMesh.new()
+	_petals.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+	_petals.multimesh.mesh=QuadMesh.new()
+	_petals.multimesh.instance_count=360
+	_petals.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_petals.material_override=ShaderMaterial.new()
+	_petals.material_override.shader=preload("res://shaders/arrival_petals.gdshader")
+	_petals.hide()
+	_stage.add_child(_petals)
+	var scatter:=RandomNumberGenerator.new()
+	scatter.seed=638032
+	for i in 360:
+		var az:=scatter.randf_range(.0,TAU)
+		var point:=_village+Vector3(sin(az),0,cos(az))*sqrt(scatter.randf_range(42.,2460.))
+		_petals.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,point))
 	_glory = DirectionalLight3D.new()
 	_glory.light_energy = 0.0
 	_glory.shadow_enabled = false
@@ -501,3 +568,9 @@ func _cast() -> void:
 	_beam.visible = false
 	_stage.add_child(_beam)
 	_beam.global_position = _temple + Vector3.UP * 130.0
+
+
+func _up_town_folk(town: OmgModule) -> int:
+	for t in town.towns:
+		if t.god==0: return int(t.get("folk",0))
+	return 0

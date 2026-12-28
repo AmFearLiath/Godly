@@ -1,5 +1,6 @@
 #include "ground.gdshaderinc"
 global uniform float omg_late;
+uniform float vision=0.;
 global uniform vec4 omg_glow : source_color;
 uniform sampler2D oak : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D lime : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -207,6 +208,12 @@ void fragment(){
 		depth*=1.-.47*snow;
 	}
 	float ash = state.x*smoothstep(.22,.74,grain.b+state.x*.67);
+	if(abs(vision)>.002 && layer<=4){
+		float gilt = smoothstep(.44,.67,grain.b+.095*grain.r);
+		vec3 moon = mix(vec3(.318,.427,.527),vec3(.884,.766,.501),gilt);
+		vec3 ember = mix(vec3(.033,.016,.034),vec3(.43,.047,.009),gilt);
+		base = mix(base, (vision>.0 ? moon : ember)*(.19+.92*grain.g)*(.39+base*1.69),abs(vision)*.64);
+	}
 	ALBEDO = mix(base,vec3(.017,.012,.014),ash)*cloud_shade(world.xz);
 	ROUGHNESS = mix(rough,.184,omg_center.w*.82*smoothstep(.0,.63,normal_world.y));
 	AO = ao;

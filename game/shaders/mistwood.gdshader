@@ -12,6 +12,7 @@ varying float ao;
 varying float up;
 varying flat int kind;
 
+uniform float vision=0.;
 void vertex(){
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	kind=int(COLOR.a*8.);
@@ -61,6 +62,10 @@ void fragment(){
 	float snow=omg_year.z*smoothstep(.26,.64,up+grain.b*.26);
 	c=mix(c,vec3(.82,.9,1.),snow);
 	float ash=smoothstep(.05,.87,wear.x);
+	if(abs(vision)>.002){
+		vec3 wash=vision>.0 ? vec3(.61,.8,.847) : vec3(.123,.025,.039);
+		c=mix(c,wash*(.53+c*.91),abs(vision)*.76);
+	}
 	ALBEDO=c*(.83+.28*wear.z)*cloud_shade(world.xz)*(1.-ash*.89);
 	EMISSION=glow*(1.-ash)+vec3(1.,.51,.19)*wear.y;
 	AO=ao;

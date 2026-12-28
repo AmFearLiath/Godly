@@ -28,10 +28,10 @@ func _init() -> void:
 
 
 ## `head` ist die kleine Zeile darüber, `line` der Satz darunter. `dark` nimmt Glut statt Gold.
-func proclaim(head: String, title: String, line := "", dark := false) -> void:
+func proclaim(head: String, title: String, line := "", dark := false, emblem := -1) -> void:
 	if not Omg.config.get_value("game/triumph"):
 		return
-	_queue.append({"head": head, "title": title, "line": line, "dark": dark, "age": 0.0})
+	_queue.append({"head": head, "title": title, "line": line, "dark": dark, "age": 0.0, "emblem":emblem})
 	if _queue.size() > ROOM:
 		_queue.pop_front()
 
@@ -144,7 +144,10 @@ func _seal(shade: Color, warm: Color, pale: Color, t: float, opened: float) -> v
 			draw_arc(CENTER,57.,angle,angle+PI*opened/15.+.002,6,pale,1.2,true)
 			var mark := CENTER+Vector2.from_angle(angle)*62.
 			draw_circle(mark,1.77 if j%3==0 else .89,metal,true,-1.,true)
-	if now.head==OmgLoc.t("hud.triumph.tale"):
+	if now.emblem>=0:
+		var rank := preload("res://modules/hud/rank.gd")
+		rank.engrave(self,CENTER,43.,now.emblem,pale,Color(rank.COLORS[now.emblem]))
+	elif now.head==OmgLoc.t("hud.triumph.tale"):
 		for s: float in [-1.,1.]:
 			var x := Vector2(39.*s,0)
 			var y := Vector2(0,24.)

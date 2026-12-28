@@ -292,3 +292,9 @@ static func _together(mesh: Mesh) -> Mesh:
 	shell.resource_name = mesh.resource_name
 	for key in mesh.get_meta_list(): shell.set_meta(key,mesh.get_meta(key))
 	return shell
+
+
+## Nur die Startsequenz. Die Vorschau lässt Baupläne und Bauteile unangetastet.
+static func vision(amount: float) -> void:
+	for m in [_common,_tiles]+_palette.values()+_mist.values():
+		if m: m.set_shader_parameter("vision",amount)
