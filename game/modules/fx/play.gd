@@ -3,9 +3,9 @@ extends Node3D
 const Meadow := preload("res://modules/fx/meadow.gd")
 var _ground: OmgModule
 var _children: MultiMeshInstance3D
-var _ball := MeshInstance3D.new()
-var _kite := MeshInstance3D.new()
-var _line := MeshInstance3D.new()
+var _ball: MeshInstance3D
+var _kite: MeshInstance3D
+var _line: MeshInstance3D
 var _check := .0
 var _t := .0
 
@@ -39,6 +39,9 @@ func populate(center: Vector3) -> void:
 	queue_free()
 
 func _make() -> void:
+	_ball = MeshInstance3D.new()
+	_line = MeshInstance3D.new()
+	_kite = MeshInstance3D.new()
 	_children = OmgCrowd._node(2,1)
 	add_child(_children)
 	_children.multimesh.instance_count = 3
