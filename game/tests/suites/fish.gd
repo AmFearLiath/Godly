@@ -85,13 +85,14 @@ func test_fish_even_in_winter() -> void:
 	simulate(30.0)
 	var caught := 0.0
 	var was: float = _town.people.stock(0)[0]
-	for i in 240:
+	# Der Fang kommt in Schüben ins Lager; erst über einen halben Tag zeigt sich, was der Hafen bringt.
+	for i in 600:
 		simulate(0.5)
 		var now: float = _town.people.stock(0)[0]
 		caught += maxf(now - was, 0.0)
 		was = now
-	note("Fang in zwei Wintermorgenminuten: %.1f" % caught)
-	ok(caught > 3.0, "auch im Winter kommt Fisch ins Lager: %.1f" % caught)
+	note("Fang an einem halben Wintertag: %.1f" % caught)
+	ok(caught > 15.0, "auch im Winter kommt Fisch ins Lager: %.1f" % caught)
 
 
 func test_no_harbour_no_fishers() -> void:
