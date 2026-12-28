@@ -122,9 +122,9 @@ static func mesh(name: String) -> Mesh:
 		if tag in ["bay","annex","stack","stoop","canopy","dormer"]:
 			m.set_meta("detail_m",56.)
 		elif tag in ["lamp","box","posy","garden","icicles","clear","ivy","corner","plinth","step"]:
-			m.set_meta("detail_m",119.)
+			m.set_meta("detail_m",73.)
 		elif tag in ["casement","eaves","entrance","frame","verge"]:
-			m.set_meta("detail_m",166.)
+			m.set_meta("detail_m",114.)
 		_meshes[name] = m
 	return _meshes[name]
 

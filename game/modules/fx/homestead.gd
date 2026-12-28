@@ -127,14 +127,20 @@ func _detail(n: Node) -> void:
 func _prop(n: Node) -> void:
 	if not n is MultiMeshInstance3D or not n.multimesh: return
 	var shape: Mesh = n.multimesh.mesh
-	if not shape or not shape.has_meta("ornament"): return
-	var kind: String = shape.get_meta("ornament")
-	if kind.begins_with("sign_") or kind in ["sack","trunk","chest","anvil","herbs","toys","haybale","block","garland","lantern","walltorch","veggies","planter","gardenbed","gravestone","rubble","nest","woodpile","blockpile","lectern","bed","trough"]:
+	if not shape: return
+	if shape.has_meta("interior"):
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.visibility_range_end = 145.
+		return
+	if not shape.has_meta("ornament"): return
+	var kind: String = shape.get_meta("ornament")
+	if kind.begins_with("sign_") or kind in ["fishbasket","fishnet","fishrack","bones","antlers","signpost","barrel","bench","workbench","wardrobe","table","sawbench","loom","dummy","crate","hiderack","smoker","bell","telescope","sack","trunk","chest","anvil","herbs","toys","haybale","block","garland","lantern","walltorch","veggies","planter","gardenbed","gravestone","rubble","nest","woodpile","blockpile","lectern","bed","trough"]:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.visibility_range_end = 93.
 		n.visibility_range_end_margin = 8.
-	elif kind in ["crate","barrel","bench","workbench","wardrobe","table","sawbench","loom","oven","booth","dummy","cart","rowboat","forge","bath"]:
-		n.visibility_range_end = 193.
+	elif kind in ["oven","booth","cart","rowboat","forge","bath","fence","streetlamp","bannerpole","stall","brazier","campfire"]:
+		if kind in ["streetlamp","campfire","brazier","bannerpole"]:
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.visibility_range_end = 121.
 		n.visibility_range_end_margin = 10.
 
 

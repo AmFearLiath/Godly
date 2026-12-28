@@ -268,10 +268,10 @@ func apply(delta: float) -> void:
 		var ground: OmgModule = Omg.mod("terrain")
 		up = clampf(cam.global_position.y - (ground.height(cam.global_position.x, cam.global_position.z) if ground != null else 0.0), 4.0, 1500.0)
 		_drops.global_position = cam.global_position + Vector3(0, 9, 0) - cam.global_basis.z * 8.0
-	sun.directional_shadow_max_distance = clampf(91.0 + up * 2.92, 102.0, 1500.0) if sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS else clampf(110.0 + up * 3.2, 120.0, 1500.0)
+	sun.directional_shadow_max_distance = clampf(70.0 + up * 1.52, 94.0, 1500.0) if sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS else clampf(110.0 + up * 3.2, 120.0, 1500.0)
 	sun.shadow_normal_bias = 1.6 + clampf(up / 90.0, 0.0, 5.0)
 	sun.shadow_bias = 0.05 + clampf(up / 2500.0, 0.0, 0.25)
-	sun.directional_shadow_split_1 = 0.07 if sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS else .255
+	sun.directional_shadow_split_1 = 0.07 if sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS else .307
 	sun.directional_shadow_split_2 = 0.19
 	sun.directional_shadow_split_3 = 0.46
 	season = _year()

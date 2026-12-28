@@ -85,6 +85,8 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 		return null
 	if type.get_slice("_",1) in ["slope","rout","rin","rend"] and type.get_slice("_",0) in ["timber","stone","marble"]:
 		mesh = _roof(mesh)
+	if type.get_slice("_",1) in ["found","floor","ladder","finial"]:
+		mesh.set_meta("interior",true)
 	if type=="decor_planter":
 		# Die Pflanzung liefert trim.gd in einer einzigen Laubfläche.
 		var tub := ArrayMesh.new()
