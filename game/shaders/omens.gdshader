@@ -7,6 +7,10 @@ instance uniform vec4 dye = vec4(1.);
 instance uniform int motif = 0;
 uniform sampler2D signs : filter_linear,repeat_disable;
 instance uniform vec4 parts=vec4(-1.);
+instance uniform int stages=0;
+uniform vec3 ink[16];
+varying flat int accent;
+varying flat float beat;
 varying flat float picture;
 varying flat vec3 state;
 float hash(float n){ return fract(n*.1071*fract(n*.0893)*131.77); }
@@ -57,8 +61,14 @@ void vertex(){
 		a+=age*.47;
 	}
 	picture=-1.;
+	accent=-1;
+	beat=1.;
 	if(parts.x>=0.){
-		int effect=int(parts[INSTANCE_ID%4]);
+		int which=INSTANCE_ID%(stages>0 ? stages : 4);
+		int effect=int(parts[which]);
+		if(stages>0){
+			beat=smoothstep(.0,.09,age-float(which)*.1116);
+		}
 		if(effect<0) effect=int(parts.x);
 		bool rune=INSTANCE_ID%13==0;
 		float arc=4.*t*(1.-t);
@@ -87,6 +97,12 @@ void vertex(){
 		if(effect==13){ h=t*t*7.; radius*=.67; a+=t; size=vec2(.47,1.9); }
 		if(effect==14){ h=arc*3.; radius=sqrt(t); size=vec2(.58,.58); }
 		if(effect==15){ a+=age*9.; h=t*9.; radius=.14+t*.69; size=vec2(.23,1.52); }
+		if(stages>0 && !rune && int(id)%5<2){
+			accent=effect;
+			size=vec2((.72+.42*rnd)*clamp(reach*.128,.92,1.66));
+			if(effect==12 || effect==13)size.y*=1.6;
+			if(effect==3 || effect==6 || effect==8)size.x*=1.27;
+		}
 		if(rune){
 			picture=float(effect);
 			size=vec2(clamp(reach*.105,.87,1.93));
@@ -97,6 +113,30 @@ void vertex(){
 	VERTEX=vec3(disk.x,h+.22+height_at(xz)-MODEL_MATRIX[3].y,disk.y);
 	VERTEX+=right*size.x*(UV.x-.5)+up*size.y*(.5-UV.y);
 	state=vec3(t,rnd,a);
+}
+// Silhouetten für die kurze zweite Bewegung einer Werkstattzutat.
+// Weiche Kante hält auch die kleinen Formen bei größerem Abstand lesbar.
+float flourish(int k, vec2 p) {
+	float r=length(p);
+	vec2 q=abs(p);
+	float d=0.;
+	if(k==0){ d=min(max(q.x-.19,q.y-.73),max(q.y-.19,q.x-.73)); }
+	else if(k==1){ d=sqrt(q.x)+sqrt(q.y)-.92; }
+	else if(k==2){ d=length(vec2(p.x*(1.65-.81*p.y),p.y))-.79; }
+	else if(k==3){ d=abs(length(p*vec2(1.,1.61))-.74)-.098; }
+	else if(k==4){ d=min(length(vec2((q.x-.37+p.y*.62)*2.34,p.y*1.63))-.68,max(q.x-.051,abs(p.y-.34)-.48)); }
+	else if(k==5){ d=min(length(vec2(q.x-.296,p.y-.18))-.271,length(p+vec2(.0,.39))-.32); }
+	else if(k==6){ d=max(q.x-.81,q.y-.49)+.23*max(q.x+q.y-.94,.0); }
+	else if(k==7){ d=length(vec2(p.x,p.y-.19+.66*sqrt(q.x)))-.73; }
+	else if(k==8){ d=abs(p.y+.55*sin(q.x*2.7))-.24*(1.-q.x); }
+	else if(k==9){ d=max(r-.81,.71-length(p-vec2(.34,-.14))); }
+	else if(k==10){ d=r-.58-.132*cos(8.*atan(p.y,p.x+.0001)); }
+	else if(k==11){ d=max(q.x-.09-.46*fract((p.y+.87)*1.69),q.y-.87); }
+	else if(k==12){ d=max(abs(p.x+.62*p.y-.37*sign(p.y))-.23*(1.-.86*q.y),q.y-.84); }
+	else if(k==13){ d=length(vec2((p.x+.18*sin(5.*p.y+state.z))*(1.61-.76*p.y),p.y))-.82; }
+	else if(k==14){ d=max(q.y-.93,q.x*1.63-.43-p.y*.42); }
+	else { d=abs(sin(atan(p.y,p.x+.0001)+5.7*r-state.z))-.54*(1.-r); }
+	return (1.-smoothstep(-.072,.053,d))*(1.-smoothstep(.76,1.,r));
 }
 void fragment(){
 	vec2 p=UV*2.-1.;
@@ -110,6 +150,9 @@ void fragment(){
 		vec4 stamp=texture(signs,(cell+UV)*vec2(.25,.125));
 		v=stamp.a;
 		hue=stamp.rgb*1.72;
+	}else if(accent>=0){
+		hue=ink[accent]*2.33+.14;
+		v=flourish(accent,p)+.39*exp(-3.4*d);
 	}else if(motif==3){
 		float n=texture(omg_noise,UV*.63+state.yz*.4+age*.25).g;
 		v=(1.-smoothstep(.04,.51+n*.67,d))*.24;
@@ -126,5 +169,5 @@ void fragment(){
 		if(motif==6) v*=.32;
 	}
 	ALBEDO=hue;
-	ALPHA=min(1.,v*strength*fade);
+	ALPHA=min(1.,v*strength*fade*beat);
 }

@@ -34,6 +34,11 @@ func _ready() -> void:
 	var q := QuadMesh.new()
 	var second := ShaderMaterial.new()
 	second.shader = preload("res://shaders/omens.gdshader")
+	var ink := PackedVector3Array()
+	for hex in INK:
+		var color := Color(hex).srgb_to_linear()
+		ink.append(Vector3(color.r,color.g,color.b))
+	second.set_shader_parameter("ink",ink)
 	q.material = second
 	_swarm.transform_format = MultiMesh.TRANSFORM_3D
 	_swarm.mesh = q
@@ -133,9 +138,14 @@ func illuminate(e: Dictionary) -> void:
 		var icon := OmgBlocks.SIGNS.find(spell.get("sign","")) if spell.get("own",false) else -1
 		var parts := Vector4(-1.,-1.,-1.,-1.)
 		var effects: Array = spell.get("effects",[])
+		var stages := mini(4,effects.size()) if spell.get("own",false) else 0
+		var notes: Tween
 		for i in mini(4,effects.size()):
 			var id := BLOCKS.find(effects[i]["do"])
 			parts[i] = id
+			if stages>0 and id>=0:
+				if not notes: notes = create_tween().set_parallel(true)
+				notes.tween_callback(Omg.mod("fx").play.bind("sigil_"+BLOCKS[id],e.pos,1.,-1.-stages)).set_delay(.18*i)
 			if id==0:
 				OmgCrowd.recover(e.pos,spell.radius)
 				if _healing: _healing.kill()
@@ -147,7 +157,7 @@ func illuminate(e: Dictionary) -> void:
 		var shadow := smoothstep(.3,.88,Omg.look.weights.z)
 		if parts.x==0.: dye = dye.lerp(Color("ff5975"),shadow)
 		if parts.x==2.: dye = dye.lerp(Color("a9ff21"),shadow)
-		mark(e.pos,spell.radius,dye,mood,.46 if e.kind in ["heal","rain"] else .62,icon,parts)
+		mark(e.pos,spell.radius,dye,mood,.46 if e.kind in ["heal","rain"] else .62,icon,parts,stages)
 
 
 ## Ein Impuls über die beiden vorhandenen Materialien, unabhängig vom Spielstand.
@@ -170,7 +180,7 @@ func combo(e: Dictionary) -> void:
 		mark(e.pos,e.radius,Color(entry[1]),entry[0],.36)
 
 
-func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1, parts := Vector4(-1.,-1.,-1.,-1.)) -> void:
+func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1, parts := Vector4(-1.,-1.,-1.,-1.), stages := 0) -> void:
 	var calm: bool = Omg.config.get_value("access/reduced_motion")
 	var tint := color.srgb_to_linear()
 	var seal := _pool[_next]
@@ -197,6 +207,7 @@ func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, ico
 		rays.set_instance_shader_parameter("reach",radius)
 		rays.set_instance_shader_parameter("motif",motif)
 		rays.set_instance_shader_parameter("parts",parts)
+		rays.set_instance_shader_parameter("stages",stages)
 		rays.set_instance_shader_parameter("age",0.)
 	_speed[_next] = rate
 	_time[_next] = 0.

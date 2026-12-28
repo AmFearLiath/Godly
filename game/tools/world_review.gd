@@ -45,6 +45,31 @@ func _ready() -> void:
 			await get_tree().create_timer(2.84).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("sigils"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		cam.set_process(false)
+		sky.hour = 16.3
+		Omg.mod("discovery").reveal(town,650.)
+		var spot: Vector3 = Omg.mod("settlement").fields[0].at
+		_close(cam,spot,Vector3(9.,10.,19.),2.6)
+		var fx := Omg.mod("fx")
+		for i in 17:
+			var parts := []
+			for j in [i] if i<16 else [1,9,7,13]:
+				var key: String = OmgSeals.BLOCKS[j]
+				assert(fx._names.has("sigil_"+key) and magic.blocks.specs.has(key))
+				parts.append({"do":key})
+			var valid: bool = magic.make(1,{"name":"Echo","sign":"sun","tint":"#8fd0ff","radius":7.,"effects":parts})
+			assert(valid and magic.info.own1.effects.size()==parts.size())
+			fx._seals.illuminate({"kind":"own1","pos":spot})
+			await _photo("sigil"+str(i),.68 if i<16 else .855)
+			await get_tree().create_timer(.96).timeout
+		await menu.quit()
+		return
 	if Omg.args.has("gables"):
 		sky.hour = 11.
 		hud.shown = false
