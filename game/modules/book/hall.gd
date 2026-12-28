@@ -32,6 +32,8 @@ var span := 5.0                         ## Kantenlänge der ganzen Karte im Beck
 var tall := 0.6
 var beam: Node3D
 var flames: Array = []
+var steps: Array[MeshInstance3D]=[]
+var gallery:=preload("res://modules/book/hall/gallery.gd").new()
 var pet: OmgPuppet
 var pet_id := -1
 var gaze := false                        ## am Ebenbild: Blick in den Himmel, zum Sternbild der Ahnen
@@ -68,7 +70,7 @@ func _ready() -> void:
 	add_child(_root)
 	view = SubViewport.new()
 	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_4X
+	view.msaa_3d = Viewport.MSAA_2X
 	view.positional_shadow_atlas_size = 1024
 	_root.add_child(view)
 	_shot = TextureRect.new()
@@ -89,6 +91,8 @@ func _ready() -> void:
 	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_layer)
 	_stage()
+	add_child(gallery)
+	gallery.build(self)
 	_star = Star.new()
 	_star.hall = self
 	_root.add_child(_star)
@@ -169,6 +173,7 @@ func _stage() -> void:
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.05
 	camera = Camera3D.new()
+	camera.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.environment = env
 	camera.fov = 40.0
 	camera.near = 0.1
@@ -203,7 +208,7 @@ func _stage() -> void:
 		_part("boden", root)
 		_part("vorplatz", root, Vector3(0, 0, 9.0))
 		_part("bruestung", root)
-		_part("saeule", root, Vector3(-WIDE * 0.5, 0, -2.7))
+		gallery._tiers[1].append(_part("saeule", root, Vector3(-WIDE * 0.5, 0, -2.7)))
 		if i >= 0 and i < ids.size():
 			spots[ids[i]] = root
 	_basin(spots.map)
@@ -211,6 +216,17 @@ func _stage() -> void:
 	_stairs(spots.power)
 	_balance(spots.being)
 	_part("podest", spots.creature)
+	var triptych:=MeshInstance3D.new()
+	var screen:=QuadMesh.new()
+	screen.size=Vector2(6.6,7.15)
+	var painted:=ShaderMaterial.new()
+	painted.shader=preload("res://modules/book/hall/stage.gdshader")
+	painted.set_shader_parameter("triptych",preload("res://assets/ui/theatre.jpg"))
+	screen.material=painted
+	triptych.mesh=screen
+	triptych.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	triptych.position=Vector3(0,2.8,-2.62)
+	spots.creature.add_child(triptych)
 	for n in ["buch", "lesepult"]:
 		_part(n, spots.chronicle)
 	_quill = _part("feder", spots.chronicle)
@@ -237,7 +253,8 @@ func _tone() -> void:
 	s.sky_top_color = mix.call(Color("4f86dc"), Color("3a4c9a"), Color("1c0c22"))
 	s.sky_horizon_color = mix.call(Color("ffe9c4"), Color("ffb27c"), Color("d8401c"))
 	s.ground_horizon_color = s.sky_horizon_color
-	camera.environment.ambient_light_energy = 0.62 - 0.14 * w.x
+	camera.environment.ambient_light_energy = .53 - .22 * w.x
+	(_made.light1 as Light3D).light_energy=2.62-.62*w.x
 	camera.environment.tonemap_exposure = 1.0 - 0.10 * w.x
 	s.ground_bottom_color = mix.call(Color("c9d2f0"), Color("6f74a8"), Color("240a14"))
 
@@ -282,9 +299,10 @@ func _basin(into: Node3D) -> void:
 func _shells() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 14:
-		var y := 0.015 + 0.021 * k
-		st.set_uv2(Vector2((k + 0.5) / 14.0, 0))
+	const LAYERS := 8
+	for k in LAYERS:
+		var y := 0.015 + 0.273 * k / (LAYERS - 1.0)
+		st.set_uv2(Vector2((k + 0.5) / LAYERS, 0))
 		st.set_normal(Vector3.UP)
 		for i in 48:
 			var a := i / 48.0 * TAU
@@ -379,21 +397,14 @@ func gems(count: int) -> void:
 	var r := 1.99
 	var side := 3.2 - 0.95
 	var all := side * 2.0 + PI * r
-	var ball := SphereMesh.new()
-	ball.radius = 0.155
-	ball.height = 0.31
-	ball.radial_segments = 20
-	ball.rings = 10
 	for i in count:
 		var t := all * (i + 0.5) / count
 		var p := Vector2(-r, 0.95 + t) if t < side else Vector2(r, 0.95 + all - t) if t > all - side else Vector2(-cos((t - side) / r) * r, 3.2 + sin((t - side) / r) * r)
-		var m := MeshInstance3D.new()
-		m.mesh = ball
+		var m:=_part("cut_%02d"%(i%16),spots.tasks)
 		m.material_override = _glow(Color.WHITE)
 		m.position = Vector3(p.x, p.y, -1.6 + 0.29)
 		m.scale.z = 0.6
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		spots.tasks.add_child(m)
 		sockets.append(m)
 
 
@@ -406,7 +417,7 @@ func step_at(i: int) -> Vector3:
 func _stairs(into: Node3D) -> void:
 	for i in 6:
 		var at := step_at(i)
-		_part("stufe%d" % i, into, Vector3(at.x, 0, at.z), PI / 6.0)
+		steps.append(_part("stufe%d" % i, into, Vector3(at.x, 0, at.z), PI / 6.0))
 		var f := MeshInstance3D.new()
 		f.mesh = QuadMesh.new()
 		f.mesh.size = Vector2(0.95, 1.25)
@@ -444,6 +455,7 @@ func _stairs(into: Node3D) -> void:
 
 ## Stufe, auf der der Gott steht, und die Zahl seiner Gläubigen als Lichtpunkte.
 func stand(rank: int, folk: int) -> void:
+	gallery.raise_level(rank)
 	for i in flames.size():
 		flames[i].visible = i <= rank
 	_pillar.position = step_at(rank) + Vector3(0, 3.4, -0.3)
@@ -460,7 +472,21 @@ func _balance(into: Node3D) -> void:
 	into.add_child(beam)
 	_part("balken", beam)
 	for s: Array in [["schale_gut", -1.0], ["schale_boese", 1.0]]:
-		_pans.append([_part(s[0], into), s[1]])
+		var pan:=_part(s[0], into)
+		_pans.append([pan, s[1]])
+		var work:=preload("res://modules/fx/chisel.gd").new()
+		for j in 17:
+			var p:=Vector3(cos(j*2.4)*.69,-1.41+.217*sin(1.7*j),sin(j*2.4)*.69)
+			if s[1]<0:
+				for n in 5: work.bead(p+Vector3(cos(n*TAU/5.),sin(n*TAU/5.),.0)*.087,Vector3.ONE*.065,Color("fff1cb") if j%3==0 else Color("ff9ebe"),.0,5)
+				work.bead(p+Vector3.BACK*.06,Vector3.ONE*.063,Color("ffbb3c"),.0,5)
+			else:
+				p.y+=.36*cos(j*2.3)
+				work.bead(p,Vector3(.034,.12,.034),Color("ff792b"),.34*cos(j),5)
+		var enamel:=StandardMaterial3D.new()
+		enamel.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		enamel.vertex_color_use_as_albedo=true
+		work.mount(pan,enamel)
 	for e: Array in [[Vector3(-3.4, 2.6, 2.2), Color("ffd98a"), 1.5], [Vector3(3.4, 2.4, 2.2), Color("ff5a22"), 1.7]]:
 		var l := OmniLight3D.new()
 		l.position = e[0]
@@ -493,7 +519,7 @@ func _on_leaf(x: float, v: float, above: float) -> Vector3:
 func quill(t: float) -> void:
 	var line := fposmod(t * 6.0, 1.0)
 	var at := _on_leaf(0.45 + 1.8 * line, 0.55 - 1.5 * t, 0.24 + 0.03 * absf(sin(t * 90.0)))
-	var rest := _on_leaf(2.95, -1.0, 0.05)
+	var rest := _on_leaf(2.91, -1.26, 0.05)
 	_quill.position = at.lerp(rest, smoothstep(0.92, 1.0, t))
 	_quill.rotation = Vector3(-0.55, 0.0, -0.10 * sin(t * 70.0) * (1.0 - t) - 0.12)
 
@@ -502,10 +528,11 @@ func quill(t: float) -> void:
 
 ## Das Tier als lebendes Ebenbild. Es atmet, schaut und fühlt wie das echte.
 func model(c: OmgCreature) -> void:
+	if c!=null: gallery.collection.exhibit(c)
 	if c == null or (pet != null and pet_id == c.id):
 		return
 	if pet != null:
-		pet.queue_free()
+		pet.get_parent().queue_free()
 	pet_id = c.id
 	pet = load(c.genome.trait_("puppet")).new()
 	pet.ground = func(_x: float, _z: float) -> float: return 0.5
@@ -553,7 +580,8 @@ func turn(k: String) -> void:
 	else:
 		_was = camera.transform
 		_go = 0.0
-		_sound("page")
+	_fields(_go < 1.0)
+	gallery.visit(k,first)
 	page = book.PAGES[k][2].new()
 	page.book = book
 	page.hall = self
@@ -562,7 +590,7 @@ func turn(k: String) -> void:
 	_layer.add_child(page)
 	if not _calm:
 		page.modulate.a = 0.0
-		create_tween().tween_property(page, "modulate:a", 1.0, 0.35).set_delay(0.12 if first else 0.42)
+		create_tween().tween_property(page, "modulate:a", 1.0, 0.14).set_delay(0.10)
 	_star.queue_redraw()
 	_process(0.0)
 
@@ -575,12 +603,14 @@ func enter() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	set_process(true)
 	_calm = Omg.config.get_value("access/reduced_motion")
-	_fade(1.0, 0.0, 0.0 if _calm else 0.55)
-	_sound("page")
+	_fade(1.0, 0.0, 0.0 if _calm else 0.24)
+	_sound("myth_gate")
 	_world(false)
 
 
 func leave() -> void:
+	_sound("myth_shut" if where == "chronicle" else "myth_farewell")
+	gallery.silence()
 	_root.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_world(true)
 	_shot.visible = false
@@ -646,7 +676,8 @@ func _process(delta: float) -> void:
 		want.basis = want.basis.rotated(want.basis.x, 0.84 * up)
 		s = s.lerp(Vector4(0.44, 0.0, 1.0, 0.17), up)
 	if _go < 1.0:
-		_go = minf(_go + delta / 0.85, 1.0)
+		_go = minf(_go + delta / 0.24, 1.0)
+		if _go >= 1.0: _fields(false)
 		var t := smoothstep(0.0, 1.0, _go)
 		var way := _was.interpolate_with(want, t)
 		way.origin += Vector3(0, 0.25, 1.1) * sin(t * PI)
@@ -663,14 +694,23 @@ func _process(delta: float) -> void:
 	mat.set_shader_parameter("sides", s if _calm else had.lerp(s, 1.0 - exp(-delta * 5.0)))
 	mat.set_shader_parameter("veil", _veil)
 	mat.set_shader_parameter("clock", _clock)
-	_weigh(delta)
+	if where == "being" or _go < 1.0: _weigh(delta)
+	gallery.update(_clock)
 	if where == "creature" and pet != null and Omg.mod("life").list.has(pet_id):
 		_live(Omg.mod("life").list[pet_id])
 
 
+## Auf der Fahrt bleiben alle Stationen sichtbar. Im Stand brauchen entfernte
+## Stationen weder Schatten noch Licht. Die Nachbarfelder bilden den Rand.
+func _fields(travel: bool) -> void:
+	var span_ := WIDE * maxf(1.05, extent().x / extent().y * .58)
+	for id in spots:
+		spots[id].visible = travel or absf(spots[where].position.x - spots[id].position.x) <= span_
+
+
 func _sound(kind: String) -> void:
 	if Omg.mod("fx") != null:
-		Omg.mod("fx").ui(kind, -14.0)
+		Omg.mod("fx").ui("myth_leaf" if kind == "page" and where == "chronicle" else kind, -14.0)
 
 
 ## Der Weg zwischen den Stationen: fünf Zeichen an einem goldenen Faden, daneben die Rückkehr zur Insel.
@@ -740,6 +780,9 @@ class Star extends Control:
 			var on: bool = not shut and ids[i] == hall.where
 			var r := (36.0 if on else 28.0 if i != _over else 31.0) if not shut else (25.0 if i != _over else 28.0)
 			if on:
+				var cloth:=PackedVector2Array([c+Vector2(-27,4),c+Vector2(27,4),c+Vector2(26,55),c+Vector2(0,44),c+Vector2(-26,55)])
+				draw_colored_polygon(cloth,Color("872840"))
+				draw_polyline(cloth,gold,2.3,true)
 				for k in 5:
 					draw_circle(c, r + 5.0 + k * 5.0, Color(1.0, 0.82, 0.45, 0.075), true, -1.0, true)
 			draw_circle(c, r, Color("0d1128"), true, -1.0, true)
@@ -768,5 +811,5 @@ class Star extends Control:
 	func _words(at: Vector2, words: String, font: Font, px: int, tint: Color, align: int) -> void:
 		var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		at.x -= w * (0.5 if align == 1 else 1.0 if align == 2 else 0.0)
-		draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 7, Color(0.02, 0.02, 0.07, 0.75))
+		draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 7, Color(0.02, 0.02, 0.07, 0.91))
 		draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, tint)

@@ -349,6 +349,10 @@ func _build_miracles() -> void:
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(row)
+	var band:=OmgBand.make(Color("0b0c1ad4"),Color("eab564da"),78.,78.,Vector2.ZERO,3,true)
+	row.draw.connect(func()->void:
+		band.draw(row.get_canvas_item(),Rect2(Vector2(-65.,-4.),row.size+Vector2(130.,8.))))
+	row.resized.connect(row.queue_redraw)
 	_spells = _row(10)
 	row.add_child(_spells)
 	_fill_miracles()

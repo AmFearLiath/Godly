@@ -20,6 +20,8 @@ uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
 uniform vec3 alarm_at = vec3(0.0);
 instance uniform bool injured = false;
 instance uniform bool ringer = false;
+instance uniform vec3 rite_l = vec3(0.);
+instance uniform vec3 rite_r = vec3(0.);
 instance uniform vec2 vigil=vec2(0.);
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
@@ -455,6 +457,22 @@ void vertex() {
 			bow.z+=.21*(1.-answer)*smoothstep(.72,1.51,lp.y);
 		}
 		VERTEX=mix(VERTEX,bow,lower);
+	}
+	// Nur Solisten. Von der Schulter bis zu den Fingern in den Griff am Instrument drehen.
+	if(rite_l.y>0. && arm>.5){
+		float side=sign(lp.x);
+		vec3 shoulder=vec3(.238*side,1.33,-.046);
+		vec3 hand=side>0.?rite_r:rite_l;
+		vec3 elbow=(hand+shoulder)*.5+vec3(.115*side,-.16,-.042);
+		float u=abs(lp.x);
+		vec3 center=mix(shoulder,elbow,clamp((u-.224)/.245,0.,1.));
+		center=mix(center,hand,clamp((u-.469)/.374,0.,1.));
+		vec3 axis=normalize(u<.469?elbow-shoulder:hand-elbow);
+		vec3 across=normalize(cross(axis,abs(axis.y)>.99?vec3(0.,0.,1.):vec3(0.,1.,0.)));
+		vec3 off=vec3(max(u-.894,.0),lp.y-1.42,lp.z+.061);
+		mat3 twist=mat3(axis,cross(across,axis),across);
+		VERTEX=mix(VERTEX,center+twist*off,smoothstep(.132,.285,u));
+		NORMAL=twist*rest_normal;
 	}
 	vec3 col = COLOR.rgb;
 	rough = .8;

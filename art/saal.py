@@ -196,7 +196,8 @@ def buch(s):
         n = 26
         for lay in range(5):                                            # Blattlagen, jede ein wenig kürzer
             top = 1 - lay * .17; far = 2.62 + lay * .025
-            for k in range(n):
+            # Unter dem Deckblatt sieht die Kamera nur die äußeren Blattkanten.
+            for k in range(0 if lay == 0 else n-2, n):
                 a, b = far * k / n, far * (k + 1) / n; z = lambda x: swell(x) * top + .0
                 g = lambda x: 1.0 if lay == 0 else .7
                 pts = [lie(a * m, -H, z(a)), lie(b * m, -H, z(b)), lie(b * m, H, z(b)), lie(a * m, H, z(a))]; t = (1, .955, .86) if lay == 0 else (.93, .86, .72)
@@ -213,6 +214,12 @@ def buch(s):
     s.cloth([(a, b, b + Vector((.13, 0, 0)), a + Vector((.13, 0, 0))) for a, b in zip(band, band[1:])], (.80, .12, .16))
     for m in (-1, 1):                                                   # Pult
         s.line(curve([lie(1.7 * m, -1.75, -.25), lie(1.75 * m, -.4, -.5), Vector((1.2 * m, .3, 1.3)), Vector((.55 * m, .2, .62))], 6), .13, "brass", 10, .09); s.spiral(lie(1.72 * m, -1.98, -.25), .22, w=.06)
+    # Geprägter Beschlag an der Bindung, abseits der beschriebenen Blätter.
+    for q in (-1, 1):
+        for i in range(7):
+            v = .17 * i
+            s.box(lie(q * .067, 1.56 - v, .134), (.026, .119, .018), "brass", turn, .006)
+            s.box(lie(q * .067, v - 1.56, .134), (.026, .119, .018), "brass", turn, .006)
     s.box(lie(0, 0, -.28), (4.4, 3.0, .18), "marble", turn, .05, .01); s.box(lie(0, -1.9, -.12), (4.6, .16, .34), "brass", turn, .05)
     s.lathe((0, .2, 0), [(1.25, 0), (1.25, .16), (1.1, .22), (.62, .3), (.46, .46), (.42, 1.1), (.6, 1.5), (.95, 1.75)], "marble", 32); s.lathe((0, .2, .24), [(1.08, 0), (1.12, .04), (1.08, .08)], "brass", 32)
 
@@ -220,6 +227,16 @@ def buch(s):
 @model
 def lesepult(s):
     """Rund um das Buch: Kerzenständer, Bücherstapel, Schriftrollen und die Feder, die von selbst schreibt."""
+    # Intarsien an den beiden Seiten des Lesepults als Sockel für die Reliefs.
+    turn = Matrix((lie(1, 0, 0) - lie(0, 0, 0), lie(0, 1, 0) - lie(0, 0, 0), lie(0, 0, 1) - lie(0, 0, 0))).transposed()
+    for m in (-1, 1):
+        s.box(lie(3.09*m, .27, -.082), (.696, 2.64, .188), "leather", turn, .044, shade=(.23, .15, .12))
+        for side in (-1, 1):
+            s.box(lie(3.09*m + side*.33, .27, .02), (.036, 2.58, .04), "brass", turn, .011)
+        for j in range(6):
+            s.box(lie(3.09*m, 1.505 - j*.49, .03), (.64, .027, .046), "brass", turn, .008)
+        for i in range(3):
+            s.box(lie(3.09*m, 1.61, .018), (.36 - i*.085, .36 - i*.085, .03), "brass" if i != 1 else "leather", turn @ T(math.pi*.25), .01)
     r = rng(22); tone = ((.72, .22, .2), (.2, .34, .62), (.22, .48, .34), (.62, .44, .16), (.45, .24, .5), (.82, .74, .6))
     for m in (-1, 1):
         at = Vector((3.62 * m, -.5, 0)); s.lathe(at, [(.42, 0), (.44, .06), (.2, .14), (.07, .3), (.06, 1.2), (.13, 1.3), (.06, 1.4), (.055, 2.3), (.3, 2.46), (.34, 2.54), (.1, 2.5)], "brass", 18)
@@ -236,10 +253,23 @@ def lesepult(s):
 @model
 def feder(s):
     """Schreibfeder, 1,3 m, Spitze im Nullpunkt, zeigt nach oben."""
-    pts = curve([(0, 0, 0), (.05, 0, .3), (.16, 0, .7), (.36, 0, 1.2), (.62, 0, 1.5)], 6); s.line(pts, .018, "paper", 6, .008); s.lathe((0, 0, 0), [(0, 0), (.022, .1), (.018, .16)], "brass", 6); r = rng(23)
-    for i in range(7, len(pts) - 1):
-        t = (i - 7) / (len(pts) - 8); w = .24 * math.sin(min(t * 1.05 + .12, 1) * math.pi) ** .7 + .02; d = (pts[i + 1] - pts[i]); u = d.normalized(); n = Vector((u.z, 0, -u.x)); up = u * w * .5
-        for m in (-1, 1): s.cloth([(pts[i], pts[i + 1], pts[i + 1] + n * m * w + up, pts[i] + n * m * w * r.uniform(.93, 1) + up)], (1, .97, .9) if m < 0 else (.93, .86, .78), "paper", .004)
+    pts = curve([(0, 0, 0), (.025, .02, .26), (.07, .04, .62), (.15, .02, .96), (.32, 0, 1.35)], 8)
+    s.line(pts, .015, "brass", 7, .004)
+    s.lathe((0, 0, 0), [(0, 0), (.036, .107), (.023, .16), (.029, .19), (.019, .218)], "brass", 9)
+    s.ball((0, -.031, .105), .009, "leather", 8, 5)
+    for i in (6, 8, 10): s.ball(pts[i], .028 if i != 8 else .041, "brass" if i != 8 else "glowing", 10, 6)
+    for m in (-1, 1):
+        def edge(i, ratio=1):
+            u = (i - 9) / (len(pts) - 10)
+            wide = (.216 if m < 0 else .148) * math.sin(u * math.pi) ** .68
+            if i in (12, 16, 23, 24, 28) and (i+m) % 3: wide *= .62
+            return pts[i] + Vector((m*wide, -.021 + .042*m, wide*.44)) * ratio
+        for i in range(9, len(pts)-1):
+            t = (i-9) / (len(pts)-10)
+            ink = (.021 + .068*t, .085 + .48*t, .195 + .62*t) if m < 0 else (.064, .22+.46*t, .38+.41*t)
+            s.cloth([(pts[i], pts[i+1], edge(i+1), edge(i))], ink, "cloth", .003)
+            if i % 3 == 1: s.line([pts[i]+Vector((0,-.013,0)), edge(i,.90)+Vector((0,-.013,0))], .004, "brass", 4, .001)
+            if i > 24 or i in (13,14): s.line([edge(i),edge(i+1)], .006, "brass", 5, .003)
 
 
 for name, fn in MADE.items():

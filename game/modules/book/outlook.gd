@@ -26,6 +26,7 @@ func _ready() -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 38.0
 	_cam.far = 900.0
+	_cam.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_view.add_child(_cam)
 	_cam.current = true
 	material = ShaderMaterial.new()

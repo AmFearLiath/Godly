@@ -20,6 +20,9 @@ static func make(which: String, size_: float, color := Color.WHITE) -> OmgGlyph:
 
 
 func _draw() -> void:
+	if kind.begins_with("mind_"):
+		_mind(kind.trim_prefix("mind_"))
+		return
 	var s := minf(size.x, size.y)
 	var o := size * 0.5
 	var p := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * s * 0.5
@@ -253,3 +256,66 @@ func _draw() -> void:
 		_:
 			draw_arc(o,s*.36,0,TAU,20,c,w,true)
 			draw_circle(o,s*.127,c,true,-1,true)
+
+
+## Gedanken der Kreatur. Gleiche Zeichen in der Sprechblase und im Buch.
+func _mind(k: String) -> void:
+	var u:=minf(size.x,size.y)/32.
+	draw_set_transform(size*.5,0.,Vector2.ONE*u)
+	var ink:=tint
+	var amber:=Color("ee9f26")
+	var scarlet:=Color("cb493e")
+	var jade:=Color("299e89")
+	var line:=func(x: float,y: float,a: float,b: float,col: Color=Color.TRANSPARENT,w:=2.5):
+		draw_line(Vector2(x,y),Vector2(a,b),ink if col==Color.TRANSPARENT else col,w,true)
+	var dot:=func(x: float,y: float,r: float,c: Color): draw_circle(Vector2(x,y),r,c,true,-1,true)
+	var gem:=func(pts: Array,c: Color): draw_colored_polygon(PackedVector2Array(pts),c)
+	match k:
+		"hunger":
+			line.call(-10,10,5,-4,ink,5.)
+			for p in [Vector2(-12,7),Vector2(-8,11)]: draw_circle(p,3.,ink)
+			dot.call(4,-4,9.,scarlet)
+			dot.call(6,-6,5.,amber)
+		"thirst":
+			gem.call([Vector2(-9,2),Vector2(0,-14),Vector2(9,2)],jade)
+			dot.call(0,3,9.,jade)
+			dot.call(-3,4,2.,Color.WHITE)
+		"sleep":
+			dot.call(-1,0,12.,ink)
+			dot.call(4,-5,10.,Color("fff1cb"))
+			dot.call(6,-5,3.,amber)
+		"treasure":
+			gem.call([Vector2(-14,-4),Vector2(-7,-11),Vector2(7,-11),Vector2(14,-4),Vector2(0,13)],jade)
+			gem.call([Vector2(-7,-4),Vector2(0,-11),Vector2(7,-4),Vector2(0,13)],Color("93e1bc"))
+			line.call(-12,-4,12,-4)
+		"friend":
+			dot.call(-3,-6,6.,ink)
+			draw_arc(Vector2(-3,11),9.,PI,TAU,19,ink,6.,true)
+			for x in [7,11]: dot.call(x,0,3.,scarlet)
+			gem.call([Vector2(4,1),Vector2(14,1),Vector2(9,7)],scarlet)
+		"curiosity":
+			draw_arc(Vector2(-6,-5),6.,PI,TAU*1.25,21,ink,3.,true)
+			line.call(-6,0,-6,5)
+			dot.call(-6,11,2.,ink)
+			dot.call(7,4,6.,jade)
+			dot.call(5,4,3.,ink)
+		"idea":
+			dot.call(0,-3,8.,amber)
+			for i in 5:
+				var p:=Vector2.from_angle(PI+i*PI*.25)
+				draw_line(p*10.4-Vector2(0,2),p*14.-Vector2(0,2),scarlet,2.,true)
+			for y in [6,10]: line.call(-4,y,4,y)
+		_:
+			dot.call(0,1,13.,jade if k=="jealousy" else amber)
+			for side in [-1,1]:
+				dot.call(5*side,0,2.,ink)
+				if k in ["defiance","jealousy"]: line.call(2*side,-3,10*side,-7)
+				if k=="fear": line.call(2*side,-7,9*side,-4)
+				if k=="pride": line.call(6*side,-6,10*side,-9,scarlet)
+			match k:
+				"fear": dot.call(0,7,3.8,ink)
+				"boredom":
+					line.call(-9,-1,9,-1)
+					line.call(-5,7,4,7)
+				"jealousy","defiance": line.call(-5,8,4,5)
+				_: draw_arc(Vector2(0,3),5.,.13,PI-.13,16,ink,2.5,true)

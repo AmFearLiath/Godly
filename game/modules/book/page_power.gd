@@ -175,29 +175,66 @@ class Steps extends Control:
 				of._look = i
 				of._refresh()
 
+	# Beim Schweben verschiebt Godot nur die gespeicherten Zeichenbefehle der Wappen.
+	var _badges: Array[Control] = []
+	var _counts: Array[Control] = []
+	var _last := Vector3i(-1, -1, -1)
+
+	func _ready() -> void:
+		for i in of._up.ranks.size():
+			var badge := Control.new()
+			badge.mouse_filter = MOUSE_FILTER_IGNORE
+			badge.draw.connect(_badge.bind(badge, i))
+			add_child(badge)
+			_badges.append(badge)
+			var count := Control.new()
+			count.mouse_filter = MOUSE_FILTER_IGNORE
+			count.draw.connect(_count.bind(count, i))
+			add_child(count)
+			_counts.append(count)
+
 	func _process(_delta: float) -> void:
-		queue_redraw()
+		var state := Vector3i(of._up.rank, of._look, int(of._up.on()))
+		var moved := state != _last
+		for i in _badges.size():
+			var c := _spot(i)
+			if _badges[i].position.distance_squared_to(c) > .01: moved = true
+			_badges[i].position = c
+			_counts[i].position = of.hall.on_screen(of.hall.spots.power.position + of.hall.step_at(i) + Vector3(0, -0.20, 0.92))
+			if state != _last:
+				for node in [_badges[i], _counts[i]]:
+					node.visible = state.z == 1
+					node.queue_redraw()
+		if moved: queue_redraw()
+		_last = state
+
+	func _badge(badge: Control, i: int) -> void:
+		var lit: bool = i <= of._up.rank
+		var k := 1.55 if i == of._up.rank else 1.25
+		if i == of._look: k *= 1.12
+		if lit:
+			for j in 6:
+				badge.draw_circle(Vector2.ZERO, 30.0 * k + j * 6.0, Color(Color(Rank.COLORS[i]), 0.055), true, -1.0, true)
+		shield(badge, Vector2.ZERO, k, i, lit)
+
+	func _count(count: Control, i: int) -> void:
+		var serif: Font = preload("res://assets/fonts/CrimsonText.ttf")
+		var words := str(int(of._up.ranks[i].folk))
+		var at := Vector2(-0.5 * serif.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, 0)
+		count.draw_string_outline(serif, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0.02, 0.02, 0.07, 0.91))
+		count.draw_string(serif, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffe3a6") if i <= of._up.rank else Color("c9c6d6"))
 
 	func _draw() -> void:
-		if not of._up.on():
-			return
-		var serif: Font = preload("res://assets/fonts/CrimsonText.ttf")
-		for i in of._up.ranks.size():
-			var c := _spot(i)
-			var lit: bool = i <= of._up.rank
-			var k := 1.55 if i == of._up.rank else 1.25
-			if i == of._look:
-				k *= 1.12
-			var tone := Color(Rank.COLORS[i])
-			if lit:
-				for j in 6:
-					draw_circle(c, 30.0 * k + j * 6.0, Color(tone, 0.055), true, -1.0, true)
-			shield(self, c, k, i, lit)
-			var words := str(int(of._up.ranks[i].folk))
-			var w := serif.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-			var at: Vector2 = of.hall.on_screen(of.hall.spots.power.position + of.hall.step_at(i) + Vector3(0, -0.20, 0.92))
-			draw_string_outline(serif, at - Vector2(w * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(0.02, 0.02, 0.07, 0.7))
-			draw_string(serif, at - Vector2(w * 0.5, 0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffe3a6") if lit else Color("c9c6d6"))
+		if not of._up.on(): return
+		for i in range(1, _badges.size()):
+			var start := _badges[i-1].position
+			var c := _badges[i].position
+			var glint := Color("ffe189") if i <= of._up.rank else Color("534973")
+			for j in range(1,10):
+				var t := float(j) / 10.0
+				var p := start.lerp(c,t) + Vector2(0,20.*sin(t*PI))
+				var r := 2.4 if j%2==0 else 1.4
+				draw_colored_polygon(PackedVector2Array([p+Vector2.UP*r,p+Vector2.RIGHT*r,p+Vector2.DOWN*r,p+Vector2.LEFT*r]),glint)
 
 	static func shield(on: Control, c: Vector2, k: float, r: int, lit: bool) -> void:
 		var tone := Color(Rank.COLORS[r])

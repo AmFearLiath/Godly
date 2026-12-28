@@ -187,7 +187,7 @@ func _trails(clock: float) -> void:
 				run += 16.0
 			run -= far
 		var here: Vector2 = map.spot(s, s.at)
-		stamp(self, to_map(Vector3(here.x, 0, here.y)), 10.0, "scout")
+		_scout(to_map(Vector3(here.x, 0, here.y)),clock)
 		if not s.back:
 			draw_arc(line[-1], 9.0 + 2.0 * sin(clock * 3.0), 0.0, TAU, 32, HUE.scout, 2.4, true)
 
@@ -240,3 +240,21 @@ class Sample extends Control:
 
 	func _draw() -> void:
 		OmgChart.stamp(self, size * 0.5, minf(size.x, size.y) * 0.46, kind)
+
+
+func _scout(at: Vector2, clock: float) -> void:
+	# Roter Umhang, gerollte Decke, Schritt und Fernrohr.
+	var gait:=sin(clock*8.)*2.
+	var p:=at+Vector2(.0,-7.-absf(gait))
+	draw_circle(at,10.,Color(.08,.08,.14,.53),true,-1,true)
+	for j in [-1,1]:
+		draw_line(p+Vector2(3*j,.0),at+Vector2((4+gait)*j,1),Color("382433"),4.,true)
+	var cloak:=PackedVector2Array([p+Vector2(-4,-9),p+Vector2(-14,4),p+Vector2(7,3),p+Vector2(4,-9)])
+	draw_colored_polygon(cloak,Color("ce3f27"))
+	draw_polyline(cloak,Color("ffbf58"),1.6,true)
+	draw_circle(p-Vector2(0,11),7.,Color("48243a"),true,-1,true)
+	draw_circle(p-Vector2(-2,11),5.,Color("ffd390"),true,-1,true)
+	draw_line(p-Vector2(8,15),p+Vector2(7,-15),Color("8b4028"),5.,true)
+	draw_line(p+Vector2(3,-11),p+Vector2(16,-17),Color("3c2336"),6.,true)
+	draw_line(p+Vector2(4,-11),p+Vector2(16,-17),Color("ffb64a"),3.,true)
+	draw_circle(p+Vector2(16,-17),3.,Color("b1edf0"))

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_beam.visible = false
 	add_child(_beam)
 	_pins = MultiMeshInstance3D.new()
+	_pins.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _pin()
@@ -57,7 +58,7 @@ func _pin() -> ArrayMesh:
 		for t: Array in [[p, q, Vector3(0, 0.42, 0), n], [q, p, Vector3(0, -1.15, 0), Vector3(n.x, -0.3, n.z)]]:
 			for k in 3:
 				st.set_normal(t[3])
-				st.set_uv(Vector2(0, 0))
+				st.set_uv(Vector2(0, t[k].y))
 				st.add_vertex(t[k])
 	for i in 24:
 		var a := i * TAU / 24.0
@@ -85,7 +86,9 @@ func _process(delta: float) -> void:
 		_pins.material_override.set_shader_parameter("tint", BERRY if what in ["", "berry"] else GOLD)
 	var cam := get_viewport().get_camera_3d()
 	_pins.multimesh.visible_instance_count = mini(_at.size(), 8) if cam != null else 0
-	_pins.material_override.set_shader_parameter("calm", Omg.config.get_value("access/reduced_motion"))
+	var still: bool=Omg.config.get_value("access/reduced_motion")
+	_pins.material_override.set_shader_parameter("calm",still)
+	_beam.material_override.set_shader_parameter("calm",still)
 	for i in _pins.multimesh.visible_instance_count:
 		var p: Vector3 = _at[i]
 		# Aus der Ferne wachsen die Zeiger mit, sonst gingen sie zwischen den Bäumen unter.

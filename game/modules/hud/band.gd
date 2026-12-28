@@ -36,6 +36,18 @@ func _draw(to: RID, r: Rect2) -> void:
 			if threads & (1 << k):
 				var y := r.position.y if k == 0 else r.end.y - 1.5
 				strip(to, Rect2(r.position.x, y, r.size.x, 1.5), line, maxf(left, 1.0) * 1.35, maxf(right, 1.0) * 1.35)
+				if r.size.x>155. and r.size.y>=36.:
+					for side in 2:
+						var length:=minf(left if side==0 else right,r.size.x*.31)
+						if length<18.: continue
+						var dir:=Vector2(1.-2.*side,0.)
+						var rise:=Vector2(0.,1.-2.*k)
+						var at:=Vector2(r.position.x if side==0 else r.end.x,y+.75)+dir*length*.64
+						var light:=line.lightened(.47)
+						var dark:=line.darkened(.47)
+						var square:=PackedVector2Array([at-dir*6.,at-rise*3.4,at+dir*6.,at+rise*3.4])
+						RenderingServer.canvas_item_add_polygon(to,square,PackedColorArray([line,light,line,dark]))
+						RenderingServer.canvas_item_add_polygon(to,PackedVector2Array([at+dir*4.,at+dir*13.+rise*3.,at+dir*length*.78+rise*3.,at+dir*12.+rise*4.4]),PackedColorArray([light,line,Color(line,0.),dark]))
 				if gem:
 					var c := Vector2(r.get_center().x, y + 0.75)
 					RenderingServer.canvas_item_add_polygon(to, PackedVector2Array([c + Vector2(-7, 0), c + Vector2(0, -5), c + Vector2(7, 0), c + Vector2(0, 5)]), PackedColorArray([line, Color(1, 1, 1, line.a), line, line.darkened(0.4)]))

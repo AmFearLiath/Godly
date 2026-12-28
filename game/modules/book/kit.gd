@@ -45,7 +45,7 @@ static func sky() -> Theme:
 			_sky.set_font("font", e[0], e[1])
 		_sky.set_font_size("font_size", e[0], e[2])
 		_sky.set_color("font_color", e[0], e[3])
-		_sky.set_color("font_outline_color", e[0], Color(0.02, 0.02, 0.07, 0.62))
+		_sky.set_color("font_outline_color", e[0], Color(0.02, 0.02, 0.07, 0.91))
 		_sky.set_constant("outline_size", e[0], 7)
 		_sky.set_constant("line_spacing", e[0], -6 if e[1] == serif else 3)
 	var gold := Color(0.95, 0.78, 0.44)
@@ -58,7 +58,7 @@ static func sky() -> Theme:
 		_sky.set_font_size("font_size", kind, 26)
 		for state in ["", "hover_", "pressed_", "focus_", "hover_pressed_"]:
 			_sky.set_color("font_%scolor" % state, kind, Color("fff6df") if "hover" in state else Color("ffe3a6"))
-		_sky.set_color("font_outline_color", kind, Color(0.02, 0.02, 0.07, 0.6))
+		_sky.set_color("font_outline_color", kind, Color(0.02, 0.02, 0.07, 0.91))
 		_sky.set_constant("outline_size", kind, 6)
 		_sky.set_stylebox("focus", kind, StyleBoxEmpty.new())
 	var pad := Vector2(44, 10)
@@ -163,6 +163,17 @@ static func row(into: Control, high: float, fn: Callable, on := false) -> HBoxCo
 
 
 static func text(into: Control, key: String, kind := "", args := {}, wrap := true) -> Label:
+	if key=="campaign.count" and Omg.mod("campaign") and args.has("n"):
+		var campaign:=Omg.mod("campaign")
+		var id: String=campaign.order[int(args.n)-1]
+		var ending: String=campaign.progress.done.get(id,{}).get("end","")
+		var hue: Color={"bad":EMBER,"even":SKY}.get(ending,GOLD)
+		into.add_child(preload("res://modules/hud/constellation.gd").new(args.n,not campaign.is_open(id),hue))
+	if key=="campaign.end.head" and into.get_child_count()>0:
+		var seal:=into.get_child(0) as Medal
+		if seal:
+			seal.custom_minimum_size.y=168.
+			seal.add_child(preload("res://modules/hud/coda.gd").new(seal.sign_,seal.tint))
 	var l := OmgStyle.label(key, kind, args)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

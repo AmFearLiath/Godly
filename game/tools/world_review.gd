@@ -7,6 +7,10 @@ func _ready() -> void:
 	var menu := Omg.mod("shell")
 	Omg.args.menu = "1"
 	await menu.open()
+	if Omg.args.has("skybook"):
+		await _skybook(menu)
+		await menu.quit()
+		return
 	await menu.play({"guide":false, "seed":7})
 	var sky := Omg.mod("sky")
 	var cam := Omg.mod("camera")
@@ -16,6 +20,52 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("frieze"):
+		await _gallery()
+		await menu.quit()
+		return
+	if Omg.args.has("annals"):
+		var book:=Omg.mod("book")
+		for kind in ["rescue_cold","wedding","wonder","built","champion","saga","fest"]:
+			Omg.tools.run("chronicle "+kind)
+		print("Jahrestag ",is_instance_valid(Omg.mod("fx")._feasts.get(0)))
+		var annals:=Omg.mod("chronicle")
+		for kind in annals.rules:
+			var ink: Texture2D=load("res://assets/ui/chronicle/%s.png"%kind)
+			assert(ink and ink.get_size()==Vector2(560,220))
+		print("Tusche ",annals.rules.size())
+		book.open("chronicle")
+		await _photo("annals",2.4)
+		await _measure_station(book.page)
+		for pair in [["hatched",1],["wrath",-1]]:
+			Omg.tools.run("alignment %d"%pair[1])
+			Omg.tools.run("chronicle "+pair[0])
+			book._hall.page._pick=annals.list.back().n
+			book._hall.page._refresh(true)
+			await _photo(pair[0],2.35)
+		assert(book._hall.gallery._carvings.size()==8)
+		if Omg.args.has("allstations"):
+			Omg.tools.run("alignment 0")
+			for page in book.pages():
+				if page=="chronicle": continue
+				book.open(page)
+				await get_tree().create_timer(1.25).timeout
+				await _measure_station(page)
+		book.close()
+		await menu.quit()
+		return
+	if Omg.args.has("legibility"):
+		await _legibility()
+		await menu.quit()
+		return
+	if Omg.args.has("expansion"):
+		await _expanded(cam,town)
+		await menu.quit()
+		return
+	if Omg.args.has("courts"):
+		await preload("res://tools/courts.gd").new().run(self,cam,ground,town)
+		await menu.quit()
+		return
 	if Omg.args.has("family"):
 		await _family9(ground,cam,town)
 		await menu.quit()
@@ -1665,3 +1715,177 @@ func _family9(land: OmgModule, cam: OmgModule, town: Vector3) -> void:
 			await _photo("greet",.17)
 			break
 	print("Willkommen ",fx._walkers._welcome)
+
+
+## Eigener Testordner. Die drei abgeschlossenen Inseln werden nur im Speicher vorgespielt.
+func _skybook(menu: OmgModule) -> void:
+	var camp:=Omg.mod("campaign")
+	var actual: Dictionary=camp.progress
+	camp.progress={"at":"","done":{}}
+	for i in 3:
+		camp.progress.done[camp.order[i]]={"days":12,"folk":184,"end":["good","even","bad"][i]}
+	menu.star_path("call")
+	await get_tree().create_timer(1.35).timeout
+	for id in camp.order:
+		menu._path.go(camp.order.find(id),true)
+		await _photo(id,.67)
+	camp.progress=actual
+	menu._path.close()
+	await get_tree().create_timer(.6).timeout
+	await menu.play({"guide":false,"seed":7})
+	await get_tree().create_timer(3.2).timeout
+	menu.pause()
+	await _photo("pause")
+	menu.resume()
+	var site:=Omg.mod("terrain")
+	var cam:=Omg.mod("camera")
+	cam.jump(site.place("village"),120.,.41,.63)
+	await _photo("pin120",1.3)
+	var book:=Omg.mod("book")
+	var disc:=Omg.mod("discovery")
+	disc.reveal(site.place("village"),site.half*2.)
+	book.open("map")
+	await _photo("basin",1.4)
+	book.open("creature")
+	await get_tree().create_timer(.4).timeout
+	var items:=["rock_s","bush","mushroom","log","herb"]
+	var pet: OmgCreature=Omg.mod("life").list[book._hall.pet_id]
+	var cache: Array=pet.soul.hoard
+	pet.soul.hoard=[]
+	for kind in items:
+		var t: OmgThing=Omg.mod("things").make("plant",{"kind":kind,"size":1.,"burn":.0},Transform3D(Basis.IDENTITY,pet.pos))
+		pet.soul.hoard.append(t.id)
+	book._hall.model(pet)
+	assert(book._hall.gallery.collection.get_child_count()==5)
+	pet.soul.hoard=cache
+	await _photo("hoard")
+	book.close()
+	Omg.mod("hud").shown=false
+	for ending in ["good","bad","even"]:
+		var seal:=OmgEpilogue.new()
+		menu.add_child(seal)
+		seal.open("call",{"end":ending,"days":14,"how":"","folk":93,"good":4,"bad":2})
+		await _photo("end_"+ending,3.8)
+		seal.queue_free()
+
+
+func _gallery() -> void:
+	var book:=Omg.mod("book")
+	var align:=Omg.mod("alignment")
+	align.recent=[["gift",.2],["raid",-.3],["miracle_rain",.15],["plunder",-.17],["growth",.34]]
+	book.open("being")
+	await _photo("deeds",1.82)
+	var hall: OmgHall=book._hall
+	hall.set_process(false)
+	var board:=Node3D.new()
+	hall.view.add_child(board)
+	board.position=Vector3(112,1.,0.)
+	var list: Array=hall.gallery.FRIEZE+["legend","next"]
+	for i in list.size():
+		var p:=Vector3((i%4-1.5)*1.32,(1.5-floori(i/4.))*.872-.4,0.)
+		var panel:=hall._part("fries_"+list[i],board,p)
+		var b:=panel.mesh.get_aabb().size
+		assert(absf(b.x-1.2)<.002 and absf(b.y-.8)<.002 and b.z<=.12)
+		hall._part("fries_frame",board,p+Vector3.BACK*.005)
+	hall.camera.look_at_from_position(board.position+Vector3(.0,.0,5.08),board.position)
+	await get_tree().create_timer(.44).timeout
+	await RenderingServer.frame_post_draw
+	var img:=hall.view.get_texture().get_image()
+	img.save_png(Omg.data_dir().path_join("frieze.png"))
+	print("Fries mit 14 Reliefs, Legende und Ausblick vermessen")
+	hall.set_process(true)
+	board.queue_free()
+	book.close()
+
+
+## Echte Baupläne im Dorf und ein Pflegebesuch. Nur im separaten Testspielstand.
+func _expanded(cam: OmgModule, town: Vector3) -> void:
+	Omg.speed=0.
+	Omg.mod("hud").shown=false
+	Omg.mod("hand").enabled=false
+	var guide:=Omg.mod("advisors")
+	guide.set_process(false)
+	for actor in guide.figures.values(): actor.hide()
+	Omg.mod("discovery").reveal(town,630.)
+	print("Ausbau ",Omg.tools.run("stage 3"))
+	cam.set_process(false)
+	var build:=Omg.mod("structures")
+	var bounds:=AABB(town,Vector3.ZERO)
+	for id in build.list:
+		var b: Object=build.list[id]
+		if b.town==0 and build.grade(id)==3:
+			bounds=bounds.expand(b.at.origin)
+	_close(cam,bounds.get_center(),Vector3(0,1,.28)*(maxf(bounds.size.z+23.,(bounds.size.x+25.)*.62)*1.33),.1)
+	await _photo("expanded",2.)
+	var life:=Omg.mod("life")
+	var c: OmgCreature=life.list.values()[0]
+	for id in build.list:
+		var b: Object=build.list[id]
+		if b.town!=0 or b.kind!="beastbath" or build.grade(id)!=3: continue
+		c.pos=b.at*Vector3(0,0,.15)
+		c.was=c.pos
+		c.yaw=b.yaw
+		c.yaw_was=c.yaw
+		c.speed=0.
+		c.act="cure"
+		c.phase="do"
+		c.goal={"act":"cure","kind":"bath","ref":id,"pos":c.pos}
+		c.left=5.
+		life.refit(c)
+		life._show_at(c,1.)
+		_close(cam,c.pos,b.at.basis*Vector3(9,5.4,-3.3),1.2)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var attendant: Node3D=c.node.acting._care
+		if is_instance_valid(attendant): attendant.pose(.82)
+		print("Pflege ",is_instance_valid(attendant)," Größe ",c.size())
+		await _photo("pflegehof",1.)
+		return
+	push_error("Lebensheiligtum fehlt")
+
+
+## Die Schrift hat ihre eigene dunkle Kontur. Auch gegen reines Weiß hinter
+## dieser Kontur müssen die Farben 5,3 erreichen. Erst nach der Überblendung messen.
+func _legibility() -> void:
+	var book:=Omg.mod("book")
+	var worst:=100.
+	for pair in [[0,0],[-1,3],[1,5]]:
+		Omg.tools.run("alignment %d"%pair[0])
+		Omg.tools.run("rank %d"%pair[1])
+		for page in ["map","tasks","power","being","creature"]:
+			book.open(page)
+			assert(book.page==page)
+			await get_tree().create_timer(.9).timeout
+			var root: Control=book._hall.page
+			var least:=100.
+			var count:=0
+			for c: Control in root.find_children("*","Control",true,false):
+				if not (c is Label or c is Button) or not c.is_visible_in_tree() or c.text.is_empty(): continue
+				var opacity:=c.self_modulate.a
+				var node: CanvasItem=c
+				while node:
+					opacity*=node.modulate.a
+					node=node.get_parent() as CanvasItem
+				var edge:=c.get_theme_color("font_outline_color")
+				if not c.get_theme_constant("outline_size"): edge.a=0.
+				var tint:=c.get_theme_color("font_color")
+				var paper:=Color.WHITE.blend(Color(edge,edge.a*opacity))
+				var ratio:=OmgStyle.contrast(paper,paper.blend(Color(tint,tint.a*opacity)))
+				if ratio<5.3: print("Kontrast ",ratio," ",c.text.left(25)," ",edge," ",opacity)
+				least=minf(least,ratio)
+				count+=1
+			assert(count>0)
+			print("Lesbarkeit ",pair," ",page," ",count," Texte ",least)
+			worst=minf(worst,least)
+	book.close()
+	print("Minimum ",worst)
+	if worst<5.3: push_error("Saaltext zu blass")
+
+
+func _measure_station(page: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await get_tree().create_timer(1.).timeout
+	var frames:=Engine.get_frames_drawn()
+	var start:=Time.get_ticks_msec()
+	await get_tree().create_timer(3.).timeout
+	print(page," Bilder/s ",1000.*(Engine.get_frames_drawn()-frames)/(Time.get_ticks_msec()-start))

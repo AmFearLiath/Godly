@@ -20,6 +20,9 @@ const BURSTS := {
 }
 
 var _root: Node3D
+var _feasts: Dictionary={}
+var _next_lair:=.0
+var _dust: MultiMeshInstance3D
 var _seals: OmgSeals
 var _walkers: Node
 var _flocks: Array[Node3D] = []
@@ -83,11 +86,24 @@ func start() -> void:
 	var ev := Omg.events
 	ev.on("land_shaped",_shaped)
 	ev.on("work_used",_used)
+	ev.on("work_grow",func(e: Dictionary) -> void:
+		if _seals: play("myth_timber",e.pos,.95,-10.))
+	ev.on("contest",func(e: Dictionary) -> void:
+		if _seals:
+			if e.won: _seals.mark(e.pos,10.,Color("ffd873"),7,.46)
+			_audience(e.pos))
+	ev.on("building_done",func(e: Dictionary)->void:
+		if _seals and e.kind in ["manor","bridge","store","temple","workshop","house","cottage","arena","den","beastschool","training"]:
+			play("myth_timber",e.pos,.95,-10.))
 	for name in ["converted","pilgrims","family_walk"]:
 		ev.on(name,_town_wave.bind(name))
+	if Omg.mod("chronicle"): ev.on("holiday",_holiday)
 	ev.on("feast",func(e: Dictionary) -> void:
 		if _seals:
-			_seals.mark(e.pos,12.,Color("ffd873"),7,.39))
+			_seals.mark(e.pos,12.,Color("ffd873"),7,.39)
+			var town: Dictionary=Omg.mod("settlement").town(e.town)
+			if not is_instance_valid(_feasts.get(e.town)):
+				_feasts[e.town]=festival(e.pos,town.get("folk","vale")=="mist","feast"))
 	# Bis zur Integration der verbundenen Wunder bleibt der Hörer inaktiv.
 	ev.on("combo",func(e: Dictionary) -> void:
 		if _seals:
@@ -171,7 +187,14 @@ func _used(e: Dictionary) -> void:
 		"force": _seals.mark(e.pos,5.,Color("ff471c"),5,.48)
 		"ask": _seals.mark(e.pos,5.,Color("a58ada"),3,.38)
 		"awe": _seals.mark(e.pos,9.,Color("74baff"),6,.34)
-		"show": _seals.mark(e.pos,8.,Color("f9a136"),7,.45)
+		"show":
+			_seals.mark(e.pos,8.,Color("f9a136"),7,.45)
+			_audience(e.pos)
+
+
+func _audience(pos: Vector3) -> void:
+	play("myth_stands",pos,1.,-7.)
+	play("myth_children",pos,1.,-13.)
 
 
 func _town_wave(e: Dictionary, what: String) -> void:
@@ -400,7 +423,58 @@ func _market(world: Node3D) -> void:
 		play.populate(town.towns[0].center)
 
 
+func _holiday(e: Dictionary) -> void:
+	if not _seals or is_instance_valid(_feasts.get(e.town)): return
+	var town: Dictionary=Omg.mod("settlement").town(e.town)
+	var mist: bool=town.get("folk","vale")=="mist"
+	var build:=Omg.mod("structures")
+	if not build: return
+	if e.tone>=0:
+		for id in build.near(e.pos,9.):
+			var b: Object=build.list[id]
+			if b.done and b.town==e.town and b.kind=="plaza" and b.at.origin.distance_to(e.pos)<8.:
+				_feasts[e.town]=festival(b.at.origin,mist,"well")
+				festival(b.at*Vector3(0,0,-5),mist,"music")
+				return
+	_feasts[e.town]=festival(e.pos,mist,"ward" if e.tone<0 else "feast")
+
+
+func festival(at: Vector3,mist: bool,mode: String,flat:=false) -> Node3D:
+	if not _seals or not Omg.mod("structures"): return null
+	var group:=preload("res://modules/fx/fair.gd").new()
+	_root.add_child(group)
+	group.begin(at,mist,mode,flat)
+	if mode in ["wash","brush"]:
+		play("myth_"+("bath" if mode=="wash" else "brush"),at,1.,-6.)
+	return group
+
+
+func cave_dust(lair: Node3D) -> MultiMeshInstance3D:
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	var puff:=QuadMesh.new()
+	puff.size=Vector2.ONE*.119
+	mm.mesh=puff
+	mm.instance_count=39
+	for j in mm.instance_count:
+		mm.set_instance_transform(j,Transform3D(Basis.IDENTITY,Vector3(2.42*cos(j*2.41),.065,1.3+1.6*sin(j*2.18))))
+	var dust:=MultiMeshInstance3D.new()
+	dust.multimesh=mm
+	dust.custom_aabb=AABB(Vector3(-3,-.25,-1),Vector3(6,5,5))
+	dust.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dust.visibility_range_end=160.
+	var glow:=ShaderMaterial.new()
+	glow.shader=preload("res://modules/fx/dust.gdshader")
+	glow.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+	dust.material_override=glow
+	lair.add_child(dust)
+	return dust
+
+
 func world_end() -> void:
+	_feasts.clear()
+	_next_lair=.0
+	_dust=null
 	_flocks.clear()
 	_cache.clear()
 	_surfaces.clear()
@@ -670,6 +744,13 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var sky := Omg.mod("sky")
+	if _seals and _time>=_next_lair:
+		_next_lair=_time+.72
+		var life:=Omg.mod("life")
+		if is_instance_valid(_dust):
+			_dust.material_override.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+		elif life and is_instance_valid(life._lair):
+			_dust=cave_dust(life._lair)
 	var high: float = cam.global_position.y - Omg.mod("terrain").height(cam.global_position.x, cam.global_position.z)
 	var near := clampf(1.0 - high / 420.0, 0.1, 1.0)
 	var night: float = sky.night if sky != null else 0.0

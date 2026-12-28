@@ -20,6 +20,20 @@ const POSES := {
 	"dig": [0.42, 0.0, -0.6, 0.1, 0.5, 0.2, 0.0],
 	"look": [0.0, 0.0, 0.3, 0.05, 0.4, 0.5, 0.0],
 	"cower": [0.62, 0.35, -0.4, 0.05, -0.7, -0.9, 0.2],
+	# Ruheposition zwischen den Bewegungen. Die Phasen bestimmt acting.stance für beide Körper.
+	"treasure": [.08,.02,-.27,.12,.43,.46,.0],
+	"admire": [-.08,.7,-.18,.06,.36,.33,.0],
+	"hide": [.28,.11,-.36,.1,.25,.48,.0],
+	"sulk": [.02,.69,-.32,.0,-.52,-.65,.18],
+	"refuse": [.22,.1,.22,.11,-.3,-.56,.0],
+	"mimic": [-.18,.67,.34,.23,.82,.39,.0],
+	"tease": [.34,.06,-.34,.08,.51,.5,.0],
+	"bathe": [.05,.63,.1,.18,.7,.14,.0],
+	"fuss": [.26,.54,.11,.08,-.32,-.61,.12],
+	"greet_friend": [.54,.72,-.38,.22,.82,.39,.0],
+	"mourn": [.1,.74,-.61,.0,-.8,-.81,.32],
+	"cradle": [.63,.86,-.57,.14,.27,.25,.08],
+	"startle": [.62,.39,-.31,.1,-.74,-.87,.13],
 }
 
 var acting := preload("res://modules/fx/acting.gd").new()
@@ -64,6 +78,7 @@ var _landing := 3.
 var _seated := false
 var _flex := .0
 var _props: Node3D
+var _story: Node3D
 var _shoulders := false
 var _follow := Vector2.ZERO
 var _lag := Vector2.ZERO
@@ -200,7 +215,7 @@ func _process(delta: float) -> void:
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
 	_t += delta * lerpf(1.0, _tempo, 0.7)
 	acting.advance(delta,smoothstep(.04,.75,air/maxf(.1,size)),_tempo)
-	var want: Array = POSES[pose]
+	var want: Array = POSES.get(acting.stance(pose),POSES.stand)
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
 		_p[i] = lerpf(_p[i], want[i], k)
@@ -231,6 +246,15 @@ func _process(delta: float) -> void:
 		_props = preload("res://modules/fx/morsel.gd").new()
 		add_child(_props)
 	if _props: _props.move_props(self,delta)
+	if not _story and (acting._previous!="" or acting.icon_left>.0):
+		_story=preload("res://modules/fx/keepsake.gd").new()
+		add_child(_story)
+	if _story:
+		_story.animate(self,delta)
+		if acting._previous=="" and acting.icon_left<=.0 and absf(wrapf(_story.twist,-PI,PI))<.002:
+			body.rotation.y=.0
+			_story.queue_free()
+			_story=null
 
 
 ## Gangart nach Tempo und Beinlänge: Riesen gehen noch, wo Kleine längst galoppieren.
