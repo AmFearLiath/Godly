@@ -7,8 +7,10 @@ uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 shallow : source_color = vec3(0.10, 0.60, 0.58); uniform vec3 deep : source_color = vec3(0.006, 0.15, 0.27);
-varying vec3 wp; varying float fall; varying float boil;
+varying flat float pool; varying vec3 wp; varying float fall; varying float boil;
 void vertex() {
+	// Stehende Gewässer liegen als eigener Fächer über dem Meeresspiegel.
+	pool=abs(MODEL_MATRIX[3].y)>.001 && !river ? 1.:0.;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; fall = river ? COLOR.r : 0.0; boil = river ? COLOR.g : 0.0;
 	if (!river) { vec2 q = abs(wp.xz); float d = max(q.x, q.y) > omg_map.x - 6.0 ? 1.0 : clamp(-height_at(wp.xz) / 8.0, 0.0, 1.0); float w = sin(wp.x * 0.11 + TIME * 0.9) * 0.16 + sin(wp.z * 0.17 - TIME * 1.1 + wp.x * 0.05) * 0.13 + sin((wp.x + wp.z) * 0.31 + TIME * 1.7) * 0.05; w*=1.-.68*omg_year.z; VERTEX.y += w * d; wp.y += w * d; }
 	else { float b = textureLod(omg_noise, vec2(UV.x * 0.3, UV.y * 0.03 - TIME * 0.35), 0.0).r - 0.5; VERTEX += NORMAL * b * fall * 1.1; }
@@ -49,6 +51,32 @@ void fragment() {
 			foam*=1.-ice;
 		}
 	}
+	if(omg_year.z>.06 && (pool>.5 || (river && fall<.37))){
+		float winter=smoothstep(.08,.98,omg_year.z);
+		vec2 drift=river ? vec2(UV.x*3.1,(UV.y-TIME*1.27)*.34) : wp.xz*.243;
+		vec3 grain=texture(omg_noise,drift*.214).rgb;
+		// Gebrochene Kanten, im Bach bleibt zwischen den Platten Wasser sichtbar.
+		vec2 q=drift+(grain.gb-.5)*.51;
+		q.x+=.137*floor(q.y);
+		vec2 cell=abs(fract(q)-.5);
+		float edge=max(max(cell.x,cell.y),.69*(cell.x+cell.y));
+		float crack=1.-smoothstep(.005,.024,abs(edge-.484));
+		if(river){
+			float extent=.357*winter+.53*(grain.r-.54);
+			ice=(1.-smoothstep(extent-.023,extent,edge))*(1.-smoothstep(.03,.34,fall))*(1.-boil);
+			rime=smoothstep(extent-.08,extent,edge);
+		}else{
+			float limit=mix(.0,12.,winter*winter);
+			float margin=height_at(wp.xz)+limit-wp.y+.97*(grain.b-.5);
+			float open=smoothstep(3.12,3.69,omg_season);
+			ice=max(ice,smoothstep(-.19,.21,margin)*winter);
+			ice*=1.-open*smoothstep(.47-.14*open,.49-.07*open,edge);
+			rime=max(rime,.62*crack+.53*(1.-smoothstep(.0,.56,abs(margin))));
+		}
+		rime=clamp(rime+smoothstep(.32,.83,grain.g)*.55,.0,1.);
+		N=normalize(mix(N,vec3(.0,1.,.0),ice*.96));
+		foam*=1.-ice;
+	}
 	foam = clamp(foam, 0.0, 1.0); NORMAL = normalize((VIEW_MATRIX * vec4(N, 0.0)).xyz); float fr = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 5.0); float cs = cloud_shade(wp.xz);
 	ALBEDO = (wc * body * 0.35 + mix(vec3(0.86), vec3(0.42, 0.27, 0.24), sp.y * 0.8) * foam) * cs; EMISSION = bg * absb * (1.0 - body * 0.55) * (1.0 - foam) * (1.0 - fr * 0.8); ROUGHNESS = mix(mix(0.055, 0.16, far), 0.6, foam); SPECULAR = 0.62; METALLIC = 0.0;
 	if(ice>.0){
@@ -73,5 +101,5 @@ void fragment() {
 		EMISSION=mix(EMISSION,rapid*(1.-omg_night*.83)*cs,fall);
 		SPECULAR*=1.-fall*.64;
 	}
-	ALPHA = river ? smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + (max(rag, 0.0)*.62+spray*.19) * fall) : smoothstep(0.0, 0.05, dep + 0.02);
+	ALPHA = river ? mix(1.,smoothstep(.0,18.,UV.y)*smoothstep(1.,.72,abs(UV.x)),omg_year.z) * smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + (max(rag, 0.0)*.62+spray*.19) * fall) : smoothstep(0.0, 0.05, dep + 0.02);
 }

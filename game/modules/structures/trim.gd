@@ -10,7 +10,7 @@ static var _meshes: Dictionary = {}
 ## Was an einem Teil hängt: [[Netzname, Lage im Teil], ...]. `y` Höhe im Haus, `corner` Wandende an einer Hausecke.
 static func of(type: String, y: float, corner: bool, home: bool, seed_value: int) -> Array:
 	var style := type.get_slice("_", 0)
-	var part := type.get_slice("_", 1)
+	var part := type.get_slice("_", 1) if type.contains("_") else ""
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
 	if type=="decor_well":
@@ -24,6 +24,7 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if home and style in ["timber","wood"]:
 		if part=="slope" and absf(y-snappedf(y,3.))<.01:
 			out.append(["trim_eaves",Transform3D.IDENTITY])
+			out.append(["trim_icicles",Transform3D.IDENTITY])
 			if r.f()<.38:
 				out.append(["trim_dormer",Transform3D.IDENTITY])
 		if part=="gable":
@@ -39,6 +40,8 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if not part in ["wall", "window", "bigwin", "door"]:
 		return out
 	var low := y < 0.1
+	if low and part=="door":
+		out.append(["trim_clear",Transform3D.IDENTITY])
 	if low and style in ["wood", "timber"]:
 		out.append(["trim_plinth_%d" % r.below(3) if part != "door" else "trim_step", Transform3D.IDENTITY])
 		if corner:
@@ -72,7 +75,9 @@ static func mesh(name: String) -> Mesh:
 	if not _meshes.has(name):
 		var n := int(name.get_slice("_", 2)) if name.get_slice_count("_") > 2 else 0
 		var m: ArrayMesh
-		match name.get_slice("_", 1):
+		var tag := name.trim_prefix("trim_").trim_prefix("decor_").get_slice("_",0)
+		match tag:
+			"icicles","clear": m = _winter(tag=="clear")
 			"spring": m = _spring()
 			"fair": m = _fair()
 			"posy": m = _posy(n)
@@ -92,6 +97,11 @@ static func mesh(name: String) -> Mesh:
 			"box": m = _box(n)
 			"banner": m = _banner(true)
 			"flag": m = _banner(false)
+		# Bei 1080p verschwinden schmale Zierleisten lange vor dem Dachfirst.
+		if tag in ["lamp","box","posy","garden","icicles","clear","ivy","corner","plinth","step"]:
+			m.set_meta("detail_m",119.)
+		elif tag in ["casement","eaves","entrance","frame","verge","dormer"]:
+			m.set_meta("detail_m",166.)
 		_meshes[name] = m
 	return _meshes[name]
 
@@ -673,3 +683,34 @@ static func _posy(n: int) -> ArrayMesh:
 		var face := rot*Basis(Vector3.RIGHT,-.84+.27*cos(2.1*i))
 		_card(st,at+rot.z*.094,face.x*.121,face.y*.121,BLOOM,hue[(i%2+n)%4])
 	return _done([[st,"leaf"]])
+
+static func _winter(path: bool) -> ArrayMesh:
+	var st := _tool()
+	var r := OmgRng.new(773)
+	if path:
+		for i in 6:
+			for j in 4:
+				for k in [0,1,2,2,1,3]:
+					var u := float(j+k%2)*.5-1.
+					var v := float(i+(k>>1))/6.
+					st.set_uv(Vector2(u,v))
+					st.set_normal(Vector3.UP)
+					st.set_color(Color.WHITE)
+					st.add_vertex(Vector3(u*(.97+.1*v),0,.41+v*3.67))
+	else:
+		for i in 14:
+			var root := Vector3(-.94+i*.14+r.between(-.03,.03),-.36,1.421)
+			var tip := root-Vector3.UP*r.between(.17,.61)
+			var radius := r.between(.034,.079)
+			for j in 5:
+				for k in 3:
+					var d := Vector3.RIGHT.rotated(Vector3.UP,(j+k)*TAU/5.)
+					st.set_color(Color.WHITE*(.38+.54*absf(d.z)))
+					st.set_uv(Vector2(k%2,-1.-float(k==2)))
+					st.set_normal(d if k<2 else Vector3.DOWN)
+					st.add_vertex(root+d*radius if k<2 else tip)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/threshold.gdshader")
+	var mesh := _done([[st,mat]])
+	mesh.set_meta("winter",true)
+	return mesh

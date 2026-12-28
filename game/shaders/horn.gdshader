@@ -16,7 +16,12 @@ void vertex() {
 		// In der Achse des gedrehten Kopfes wachsen nur die Hornspitzen.
 		VERTEX+=crown.xyz*(.34*omg_infernal+.115*omg_divine)*smoothstep(2.55,3.21,rp.y);
 	}
-	if(mode==1 && COLOR.g<.5) VERTEX+=tongue_dir*smoothstep(1.83,2.26,-rp.z);
+	if(mode==1 && COLOR.g<.5) {
+		float reach=smoothstep(1.84,2.25,-rp.z);
+		VERTEX+=tongue_dir*reach;
+		float length_out=length(tongue_dir);
+		VERTEX.y+=length_out*(.085*sin(reach*3.14)-.51*smoothstep(.71,1.,reach)*smoothstep(.16,.33,length_out));
+	}
 	if(mode==2) VERTEX+=crown.xyz*omg_infernal*clamp((rp.y-2.0)*.62,-.053,.052);
 }
 void fragment() {
@@ -25,7 +30,11 @@ void fragment() {
 	if(rp.y>2.41) c=mix(c,vec3(.92,.552,.143),omg_divine*COLOR.g);
 	ALBEDO=c*mix(.32,.85,COLOR.r);
 	ROUGHNESS = 0.36 + 0.2 * m; SPECULAR = 0.5; float crack = texture(noise_tex, vec2(rp.x * 1.7, (rp.y + rp.z) * 0.32)).b; EMISSION = pow(omg_glow.rgb, vec3(2.3)) * omg_infernal * step(rp.y, 1.0) * (0.12 + smoothstep(0.055, 0.0, abs(crack - 0.5)) * 2.2); }
-	else if (mode == 1) { vec4 t = texture(skin_n, rp.xy * 9.0); vec3 nose = vec3(0.018, 0.015, 0.017); vec3 tongue = mix(vec3(0.50, 0.135, 0.135), vec3(0.62, 0.22, 0.20), n); ALBEDO = mix(tongue, nose, COLOR.g); ROUGHNESS = mix(0.36, 0.27 + 0.2 * t.b, COLOR.g); SPECULAR = 0.55; NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(t.rg * 2.0 - 1.0, 0.0, 0.0)).xyz * 0.25); }
+	else if (mode == 1) { vec4 t = texture(skin_n, (rp.xy+rp.z*.43) * 5.3);
+		vec3 nose = vec3(.032,.023,.024)*(.5+1.12*t.b);
+		nose*=.63+.62*smoothstep(2.11,2.23,rp.y);
+		nose*=.72+.28*smoothstep(.001,.012,abs(rp.x));
+		vec3 tongue = mix(vec3(0.50, 0.135, 0.135), vec3(0.62, 0.22, 0.20), n); ALBEDO = mix(tongue, nose, COLOR.g); ROUGHNESS = mix(0.36, 0.17 + 0.28 * t.b, COLOR.g); SPECULAR = 0.55; NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(t.rg * 2.0 - 1.0, 0.0, 0.0)).xyz * mix(.18,.48,COLOR.g)); }
 	else { ALBEDO = mix(vec3(0.74, 0.67, 0.52), vec3(0.86, 0.82, 0.72), n); ROUGHNESS = 0.22; SPECULAR = 0.6; }
 	if(mode==1) EMISSION+=spell.rgb*spell.w*mix(1.04,.04,COLOR.g);
 }

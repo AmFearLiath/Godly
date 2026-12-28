@@ -291,7 +291,7 @@ func _warm(world: Node3D) -> void:
 			pool.append(emitter)
 			# Ein ruhender Emitter belegt noch keine Pipeline. Pro Material
 			# einmal transparent zeichnen und anschließend normal wiederverwenden.
-			if i==0 and kind in ["chips","dust","magic","heal"]:
+			if i==0:
 				emitter.position = at+Vector3.UP*2.
 				emitter.process_material.color = Color.TRANSPARENT
 				emitter.restart()
@@ -300,20 +300,46 @@ func _warm(world: Node3D) -> void:
 	fibers.multimesh = _seals._swarm
 	fibers.set_instance_shader_parameter("age",0.)
 	fibers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for probe in [rain,flash,fibers,seal]:
-		probe.position = at
+	# Die erste Nahrung erzeugt einzelne Beerensträucher. Beim Kartenaufbau
+	# erscheinen die Pflanzen hingegen in Gruppen mit einer anderen Pipeline.
+	var probes := [rain,flash,fibers,seal]
+	var flora := Omg.mod("flora")
+	if flora:
+		var berry: int = flora.kinds.find("berry")
+		if berry>=0:
+			for lod in 3:
+				var bush: Mesh = flora.mesh(berry,lod)
+				if not bush: continue
+				var sample := MeshInstance3D.new()
+				sample.mesh = bush
+				sample.scale = Vector3.ONE*.005
+				probes.append(sample)
+	# Einschläge lösen Wand- und Dachteile aus den Instanzgruppen. Auch die
+	# Einzelvariante ihrer Materialien und Schatten beim Laden einmal zeichnen.
+	var structures := Omg.mod("structures")
+	if structures:
+		for kind in ["timber_wall","timber_slope","timber_window","timber_door","stone_wall","timber_found","decor_barrel"]:
+			var part: Mesh = structures._meshes.get(kind)
+			if not part: continue
+			var sample := MeshInstance3D.new()
+			sample.mesh = part
+			sample.scale = Vector3.ONE*.005
+			probes.append(sample)
+	flash._lamp.light_energy = .001
+	for probe in probes:
+		probe.position = at+Vector3.UP*2.
 		world.add_child(probe)
 	await RenderingServer.frame_post_draw
 	if is_instance_valid(world) and world==_root:
-		rain.queue_free()
-		flash.queue_free()
-		fibers.queue_free()
-		seal.queue_free()
+		for probe in probes: probe.queue_free()
 
 
 func _market(world: Node3D) -> void:
 	if not is_instance_valid(world) or world!=_root:
 		return
+	OmgMaterials.named("bark").set_shader_parameter("bark",true)
+	world.add_child(preload("res://modules/fx/tracks.gd").new())
+	world.add_child(preload("res://modules/fx/bluff.gd").new())
 	var town := Omg.mod("settlement")
 	if town and not town.towns.is_empty():
 		var ridge := preload("res://modules/fx/horizon.gd").new()
@@ -329,6 +355,9 @@ func _market(world: Node3D) -> void:
 			_root.add_child(pasture)
 			pasture.populate(t.center)
 			_flocks.append(pasture)
+		var play := preload("res://modules/fx/play.gd").new()
+		world.add_child(play)
+		play.populate(town.towns[0].center)
 
 
 func world_end() -> void:

@@ -12,12 +12,16 @@ uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
+uniform vec4 volleys[4]; // x, z, Sekunden seit Wurfbeginn, Steigung
+uniform vec4 cure=vec4(0.);
 uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
 uniform vec3 alarm_at = vec3(0.0);
 instance uniform bool injured = false;
 instance uniform bool ringer = false;
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
+instance uniform vec3 transition=vec3(0.);
+varying flat float mix_lod;
 varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
@@ -54,6 +58,11 @@ int implement(int code, int job, int load){
 	return 0;
 }
 void vertex() {
+	mix_lod=0.;
+	if(transition.z!=0.){
+		vec2 dist=MODEL_MATRIX[3].xz-MAIN_CAM_INV_VIEW_MATRIX[3].xz;
+		mix_lod=transition.z*(1.+clamp((dot(dist,dist)-transition.x)*transition.y,0.,1.));
+	}
 	int job = int(INSTANCE_CUSTOM.w)&15;
 	int code = movement(int(INSTANCE_CUSTOM.x+.001),job);
 	if(scout) code=code==2?30:31;
@@ -70,22 +79,44 @@ void vertex() {
 	if(pb.z==20 && omg_night>.16) gear=20;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
-	float r2=fract(look*41.77);
-	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && omg_year.z<.24+.44*r2));
+	float r2=fract(look*41.77),r3=fract(look*97.13);
+	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && job!=9 && omg_year.z<.24+.44*r2));
 	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1));
+	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
 	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
-	if(job==9 && pb.z==4 && code<=2){
-		// Jäger tragen den Speer im Gehen waagerecht in der Hand, die Spitze leicht angehoben.
-		mat3 carry=mat3(vec3(0.,1.,0.),vec3(-.22,0.,.975),vec3(.975,0.,.22));
-		VERTEX=vec3(.843,1.409,-.051)+carry*(VERTEX-vec3(0.,.25,0.));
-		NORMAL=carry*NORMAL;
-		pb.x=10; pw=vec4(1.,0.,0.,0.);
+	bool hunter=job==9 && !scout && !outlaw;
+	float shot=-1.,slope=.1;
+	vec3 rest_normal=NORMAL;
+	vec3 bind=VERTEX;
+	if(hunter && code==20){
+		float nearest=.81;
+		for(int j=0;j<4;j++){
+			vec2 off=MODEL_MATRIX[3].xz-volleys[j].xy;
+			float d=dot(off,off);
+			if(volleys[j].z>=0. && d<nearest){
+				nearest=d;
+				shot=volleys[j].z;
+				slope=volleys[j].w;
+			}
+		}
+	}
+	bool held=hunter && pb.z==4;
+	if(held){
+		pb.x=10;
+		pw=vec4(1.,0.,0.,0.);
+		VERTEX=vec3(.843,1.409,-.051);
+	}
+	// Gezackter Fellrand über dem grünen Jagdrock, auch im Sommer.
+	if(hunter && reg==13){
+		float hem=1.-smoothstep(1.25,1.405,VERTEX.y);
+		VERTEX.xz*=1.+.109*hem;
+		VERTEX.y-=hem*(.058+.071*fract(17.*UV.x));
 	}
 	bool upper = (pb.x>=2 && pb.x<=10) || (pb.x>=15 && pb.x<=18) || pb.x==23;
-	int act = (gear>=5 && gear<=7 && upper) ? 16+gear : code;
+	int act = hunter && code==20 ? 0 : (gear>=5 && gear<=7 && upper) ? 16+gear : code;
 	// Bei den fliehenden Wegelagerern bleibt die Beute am Oberkörper,
 	// die Beine laufen mit ihrer längeren Schrittweite weiter.
 	float phase = act!=code && code==0?.28:INSTANCE_CUSTOM.y;
@@ -102,7 +133,7 @@ void vertex() {
 	if(detail>0 && left>.01 && before!=code && pb.z==0){
 		float k=left*left*left*(10.+left*(-15.+6.*left));
 		if(gear!=0 && upper) k*=smoothstep(.72,1.,left);
-		m = m*(1.-k)+play(clips[before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
+		m = m*(1.-k)+play(clips[hunter && before==20?0:before],pb,pw,look,INSTANCE_CUSTOM.y)*k;
 	}
 	if(respond>.0 && upper && mood==2) m=m*(1.-respond)+play(clips[9],pb,pw,look,phase)*respond;
 	lp=VERTEX;
@@ -113,7 +144,7 @@ void vertex() {
 	if(pb.z==24 && VERTEX.y>.551){
 		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
 	}
-	float r1=fract(look*17.31),r3=fract(look*97.13);
+	float r1=fract(look*17.31);
 	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
@@ -132,7 +163,17 @@ void vertex() {
 				VERTEX.x += (r2-.5)*.11*fringe;
 			}
 		}
-		if (reg==3) VERTEX.y-=(.122*old+.041*r3)*smoothstep(.0,.185,1.576-lp.y);
+		if(reg==1 && figure==0 && job!=1 && r1>.68){
+			float crest=smoothstep(1.7,1.89,lp.y);
+			VERTEX.xz*=1.-.24*crest;
+			VERTEX.y+=.083*crest;
+		}
+		if(reg==1 && figure==1 && r3<=.41 && lp.y>1.75) VERTEX.y-=.042;
+		if (reg==3){
+			float chin=smoothstep(.0,.185,1.576-lp.y);
+			VERTEX.y-=(.122*old+.153*r3-.032)*chin;
+			VERTEX.x*=1.-chin*.53*r3;
+		}
 		if (reg==8 && lp.y<1.611){
 			float laugh = .5+.5*sin(TIME*1.41+look*64.);
 			VERTEX.y += (.018*old+.012*r3-.004)*smoothstep(.0,.08,abs(lp.x));
@@ -182,7 +223,7 @@ void vertex() {
 		shot.y-=1.62*t*t;
 		VERTEX=(t<0. || t>1.)?vec3(0.):lp+shot;
 	}
-	if(pb.z!=0) VERTEX=mix(m[3].xyz,VERTEX,smoothstep(.0,.32,1.-left));
+	if(pb.z!=0 && !held) VERTEX=mix(m[3].xyz,VERTEX,smoothstep(.0,.32,1.-left));
 	if(!calm && load==0 && (code==1 || code==2 || code==26)) {
 		float stride = INSTANCE_CUSTOM.y*6.2831853;
 		VERTEX.y += (1.-cos(stride*2.))*.019*smoothstep(.22,1.,lp.y);
@@ -193,6 +234,15 @@ void vertex() {
 		VERTEX.y-=.151*hitch*smoothstep(.22,1.,lp.y);
 		VERTEX.x+=.107*hitch*smoothstep(.55,1.6,lp.y);
 		if(pb.x>=19 && pb.x<=22) VERTEX.y+=.135*hitch*(1.-smoothstep(.1,.76,lp.y));
+	}
+	if(cure.z>.01 && upper && !scout && !outlaw){
+		float zone=distance(MODEL_MATRIX[3].xz,cure.xy)/cure.z;
+		float t=cure.w-.23*zone;
+		float lift=smoothstep(.02,.29,t)*(1.-smoothstep(.45,.77,t));
+		float rise=lift*(1.-smoothstep(.79,1.,zone))*smoothstep(.63,1.51,lp.y);
+		VERTEX.y+=.112*rise;
+		VERTEX.z-=.084*rise;
+		if(arm>.5) VERTEX.y+=.25*rise*smoothstep(.21,.76,abs(lp.x));
 	}
 	if(respond>0. || ringer){
 		float s=sign(lp.x);
@@ -222,6 +272,61 @@ void vertex() {
 			}
 		}
 	}
+	if(held){
+		mat3 carry=mat3(vec3(1.,0.,0.),vec3(.0,.22,.975),vec3(.0,-.975,.22));
+		VERTEX+=carry*((bind-vec3(.0,.25,.0))*vec3(.76,.783,.76));
+		NORMAL=carry*rest_normal;
+	}
+	// Die Ellenbogen führen vor dem Abwurf. Nach dem Öffnen der Finger
+	// schwingt der rechte Arm aus, der linke fängt die Drehung ab.
+	if(hunter && code==20 && shot>=0.){
+		float coil=smoothstep(0.,.243,shot);
+		float snap=smoothstep(.268,.456,shot);
+		float follow=smoothstep(.45,.736,shot);
+		float rest=smoothstep(.798,1.36,shot);
+		float weight=smoothstep(.0,.175,shot)*(1.-rest);
+		float unit=1./max(.1,length(MODEL_MATRIX[1].xyz));
+		vec3 release=vec3(.272,1.534,.594)*unit;
+		vec3 R=mix(vec3(.497,1.653,-.443),release,snap);
+		R+=vec3(.11,.214,.0)*4.*snap*(1.-snap);
+		R=mix(R,vec3(-.083,.991,.446),follow);
+		vec3 L=mix(vec3(-.307,1.389,.566),vec3(-.527,1.059,-.119),snap);
+		vec3 roll=vec3(.0,-.077*follow,-.106*coil+.251*snap-.087*rest);
+		if(pb.z==4){
+			float pitch=mix(.305,slope,snap);
+			float along=sqrt(max(.0,1.-pitch*pitch));
+			mat3 spin=mat3(vec3(1.,0.,0.),vec3(.0,pitch,along),vec3(0.,-along,pitch));
+			vec3 dart=R+spin*((bind-vec3(.0,.25,.0))*vec3(.76,.783,.76))*unit;
+			VERTEX=mix(VERTEX,dart,weight);
+			if(shot>=.45) VERTEX=mix(vec3(0.,1.,0.),VERTEX,smoothstep(1.18,1.37,shot));
+		} else if(arm>.5){
+			float side=sign(lp.x);
+			vec3 shoulder=vec3(.238*side,1.33,-.046)+roll;
+			vec3 hand=side>0.?R:L;
+			vec3 elbow=(hand+shoulder)*.5;
+			elbow+=side>0.?mix(vec3(.197,-.086,-.108),vec3(.063,.109,-.041),snap):vec3(-.131,-.073,-.03);
+			float u=abs(lp.x);
+			vec3 center=mix(shoulder,elbow,clamp((u-.224)/.245,0.,1.));
+			center=mix(center,hand,clamp((u-.469)/.374,0.,1.));
+			vec3 axis=normalize(u<.469?elbow-shoulder:hand-elbow);
+			vec3 crossarm=normalize(cross(axis,abs(axis.y)>.99?vec3(0.,0.,1.):vec3(0.,1.,0.)));
+			vec3 off=vec3(max(u-.843,.0),lp.y-1.42,lp.z+.061);
+			if(pb.x==10){
+				float grip=1.-smoothstep(.428,.493,shot);
+				off.x-=grip*.076*smoothstep(.86,.965,u);
+				off.y+=grip*(.018-.049*smoothstep(.9,.969,u));
+			}
+			mat3 turn=mat3(axis,cross(crossarm,axis),crossarm);
+			VERTEX=mix(VERTEX,center+turn*off,weight*smoothstep(.132,.285,u));
+			NORMAL=normalize(mix(NORMAL,turn*rest_normal,weight));
+		} else {
+			float lean=smoothstep(.6,1.27,lp.y);
+			VERTEX+=weight*lean*(roll+vec3(.0,.0,lp.x*(snap-.46)*.59));
+			if(pb.x>=11 && pb.x<=22){
+				VERTEX.z-=weight*sign(lp.x)*.181*(1.-smoothstep(.12,.89,lp.y));
+			}
+		}
+	}
 	vec3 col = COLOR.rgb;
 	rough = .8;
 	back = vec3(0.);
@@ -242,7 +347,7 @@ void vertex() {
 		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
 		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
 		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
-		if(job==9) dye = mix(vec3(.052,.071,.021),vec3(.094,.052,.02),r1);
+		if(job==9) dye = mix(vec3(.039,.133,.052),vec3(.094,.14,.026),r1);
 		if(job==6) dye = mix(vec3(.086,.042,.12),vec3(.054,.125,.11),r2);
 		if(reg==13) col *= outlaw?vec3(.058,.034,.018):dye*.79;
 		else if(reg==14) col = mix(col*(.64+r2),dye*1.14,float(job==6||job==8||job==9||r3>.69));
@@ -250,6 +355,13 @@ void vertex() {
 	} else if (reg==5) col *= mix(vec3(.69,.66,.57),vec3(1.04,.99,.94),r3);
 	else if (reg==7 || reg==2) rough=.34;
 	else if (reg==9) rough=.22;
+	if(hunter && reg==13){
+		float strand=fract(17.*UV.x);
+		float edge=1.-smoothstep(1.287,1.345,lp.y-.044*strand);
+		col=mix(vec3(.206,.074,.025),vec3(.799,.506,.247),edge)*(.63+.52*strand);
+		cloth=19;
+	}
+	if(hunter && reg==5) col*=vec3(.84,.354,.139);
 	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.76,.67,.59),sp.y);
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
@@ -260,6 +372,10 @@ void vertex() {
 	}
 }
 void fragment() {
+	if(mix_lod<0. || mix_lod>1.){
+		float order=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711056,.00583715))));
+		if((order<abs(mix_lod)-1.)==(mix_lod>0.)) discard;
+	}
 	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	float rim = pow(1.-clamp(dot(n,VIEW),0.,1.),3.);
 	vec2 uv = UV;
@@ -287,6 +403,14 @@ void fragment() {
 			col = mix(col,stitch*(.45+.70*mottling),alpha*.96);
 		}
 	}
+	if(cloth==19 && detail>0){
+		vec2 grain=texture(omg_noise,vec2(UV.x*4.9+UV.y*.56,UV.y*.45)).gb;
+		col*=.42+1.18*grain.x;
+		vec2 patch=fract(vec2(UV.x*16.,UV.y*9.)+vec2(.31,grain.x*.4))-.5;
+		float spots=(1.-smoothstep(.0,.09,dot(patch,patch)))*smoothstep(.49,.65,grain.y);
+		col=mix(col,vec3(.8,.521,.31),spots*.86);
+		n=normalize(n+vec3((grain-.5)*.49,.0));
+	}
 	if(cloth==1 || cloth==3){
 		float streak = texture(omg_noise,UV*vec2(.82,.063)).b;
 		float fine = texture(omg_noise,UV*vec2(2.42,.105)).g;
@@ -300,6 +424,11 @@ void fragment() {
 		col *= .88+.25*grain;
 		col = mix(col,vec3(.96,.43,.20),.11*rim);
 	}
+	if(cloth==9){
+		// Augenweiß und kleine Glanzpunkte auch unter der Hutkrempe lesen.
+		EMISSION=col*mix(.113,.061,omg_night);
+		if(col.b>.73) EMISSION+=vec3(.39,.34,.26);
+	}
 	if(cloth==17){
 		// Schmiedehaut mit vereinzelten blanken Scharten, kaum Himmelsreflex.
 		float cut=texture(omg_noise,vec2(lp.y*11.,lp.z*5.+lp.x*7.)).g;
@@ -311,7 +440,7 @@ void fragment() {
 	ALBEDO = col;
 	AO = local_ao;
 	AO_LIGHT_AFFECT = .48;
-	ROUGHNESS = cloth==17?.65:rough;
+	ROUGHNESS = cloth==17?.65:cloth==9?.28:rough;
 	SPECULAR = .27;
 	METALLIC = cloth==17?.22:(cloth==7 || cloth==2) ? .64 : 0.;
 	BACKLIGHT = back;

@@ -158,6 +158,9 @@ func _loft(rings: Array, color: Color, reg: int, folds := 0., arc := PI, sides :
 			var drape := 1.+folds*ridge
 			var point := Vector3(row[1]*sin(a)*drape,row[0],row[3]+row[2]*cos(a)*drape)
 			if reg==13:
+				var fold := smoothstep(.0,.71,-cos(a))
+				point.y -= .53*fold*clampf((1.51-row[0])*4.8,0.,1.)
+				point.z -= .082*fold*maxf(0.,1.31-point.y)
 				point.y -= (.124*sin(a)*sin(a)+.045*(1.-cos(a)))*clampf((1.53-row[0])*4.8,0.,1.)
 			var normal := Vector3(sin(a),slope,cos(a))
 			normal = normal.rotated(Vector3.UP,-folds*cos(10.*a+row[0]*2.)*5.)
@@ -358,6 +361,14 @@ func _locks() -> void:
 	_oval(Vector3(0,.053,-.065),Vector3(.171,.184,.146),HAIR*.44,1,0.,20)
 	_oval(Vector3(0,.133,-.012),Vector3(.176,.105,.174),HAIR*.44,1,0.,20)
 	_oval(Vector3(0,.144,-.016),Vector3(.164,.089,.169),HAIR*.74,1,0.,18)
+	if _female:
+		# Gefaltetes Tuch, im Nacken zu einem Doppelknoten gebunden.
+		_loft([[.065,.199,.182,-.034,6],[.103,.218,.204,-.026,6],
+			[.184,.203,.205,-.031,6],[.248,.154,.153,-.041,6],[.278,.012,.014,-.04,6]],WOOL,12,.047,PI,22)
+		if _lod<2:
+			for side in [-1.,1.]:
+				_curve(Vector3(0,.071,-.182),Vector3(.087*side,.143,-.297),Vector3(.118*side,.021,-.305),Vector3(.131*side,-.11,-.224),.053,WOOL,12,true,.57,7)
+			_oval(Vector3(0,.056,-.214),Vector3(.065,.046,.054),WOOL,12)
 	if _lod==2:
 		if _man:
 			_oval(Vector3(0,.162,0),Vector3(.289,.042,.257),Color(.52,.275,.073),11,0.,26)
@@ -527,7 +538,7 @@ func _suit() -> void:
 	else:
 		# Kurzer Schulterumhang mit abgesetzter Borte und Sonnenfibel.
 		_loft([[1.289,.418,.248,-.031,4],[1.365,.427,.261,-.041,4],
-			[1.47,.403,.226,-.038,4],[1.55,.237,.166,-.044,4],[1.527,.119,.133,-.025,4]],WOOL,13,.033,PI,26)
+			[1.47,.403,.226,-.038,4],[1.55,.237,.166,-.044,4],[1.527,.119,.133,-.025,4]],WOOL,13,.084,PI,32)
 		_bone = 4
 		var clasp := Vector3(0.,1.377,.234)
 		_oval(clasp,Vector3(.067,.069,.023),BRASS,2,0.,14)

@@ -1,6 +1,6 @@
 # Lizenzen und Herkunft
 
-Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festgelegt (Entscheidung des Projektgründers, siehe `documents/08-architecture.md`). Diese Datei nennt alles, was nicht eigens für „Oh My Gods!“ entstand.
+Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festgelegt (Entscheidung des Projektgründers, siehe `documents/08-architecture.md`). Diese Datei nennt alles, was nicht eigens für „Oh My Gods!“ entstand.
 
 | Bestandteil | Herkunft | Lizenz |
 |---|---|---|
@@ -17,6 +17,14 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Blumenfässer, feinere Baumkronen, winterliche Beete, Herbstgras, Werkstattoberflächen, Regenpflaster, Gischt, Eisschollen und Wasserfäden | Prozedurale Bearbeitung der Spielmaterialien und eigener Pflanzen mit KI-Unterstützung in trim.gd, joinery.gd und den Pflanzen-, Wasser- und Geländeshadern | eigen |
 | Terrassenburg, Bogenbrücke und Ruine in der Ferne | Eigene prozedurale Modelle mit KI-Unterstützung aus horizon.gd und ridges.gdshader, Bildproben direkt aus Godot | eigen |
 | Einzeln ausfallende Schindeln und Regen auf Ziegeldächern | Vorhandene Dachmodelle, mit KI-Unterstützung nach zusammenhängenden Ziegeln gruppiert und in joinery.gd, cladding.gdshaderinc und shingles.gdshader animiert | eigen |
+| Kitz, Wildbewegungen, Geweih- und Wolfszeichen, Aufnahmen aus Runde 6 | Eigene prozedurale Geometrie, Animation und Vektorgrafik mit KI-Unterstützung, Spielbilder aus Godot. Die fünf Wildlaute wolfruf, wolfknurr, wolfjaul, rehschreck und hufe wurden mit OpenAI Sound KI-erzeugt. | eigen |
+| Jagdhütte und Wurfbewegung | Geweih, Spannrahmen und Räucherofen aus eigenen Blender-Skripten in art/staetten.py überarbeitet. Kleidung, Bewegung und Flug mit KI-Unterstützung am vorhandenen Skelett und Speermodell entwickelt. | eigen |
+| Kreaturenstudien art-a, art-b, art-c | Mit OpenAI ImageGen KI-erzeugte Konzeptbilder für die Auswahl der zweiten Art. | eigen |
+| Winterwasser, Spuren, Traufe, geräumte Eingänge und Ausstattung der Jägerhütte | Eigene prozedurale Modelle und Shader mit KI-Unterstützung, Rinde auf vorhandener Materialgrundlage. | eigen |
+| Brumms Pfote, Jagd, Gesichtsbewegungen und Fellfasern | Eigene Animation am vorhandenen Skelett und Shader mit KI-Unterstützung. | eigen |
+| Dorfporträts, Umhang und Tücher, Kinder beim Spiel | Ergänzungen an Geometrie, Material und Bewegung, Drachen und Schneeball prozedural mit KI-Unterstützung. | eigen |
+| Bausteine der Wunderwerkstatt und Regen auf dem Acker | Eigene Vektorzeichen, Shader, Bewegungen und Abwandlungen der vorhandenen Spielsymbole mit KI-Unterstützung. | eigen |
+| Felssimse und Ranken am Waldrand | Prozedurale Geometrie, Material und Bewegung im Spiel mit KI-Unterstützung auf vorhandenen Felstexturen. | eigen |
 | Werkzeuge, geknotete Tücher und Licht bei böser Gesinnung | Eigene Änderungen an prozeduralen Modellen, Materialien und Licht mit KI-Unterstützung. Vergleichsbilder der dritten Runde aus Godot. | eigen |
 | Jahreszeiten – Laub, Blüten, Wiesen, Schneedecken, Kragen, Atem, Pollen, Glühwürmchen und Flocken | Bestehende Spielmodelle und Materialien, prozedurale Shader und Geometrie mit KI-Unterstützung programmiert. Vergleichsbilder direkt aus der Spielkamera in Godot 4.8. | eigen |
 | Ortssiegel, Randpfeile, Kartenpuls und Lichtsäule | Eigene prozedurale Zeichnungen und Shader mit KI-Unterstützung auf der Basis von markers.gd, atlas.gd und beacon.gdshader. Bildproben aus Godot mit gestellten Meldungen. | eigen |

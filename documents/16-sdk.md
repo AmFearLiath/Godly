@@ -42,7 +42,7 @@ game/modules/regenbogen/
 | Kreatur tragen | Handlungen `creature_lift` und `creature_drop`; `Omg.mod("life").lift.of(spieler)` |
 | Bewegungen der Bewohner | `OmgCrowd.WISHES`: Platz, Name in `clips.json`, Ersatz; Last im Shader `load` (0 leer, 1 Nahrung, 2 Holz, 3 Stein) |
 | Wunder | Ereignisse `miracle`, `combo {kind, pos, radius}`; `Omg.mod("miracles").cast(art, ort, umsonst, gott, stärke)` |
-| Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)`, er führt über Brücken; für Wild `trail` mit denselben Angaben, es watet. Standhöhe samt Stufen und Planken: `people.height(x, z)`. Jeder Bau der Art `bridge` meldet sich selbst als Weg an, solange alle Planken liegen |
+| Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)`, er führt über Brücken; für Wild `trail` mit denselben Angaben, es meidet Wasser und watet nur, wenn es keinen trockenen Weg gibt. Standhöhe samt Stufen und Planken: `people.height(x, z)`. Jeder Bau der Art `bridge` meldet sich selbst als Weg an, solange alle Planken liegen |
 | Zufall | `OmgRng.new(startwert)`; in der Simulation nie `randf()` |
 | Spielstände | `Omg.saves.save(platz)`, `.load_slot(platz)`, `.snapshot()`, `.restore(stand)` |
 
@@ -149,15 +149,32 @@ Zum Ausprobieren hält der Befehl `season 3` den Winter fest, `season` lässt ih
 | `settle(art, punkt, zahl)` | neues Rudel, Art `deer` oder `wolf` |
 | `game(punkt, umkreis)`, `wolves(punkt, umkreis, nur_angreifer)` | nächstes Wild, nächstes Wolfsrudel, 0 wenn keines da ist |
 | `place(tier)`, `pack_at(rudel)` | Ort in der Welt, `Vector3.INF` wenn es fort ist |
-| `pounce(tier, können, von)` | eine Kreatur springt zu, wahr bei Erfolg |
+| `pounce(tier, können, von, kreatur)` | eine Kreatur springt zu, wahr bei Erfolg |
 | `lift(tier)`, `put(ding)` | in die Hand nehmen, lebend zurücksetzen |
 | `hurt(punkt, umkreis, schaden)`, `acts.startle(punkt, umkreis)` | verletzen, nur erschrecken |
 
-Ein gegriffenes oder erlegtes Tier ist ein loser Körper der Art `beast`. Ereignisse: `howl`, `kill` (`by`: `wolf`, `creature`, `hand`, `wrath`, `town`), `wolves_near`, `wolves_over`. Regeln: `wildlife` (0 bis 2) und `wolves`. Zum Ausprobieren: Befehl `wild deer 6`, `wild wolf`, `wild raid` oder die Knöpfe im Entwicklerfenster unter Welt.
+Ein gegriffenes oder erlegtes Tier ist ein loser Körper der Art `beast`. Ereignisse: `howl`, `kill` (`by`: `wolf`, `creature`, `hunter`, `hand`, `wrath`, `town`; `who`: Nummer der Kreatur, sonst 0), `wolves_near`, `wolves_over`. Regeln: `wildlife` (0 bis 2) und `wolves`. Zum Ausprobieren: Befehl `wild deer 6`, `wild wolf`, `wild raid` oder die Knöpfe im Entwicklerfenster unter Welt.
 
 **Jagdhütte:** `Omg.mod("wild").hunters` führt je Hütte eine Gruppe (`bands`) mit den Zuständen `idle`, `snare`, `stalk` und `fetch`. `about(nummer)` liefert die Angaben für die Infokarte, `law(nummer, schonen)` das Jagdgesetz, `warm(dorf)` die Wirkung der Felle von 0 bis 1. Im Spiel stellt man das Gesetz mit der Handlung `work_use` um (`hunt_all`, `hunt_spare`). Ereignis `spear` bei jedem Wurf, `kill` mit `by`: `hunter`. Zum Ausprobieren: Befehl `wild hunt`.
 
 Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt es still. Erwartet werden `wolfruf`, `wolfknurr`, `wolfjaul`, `rehschreck` und `hufe`.
+
+## Körper der Kreatur
+
+`OmgPhysique` in `life/physique.gd` führt zwei Werte an jeder Kreatur: `fat` von -1 (dürr) bis 1 (kugelrund) und `might` von 0 bis 1 (Muskeln).
+
+- **Rund** wird sie durch Mahlzeiten über den Hunger hinaus (`meal`), **dürr** durch leeren Bauch (`tick`), **muskulös** durch Übung (`train`). Welche Handlung wie viel übt, steht in `EFFORT`.
+- **Folgen:** `pace` (Tempo), `weight` (Kraft in `heft()`), `chill` (Kälte), `word` (Wort für die Infokarte).
+- **Bild:** `puppet.build(fat, might)` setzt die Formregler 8 bis 10. Übersicht: `R=1400x430 sh tools/bild.sh studio figur body=figur cols=1`.
+- Das Ereignis `creature_body` meldet `fat`, `thin` oder `strong`, sobald eine Schwelle fällt.
+
+## Erfolgsmeldung
+
+`Omg.mod("hud").triumph.proclaim(kopf, titel, zeile, dark)` zeigt eine feierliche Meldung in der Bildmitte. Sie erscheint von selbst nach erledigten Aufgaben, am Ende einer Begebenheit, nach Siegen über Wölfe, Räuber und Überfälle und wenn ein Dorf sich bekehrt. Mehrere stellen sich an, offene Fenster gehen vor. Konsole: `triumph good` oder `triumph bad`, abschaltbar mit `game/triumph`.
+
+## Fassungen der Landschaft
+
+Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Ergebnis von `native/worldgen.cpp` braucht eine neue `GEN_VERSION` und eine Abzweigung `version >= n`, damit ältere Welten gleich bleiben. Der Test `worlds` vergleicht die Prüfsumme jeder Fassung.
 
 ## Regeln einer Welt
 

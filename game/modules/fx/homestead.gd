@@ -21,10 +21,29 @@ var _struck := {}
 
 func _ready() -> void:
 	Omg.events.on("building_hit",_hit)
+	Omg.events.on("miracle",_water)
 
 
 func _exit_tree() -> void:
 	Omg.events.off("building_hit",_hit)
+	Omg.events.off("miracle",_water)
+
+
+var _snow_details: Array[MultiMeshInstance3D] = []
+var _shower: Tween
+
+func _water(e: Dictionary) -> void:
+	var spell: Dictionary = Omg.mod("miracles").info.get(e.kind,{})
+	for part in spell.get("effects",[]):
+		if part["do"]!="rain": continue
+		if _shower: _shower.kill()
+		_shower = create_tween()
+		_shower.tween_method(_refresh.bind(e.pos,spell.radius),0.,1.,8.)
+		break
+
+
+func _refresh(t: float, at: Vector3, radius: float) -> void:
+	_crop_mat.set_shader_parameter("water",Vector4(at.x,at.z,radius if t<1. else .0,t))
 
 
 func _hit(e: Dictionary) -> void:
@@ -54,6 +73,8 @@ func _init(puff: Material) -> void:
 
 
 func _option(key: String, on: Variant) -> void:
+	if key=="graphics/quality":
+		_reach.call_deferred()
 	if key=="access/reduced_motion":
 		_calm = bool(on)
 		_crop_mat.set_shader_parameter("calm",_calm)
@@ -76,7 +97,29 @@ func _process(delta: float) -> void:
 		if not build.draw.child_entered_tree.is_connected(_prop):
 			build.draw.child_entered_tree.connect(_prop)
 			for n in build.draw.get_children(): _prop(n)
+		if build.trim and sky:
+			if not build.trim.child_entered_tree.is_connected(_detail):
+				build.trim.child_entered_tree.connect(_detail)
+				for n in build.trim.get_children(): _detail(n)
+			for i in range(_snow_details.size()-1,-1,-1):
+				if not is_instance_valid(_snow_details[i]): _snow_details.remove_at(i)
+				else: _snow_details[i].visible = sky.snow_cover>.26
 		_houses(build,eye)
+
+
+func _reach() -> void:
+	var build := Omg.mod("structures")
+	if build and build.trim:
+		for n in build.trim.get_children(): _detail(n)
+
+
+func _detail(n: Node) -> void:
+	if not n is MultiMeshInstance3D or not n.multimesh or not n.multimesh.mesh: return
+	var shape: Mesh = n.multimesh.mesh
+	if shape.has_meta("winter") and n not in _snow_details: _snow_details.append(n)
+	if shape.has_meta("detail_m"):
+		n.visibility_range_end = minf(n.visibility_range_end,shape.get_meta("detail_m"))
+		n.visibility_range_end_margin = 8.
 
 
 ## Die Häuser behalten ihre Silhouetten und Schatten. Kleine Ausstattung

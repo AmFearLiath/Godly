@@ -2,14 +2,14 @@ extends SceneTree
 ## Liest die GLB-Animationen aus art/fauna.py. Je Tierart ein Netz mit einer
 ## eingebetteten Bewegungstextur. Alle 32 Schritte haben eine gemeinsame Endzeile.
 const DIR := "res://assets/models/fauna/"
-const CLIPS := ["idle","walk","run","eat","lie","howl","snap"]
+const CLIPS := ["idle","walk","run","eat","lie","howl","snap","dead","alert","held"]
 const STEPS := 32
 
 func _init() -> void:
 	_bake.call_deferred()
 
 func _bake() -> void:
-	for species in ["deer","doe","wolf","sheep","cow","cat","dog"]:
+	for species in ["deer","doe","fawn","wolf","sheep","cow","cat","dog"]:
 		if not _one(species):
 			push_error("Tier fehlt oder ungültig: "+species)
 			quit(2)
@@ -31,11 +31,11 @@ func _one(species: String) -> bool:
 		var b := skeleton.find_bone(skin.get_bind_name(i)) if skin.get_bind_name(i)!=&"" else skin.get_bind_bone(i)
 		if b<0: return false
 		binds.append(b)
-	var clips := 7 if species=="wolf" else 5
+	var clips := 10 if species in ["deer","doe","fawn","wolf"] else 5
 	var pixels := Image.create(count*3,clips*(STEPS+1),false,Image.FORMAT_RGBAH)
 	var lengths := PackedFloat32Array()
 	for k in clips:
-		var clip: String = CLIPS[k]
+		var clip: String = "idle" if species!="wolf" and k in [5,6] else CLIPS[k]
 		if not player.has_animation(clip):
 			print(player.get_animation_list())
 			return false

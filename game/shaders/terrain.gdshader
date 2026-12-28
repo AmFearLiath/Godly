@@ -21,8 +21,10 @@ Lay smp(vec2 uv, float i) { vec4 a = texture(tex_a, vec3(uv, i)); vec4 b = textu
 void lay_add(inout Lay a, Lay b, float w) { a.c += b.c * w; a.h += b.h * w; a.r += b.r * w; a.ao += b.ao * w; }
 // Felsfläche ohne sichtbare Wiederholung: zwei verschieden gedrehte Ausschnitte wechseln sich nach Rauschen und Höhe ab
 Lay face(vec2 p, float layer, float far) {
-	vec4 w = textureLod(omg_noise, p * 0.0047 + 0.31, 4.5); p += (w.rg - 0.5) * 11.0; Lay a = smp(p * vec2(0.054, -0.054), layer); Lay b = smp(p.yx * vec2(0.036, 0.047) + 0.37, layer); b.n = b.n.yx * vec2(1.0, -1.0);
-	float k = smoothstep(0.60, 0.74, w.b + (b.h - a.h) * 0.35); a.c = mix(a.c, b.c, k); a.h = mix(a.h, b.h, k); a.n = mix(a.n, b.n, k); a.r = mix(a.r, b.r, k); a.ao = mix(a.ao, b.ao, k);
+	vec4 w = textureLod(omg_noise, p * 0.0047 + 0.31, 4.5); p += (w.rg - 0.5) * 14.0;
+	p.y+=1.17*sin(.169*p.x+4.*w.b)+.014*p.x;
+	p.x+=.38*sin(.461*p.y+7.*w.a); Lay a = smp(p * vec2(0.054, -0.054), layer); Lay b = smp(p.yx * vec2(0.036, 0.047) + 0.37, layer); b.n = b.n.yx * vec2(1.0, -1.0);
+	float k = smoothstep(0.39, 0.67, w.b + (b.h - a.h) * 0.35); a.c = mix(a.c, b.c, k); a.h = mix(a.h, b.h, k); a.n = mix(a.n, b.n, k); a.r = mix(a.r, b.r, k); a.ao = mix(a.ao, b.ao, k);
 	if (far > 0.0) { Lay q = smp(p * vec2(0.013, -0.0125) + 0.11, layer); a.c = mix(a.c, q.c, far); a.h = mix(a.h, q.h, far); a.n = mix(a.n, q.n, far); a.ao = mix(a.ao, q.ao, far); }
 	return a;
 }
@@ -122,6 +124,15 @@ void fragment() {
 		r=mix(r,.82,powder);
 	}
 	ALBEDO = c.rgb * mix(0.80, 1.12, nz.g) * mix(1.0, 0.66, wet) * cloud_shade(wp.xz); ROUGHNESS = clamp(mix(r, 0.26, wet * 0.7), 0.2, 1.0); AO = n.z * (1.0 - 0.30 * smoothstep(0.3, 2.5, bowl)); AO_LIGHT_AFFECT = 0.35; SPECULAR = 0.35;
+	// Spiegelnde Mulden auf Felssimsen, trocken bleiben die erhabenen Adern.
+	if(w_rock>.19 && slope<.24 && omg_year.z<.4){
+		float water=smoothstep(.43,.58,.47*nf.r+.33*damp+.22*omg_center.w+.24*(1.-rh)+.42*bowl);
+		water*=w_rock*(1.-smoothstep(.028,.163,slope));
+		ALBEDO=mix(ALBEDO,ALBEDO*vec3(.39,.53,.64),water);
+		ROUGHNESS=mix(ROUGHNESS,.072,water);
+		N=normalize(mix(N,vec3(0.,1.,0.),water));
+		SPECULAR+=.44*water;
+	}
 	// Flache Pfützen in den Fugen. Die Pflasterkronen bleiben rau.
 	if(omg_center.w>.01 && w_road>.02){
 		float puddle = smoothstep(.26,.65,.31*nz.b+.69*nf.r)*w_road*omg_center.w*(1.-omg_year.z);

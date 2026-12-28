@@ -6,13 +6,20 @@ uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moss_a : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D moss_n : filter_linear_mipmap, repeat_enable;
+uniform bool bark=false;
+uniform vec3 mount=vec3(0.);
 uniform float metallic = 0.0; uniform float rough = 1.0; uniform float bump = 1.0; uniform float glow = 0.0; uniform float mossy = 0.0; uniform float rocky = 0.0; uniform float worn = 0.0; uniform vec3 base : source_color = vec3(1.0);
 global uniform vec4 omg_glow : source_color;
 varying vec3 wp; varying vec3 st;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; st = INSTANCE_CUSTOM.xyz; }
+void vertex() { VERTEX+=mount; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; st = INSTANCE_CUSTOM.xyz; }
 void fragment() {
-	vec4 a = texture(tex_a, UV); vec4 n = texture(tex_n, UV); vec3 c = a.rgb * COLOR.rgb * base * mix(0.92, 1.08, st.z); float ao = COLOR.a * n.a, r = n.b * rough; vec2 sp = spread(wp.xz);
+	vec2 uv=bark ? UV*vec2(1.74,1.33):UV;
+	vec4 a = texture(tex_a, uv); vec4 n = texture(tex_n, uv); vec3 c = a.rgb * COLOR.rgb * base * mix(0.92, 1.08, st.z); float ao = COLOR.a * n.a, r = n.b * rough; vec2 sp = spread(wp.xz);
 	NORMAL_MAP = vec3(n.rg, 1.0); NORMAL_MAP_DEPTH = bump; vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	if(bark){
+		c=c*vec3(1.29,1.33,1.37)+vec3(.018,.012,.008)*a.a;
+		NORMAL_MAP_DEPTH*=.59;
+	}
 	if (rocky > 0.0) {
 		// Fels: blanke Kanten, Erde und Moos am Fuß, Nässe am Bach
 		vec4 nz = texture(omg_noise, wp.xz * 0.05 + wp.y * 0.03), nf = texture(omg_noise, (wp.xz + wp.y * 0.7) * 0.31); float up = wp.y - height_at(wp.xz), damp = damp_at(wp.xz);
@@ -29,9 +36,11 @@ void fragment() {
 	}
 	if (mossy > 0.0) { float m = smoothstep(0.45, 0.85, wn.y + a.a * 0.3 - 0.1) * mossy * (1.0 - sp.y); vec4 q = texture(moss_a, wp.xz * 0.6); c = mix(c, q.rgb, m * q.a * 1.3); r = mix(r, 0.95, m); }
 	c = mix(c, c * vec3(1.12, 1.09, 1.0) + 0.015, sp.x * 0.7); c = mix(c, c * vec3(0.52, 0.42, 0.42), sp.y * 0.75); c = mix(c, vec3(0.018, 0.016, 0.015), st.x * smoothstep(0.2, 0.7, a.a + st.x * 0.6)); r = mix(r, 0.35, omg_center.w * 0.6 * smoothstep(0.0, 0.6, wn.y));
-	if(omg_year.z>.001 && glow<.01 && metallic<.5){
+	if(omg_year.z+omg_year.w>.001 && glow<.01 && metallic<.5){
 		float settle=smoothstep(.45,.88,wn.y+.13*(a.a-.47))*(1.-st.x);
 		float snow=smoothstep(.19,.89,omg_year.z+.23*(n.g-.5))*settle;
+		float rime=max(omg_year.w,.62*omg_year.z)*smoothstep(.09,.68,wn.y+.41*(n.g-.36));
+		snow=max(snow,rime*(.47+.4*a.a));
 		c=mix(c,vec3(.464,.581,.679)*(.58+.65*a.a),snow*.86);
 		r=mix(r,.82,snow);
 	}

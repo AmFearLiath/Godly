@@ -141,11 +141,34 @@ func _draw() -> void:
 			draw_circle(p.call(0,.31),s*.247,c,true,-1,true)
 			for i in 4:
 				draw_circle(p.call((i-1.5)*.436,-.49+.18*absf(i-1.5)),s*.094,c,true,-1,true)
+		"douse":
+			poly.call([[0,-.96],[.58,-.06],[.59,.41],[.31,.72],[-.31,.72],[-.59,.41],[-.58,-.06]],c)
+			draw_arc(p.call(0,.14),.205*s,.51,2.77,14,c.darkened(.56),w,true)
+			draw_line(p.call(-.77,.8),p.call(.77,.8),c,w*.74,true)
+		"faith":
+			for side in [-1.,1.]:
+				poly.call([[.07*side,.88],[.06*side,-.41],[.19*side,-.73],[.32*side,.14],[.75*side,-.24],[.57*side,.48]],c)
+			draw_circle(p.call(0,-.68),.112*s,c,true,-1,true)
+		"blast":
+			var rim := PackedVector2Array()
+			for i in 18:
+				rim.append(o+Vector2.from_angle(i*PI/9.)*s*(.212 if i%2 else .48))
+			draw_colored_polygon(rim,c)
+			draw_circle(o,.12*s,c.darkened(.53),true,-1,true)
+		"storm":
+			for j in 3:
+				var pos: Vector2 = p.call(-.13+.14*j,-.49+.43*j)
+				var width := s*(.41-.079*j)
+				draw_line(pos-Vector2(width,0),pos+Vector2(width,0),c,w*1.35,true)
+				draw_arc(pos+Vector2(width,-w),w,-PI*.5,PI*.5,12,c,w*.81,true)
+			draw_line(p.call(.29,.72),p.call(.48,.72),c,w,true)
 		"wolf":
 			poly.call([[-.72,-.86],[-.3,-.44],[.3,-.44],[.72,-.86],[.7,.02],[.3,.42],[.12,.84],[-.12,.84],[-.3,.42],[-.7,.02]],c)
 			poly.call([[-.3,-.44],[.3,-.44],[.1,.3],[-.1,.3]],c.lightened(.38))
 			for side in [-1.,1.]:
-				draw_circle(p.call(.29*side,.0),s*.05,Color("ffd36b"))
+				poly.call([[.46*side,-.11],[.12*side,.02],[.24*side,.17],[.39*side,.1]],Color("301f29"))
+				draw_circle(p.call(.29*side,.045),s*.038,Color("ffd36b"))
+				poly.call([[.4*side,-.35],[.64*side,-.66],[.6*side,-.19]],c.darkened(.44))
 			draw_circle(p.call(0.,.72),s*.07,Color("2a1c22"))
 		"deer":
 			poly.call([[-.26,-.2],[.26,-.2],[.2,.42],[.1,.86],[-.1,.86],[-.2,.42]],c)
@@ -154,7 +177,8 @@ func _draw() -> void:
 				draw_line(p.call(.14*side,-.22),p.call(.46*side,-.9),c,w,true)
 				draw_line(p.call(.27*side,-.5),p.call(.7*side,-.66),c,w*.8,true)
 				draw_line(p.call(.2*side,-.36),p.call(.06*side,-.74),c,w*.8,true)
-				draw_circle(p.call(.13*side,.1),s*.036,Color("2a1c22"))
+				draw_circle(p.call(.15*side,.1),s*.049,Color("2a1c22"))
+			poly.call([[-.14,.61],[.14,.61],[.09,.8],[-.09,.8]],Color("39242a"))
 		"sword":
 			poly.call([[-.43,.17],[.48,-.77],[.81,-.81],[.77,-.48],[-.17,.43]],c)
 			draw_line(p.call(-.71,.71),p.call(-.17,.17),c,w,true)

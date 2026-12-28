@@ -1,6 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 5 · Leben im Tal](astra.md) · [Wildtiere einbinden](fauna.md)
+[Runde 6 · Wildnis, Winter und Gesichter](astra.md) · [Drei Kreaturen zur Wahl](astra.md#die-zweite-kreatur)
+
+[Runde 5 · Leben im Tal](astra-5.md) · [Wildtiere einbinden](fauna.md)
 
 [Runde 4 · Hand und Tier als Team, Hinweise im Tal](astra-4.md) · [Runde 3 · Brumm und der erste Winter](astra-3.md)
 

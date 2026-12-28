@@ -2,6 +2,7 @@ class_name OmgCrowd
 extends Node3D
 ## Zeichnet alle Bewohner in wenigen Aufrufen: drei Figuren mal drei Detailstufen.
 
+const Tracks := preload("res://modules/fx/tracks.gd")
 const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
 const RINGS := [0.0, 14.0, 42.0, 900.0]
@@ -14,6 +15,7 @@ const WISHES := {
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
+var _cross: Array[MultiMeshInstance3D] = []
 var _mist: Array[MultiMesh] = []
 
 
@@ -24,6 +26,25 @@ static func _calm(key: String, on: Variant) -> void:
 
 
 ## Sichtbares Dorf und Alarmort. Die Einzelfiguren verwenden dieselben Materialien.
+static func recover(at: Vector3, radius: float) -> void:
+	var crowd: OmgCrowd = Omg.mod("settlement").crowd if Omg.mod("settlement") else null
+	if not crowd or Omg.config.get_value("access/reduced_motion"): return
+	if crowd._recovery: crowd._recovery.kill()
+	crowd._recovery = crowd.create_tween()
+	crowd._recovery.tween_method(crowd._rise.bind(at,radius),.0,1.,2.15)
+
+
+var _recovery: Tween
+
+func _rise(t: float, at: Vector3, radius: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter("cure",Vector4(at.x,at.z,radius if t<1. else 0.,t))
+
+
+func _exit_tree() -> void:
+	_rise(1.,Vector3.ZERO,0.)
+
+
 static func notice(area: Vector4, signal_at: Vector3) -> void:
 	for m in _mats:
 		m.set_shader_parameter("notice",area)
@@ -56,6 +77,14 @@ static func material(detail: int, who := 0) -> ShaderMaterial:
 	return _mats[detail+3*who]
 
 
+## Vier gleichzeitige Wurforte. Leere Plätze haben eine negative Zeit.
+static func throwing(arms: PackedVector4Array) -> void:
+	while arms.size()<4: arms.append(Vector4(0.,0.,-1.,0.))
+	for m in _mats:
+		if m.get_shader_parameter("figure")!=2:
+			m.set_shader_parameter("volleys",arms)
+
+
 ## Schrittlängen und Zuordnung der Bewegungen für die Simulation, gelesen aus clips.json.
 static func moves() -> Array:
 	var strides := PackedFloat32Array()
@@ -78,6 +107,12 @@ func _ready() -> void:
 			n.custom_aabb = AABB(Vector3(-1200, -50, -1200), Vector3(2400, 500, 2400))
 			add_child(n)
 			_groups.append(n)
+			if lod<2:
+				var next := _node(who,lod+1)
+				next.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				next.custom_aabb = n.custom_aabb
+				add_child(next)
+				_cross.append(next)
 
 
 static func _node(who: int, lod: int) -> MultiMeshInstance3D:
@@ -162,6 +197,8 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 		var far := reach(lod+1,high)
 		for who in 3:
 			var mm: MultiMesh = _groups[lod * 3 + who].multimesh
+			if lod<2:
+				_blend(people,cam,high,who,lod,far)
 			if far<=near:
 				mm.visible_instance_count = 0
 				continue
@@ -169,6 +206,8 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 			var n := data.size() / 16
 			if mm.instance_count < n or mm.instance_count == 0:
 				mm.instance_count = maxi(32, n * 2)
+			if lod==0 and Tracks.active and Tracks.active.visible:
+				Tracks.active.walkers(data,n,who)
 			data.resize(mm.instance_count * 16)
 			mm.buffer = data
 			mm.visible_instance_count = n
@@ -178,3 +217,27 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 					vapour.instance_count = mm.instance_count
 				vapour.buffer = data
 				vapour.visible_instance_count = n
+
+## Nur im letzten Streifen des Rings kommt eine zweite Silhouette hinzu.
+## Der normale Personenpuffer bleibt eindeutig, Schatten werden nicht verdoppelt.
+func _blend(people: Object, cam: Vector3, high: float, who: int, lod: int, far: float) -> void:
+	var other := _cross[lod*3+who]
+	if far<=0.:
+		other.visible = false
+		return
+	var edge: float = RINGS[lod+1]
+	var start := edge-(1.4 if lod==0 else 2.8)
+	var limit := start*start-high*high
+	var band := Vector3(limit,1./(edge*edge-start*start),1.)
+	_groups[lod*3+who].set_instance_shader_parameter("transition",band)
+	var data: PackedFloat32Array = people.render(cam.x,cam.z,sqrt(maxf(0.,limit)),far,who)
+	var n := data.size()/16
+	other.visible = n>0
+	if n==0: return
+	band.z = -1.
+	other.set_instance_shader_parameter("transition",band)
+	var mm := other.multimesh
+	if n>mm.instance_count: mm.instance_count = maxi(4,n*2)
+	data.resize(mm.instance_count*16)
+	mm.buffer = data
+	mm.visible_instance_count = n

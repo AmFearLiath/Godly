@@ -39,6 +39,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-33 | Erst in der Hand oder erlegt wird ein Tier zum Physikkörper, abgesetzt wieder zum Eintrag | greifen, werfen und verfüttern mit den vorhandenen Regeln | es bekommt dabei eine neue Nummer, Aufträge auf genau dieses Tier verfallen |
 | E-34 | Jäger sind gewöhnliche Bewohner mit eigenem Beruf; je Jagdhütte plant `hunters.gd` einmal je Sekunde für die ganze Gruppe, der Jagdplatz ist eine wandernde Stätte | Hunger, Schlaf und Angst gelten auch für Jäger, wiederholbar und netzfähig | ein einzelner Jäger lässt sich nicht lenken |
 | E-35 | Die Wegsuche kennt den Wasserstand: Wasser ist teuer, aber nicht gesperrt. Brücken sind ein eigener Eintrag aus zwei Köpfen und Breite, auf ihnen gehen alle die Planken entlang | das Raster ist mit 6 m gröber als eine Brücke; vorher galt sie als Hindernis und das Wasser daneben als bester Weg | wer nur mit weitem Umweg trocken bliebe, watet weiter |
+| E-36 | Der Landschaftsgenerator kennt alle seine Fassungen (`set_version`); eine Welt entsteht immer nach der Fassung, mit der sie begann | Verbesserungen erreichen neue Welten, ohne bestehende Spielstände zu verändern | alter Code bleibt neben neuem stehen, Prüfsummen für jede Fassung im Test `worlds` |
+| E-37 | Der Körper der Kreatur folgt aus zwei Zahlen, Leibesfülle und Muskeln (`physique.gd`); das Bild mischt daraus drei Formen | jede Haltung ist sichtbar und hat Folgen, billig, netzfähig | kein Zunehmen an einzelnen Körperstellen |
+| E-38 | Zweite Kreaturenart ist Entwurf C, der Ringelschweif; gewählt vom Projektgründer am 28.12.2026 | Umriss und Wesen unterscheiden sich klar von Brumm | gleicher Knochen- und Formenvertrag für beide Arten |
 
 ## Widersprüche in den Vorgaben
 

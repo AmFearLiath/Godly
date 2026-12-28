@@ -14,17 +14,17 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 420 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 428 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände | 9 | 34 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 90 |
-| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser | 16 | 112 |
+| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 125 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 57 |
 | repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier und Wölfen auf dem Weg ins Dorf | 1 | 76 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 7 | 42 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
-| worlds | erzeugte Inseln, Regeln, Austauschcode, kleiner Start | 6 | 60 |
+| worlds | erzeugte Inseln, Regeln, Austauschcode, kleiner Start, Prüfsumme je Fassung | 6 | 61 |
 | works | jede Stätte steht stabil, Bedarf, Zuschläge, Nutzungen, Kreaturenstätten, Speichern | 12 | 237 |
 | journeys | Umzüge zu Fuß, Boot mit Anfahrt und Abfahrt, Händlerkarren, Verlust durch Blitz, Speichern | 5 | 24 |
 | discovery | Verdeckte Karte, Wunder nur bei Sicht, Kundschafter hin und zurück, Wachturm, Regel, Speichern | 7 | 22 |
@@ -35,9 +35,9 @@
 | leash | führen, anbinden, loslassen, Auftrag außer Reichweite, Wegelagerer jagen, Wachhund am Pflock, Speichern | 5 | 28 |
 | alerts | Hinweise auf Wegelagerer, Kampf, Beute, Brand, Begebenheit, Auftrag und Überfall, Ende jeder Meldung, Laden | 3 | 27 |
 | year | Kalender, Ernte, Heizen, Frieren ohne Tote, Hunger, Dank für Hilfe, Vorsorge, Welt ohne Jahreszeiten | 7 | 34 |
-| wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände | 9 | 39 |
+| wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände, Rudel meiden den Fluss | 10 | 42 |
 | hunt | Jagdhütte: Beute heimbringen, Schonung, Winter mit und ohne Hütte, Felle, Wecken bei Wölfen, liegende Tiere holen, Speichern, ältere Stände | 10 | 37 |
-| bridge | über die Brücke statt durchs Wasser auf drei Inseln, Karren, Wild, beschädigte Brücke, Laden, niemand bleibt an Steilstellen stecken | 5 | 31 |
+| bridge | über die Brücke statt durchs Wasser auf drei Inseln, Karren, Wild, beschädigte Brücke, Laden, niemand bleibt an Steilstellen stecken, Wege schließen an beiden Enden an | 6 | 36 |
 
 **Netztest:** falsches Passwort, neun Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 16 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,2 MB.
 
@@ -49,11 +49,11 @@ RTX 3060 Laptop (6 GB), i7-12700H, 32 GB, Godot 4.8, 1080p, ohne Bildsynchronisa
 
 | Ansicht | niedrig | mittel | hoch (Standard) | sehr hoch |
 |---|---|---|---|---|
-| Dorf aus 85 m | 94 | 77 | 67 | 52 |
-| Dorf aus 28 m | 94 | 78 | 67 | 52 |
-| Lichtung aus 70 m | 126 | 110 | 88 | 66 |
-| Ausgewachsene Kreatur aus 16 m | 88 | 79 | 64 | 51 |
-| Gewitter über dem Dorf | 105 | 80 | 74 | 51 |
+| Dorf aus 85 m | 94 | 77 | 64 | 52 |
+| Dorf aus 28 m | 94 | 78 | 62 | 52 |
+| Lichtung aus 70 m | 126 | 110 | 83 | 66 |
+| Ausgewachsene Kreatur aus 16 m | 88 | 79 | 63 | 51 |
+| Gewitter über dem Dorf | 105 | 80 | 72 | 51 |
 | Grafikspeicher | 448 MB | 493 MB | 536 MB | 996 MB |
 
 Gemessen mit Wolken über unbekanntem Land, also im ungünstigsten Fall; ohne sie sind es 5 bis 25 % mehr. Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist an allen fünf Orten erfüllt, mit 64 bis 67 Bildern an drei der fünf Orte knapp. „Hoch“ glättet Kanten jetzt nur noch mit FXAA; dünne Kanten können dort flimmern.

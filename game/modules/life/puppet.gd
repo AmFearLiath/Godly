@@ -3,6 +3,7 @@ extends Node3D
 ## Bewegt den Kreaturenkörper ohne vorgefertigte Animationen: Füße haften am Gelände,
 ## Rumpf, Kopf, Schweif und Mimik folgen Tempo, Blick, Pose und Stimmung.
 
+const Tracks := preload("res://modules/fx/tracks.gd")
 const LEGS := ["hind_l", "leg_l", "hind_r", "leg_r"]
 ## Haltungen: Absenken vorn/hinten, Kopf hoch, Maul, Schweif, Ohren, Lidschluss
 const POSES := {
@@ -215,6 +216,8 @@ func _gait(delta: float) -> void:
 			if f[2]:
 				f[2] = false
 				f[0].y = ground.call(f[0].x, f[0].z)
+				if Tracks.active and Tracks.active.visible:
+					Tracks.active.press(f[0],global_rotation.y,Tracks.BRUMM,.74*size)
 			if f[0].distance_to(home) > 2.2 * size:
 				f[0] = home
 		else:
@@ -319,11 +322,16 @@ func _leg(i: int) -> void:
 	var up: Transform3D = sk.get_bone_global_pose(sk.get_bone_parent(body.bone[n + "1"]))
 	var s: Vector3 = up * (r[0] - sk.get_bone_global_rest(sk.get_bone_parent(body.bone[n + "1"])).origin)
 	var foot: Vector3 = global_transform.affine_inverse() * _feet[i][0]
+	if acting.jump>.0:
+		foot += Vector3(0.,.78,.53 if i%2==0 else -.24)*acting.jump
 	if i%2==1:
 		foot += acting.paw[i/2]
 	if pose == "lie":
 		foot = foot.lerp(Vector3(r[2].x * 1.35, foot.y, r[2].z + (-0.55 if i % 2 else -0.35)), _p[0] * 0.95)
 	var t: Vector3 = foot + Vector3(0, r[2].y, 0.08)
+	if i==1 and acting.scratch>.0:
+		var ear := sk.get_bone_global_pose(body.bone.ear_l).origin
+		t = t.lerp(ear+Vector3(-.25,-.145,.125),acting.scratch)
 	var a: float = r[0].distance_to(r[1])
 	var b: float = r[1].distance_to(r[2])
 	var d := clampf(s.distance_to(t), absf(a - b) + 0.05, a + b - 0.01)
@@ -368,4 +376,4 @@ func _face(delta: float) -> void:
 	var head := v.skeleton.get_bone_global_pose(v.bone.head).basis
 	var tongue := v.skeleton.get_bone_global_pose(v.bone.jaw).basis
 	v.paint("crown",Vector4(head.y.x,head.y.y,head.y.z,1.))
-	v.paint("tongue_dir",tongue*Vector3(0.,-.13,-.285)*acting.tongue)
+	v.paint("tongue_dir",tongue*Vector3(.045*sin(_t*3.),.078,-.423)*acting.tongue)

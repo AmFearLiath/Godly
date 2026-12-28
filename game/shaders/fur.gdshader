@@ -61,6 +61,16 @@ void fragment() {
 		fur=mix(fur,cavity,zone.x);
 		skin=mix(skin,cavity,zone.x);
 	}
+	// Seitliche Schnurrhaarkissen des Vierbeiners, in den Ruhekoordinaten.
+	if(rp.z< -1.97 && rp.y>1.9 && zone.y>=-.5 && -VERTEX.z<11.){
+		vec2 pad=vec2(abs(rp.x),rp.y-2.114);
+		float soft=1.-smoothstep(.64,1.2,length((pad-vec2(.13,.0))/vec2(.153,.104)));
+		float spot=min(length(pad-vec2(.087,.009)),min(length(pad-vec2(.148,.041)),length(pad-vec2(.182,-.006))));
+		spot=min(spot,length(pad-vec2(.128,-.029)));
+		float grain=(1.-smoothstep(.005,.014,spot))*.76+.31*(.5-c2.a);
+		fur*=1.-soft*grain;
+		skin*=1.-soft*grain;
+	}
 	ALBEDO = mix(skin, fur, smoothstep(0.002, 0.010, len)); ROUGHNESS = mix(0.45, 0.85, smoothstep(0.002, 0.010, len)); AO = COLOR.r * mix(mix(1.0, 0.42, deep), 1.0, tip); AO_LIGHT_AFFECT = 0.55;
 	if(zone.y<-.5 && zone.y> -1.5){
 		float under=1.-smoothstep(.0,.11,rp.y-1.405);
