@@ -380,5 +380,45 @@
 			"bad",
 			"laugh"
 		]
+	],
+	"path": [
+		[
+			"good",
+			"point"
+		],
+		[
+			"bad",
+			"think"
+		]
+	],
+	"lean_good.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"facepalm"
+		]
+	],
+	"lean_bad.1": [
+		[
+			"bad",
+			"polish"
+		],
+		[
+			"good",
+			"shock"
+		]
+	],
+	"hungry_early.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"shrug"
+		]
 	]
 }

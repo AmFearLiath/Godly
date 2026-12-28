@@ -170,6 +170,19 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 - Texte: `life.species.<art>` in beiden Sprachen, dazu `shell.choice.<art>`, wenn sie zur Wahl steht.
 - Trefferflächen prüfen: `sh tools/bild.sh ablauf <name> plan="play:ringel,face:4"` schickt aus acht Richtungen Strahlen auf Kopf, Brust und Hüfte.
 
+## Aufstieg und Gesinnung
+
+Das Modul `ascent` macht aus Gläubigen Macht. Es gilt nur in Welten mit `Omg.world.awaken`; ältere Spielstände und die Voreinstellung „Sandbox“ haben es nicht, dort sind alle Wunder wach.
+
+- `ascent.json` beschreibt die Ränge: `folk` (nötige Gläubige), `limit` (Fassungsvermögen), dazu `wakes` (Wunder, die erwachen, auch `weather`), `reach`, `thrift` oder `gain` als Faktor. Texte: `ascent.rank.<n>`, `ascent.gives.<n>`, `ascent.goal.<n>`, `ascent.rise.<n>.1` und `.2`.
+- Lesen: `rank`, `folk`, `needs(wunder)` (0 heißt wach), `limit(sonst)`, `factor(was)`, `gives(rang)`. Ein erreichter Rang geht nie verloren. Ereignis: `ascended {rank}`. Konsole: `rank <n>`.
+- `miracles.flow()` ist die Kraft je Sekunde aus dem Alltag, `miracles.asleep(wunder)` die Frage nach dem Erwachen. Kraft gibt man über `miracles.add_power(menge)`, nie direkt.
+- **Folgen der Gesinnung** stehen in `effects` in `alignment/deeds.json`, je ein Faktor für ganz gut und ganz böse. `alignment.side()` liefert −1 bis 1, `alignment.factor(was)` den jetzigen Faktor. Neue Folge: Eintrag in `effects`, Aufruf von `factor`, Zeile in `ascent/path.gd`.
+- `alignment.envision(wert, sekunden)` zeigt die Welt himmlisch (1) oder höllisch (−1), ohne etwas zu verändern; `wake_up()` beendet das.
+- **Startsequenz:** `shell.play({…, "arrival": true})` spielt `ascent/arrival.gd`. Jedes Bild ist eine Funktion in `_scenes`. Währenddessen ruhen die Aufgaben, und die Berater sagen nur, was mit `tell(…, true)` kommt. `advisors.resume()` startet danach oder nach dem Laden, was noch aussteht.
+- Zu Fuß zuziehende Familien meldet `pilgrims {town, count, pos}` aus `journeys`.
+- Bilder: `plan="arrive:seed=7,scene:6:4,shot"` springt zu einem Bild der Startsequenz, `path` öffnet „Dein Weg“.
+
 ## Völker
 
 `settlement/folks.json` beschreibt jedes Volk: `id` (fest, steckt in der Familiennummer), `style`, `rough` und `temple` (Baustile aus `STYLES` in `structures.gd` für Häuser, einfache Bauten und Tempel), je 32 Namen in `m`, `f` und `family`, `likes` (Faktor je Tat auf den Glauben), `feel` (Wertung je Tat statt der üblichen) und Eigenheiten wie `owl`.

@@ -5,5 +5,7 @@
 	"journeys.sail": "Ein Boot mit Siedlern hält auf {town} zu.",
 	"journeys.boat": "Im Hafen von {town} legt ein Boot an: {name} und Familie wollen bleiben, zusammen {n}.",
 	"journeys.route": "Händler fahren jetzt zwischen {a} und {b}.",
-	"journeys.lost": "Ein Karren aus {town} ist zerstört, die Fuhre ist verloren."
+	"journeys.lost": "Ein Karren aus {town} ist zerstört, die Fuhre ist verloren.",
+	"journeys.pilgrims": "{name} und Familie haben von dir gehört und ziehen nach {town}, zusammen {n}.",
+	"journeys.pilgrims.fear": "Aus Furcht vor dir suchen {name} und Familie Schutz in {town}, zusammen {n}."
 }

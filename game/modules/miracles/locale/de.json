@@ -68,5 +68,6 @@
 	"miracles.forge.as": "Zählt bei Verbindungen als {what}.",
 	"miracles.forge.dear": "So viel Kraft fasst du nicht: höchstens {n}.",
 	"miracles.forge.locked": "Baue eine Akademie, um eigene Wunder zu erschaffen.",
-	"miracles.forge.tip": "Eigenes Wunder erschaffen"
+	"miracles.forge.tip": "Eigenes Wunder erschaffen",
+	"miracles.asleep": "Dieses Wunder schläft noch. Es erwacht, sobald {n} Menschen an dich glauben."
 }

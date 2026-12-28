@@ -7,7 +7,7 @@
 	"hud.stat.wood": "Wood in store",
 	"hud.stat.stone": "Stone in store",
 	"hud.stat.mood": "Mood in the village",
-	"hud.dial": "Outside: your alignment. Inside: belief to power miracles.",
+	"hud.dial": "Outside: your alignment. Inside: belief to power miracles. Click or P: your path.",
 	"hud.paused": "Paused",
 	"hud.time": "Day {day}, {hour}",
 	"hud.time.year": "{season}, day {day}, {hour}",
@@ -65,5 +65,8 @@
 	"hud.triumph.over.hunger": "The hunger is over",
 	"hud.triumph.faith": "A new village believes in you",
 	"hud.triumph.faith.good": "Its prayers are yours now.",
-	"hud.weather": "Weather (V)"
+	"hud.weather": "Weather (V)",
+	"hud.sleeps": "at {n}",
+	"hud.triumph.rise": "Your rank rises",
+	"hud.triumph.rise.good": "{what}"
 }

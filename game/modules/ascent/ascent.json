@@ -1,0 +1,11 @@
+{
+	"ranks": [
+		{"folk": 0, "limit": 200, "wakes": ["heal", "rain", "fireball"]},
+		{"folk": 32, "limit": 250, "wakes": ["food", "forest"]},
+		{"folk": 45, "limit": 300, "wakes": ["lightning", "weather"]},
+		{"folk": 70, "limit": 360, "reach": 1.15},
+		{"folk": 110, "limit": 430, "thrift": 0.85},
+		{"folk": 180, "limit": 500, "gain": 1.5}
+	],
+	"gift": 40
+}

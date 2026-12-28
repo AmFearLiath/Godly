@@ -6,7 +6,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 
 | Rang | Aufgabe | Fertig, wenn |
 |---|---|---|
-| 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
+| 1 | Spieltest mit Menschen und Ton, dabei besonders Startsequenz, Tempo der sechs Ränge und Preise je Gesinnung | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken und Terrassen; Bauten am Horizont, Nutztiere, Kreatur, Felsen, Wurzelballen und Häuser sind da | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
 | 3 | Kreatur vertiefen: eigene Fähigkeiten je Art, Spiel und Streit zwischen Kreaturen, später Kämpfe gegen Kreaturen anderer Götter (Idee des Projektgründers); Kinderstube und Eier je Art, Kost nach Gesinnung, Pflegeplan, Training, zwei Arten mit Auswahl, Erbgut, Spielstand und Netz, Körper nach Haltung, Hochheben, Leine und Pflock, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | man erkennt am Verhalten, welche Art man vor sich hat |
 | 4 | Völker und Götter: Nebelvolk in guter und böser Baukunst (Astra, Runde 9), eigene Bauten und Feste je Volk, Verhandlungen im Spieltest abstimmen; Nebelvolk, Verhandeln mit Grollmar, Felder und Fischer sind da | jedes Volk spielt sich anders, nicht nur im Bild |

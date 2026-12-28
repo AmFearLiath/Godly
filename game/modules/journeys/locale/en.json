@@ -5,5 +5,7 @@
 	"journeys.sail": "A boat with settlers is heading for {town}.",
 	"journeys.boat": "A boat lands at {town}: {name} and family want to stay, {n} in all.",
 	"journeys.route": "Traders now travel between {a} and {b}.",
-	"journeys.lost": "A cart from {town} is destroyed and its load is lost."
+	"journeys.lost": "A cart from {town} is destroyed and its load is lost.",
+	"journeys.pilgrims": "{name} and family have heard of you and are moving to {town}, {n} in all.",
+	"journeys.pilgrims.fear": "Out of fear of you, {name} and family seek shelter in {town}, {n} in all."
 }

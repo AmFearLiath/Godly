@@ -68,5 +68,6 @@
 	"miracles.forge.as": "Counts as {what} when miracles combine.",
 	"miracles.forge.dear": "You cannot hold that much power: {n} at most.",
 	"miracles.forge.locked": "Build an academy to create your own miracles.",
-	"miracles.forge.tip": "Create your own miracle"
+	"miracles.forge.tip": "Create your own miracle",
+	"miracles.asleep": "This miracle is still asleep. It awakens once {n} people believe in you."
 }

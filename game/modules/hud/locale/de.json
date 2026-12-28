@@ -7,7 +7,7 @@
 	"hud.stat.wood": "Holz im Lager",
 	"hud.stat.stone": "Stein im Lager",
 	"hud.stat.mood": "Stimmung im Dorf",
-	"hud.dial": "Außen: deine Gesinnung. Innen: Glaubenskraft für Wunder.",
+	"hud.dial": "Außen: deine Gesinnung. Innen: Glaubenskraft für Wunder. Klick oder P: dein Weg.",
 	"hud.paused": "Angehalten",
 	"hud.time": "Tag {day}, {hour}",
 	"hud.time.year": "{season}, Tag {day}, {hour}",
@@ -65,5 +65,8 @@
 	"hud.triumph.over.hunger": "Der Hunger ist vorbei",
 	"hud.triumph.faith": "Ein neues Dorf glaubt an dich",
 	"hud.triumph.faith.good": "Seine Gebete gehören nun dir.",
-	"hud.weather": "Wetter (V)"
+	"hud.weather": "Wetter (V)",
+	"hud.sleeps": "ab {n}",
+	"hud.triumph.rise": "Dein Rang steigt",
+	"hud.triumph.rise.good": "{what}"
 }

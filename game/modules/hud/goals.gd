@@ -7,7 +7,9 @@ var _rows: Dictionary = {}
 
 func refresh() -> void:
 	var q := Omg.mod("quests")
-	var now: Array = q.view() if q != null and q.go else []
+	var now: Array = Omg.mod("ascent").view() if Omg.mod("ascent") != null else []
+	if q != null and q.go:
+		now.append_array(q.view())
 	if Omg.mod("tales") != null:
 		now.append_array(Omg.mod("tales").view())
 	if Omg.mod("faith") != null:
@@ -74,9 +76,9 @@ func _make(g: Dictionary) -> Button:
 
 func _fill(b: Button, g: Dictionary) -> void:
 	var v := b.get_node("V")
-	(v.get_child(0).get_child(1) as Label).text = OmgLoc.t(g.title)
+	(v.get_child(0).get_child(1) as Label).text = OmgLoc.t(g.title, g.get("args", {}))
 	(v.get_child(0).get_child(2) as Label).text = "%d/%d" % [mini(int(g.have), int(g.need)), int(g.need)] if g.count else ""
-	(v.get_child(1) as Label).text = OmgLoc.t(g.text)
+	(v.get_child(1) as Label).text = OmgLoc.t(g.text, g.get("args", {}))
 	var bar := v.get_child(2) as ProgressBar
 	bar.visible = g.count or g.bar or g.has("duel")
 	bar.value = maxf(g.duel[0], g.duel[1]) if g.has("duel") else clampf(g.have / g.need, 0.0, 1.0)
