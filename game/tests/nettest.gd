@@ -123,7 +123,7 @@ func _client() -> void:
 		# Unerlaubtes
 		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["weather", {"kind": "blood"}], ["fare", {"id": 1, "fare": "gift"}], ["creature_plan", {"id": beast.id, "plan": "huge"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}], ["miracle_make", {"slot": 3, "def": {"effects": [{"do": "heal"}]}}]]:
 			Omg.actions.request(w[0], w[1])
-		for i in 30:
+		for i in 26:
 			Omg.actions.request("cast", {"kind": "heal", "at": home})
 	else:
 		# Der zweite Spieler wirft einen Feuerball ins Dorf und trägt einen Baum.

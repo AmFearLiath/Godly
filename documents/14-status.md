@@ -12,7 +12,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | Animierte Fellkreatur | erfüllt, prozeduraler Gang, langes Fell, genetisch bestimmtes Aussehen, wächst auf Hausgröße |
 | Tausende Pflanzen | erfüllt, jede einzeln greifbar und brennbar |
 | Fluss und Wasserfall | erfüllt: Fluss, See, Meer, 36 m hoher Wasserfall mit Gischt |
-| Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Regen, Gewitter |
+| Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Nebel, Regen, Schnee, Gewitter |
 | Hand mit Wurfphysik | erfüllt, Jolt, mehrere Hände zugleich |
 | Gebäudezerstörung | erfüllt, Tragwerk je Bauteil, Bewohner reparieren |
 | Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand, Gebäudestil und Oberfläche; Stätten haben noch keine göttliche und höllische Fassung |
@@ -29,17 +29,17 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-004 | teilweise | vier Stufen gemessen; die Bildqualität nähert sich dem Zielbild, erreicht es aber noch nicht |
 | G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
-| G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; die drei Figuren sind Platzhalter, bis Astras Fassung da ist |
+| G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, schlank, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; ihre Gesinnung bestimmt die Kost, der Spieler wählt Pflegeplan und Futter und lässt sie mit Bäumen und Felsen trainieren, Test `diet`; die drei Figuren sind Platzhalter, bis Astras Fassung da ist |
 | G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf; zwei Arten mit eigenem Wesen, Paarung nur unter sich, Test `species`; weitere Arten und Räuber-Beute-Beziehungen zwischen Kreaturen fehlen |
 | G-009 | umgesetzt | Kreatur und Bewohner, Tests `life`, `population` |
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
 | G-011 | umgesetzt | Beruf, Familie, Freundschaft, Erinnerung, Gerüchte, Legenden |
 | G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
-| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge` |
+| G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge`; Wetter für die ganze Insel, Test `weather` |
 | G-014 | umgesetzt | sechs Achsen, Test `divine` |
 | G-015 | teilweise | 68 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1514 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 1595 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
@@ -96,12 +96,15 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Jahreszeiten: Ein Jahr dauert acht Tage, also gut eine Stunde. Gerechnet wurden ganze Jahre ohne Eingriff des Spielers: Ein Dorf mit 24 Leuten geriet je nach Startwert im Winter gar nicht oder rund neun Minuten in Holznot, keines starb aus; ab 80 Leuten reichte der Vorrat. Ob sich das fordernd anfühlt, muss ein Spieltest zeigen. Wege, Tempo und Wunder kennen den Winter nicht, Flüsse frieren nicht zu.
 - Alte Spielstände bekommen die Jahreszeiten ebenfalls; je nach Tag beginnt das Weiterspielen mitten im Winter. In den Weltregeln lassen sie sich abschalten.
 - Wildtiere: Auf acht erzeugten Welten wurden je drei Jahre Rudel und Kalender gerechnet, das Dorf stand dabei still. Es blieben 12 bis 34 Hirsche und Rehe. Wölfe schrumpften auf manchen Inseln bis auf ein Tier, dann wandern neue zu. Ans Dorf kamen sie null- bis dreimal im Jahr. Ob das spannend oder lästig ist, muss ein Spieltest zeigen.
-- Wölfe reißen im Dorf nur „ein Schaf“ als Abzug vom Nahrungsvorrat; die gezeigten Schafe und Kühe sind Bild und werden nicht weniger. Bären, Füchse und Vögel als echte Tiere gibt es nicht.
+- Wölfe reißen im Dorf nur „ein Schaf“ als Abzug vom Nahrungsvorrat. Die Kreatur dagegen frisst echte Kühe und Schafe von der Weide, sie fehlen dann bis zum Nachwuchs. Bären, Füchse und Vögel als echte Tiere gibt es nicht.
 - Ein erlegtes Tier ist vorerst das liegende Modell auf der Seite, Kitze und Welpen sind verkleinerte Erwachsene, und für Wolfsgeheul, Hufe und Warnlaute fehlen noch die Klänge. Alles ist in Astras Runde 6 bestellt.
 - Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nur die Jäger, falls das Dorf eine Jagdhütte hat. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
 - Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
+- Kost und Training: Für Futterstätte, Fressen und Stemmen dienen vorhandene Modelle und Bewegungen, eigene sind bei Astra bestellt. Wie schnell ein Tier rund, schlank oder muskulös wird, ist an zwei gerechneten Tagen eingestellt, nicht im Spieltest.
+- Gerufenes Wetter gilt immer für die ganze Insel. Preise und Wirkung auf die Stimmung sind geschätzt. Im Nebel bricht kein neuer Überfall auf; einer, der schon unterwegs ist, kehrt nicht um.
+- Trampelpfade folgen dem 6-Meter-Raster der Wegsuche. Eine erste eigene Straße entsteht nach gut zwei Spieltagen, ungenutzte brauchen rund 13 Tage zum Zuwachsen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
 - Felder: Reife, Ernte, Regen, Feuer und Fraß wirken und stehen im Spielstand, Weizen, Kohl und Kürbis sehen verschieden aus. Im Mittel bringt ein Feld im Test 1,10-mal so viel wie das frühere gleichförmige; ob das die Versorgung zu leicht macht, muss ein Spieltest zeigen.
 - Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Der Fischbestand kann nicht leergefischt werden, und auf zugefrorenem Wasser wird vorerst weiter wie im Sommer geangelt.

@@ -5,8 +5,8 @@
 | Aufruf | Prüft | Letztes Ergebnis (28.12.2026) |
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
-| `sh tools/test.sh` | 26 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
-| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 29 Prüfungen, 0 Fehler |
+| `sh tools/test.sh` | 31 Reihen, je eigener Prozess | alle bestanden, Zahlen unten |
+| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 30 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
 | `sh tools/leistung.sh` | Bildzeiten je Qualitätsstufe | Tabelle unten |
@@ -14,13 +14,13 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 440 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 446 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände, weiche Bewegungsübergänge | 10 | 38 |
-| world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 91 |
-| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 125 |
+| world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten, Felsen rund ums Dorf | 16 | 96 |
+| life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 129 |
 | species | Neigungen beider Arten, gewählte Art in der Welt, Paarung nur unter sich, Ei der Ahnen, Speichern, Entscheidungen unabhängig vom Zittern der Physik | 5 | 42 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
-| shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 57 |
+| shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 60 |
 | repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten und Wölfen auf dem Weg ins Dorf | 1 | 76 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 7 | 42 |
@@ -39,11 +39,13 @@
 | wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände, Rudel meiden den Fluss | 10 | 42 |
 | hunt | Jagdhütte: Beute heimbringen, Schonung, Winter mit und ohne Hütte, Felle, Wecken bei Wölfen, liegende Tiere holen, Speichern, ältere Stände | 10 | 37 |
 | bridge | über die Brücke statt durchs Wasser auf drei Inseln, Karren, Wild, beschädigte Brücke, Laden, niemand bleibt an Steilstellen stecken, Wege schließen an beiden Enden an | 6 | 36 |
-| lanes | höchstens vier Arme je Kreuzung, nichts steht oder wächst auf Wegen, Wege schlängeln sich, alle Häuser erreichbar, Dorf wächst mit neuen Gassen, Treppen nur am Steilhang, Füße auf den Stufen, Speichern, ältere Stände | 7 | 53 |
+| lanes | höchstens vier Arme je Kreuzung, nichts steht oder wächst auf Wegen, Wege schlängeln sich, alle Häuser erreichbar, Dorf wächst mit neuen Gassen, Treppen nur am Steilhang, Füße auf den Stufen, Trampelpfade werden zu Straßen und wachsen wieder zu, Speichern, ältere Stände | 8 | 62 |
 | farm | Wachstum und Ernte, Regen, Feuer, Nahrungswunder, Fraß, alte Felder, ausgewogener Ertrag | 5 | 18 |
+| diet | Kost nach Gesinnung, Menschen nur für böse Tiere, Vieh und Nachwuchs, Futterstätte, Pflegeplan für drei Körper, Training, Speichern | 7 | 52 |
+| weather | gerufenes Wetter: Preis, Dauer, Felder, Stimmung, Gewitter, Nebel gegen Überfälle, Speichern, ältere Stände | 6 | 40 |
 | fish | Plätze am Hafen, Beruf, Weg über die Planken, Fang im Winter, Ende mit dem Hafen, Speichern, Beiwerk für ältere Häfen | 5 | 19 |
 
-**Netztest:** falsches Passwort, neun Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 16 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,2 MB.
+**Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 16 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,2 MB.
 
 **Nie geprüft:** Internetverbindung, mehr als zwei Mitspieler, Linux, andere Grafikkarten, stundenlanger Betrieb, Ton, Spieler mit Einschränkungen, Spielspaß.
 
@@ -63,6 +65,8 @@ RTX 3060 Laptop (6 GB), i7-12700H, 32 GB, Godot 4.8, 1080p, ohne Bildsynchronisa
 Gemessen mit Wolken über unbekanntem Land, also im ungünstigsten Fall; ohne sie sind es 5 bis 25 % mehr. Das Ziel (60 Bilder auf „hoch“, mindestens 30 auf der höchsten Stufe) ist an allen fünf Orten erfüllt, mit 64 bis 67 Bildern an drei der fünf Orte knapp. „Hoch“ glättet Kanten jetzt nur noch mit FXAA; dünne Kanten können dort flimmern.
 
 `sh tools/leistung.sh wunder=1` misst das längste Bild nach jedem Wunder: 17 bis 22 ms bei einem Mittel von 17 bis 19 ms, einmalig 45 ms beim ersten Regen.
+
+Messung am 28. Dezember 2026 auf „hoch“ nach Felsgruppen, Trampelpfaden, Vieh und Wetter: Dorf aus 85 m 80, Dorf aus 28 m 69, ausgewachsene Kreatur aus 16 m 63 Bilder je Sekunde, 574 MB Grafikspeicher.
 
 Einmalige Suchen: Umweg einer Kreatur 6 ms, Weg eines Händlers zum Nachbardorf 3 ms, Aufbruch eines Kundschafters 3 ms.
 

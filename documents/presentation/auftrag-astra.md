@@ -14,7 +14,7 @@ Stand 28. Dezember 2026. Runde 7 mit beiden Nachträgen ist vollständig überno
 
 ## Nachtrag vom 28. Dezember: Wünsche des Gründers
 
-Der Gründer hat gespielt und fünf Dinge genannt, die ins Bild gehören. **Bitte erst das zweite Volk fertig machen, dann diese fünf, danach weiter mit Punkt 3.**
+Der Gründer hat gespielt und fünf Dinge genannt, die ins Bild gehören. **Bitte erst das zweite Volk fertig machen, dann A bis E, danach weiter mit Punkt 3.** F und G sind Feinschliff aus meiner Arbeit und haben Zeit.
 
 ### A · Kühe und Schafe neu bauen
 
@@ -49,6 +49,8 @@ Rechts, auf der bösen Seite, laufen die Wellen als waagerechte Streifen über U
 Ich baue gerade, dass die Gesinnung den Speiseplan bestimmt: Böse Kreaturen fressen auch Menschen, gute nicht, sie bekommen dafür andere Nahrung. Bis deine Modelle da sind, nehme ich vorhandene Teile.
 
 - `decor/manger.glb`: großer Futtertrog aus Holz und Stein, 3,5 × 1,6 m, leer. Dazu die Füllungen `manger_fruit.glb` (Obst, Kürbis, Brot), `manger_honey.glb` (Honigkuchen und Waben) und `manger_meat.glb` (Fleisch und Knochen), gleicher Nullpunkt.
+- **Stand 28.12., abends:** Das ist jetzt im Spiel. Der Spieler wählt an der Futterstätte die Kost, `life.fare(id, kreatur)` sagt dir `mixed`, `fruit`, `honey` oder `meat`. Kühe und Schafe kann die Kreatur wirklich fressen; ihre Plätze kommen deshalb aus `OmgLivestock.spots`, angebunden in `fx/meadow.gd` (`_join`, `_stamp`, `_check`). Bitte so lassen, wenn du die Tiere aus Punkt A einbaust.
+- Neue Handlungen warten auf eigene Bewegungen, bis dahin leihen sie sich vorhandene: `eat_fish`, `eat_cattle`, `eat_tree`, `ask_meal` (bittet Dorfbewohner um Essen) und `heave` (stemmt Baum oder Felsen über den Kopf, gern mit Zittern, Schnaufen und stolzem Blick). Die Haltungen stehen in `puppet.gd` und `puppet_ringel.gd`.
 - Bewegungen für beide Arten: aus dem Trog fressen, an Knochen nagen, etwas Kleines schnappen und hinunterschlucken. Bitte komisch statt blutig, zum Beispiel bleibt ein Hut übrig.
 
 ### E · Ringelschweif näher an deinen Entwurf
@@ -63,6 +65,18 @@ Vorlage und Messlatte ist [Entwurf C](art-c.jpg). Im Spiel wirkt er noch wie ein
 - **Schweif:** weiche, breite Ringe in Honig und Rehbraun statt harter dunkler Bänder.
 
 Knochennamen, Formregler und Bewegungen bleiben. Wenn sich Kopf oder Rumpf verschieben, passe bitte `bulk` und `hull` in `life/species.json` an und prüfe es mit `plan="play:ringel,face:4"`. Abnahme: gleiche Haltung und Kamera wie im Entwurf, beide Bilder nebeneinander. Der Gründer schaut es sich danach an.
+
+### F · Himmel über der Insel
+
+Der Spieler ruft jetzt Sonne, Wolken, Nebel, Regen und Gewitter für die ganze Insel (Taste V, Leiste `hud/weather_bar.gd`, Zeichen `cloud`, `fog`, `thunder` und `snow` in `glyph.gd`).
+
+- **Nebel** ist bisher nur eine gleichmäßige Trübung. Schöner wären ziehende Schwaden am Boden, über Wasser dichter, aus denen Dächer herausragen. Stärke: `sky.fog` von 0 bis 1.
+- **Der Moment des Rufens:** Wolken ziehen sichtbar auf oder reißen auf, ein Sonnenstrahl fällt auf das Dorf, beim Gewitter grollt es erst in der Ferne. Auslöser ist die Tat `weather_<art>`.
+- Leiste und Zeichen gern an deine göttliche Oberfläche angleichen.
+
+### G · Wege aus Schritten
+
+Aus Trampelpfaden werden Erdwege und gepflasterte Straßen (`settlement/trails.gd`). Gemalt werden sie bisher nur in den Boden. Randsteine, Grasbüschel in der Mitte und Pfützen nach Regen wären ein schöner Feinschliff, Stufe je Ort liefert `settlement.trails.level(ort)`.
 
 ## 1 · Ein zweites Volk
 

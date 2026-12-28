@@ -170,6 +170,12 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 - Texte: `life.species.<art>` in beiden Sprachen, dazu `shell.choice.<art>`, wenn sie zur Wahl steht.
 - Trefferflächen prüfen: `sh tools/bild.sh ablauf <name> plan="play:ringel,face:4"` schickt aus acht Richtungen Strahlen auf Kopf, Brust und Hüfte.
 
+## Wetter
+
+- `sky.weather` ist die Lage (`clear`, `cloudy`, `fog`, `rain`, `storm`), `cloud`, `rain`, `storm`, `wind` und `fog` sind die fließenden Stärken von 0 bis 1. Regen fällt im Winter als Schnee.
+- Der Spieler ruft Wetter über die Handlung `weather {kind}`; ein leerer Name gibt es der Natur zurück. Preis, Gefühl und Ehrfurcht stehen in `WEATHER` in `miracles.gd`, die Dauer in `HOLD`. `sky.called` nennt gerufenes Wetter, `sky.held()` die Restzeit.
+- Folgen: Regen lässt Felder reifen und löscht, Nebel hält Wölfe und Überfälle fern, ein gerufenes Gewitter schlägt siebenmal rund um das Dorf ein. Taten heißen `weather_<art>`.
+
 ## Körper der Kreatur
 
 `OmgPhysique` in `life/physique.gd` führt zwei Werte an jeder Kreatur: `fat` von -1 (dürr) bis 1 (kugelrund) und `might` von 0 bis 1 (Muskeln).
@@ -177,7 +183,15 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 - **Rund** wird sie durch Mahlzeiten über den Hunger hinaus (`meal`), **dürr** durch leeren Bauch (`tick`), **muskulös** durch Übung (`train`). Welche Handlung wie viel übt, steht in `EFFORT`.
 - **Folgen:** `pace` (Tempo), `weight` (Kraft in `heft()`), `chill` (Kälte), `word` (Wort für die Infokarte).
 - **Bild:** `puppet.build(fat, might)` setzt die Formregler 8 bis 10. Übersicht: `R=1400x430 sh tools/bild.sh studio figur body=figur cols=1`.
+- **Wahl des Spielers:** Handlung `creature_plan {id, plan}` mit `""`, `slim`, `round` oder `strong`. Der Plan verschiebt nur Neigungen, siehe `OmgDiet.guide`. Der Auftrag `heave` lässt sie einen Baum oder Felsen stemmen.
 - Das Ereignis `creature_body` meldet `fat`, `thin` oder `strong`, sobald eine Schwelle fällt.
+
+## Kost der Kreatur
+
+`OmgDiet` in `life/diet.gd` entscheidet nach der Gesinnung: `side(moral)` nennt `good`, `mid` oder `bad`, `eats(kreatur, handlung)`, was in Frage kommt. Neue Nahrung ist eine Handlung in `acts.json` und eine Zeile dort.
+
+- Futterstätten: Handlung `fare {id, fare}` mit `mixed`, `fruit`, `honey` oder `meat`, `""` richtet sich nach dem Pflegeplan. `life.fare(id, kreatur)` liefert, was gerade im Trog liegt. Sättigung, Fettgehalt, Kraftfutter und Kosten stehen in `FARES`.
+- Kühe und Schafe: `OmgLivestock` in `settlement/livestock.gd`. `spots(ort)` nennt die Plätze einer Weide, `here`, `nearest` und `take` fragen und holen ein Tier, nach anderthalb Tagen ist es nachgewachsen. Die Anzeige `fx/meadow.gd` richtet sich danach.
 
 ## Erfolgsmeldung
 
@@ -189,6 +203,8 @@ Landstraßen kommen aus dem Weltgenerator und stehen in `terrain.info.paths`. Im
 
 - `settlement.all_ways()` liefert alle Wege als `[[Linie, halbe Breite], …]`.
 - `settlement.way_under(ort, r)` sagt, ob ein Weg durch diesen Kreis führt. **Wer etwas baut, pflanzt oder abstellt, fragt das vorher ab.** Bauplätze des Spielers, Funde, Pflanzwunder und die Kreatur tun das bereits.
+- Trampelpfade (`settlement/trails.gd`) entstehen aus Schritten. `settlement.trails.level(ort)` nennt 0 bis 3 (nichts, Pfad, Erdweg, Straße). Nativ: `traces(verblassen)`, `keep_traces`, `take_traces`, `trace(x, z, menge)`.
+- Felsgruppen: `OmgOutcrops.plan` in `flora/outcrops.gd` legt sie aus dem Startwert fest, `flora.make_room()` entfernt Pflanzen, die mitten in einem Findling stünden, `flora.boulders()` nennt die großen Findlinge.
 - Treppen (`settlement/stairs.gd`) entstehen von selbst ab 30 % Steigung und mindestens 0,9 m Höhe. Modelle: `decor/step.glb` und `decor/step_post.glb`, Nullpunkt an der Vorderkante oben, die Stufe reicht nach −Z. Auf sanfteren Aufgängen werden die Platten bis zur nächsten Vorderkante verlängert (`basis.z`), ragt der Boden darüber, steigen sie samt Nachbarn. Vor Tempelsockeln enden sie (`settlement.steppable`).
 - Grundriss von oben, ohne Grafikkarte: `sh tools/godot.sh --headless res://tools/grundriss.tscn -- out=<datei.png> map=random seed=77 span=240 at=village`; `span=0` zeigt die ganze Insel, `paths=1` nennt die Steigungen, Treppen sind violett.
 
