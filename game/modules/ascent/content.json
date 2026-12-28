@@ -22,9 +22,9 @@
 					"folk": {"type": "int", "must": true, "min": 0},
 					"limit": {"type": "int", "must": true, "min": 1},
 					"wakes": {"type": "picks", "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "weather"], "unique": true},
-					"reach": {"type": "float", "min": 0.1, "std": 1.0},
-					"thrift": {"type": "float", "min": 0.0, "max": 1.0, "std": 1.0},
-					"gain": {"type": "float", "min": 0.0, "std": 1.0}
+					"reach": {"type": "float", "min": 0.1, "std": 1},
+					"thrift": {"type": "float", "min": 0, "max": 1, "std": 1},
+					"gain": {"type": "float", "min": 0, "std": 1}
 				}
 			},
 			"gift": {"type": "int", "must": true, "min": 0}

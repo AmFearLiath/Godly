@@ -13,25 +13,14 @@
 					"from": "uses",
 					"as": "use",
 					"when": {"!has": "is"},
-					"then": [
-						"finds.use.{use}",
-						"finds.use.{use}.tip",
-						"finds.done.{use}",
-						"finds.after.{use}.1",
-						"chronicle.find.{use}"
-					]
+					"then": ["finds.use.{use}", "finds.use.{use}.tip", "finds.done.{use}", "finds.after.{use}.1", "chronicle.find.{use}"]
 				}
 			]
 		},
 		"entry": {
 			"type": "either",
 			"of": [
-				{
-					"type": "row",
-					"fields": {
-						"is": {"type": "ref", "must": true, "to": "finds/finds"}
-					}
-				},
+				{"type": "row", "fields": {"is": {"type": "ref", "must": true, "to": "finds/finds"}}},
 				{
 					"type": "row",
 					"fields": {

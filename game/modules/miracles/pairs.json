@@ -1,7 +1,7 @@
 {
 	"lightning+rain": {"id": "storm", "wide": 0.8, "tint": "#cfe0ff", "effects": [{"do": "storm", "n": 6}]},
 	"fireball+lightning": {"id": "firestorm", "radius": 18, "tint": "#cfe0ff", "effects": [{"do": "ignite", "power": 0.3}]},
-	"fireball+rain": {"id": "steam", "tint": "#9dff9a", "effects": [{"do": "douse", "wide": 2.0}, {"do": "heal", "power": 0.4}, {"do": "warm", "power": 0.35}]},
+	"fireball+rain": {"id": "steam", "tint": "#9dff9a", "effects": [{"do": "douse", "wide": 2}, {"do": "heal", "power": 0.4}, {"do": "warm", "power": 0.35}]},
 	"forest+rain": {"id": "jungle", "tint": "#9dff9a", "effects": [{"do": "plant", "what": "jungle", "n": 22, "wide": 0.8}, {"do": "bless", "power": 0.8}]},
 	"food+rain": {"id": "harvest", "tint": "#9dff9a", "effects": [{"do": "bless", "power": 0.6}, {"do": "stock", "what": "food", "n": 140, "reach": 90}]},
 	"food+heal": {"id": "banquet", "tint": "#9dff9a", "deed": ["feast", 0.7, 0.5, 0.4], "effects": [{"do": "cheer", "power": 0.2}]},

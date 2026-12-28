@@ -11,22 +11,61 @@
 				{
 					"from": "steps",
 					"as": "step",
-					"then": [
-						"tales.{id}.{step}",
-						{
-							"from": ".",
-							"as": "choice",
-							"then": [
-								"tales.{id}.{step}.{choice}",
-								"tales.{id}.{step}.{choice}.end"
-							]
-						}
-					]
+					"then": ["tales.{id}.{step}", {"from": ".", "as": "choice", "then": ["tales.{id}.{step}.{choice}", "tales.{id}.{step}.{choice}.end"]}]
 				}
 			]
 		},
 		"entry": {
-			"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+			"sign": {
+				"type": "pick",
+				"must": true,
+				"of": [
+					"heal",
+					"rain",
+					"food",
+					"forest",
+					"fireball",
+					"lightning",
+					"people",
+					"wood",
+					"stone",
+					"star",
+					"leaf",
+					"build",
+					"land",
+					"hut",
+					"house",
+					"manor",
+					"workshop",
+					"field",
+					"well",
+					"brazier",
+					"statue",
+					"mood",
+					"guard",
+					"sun",
+					"paw",
+					"douse",
+					"faith",
+					"blast",
+					"storm",
+					"wolf",
+					"deer",
+					"sword",
+					"watch",
+					"horns",
+					"cloud",
+					"fog",
+					"thunder",
+					"snow",
+					"book",
+					"moon",
+					"grab",
+					"throw",
+					"plus",
+					"cross"
+				]
+			},
 			"cast": {
 				"type": "row",
 				"fields": {

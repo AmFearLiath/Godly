@@ -1,573 +1,175 @@
 {
 	"minstrel": {
 		"sign": "star",
-		"cast": {
-			"place": "square"
-		},
-		"needs": {
-			"people": 30,
-			"food": 60
-		},
+		"cast": {"place": "square"},
+		"needs": {"people": 30, "food": 60},
 		"steps": {
 			"start": {
-				"stay": {
-					"food": -20,
-					"next": "song",
-					"in": 90
-				},
-				"test": {
-					"love": 0.02,
-					"next": "song",
-					"in": 60
-				},
-				"send": {
-					"next": "mock",
-					"in": 120,
-					"deed": "plunder"
-				}
+				"stay": {"food": -20, "next": "song", "in": 90},
+				"test": {"love": 0.02, "next": "song", "in": 60},
+				"send": {"next": "mock", "in": 120, "deed": "plunder"}
 			},
-			"song": {
-				"spread": {
-					"push": 0.1,
-					"food": -15
-				},
-				"keep": {
-					"belief": 0.06,
-					"love": 0.03
-				},
-				"cut": {
-					"love": 0.06
-				}
-			},
-			"mock": {
-				"laugh": {
-					"push": 0.06,
-					"love": 0.03
-				},
-				"thunder": {
-					"weather": "storm",
-					"belief": 0.05,
-					"love": -0.05,
-					"power": -10
-				}
-			}
+			"song": {"spread": {"push": 0.1, "food": -15}, "keep": {"belief": 0.06, "love": 0.03}, "cut": {"love": 0.06}},
+			"mock": {"laugh": {"push": 0.06, "love": 0.03}, "thunder": {"weather": "storm", "belief": 0.05, "love": -0.05, "power": -10}}
 		}
 	},
 	"fence": {
 		"sign": "build",
-		"cast": {
-			"who": "adult",
-			"place": "who"
-		},
-		"needs": {
-			"people": 24,
-			"stone": 12
-		},
+		"cast": {"who": "adult", "place": "who"},
+		"needs": {"people": 24, "stone": 12},
 		"steps": {
 			"start": {
-				"wall": {
-					"stone": -12
-				},
-				"tree": {
-					"power": -20,
-					"deed": "growth",
-					"trees": 2,
-					"love": 0.05
-				},
-				"wrestle": {
-					"harm": [
-						2,
-						0.2
-					],
-					"love": 0.02,
-					"next": "derby",
-					"in": 150
-				}
+				"wall": {"stone": -12},
+				"tree": {"power": -20, "deed": "growth", "trees": 2, "love": 0.05},
+				"wrestle": {"harm": [2, 0.2], "love": 0.02, "next": "derby", "in": 150}
 			},
-			"derby": {
-				"games": {
-					"food": -30,
-					"harm": [
-						4,
-						0.12
-					],
-					"brave": 0.12,
-					"love": 0.05
-				},
-				"stop": {
-					"belief": 0.02
-				}
-			}
+			"derby": {"games": {"food": -30, "harm": [4, 0.12], "brave": 0.12, "love": 0.05}, "stop": {"belief": 0.02}}
 		}
 	},
 	"fever": {
 		"sign": "heal",
-		"cast": {
-			"who": "adult",
-			"place": "who",
-			"harm": [
-				8,
-				0.35
-			]
-		},
-		"needs": {
-			"people": 40,
-			"day": 2
-		},
+		"cast": {"who": "adult", "place": "who", "harm": [8, 0.35]},
+		"needs": {"people": 40, "day": 2},
 		"steps": {
 			"start": {
-				"heal": {
-					"power": -40,
-					"heal": 1.0,
-					"deed": "miracle_heal",
-					"love": 0.05
-				},
-				"boil": {
-					"wood": -30,
-					"heal": 0.35
-				},
-				"pray": {
-					"belief": 0.05,
-					"next": "worse",
-					"in": 100
-				}
+				"heal": {"power": -40, "heal": 1, "deed": "miracle_heal", "love": 0.05},
+				"boil": {"wood": -30, "heal": 0.35},
+				"pray": {"belief": 0.05, "next": "worse", "in": 100}
 			},
 			"worse": {
-				"heal": {
-					"power": -60,
-					"heal": 1.0,
-					"deed": "miracle_heal",
-					"love": 0.03
-				},
-				"close": {
-					"belief": 0.05,
-					"love": -0.03,
-					"heal": 0.2
-				},
-				"wait": {
-					"harm": [
-						8,
-						0.3
-					],
-					"love": -0.08,
-					"tone": "bad"
-				}
+				"heal": {"power": -60, "heal": 1, "deed": "miracle_heal", "love": 0.03},
+				"close": {"belief": 0.05, "love": -0.03, "heal": 0.2},
+				"wait": {"harm": [8, 0.3], "love": -0.08, "tone": "bad"}
 			}
 		}
 	},
 	"goat": {
 		"sign": "paw",
-		"cast": {
-			"place": "temple"
-		},
-		"needs": {
-			"people": 30,
-			"temple": true,
-			"food": 40
-		},
+		"cast": {"place": "temple"},
+		"needs": {"people": 30, "temple": true, "food": 40},
 		"steps": {
 			"start": {
-				"holy": {
-					"belief": 0.06,
-					"next": "queen",
-					"in": 120
-				},
-				"truth": {
-					"belief": -0.02,
-					"love": 0.05
-				},
-				"roast": {
-					"food": 35,
-					"love": -0.05,
-					"deed": "sacrifice"
-				}
+				"holy": {"belief": 0.06, "next": "queen", "in": 120},
+				"truth": {"belief": -0.02, "love": 0.05},
+				"roast": {"food": 35, "love": -0.05, "deed": "sacrifice"}
 			},
 			"queen": {
-				"cake": {
-					"food": -40,
-					"belief": 0.08
-				},
-				"field": {
-					"love": 0.04,
-					"belief": -0.02
-				},
-				"speak": {
-					"power": -25,
-					"push": 0.08,
-					"belief": 0.05,
-					"deed": "wonder"
-				}
+				"cake": {"food": -40, "belief": 0.08},
+				"field": {"love": 0.04, "belief": -0.02},
+				"speak": {"power": -25, "push": 0.08, "belief": 0.05, "deed": "wonder"}
 			}
 		}
 	},
 	"stranger": {
 		"sign": "moon",
-		"cast": {
-			"place": "square"
-		},
-		"needs": {
-			"people": 36,
-			"miracles": true,
-			"day": 2
-		},
+		"cast": {"place": "square"},
+		"needs": {"people": 36, "miracles": true, "day": 2},
 		"steps": {
-			"start": {
-				"deal": {
-					"power": 120,
-					"deed": "plunder",
-					"next": "price",
-					"in": 240
-				},
-				"refuse": {
-					"love": 0.03
-				},
-				"chase": {
-					"power": -15,
-					"belief": 0.05
-				}
-			},
+			"start": {"deal": {"power": 120, "deed": "plunder", "next": "price", "in": 240}, "refuse": {"love": 0.03}, "chase": {"power": -15, "belief": 0.05}},
 			"price": {
-				"pay": {
-					"food": -120,
-					"wood": -30
-				},
-				"people": {
-					"leave": 2,
-					"love": -0.12,
-					"belief": 0.05,
-					"deed": "sacrifice",
-					"tone": "bad"
-				},
-				"cheat": {
-					"weather": "storm",
-					"fire": 0.3,
-					"tone": "bad"
-				}
+				"pay": {"food": -120, "wood": -30},
+				"people": {"leave": 2, "love": -0.12, "belief": 0.05, "deed": "sacrifice", "tone": "bad"},
+				"cheat": {"weather": "storm", "fire": 0.3, "tone": "bad"}
 			}
 		}
 	},
 	"feast": {
 		"sign": "food",
-		"cast": {
-			"place": "store"
-		},
-		"needs": {
-			"people": 24,
-			"food": 260
-		},
+		"cast": {"place": "store"},
+		"needs": {"people": 24, "food": 260},
 		"steps": {
 			"start": {
-				"own": {
-					"food": -70,
-					"love": 0.08,
-					"deed": "feast",
-					"next": "hangover",
-					"in": 80
-				},
-				"all": {
-					"food": -130,
-					"push": 0.12,
-					"love": 0.04,
-					"deed": "feast"
-				},
-				"save": {
-					"love": -0.02,
-					"belief": 0.01
-				}
+				"own": {"food": -70, "love": 0.08, "deed": "feast", "next": "hangover", "in": 80},
+				"all": {"food": -130, "push": 0.12, "love": 0.04, "deed": "feast"},
+				"save": {"love": -0.02, "belief": 0.01}
 			},
 			"hangover": {
-				"rest": {
-					"love": 0.05,
-					"food": -10
-				},
-				"wake": {
-					"weather": "storm",
-					"belief": 0.04,
-					"love": -0.04
-				},
-				"cure": {
-					"power": -20,
-					"love": 0.06,
-					"belief": 0.03,
-					"deed": "miracle_heal"
-				}
+				"rest": {"love": 0.05, "food": -10},
+				"wake": {"weather": "storm", "belief": 0.04, "love": -0.04},
+				"cure": {"power": -20, "love": 0.06, "belief": 0.03, "deed": "miracle_heal"}
 			}
 		}
 	},
 	"prophet": {
 		"sign": "sun",
-		"cast": {
-			"who": "adult",
-			"place": "who"
-		},
-		"needs": {
-			"people": 40
-		},
+		"cast": {"who": "adult", "place": "who"},
+		"needs": {"people": 40},
 		"steps": {
 			"start": {
-				"yes": {
-					"weather": "storm",
-					"belief": 0.1,
-					"love": -0.06,
-					"next": "after",
-					"in": 150
-				},
-				"no": {
-					"weather": "clear",
-					"love": 0.05
-				},
-				"hire": {
-					"belief": 0.05,
-					"food": -15
-				}
+				"yes": {"weather": "storm", "belief": 0.1, "love": -0.06, "next": "after", "in": 150},
+				"no": {"weather": "clear", "love": 0.05},
+				"hire": {"belief": 0.05, "food": -15}
 			},
 			"after": {
-				"saved": {
-					"belief": 0.06,
-					"love": 0.02
-				},
-				"sorry": {
-					"belief": -0.03,
-					"love": 0.08
-				},
-				"date": {
-					"belief": 0.05,
-					"leave": 2,
-					"love": -0.04,
-					"tone": "bad"
-				}
+				"saved": {"belief": 0.06, "love": 0.02},
+				"sorry": {"belief": -0.03, "love": 0.08},
+				"date": {"belief": 0.05, "leave": 2, "love": -0.04, "tone": "bad"}
 			}
 		}
 	},
 	"castaway": {
 		"sign": "people",
-		"cast": {
-			"who": "given",
-			"place": "who"
-		},
-		"on": {
-			"find": "wreck",
-			"use": "rescue",
-			"after": 150
-		},
+		"cast": {"who": "given", "place": "who"},
+		"on": {"find": "wreck", "use": "rescue", "after": 150},
 		"steps": {
 			"start": {
-				"boat": {
-					"wood": -60,
-					"love": 0.05,
-					"deed": "rescue",
-					"next": "return",
-					"in": 300,
-					"away": true
-				},
-				"home": {
-					"power": -15,
-					"love": 0.06
-				},
-				"forbid": {
-					"love": -0.05,
-					"next": "raft",
-					"in": 160
-				}
+				"boat": {"wood": -60, "love": 0.05, "deed": "rescue", "next": "return", "in": 300, "away": true},
+				"home": {"power": -15, "love": 0.06},
+				"forbid": {"love": -0.05, "next": "raft", "in": 160}
 			},
-			"return": {
-				"welcome": {
-					"join": [
-						5,
-						2
-					],
-					"food": 60,
-					"love": 0.05,
-					"deed": "rescue"
-				},
-				"work": {
-					"join": [
-						3,
-						0
-					],
-					"stone": 25
-				}
-			},
-			"raft": {
-				"go": {
-					"leave": 1,
-					"love": 0.07,
-					"belief": 0.02
-				},
-				"wave": {
-					"power": -10,
-					"belief": 0.05,
-					"love": -0.1,
-					"deed": "wrath",
-					"tone": "bad"
-				}
-			}
+			"return": {"welcome": {"join": [5, 2], "food": 60, "love": 0.05, "deed": "rescue"}, "work": {"join": [3, 0], "stone": 25}},
+			"raft": {"go": {"leave": 1, "love": 0.07, "belief": 0.02}, "wave": {"power": -10, "belief": 0.05, "love": -0.1, "deed": "wrath", "tone": "bad"}}
 		}
 	},
 	"turncoat": {
 		"sign": "guard",
-		"cast": {
-			"who": "given",
-			"place": "who"
-		},
-		"on": {
-			"find": "bandits",
-			"use": "settle",
-			"after": 120
-		},
+		"cast": {"who": "given", "place": "who"},
+		"on": {"find": "bandits", "use": "settle", "after": 120},
 		"steps": {
 			"start": {
-				"forgive": {
-					"love": 0.05,
-					"deed": "rescue",
-					"next": "tip",
-					"in": 180
-				},
-				"guard": {
-					"brave": 0.15,
-					"calm_raids": 9000,
-					"love": 0.02
-				},
-				"expel": {
-					"leave": 1,
-					"belief": 0.02,
-					"love": -0.04
-				}
+				"forgive": {"love": 0.05, "deed": "rescue", "next": "tip", "in": 180},
+				"guard": {"brave": 0.15, "calm_raids": 9000, "love": 0.02},
+				"expel": {"leave": 1, "belief": 0.02, "love": -0.04}
 			},
-			"tip": {
-				"share": {
-					"food": 50,
-					"wood": 45,
-					"stone": 20,
-					"love": 0.05,
-					"deed": "gift"
-				},
-				"tribute": {
-					"power": 70,
-					"belief": 0.03
-				}
-			}
+			"tip": {"share": {"food": 50, "wood": 45, "stone": 20, "love": 0.05, "deed": "gift"}, "tribute": {"power": 70, "belief": 0.03}}
 		}
 	},
 	"ride": {
 		"sign": "paw",
-		"cast": {
-			"who": "child",
-			"place": "creature"
-		},
-		"needs": {
-			"creature": true,
-			"people": 20
-		},
+		"cast": {"who": "child", "place": "creature"},
+		"needs": {"creature": true, "people": 20},
 		"steps": {
 			"start": {
-				"ride": {
-					"bond": 0.15,
-					"love": 0.05,
-					"deed": "creature_good",
-					"next": "club",
-					"in": 160
-				},
-				"treat": {
-					"food": -6,
-					"bond": 0.1,
-					"love": 0.03
-				},
-				"roar": {
-					"belief": 0.05,
-					"love": -0.03,
-					"bond": 0.03,
-					"deed": "creature_bad"
-				}
+				"ride": {"bond": 0.15, "love": 0.05, "deed": "creature_good", "next": "club", "in": 160},
+				"treat": {"food": -6, "bond": 0.1, "love": 0.03},
+				"roar": {"belief": 0.05, "love": -0.03, "bond": 0.03, "deed": "creature_bad"}
 			},
-			"club": {
-				"open": {
-					"love": 0.08,
-					"bond": 0.1
-				},
-				"trade": {
-					"stone": 30,
-					"love": -0.02,
-					"might": 0.08
-				}
-			}
+			"club": {"open": {"love": 0.08, "bond": 0.1}, "trade": {"stone": 30, "love": -0.02, "might": 0.08}}
 		}
 	},
 	"hunger": {
 		"sign": "food",
-		"cast": {
-			"place": "store"
-		},
-		"needs": {
-			"people": 20,
-			"food_below": 25
-		},
+		"cast": {"place": "store"},
+		"needs": {"people": 20, "food_below": 25},
 		"steps": {
 			"start": {
-				"manna": {
-					"power": -45,
-					"food": 110,
-					"love": 0.08,
-					"deed": "miracle_food"
-				},
-				"borrow": {
-					"food": 90,
-					"next": "debt",
-					"in": 300
-				},
-				"steal": {
-					"food": 120,
-					"push": -0.12,
-					"deed": "plunder",
-					"tone": "bad"
-				}
+				"manna": {"power": -45, "food": 110, "love": 0.08, "deed": "miracle_food"},
+				"borrow": {"food": 90, "next": "debt", "in": 300},
+				"steal": {"food": 120, "push": -0.12, "deed": "plunder", "tone": "bad"}
 			},
 			"debt": {
-				"pay": {
-					"food": -110,
-					"push": 0.1
-				},
-				"party": {
-					"food": -60,
-					"power": -20,
-					"push": 0.06,
-					"love": 0.03,
-					"deed": "feast"
-				},
-				"forget": {
-					"push": -0.1,
-					"deed": "plunder",
-					"tone": "bad"
-				}
+				"pay": {"food": -110, "push": 0.1},
+				"party": {"food": -60, "power": -20, "push": 0.06, "love": 0.03, "deed": "feast"},
+				"forget": {"push": -0.1, "deed": "plunder", "tone": "bad"}
 			}
 		}
 	},
 	"star": {
 		"sign": "star",
-		"cast": {
-			"place": "square"
-		},
-		"needs": {
-			"people": 30,
-			"night": true
-		},
+		"cast": {"place": "square"},
+		"needs": {"people": 30, "night": true},
 		"steps": {
-			"start": {
-				"altar": {
-					"belief": 0.07,
-					"power": 30,
-					"deed": "wonder"
-				},
-				"forge": {
-					"wood": 70,
-					"stone": 50
-				},
-				"feed": {
-					"might": 0.2,
-					"bond": 0.05,
-					"beast": true
-				}
-			}
+			"start": {"altar": {"belief": 0.07, "power": 30, "deed": "wonder"}, "forge": {"wood": 70, "stone": 50}, "feed": {"might": 0.2, "bond": 0.05, "beast": true}}
 		}
 	}
 }

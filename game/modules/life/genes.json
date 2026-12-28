@@ -1,281 +1,51 @@
 {
 	"chromosomes": [
-		[
-			"size",
-			"heavy",
-			"growth",
-			"metabolism",
-			"longevity"
-		],
-		[
-			"snout",
-			"broad",
-			"ears",
-			"horn",
-			"tail"
-		],
-		[
-			"fur",
-			"dense",
-			"pattern",
-			"gloss",
-			"coat_h",
-			"coat_l"
-		],
-		[
-			"belly_l",
-			"stripe_l",
-			"stripe_h",
-			"iris_h"
-		],
-		[
-			"curiosity",
-			"courage",
-			"affection",
-			"aggression",
-			"playful"
-		],
-		[
-			"learning",
-			"memory",
-			"social",
-			"calm"
-		],
-		[
-			"sleep",
-			"warmth",
-			"immunity",
-			"fertility"
-		],
-		[
-			"fire",
-			"water",
-			"nature",
-			"storm"
-		]
+		["size", "heavy", "growth", "metabolism", "longevity"],
+		["snout", "broad", "ears", "horn", "tail"],
+		["fur", "dense", "pattern", "gloss", "coat_h", "coat_l"],
+		["belly_l", "stripe_l", "stripe_h", "iris_h"],
+		["curiosity", "courage", "affection", "aggression", "playful"],
+		["learning", "memory", "social", "calm"],
+		["sleep", "warmth", "immunity", "fertility"],
+		["fire", "water", "nature", "storm"]
 	],
 	"genes": {
-		"size": {
-			"min": 0.7,
-			"max": 1.45,
-			"mean": 1,
-			"sd": 0.16
-		},
-		"heavy": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.3,
-			"sd": 0.22
-		},
-		"growth": {
-			"min": 0.6,
-			"max": 1.5,
-			"mean": 1,
-			"sd": 0.16
-		},
-		"metabolism": {
-			"min": 0.6,
-			"max": 1.5,
-			"mean": 1,
-			"sd": 0.16
-		},
-		"longevity": {
-			"min": 0.6,
-			"max": 1.6,
-			"mean": 1,
-			"sd": 0.18
-		},
-		"snout": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.35,
-			"sd": 0.25
-		},
-		"broad": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.35,
-			"sd": 0.25
-		},
-		"ears": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.4,
-			"sd": 0.28
-		},
-		"horn": {
-			"min": 0.5,
-			"max": 1.5,
-			"mean": 1,
-			"sd": 0.2
-		},
-		"tail": {
-			"min": 0.7,
-			"max": 1.4,
-			"mean": 1,
-			"sd": 0.15
-		},
-		"fur": {
-			"min": 0.45,
-			"max": 1.7,
-			"mean": 1,
-			"sd": 0.22
-		},
-		"dense": {
-			"min": 0.7,
-			"max": 1.3,
-			"mean": 1,
-			"sd": 0.12
-		},
-		"pattern": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.5,
-			"sd": 0.25
-		},
-		"gloss": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.3,
-			"sd": 0.2
-		},
-		"coat_h": {
-			"min": 0.02,
-			"max": 0.12,
-			"mean": 0.07,
-			"sd": 0.025
-		},
-		"coat_l": {
-			"min": 0.06,
-			"max": 0.75,
-			"mean": 0.27,
-			"sd": 0.18
-		},
-		"belly_l": {
-			"min": 0.35,
-			"max": 0.95,
-			"mean": 0.7,
-			"sd": 0.13
-		},
-		"stripe_l": {
-			"min": 0.02,
-			"max": 0.6,
-			"mean": 0.08,
-			"sd": 0.12
-		},
-		"stripe_h": {
-			"min": 0,
-			"max": 0.12,
-			"mean": 0.06,
-			"sd": 0.03
-		},
-		"iris_h": {
-			"min": 0.04,
-			"max": 0.62,
-			"mean": 0.11,
-			"sd": 0.14
-		},
-		"curiosity": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.55,
-			"sd": 0.2
-		},
-		"courage": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.5,
-			"sd": 0.2
-		},
-		"affection": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.55,
-			"sd": 0.2
-		},
-		"aggression": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.3,
-			"sd": 0.18
-		},
-		"playful": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.6,
-			"sd": 0.2
-		},
-		"learning": {
-			"min": 0.3,
-			"max": 1.7,
-			"mean": 1,
-			"sd": 0.22
-		},
-		"memory": {
-			"min": 0.4,
-			"max": 1.6,
-			"mean": 1,
-			"sd": 0.2
-		},
-		"social": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.5,
-			"sd": 0.2
-		},
-		"calm": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.5,
-			"sd": 0.2
-		},
-		"sleep": {
-			"min": 0.7,
-			"max": 1.4,
-			"mean": 1,
-			"sd": 0.12
-		},
-		"warmth": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.5,
-			"sd": 0.2
-		},
-		"immunity": {
-			"min": 0.4,
-			"max": 1.6,
-			"mean": 1,
-			"sd": 0.18
-		},
-		"fertility": {
-			"min": 0.4,
-			"max": 1.6,
-			"mean": 1,
-			"sd": 0.18
-		},
-		"fire": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.25,
-			"sd": 0.2
-		},
-		"water": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.25,
-			"sd": 0.2
-		},
-		"nature": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.35,
-			"sd": 0.2
-		},
-		"storm": {
-			"min": 0,
-			"max": 1,
-			"mean": 0.2,
-			"sd": 0.18
-		}
+		"size": {"min": 0.7, "max": 1.45, "mean": 1, "sd": 0.16},
+		"heavy": {"min": 0, "max": 1, "mean": 0.3, "sd": 0.22},
+		"growth": {"min": 0.6, "max": 1.5, "mean": 1, "sd": 0.16},
+		"metabolism": {"min": 0.6, "max": 1.5, "mean": 1, "sd": 0.16},
+		"longevity": {"min": 0.6, "max": 1.6, "mean": 1, "sd": 0.18},
+		"snout": {"min": 0, "max": 1, "mean": 0.35, "sd": 0.25},
+		"broad": {"min": 0, "max": 1, "mean": 0.35, "sd": 0.25},
+		"ears": {"min": 0, "max": 1, "mean": 0.4, "sd": 0.28},
+		"horn": {"min": 0.5, "max": 1.5, "mean": 1, "sd": 0.2},
+		"tail": {"min": 0.7, "max": 1.4, "mean": 1, "sd": 0.15},
+		"fur": {"min": 0.45, "max": 1.7, "mean": 1, "sd": 0.22},
+		"dense": {"min": 0.7, "max": 1.3, "mean": 1, "sd": 0.12},
+		"pattern": {"min": 0, "max": 1, "mean": 0.5, "sd": 0.25},
+		"gloss": {"min": 0, "max": 1, "mean": 0.3, "sd": 0.2},
+		"coat_h": {"min": 0.02, "max": 0.12, "mean": 0.07, "sd": 0.025},
+		"coat_l": {"min": 0.06, "max": 0.75, "mean": 0.27, "sd": 0.18},
+		"belly_l": {"min": 0.35, "max": 0.95, "mean": 0.7, "sd": 0.13},
+		"stripe_l": {"min": 0.02, "max": 0.6, "mean": 0.08, "sd": 0.12},
+		"stripe_h": {"min": 0, "max": 0.12, "mean": 0.06, "sd": 0.03},
+		"iris_h": {"min": 0.04, "max": 0.62, "mean": 0.11, "sd": 0.14},
+		"curiosity": {"min": 0, "max": 1, "mean": 0.55, "sd": 0.2},
+		"courage": {"min": 0, "max": 1, "mean": 0.5, "sd": 0.2},
+		"affection": {"min": 0, "max": 1, "mean": 0.55, "sd": 0.2},
+		"aggression": {"min": 0, "max": 1, "mean": 0.3, "sd": 0.18},
+		"playful": {"min": 0, "max": 1, "mean": 0.6, "sd": 0.2},
+		"learning": {"min": 0.3, "max": 1.7, "mean": 1, "sd": 0.22},
+		"memory": {"min": 0.4, "max": 1.6, "mean": 1, "sd": 0.2},
+		"social": {"min": 0, "max": 1, "mean": 0.5, "sd": 0.2},
+		"calm": {"min": 0, "max": 1, "mean": 0.5, "sd": 0.2},
+		"sleep": {"min": 0.7, "max": 1.4, "mean": 1, "sd": 0.12},
+		"warmth": {"min": 0, "max": 1, "mean": 0.5, "sd": 0.2},
+		"immunity": {"min": 0.4, "max": 1.6, "mean": 1, "sd": 0.18},
+		"fertility": {"min": 0.4, "max": 1.6, "mean": 1, "sd": 0.18},
+		"fire": {"min": 0, "max": 1, "mean": 0.25, "sd": 0.2},
+		"water": {"min": 0, "max": 1, "mean": 0.25, "sd": 0.2},
+		"nature": {"min": 0, "max": 1, "mean": 0.35, "sd": 0.2},
+		"storm": {"min": 0, "max": 1, "mean": 0.2, "sd": 0.18}
 	}
 }

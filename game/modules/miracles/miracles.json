@@ -1,8 +1,21 @@
 {
-	"heal": {"cost": 30, "radius": 16, "deed": ["miracle_heal", 0.9, 0.8, 0.8], "tint": "#9dff9a", "burst": "heal", "effects": [{"do": "heal", "power": 0.8}, {"do": "bless", "power": 0.5}, {"do": "warm", "power": 0.35}]},
+	"heal": {
+		"cost": 30,
+		"radius": 16,
+		"deed": ["miracle_heal", 0.9, 0.8, 0.8],
+		"tint": "#9dff9a",
+		"burst": "heal",
+		"effects": [{"do": "heal", "power": 0.8}, {"do": "bless", "power": 0.5}, {"do": "warm", "power": 0.35}]
+	},
 	"rain": {"cost": 35, "radius": 34, "deed": ["miracle_rain", 0.6, 0.6, 0.7], "tint": "#8fd0ff", "effects": [{"do": "rain", "seconds": 18}]},
-	"food": {"cost": 40, "radius": 14, "deed": ["miracle_food", 0.8, 0.7, 0.7], "tint": "#ffd873", "effects": [{"do": "plant", "what": "berry", "n": 5}, {"do": "stock", "what": "food", "n": 90}]},
+	"food": {
+		"cost": 40,
+		"radius": 14,
+		"deed": ["miracle_food", 0.8, 0.7, 0.7],
+		"tint": "#ffd873",
+		"effects": [{"do": "plant", "what": "berry", "n": 5}, {"do": "stock", "what": "food", "n": 90}]
+	},
 	"forest": {"cost": 30, "radius": 16, "deed": ["growth", 0.4, 0.4, 0.6], "tint": "#7de07a", "effects": [{"do": "plant", "what": "wood", "n": 14}]},
 	"fireball": {"cost": 35, "radius": 7, "tint": "#ff8a3c", "held": true, "effects": []},
-	"lightning": {"cost": 45, "radius": 5, "deed": ["wrath", -0.5, 0.9, 1.0], "tint": "#cfe0ff", "burst": "", "effects": [{"do": "strike", "power": 55}]}
+	"lightning": {"cost": 45, "radius": 5, "deed": ["wrath", -0.5, 0.9, 1], "tint": "#cfe0ff", "burst": "", "effects": [{"do": "strike", "power": 55}]}
 }

@@ -3,9 +3,7 @@
 		"file": "buildings.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": ["structures.kind.{id}"]
-		},
+		"texts": {"must": ["structures.kind.{id}"]},
 		"entry": {
 			"model": {"type": "file", "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb"},
 			"form": {"type": "pick", "of": ["house", "hall", "bridge", "court", "church", "arena", "aqueduct", "yard"], "std": "house"},
@@ -17,7 +15,7 @@
 			"win": {"type": "float", "min": 0, "max": 1, "std": 0.45},
 			"chimney": {"type": "bool", "std": true},
 			"steps": {"type": "int", "min": 1, "std": 2},
-			"deep": {"type": "float", "min": 0, "std": 5.0},
+			"deep": {"type": "float", "min": 0, "std": 5},
 			"pillars": {"type": "bool", "std": false},
 			"tower": {"type": "int", "min": 1, "std": 4},
 			"role": {"type": "pick", "of": ["home", "store", "temple", "workshop", "square", "field", "camp", "lodge", "bridge"]},

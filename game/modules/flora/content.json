@@ -3,10 +3,7 @@
 		"file": "kinds.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": ["flora.kind.{id}"],
-			"own_prefix": "flora.kind."
-		},
+		"texts": {"must": ["flora.kind.{id}"], "own_prefix": "flora.kind."},
 		"entry": {
 			"wood": {"type": "int", "min": 1},
 			"food": {"type": "int", "min": 1},

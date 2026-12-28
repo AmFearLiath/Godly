@@ -32,7 +32,7 @@
 					"steps": {"type": "int", "min": 1, "std": 2},
 					"pillars": {"type": "bool", "std": false},
 					"tower": {"type": "int", "min": 1, "std": 4},
-					"deep": {"type": "float", "min": 0, "std": 5.0},
+					"deep": {"type": "float", "min": 0, "std": 5},
 					"model": {"type": "file", "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb"},
 					"role": {"type": "pick", "of": ["home", "store", "temple", "workshop", "square", "field", "camp", "lodge"]},
 					"cap": {"type": "int", "min": 1, "std": 5},
@@ -56,18 +56,48 @@
 					"vessel": {"type": "float", "min": 0},
 					"needs": {
 						"type": "row",
-						"fields": {
-							"people": {"type": "int", "min": 1},
-							"has": {"type": "refs", "to": "works/works.kinds", "unique": true},
-							"towns": {"type": "int", "min": 1}
-						}
+						"fields": {"people": {"type": "int", "min": 1}, "has": {"type": "refs", "to": "works/works.kinds", "unique": true}, "towns": {"type": "int", "min": 1}}
 					},
 					"gifts": {
 						"type": "map",
 						"key": {"type": "pick", "of": ["food", "wood", "stone", "craft", "build", "pray", "cheer", "heal", "calm", "learn", "social", "warm"]},
 						"of": {"type": "float", "min": 0}
 					},
-					"does": {"type": "pick", "of": ["offer", "heal", "nurture", "visit", "larder", "quiet", "nursery", "nurse", "pilgrims", "trade", "quench", "foresee", "guard", "feast", "boost", "reach", "show", "fish", "hunt", "govern", "stars", "den", "feed", "train", "toys", "brood", "teach", "spell", "vessel", "wisdom"]},
+					"does": {
+						"type": "pick",
+						"of": [
+							"offer",
+							"heal",
+							"nurture",
+							"visit",
+							"larder",
+							"quiet",
+							"nursery",
+							"nurse",
+							"pilgrims",
+							"trade",
+							"quench",
+							"foresee",
+							"guard",
+							"feast",
+							"boost",
+							"reach",
+							"show",
+							"fish",
+							"hunt",
+							"govern",
+							"stars",
+							"den",
+							"feed",
+							"train",
+							"toys",
+							"brood",
+							"teach",
+							"spell",
+							"vessel",
+							"wisdom"
+						]
+					},
 					"with": {
 						"type": "list",
 						"of": {

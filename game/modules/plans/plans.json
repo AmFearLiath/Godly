@@ -1,4 +1,10 @@
 {
-	"hut": {"size": 4.0}, "house": {"size": 5.0}, "manor": {"size": 6.5}, "workshop": {"size": 6.0},
-	"field": {"size": 10.0, "food": 25}, "well": {"size": 2.5, "stone": 12}, "brazier": {"size": 1.5, "wood": 6, "stone": 4}, "statue": {"size": 2.5, "stone": 40}
+	"hut": {"size": 4},
+	"house": {"size": 5},
+	"manor": {"size": 6.5},
+	"workshop": {"size": 6},
+	"field": {"size": 10, "food": 25},
+	"well": {"size": 2.5, "stone": 12},
+	"brazier": {"size": 1.5, "wood": 6, "stone": 4},
+	"statue": {"size": 2.5, "stone": 40}
 }

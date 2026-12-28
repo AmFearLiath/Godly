@@ -1,11 +1,38 @@
 {
-"brumm": {"name": "Brumm", "puppet": "res://modules/life/puppet.gd",
-	"bulk": [[0, 1.40, 0.95, 0.72], [0, 1.50, -0.40, 0.85], [0, 2.35, -1.75, 0.72]], "hull": [0.76, 3.1, 1.42, 0.12],
-	"genes": {}, "likes": {},
-	"names": [["Holla", "Wanda", "Mora", "Brunhild", "Lotte", "Grete", "Elma", "Tilda", "Rosine", "Hedda"], ["Knurz", "Bodo", "Zottel", "Balduin", "Hubert", "Ottokar", "Willi", "Grumbert", "Kasimir", "Emil"]]},
-"ringel": {"name": "Ringel", "puppet": "res://modules/life/puppet_ringel.gd",
-	"bulk": [[0, 1.31, 0.64, 0.64], [0, 2.13, 0.05, 0.71], [0, 2.94, -0.42, 0.80]], "hull": [0.79, 2.98, 1.59, 0.17],
-	"genes": {"size": -0.12, "heavy": -0.12, "curiosity": 0.22, "playful": 0.18, "aggression": -0.1, "calm": -0.16, "learning": 0.2, "courage": -0.08, "warmth": -0.12, "nature": 0.12, "storm": 0.08},
-	"likes": {"explore": 0.06, "play": 0.10, "dance": 0.05, "eat_store": 0.06, "smash": -0.10, "sleep": -0.02},
-	"names": [["Pirola", "Flitza", "Minka", "Sissi", "Lola", "Fenja", "Kiki", "Zora", "Mirabel", "Tinka"], ["Rolli", "Fips", "Schnurz", "Kringel", "Filou", "Maxl", "Pepe", "Wusel", "Jockel", "Tassilo"]]}
+	"brumm": {
+		"name": "Brumm",
+		"puppet": "res://modules/life/puppet.gd",
+		"bulk": [[0, 1.4, 0.95, 0.72], [0, 1.5, -0.4, 0.85], [0, 2.35, -1.75, 0.72]],
+		"hull": [0.76, 3.1, 1.42, 0.12],
+		"genes": {},
+		"likes": {},
+		"names": [
+			["Holla", "Wanda", "Mora", "Brunhild", "Lotte", "Grete", "Elma", "Tilda", "Rosine", "Hedda"],
+			["Knurz", "Bodo", "Zottel", "Balduin", "Hubert", "Ottokar", "Willi", "Grumbert", "Kasimir", "Emil"]
+		]
+	},
+	"ringel": {
+		"name": "Ringel",
+		"puppet": "res://modules/life/puppet_ringel.gd",
+		"bulk": [[0, 1.31, 0.64, 0.64], [0, 2.13, 0.05, 0.71], [0, 2.94, -0.42, 0.8]],
+		"hull": [0.79, 2.98, 1.59, 0.17],
+		"genes": {
+			"size": -0.12,
+			"heavy": -0.12,
+			"curiosity": 0.22,
+			"playful": 0.18,
+			"aggression": -0.1,
+			"calm": -0.16,
+			"learning": 0.2,
+			"courage": -0.08,
+			"warmth": -0.12,
+			"nature": 0.12,
+			"storm": 0.08
+		},
+		"likes": {"explore": 0.06, "play": 0.1, "dance": 0.05, "eat_store": 0.06, "smash": -0.1, "sleep": -0.02},
+		"names": [
+			["Pirola", "Flitza", "Minka", "Sissi", "Lola", "Fenja", "Kiki", "Zora", "Mirabel", "Tinka"],
+			["Rolli", "Fips", "Schnurz", "Kringel", "Filou", "Maxl", "Pepe", "Wusel", "Jockel", "Tassilo"]
+		]
+	}
 }

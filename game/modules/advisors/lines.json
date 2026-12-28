@@ -1,450 +1,57 @@
 {
-	"welcome": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"cross"
-		]
-	],
-	"move": [
-		[
-			"good",
-			"point"
-		],
-		[
-			"bad",
-			"shrug"
-		]
-	],
-	"tree": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"torch"
-		]
-	],
-	"stroke": [
-		[
-			"good",
-			"talk"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"miracle": [
-		[
-			"good",
-			"talk"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"free": [
-		[
-			"good",
-			"think"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"gift.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"gift.2": [
-		[
-			"bad",
-			"facepalm"
-		]
-	],
-	"throw.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"shrug"
-		]
-	],
-	"throw.2": [
-		[
-			"bad",
-			"think"
-		]
-	],
-	"ruin.1": [
-		[
-			"good",
-			"scold"
-		],
-		[
-			"bad",
-			"shrug"
-		]
-	],
-	"ruin.2": [
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"heal.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"heal.2": [
-		[
-			"bad",
-			"think"
-		]
-	],
-	"fireball.1": [
-		[
-			"bad",
-			"cheer"
-		],
-		[
-			"good",
-			"scold"
-		]
-	],
-	"forest.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"torch"
-		]
-	],
-	"lightning.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"rain.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"rain.2": [
-		[
-			"bad",
-			"shrug"
-		]
-	],
-	"food.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"creature_good.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"creature_bad.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"think"
-		]
-	],
-	"birth.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"facepalm"
-		]
-	],
-	"holiday.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"holiday.2": [
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"holiday_dark.1": [
-		[
-			"bad",
-			"torch"
-		]
-	],
-	"holiday_dark.2": [
-		[
-			"good",
-			"talk"
-		]
-	],
-	"legend.1": [
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"legend.2": [
-		[
-			"good",
-			"talk"
-		]
-	],
-	"divine.1": [
-		[
-			"good",
-			"polish"
-		],
-		[
-			"bad",
-			"facepalm"
-		]
-	],
-	"infernal.1": [
-		[
-			"bad",
-			"cheer"
-		],
-		[
-			"good",
-			"facepalm"
-		]
-	],
-	"idle.1": [
-		[
-			"bad",
-			"cross"
-		]
-	],
-	"idle.2": [
-		[
-			"good",
-			"think"
-		]
-	],
-	"hungry.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"scold"
-		]
-	],
-	"fire.1": [
-		[
-			"good",
-			"shock"
-		]
-	],
-	"autumn.1": [
-		[
-			"good",
-			"point"
-		],
-		[
-			"bad",
-			"shrug"
-		]
-	],
-	"winter.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"cross"
-		]
-	],
-	"bare.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"torch"
-		]
-	],
-	"spring.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"facepalm"
-		]
-	],
-	"summer.1": [
-		[
-			"good",
-			"cheer"
-		]
-	],
-	"body_fat.1": [
-		[
-			"good",
-			"talk"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"body_thin.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"talk"
-		]
-	],
-	"body_strong.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"talk"
-		]
-	],
-	"diet_good.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"shock"
-		]
-	],
-	"diet_mid.1": [
-		[
-			"bad",
-			"talk"
-		]
-	],
-	"diet_bad.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"wolves.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"wolves.2": [
-		[
-			"good",
-			"point"
-		],
-		[
-			"bad",
-			"torch"
-		]
-	],
-	"wolves.3": [
-		[
-			"good",
-			"point"
-		],
-		[
-			"bad",
-			"laugh"
-		]
-	],
-	"path": [
-		[
-			"good",
-			"point"
-		],
-		[
-			"bad",
-			"think"
-		]
-	],
-	"lean_good.1": [
-		[
-			"good",
-			"cheer"
-		],
-		[
-			"bad",
-			"facepalm"
-		]
-	],
-	"lean_bad.1": [
-		[
-			"bad",
-			"polish"
-		],
-		[
-			"good",
-			"shock"
-		]
-	],
-	"hungry_early.1": [
-		[
-			"good",
-			"shock"
-		],
-		[
-			"bad",
-			"shrug"
-		]
-	],
+	"welcome": [["good", "cheer"], ["bad", "cross"]],
+	"move": [["good", "point"], ["bad", "shrug"]],
+	"tree": [["good", "cheer"], ["bad", "torch"]],
+	"stroke": [["good", "talk"], ["bad", "laugh"]],
+	"miracle": [["good", "talk"], ["bad", "laugh"]],
+	"free": [["good", "think"], ["bad", "laugh"]],
+	"gift.1": [["good", "cheer"]],
+	"gift.2": [["bad", "facepalm"]],
+	"throw.1": [["good", "shock"], ["bad", "shrug"]],
+	"throw.2": [["bad", "think"]],
+	"ruin.1": [["good", "scold"], ["bad", "shrug"]],
+	"ruin.2": [["bad", "laugh"]],
+	"heal.1": [["good", "cheer"]],
+	"heal.2": [["bad", "think"]],
+	"fireball.1": [["bad", "cheer"], ["good", "scold"]],
+	"forest.1": [["good", "cheer"], ["bad", "torch"]],
+	"lightning.1": [["good", "shock"], ["bad", "laugh"]],
+	"rain.1": [["good", "cheer"]],
+	"rain.2": [["bad", "shrug"]],
+	"food.1": [["good", "cheer"]],
+	"creature_good.1": [["good", "cheer"]],
+	"creature_bad.1": [["good", "shock"], ["bad", "think"]],
+	"birth.1": [["good", "cheer"], ["bad", "facepalm"]],
+	"holiday.1": [["good", "cheer"]],
+	"holiday.2": [["bad", "laugh"]],
+	"holiday_dark.1": [["bad", "torch"]],
+	"holiday_dark.2": [["good", "talk"]],
+	"legend.1": [["bad", "laugh"]],
+	"legend.2": [["good", "talk"]],
+	"divine.1": [["good", "polish"], ["bad", "facepalm"]],
+	"infernal.1": [["bad", "cheer"], ["good", "facepalm"]],
+	"idle.1": [["bad", "cross"]],
+	"idle.2": [["good", "think"]],
+	"hungry.1": [["good", "shock"], ["bad", "scold"]],
+	"fire.1": [["good", "shock"]],
+	"autumn.1": [["good", "point"], ["bad", "shrug"]],
+	"winter.1": [["good", "cheer"], ["bad", "cross"]],
+	"bare.1": [["good", "shock"], ["bad", "torch"]],
+	"spring.1": [["good", "cheer"], ["bad", "facepalm"]],
+	"summer.1": [["good", "cheer"]],
+	"body_fat.1": [["good", "talk"], ["bad", "laugh"]],
+	"body_thin.1": [["good", "shock"], ["bad", "talk"]],
+	"body_strong.1": [["good", "cheer"], ["bad", "talk"]],
+	"diet_good.1": [["good", "cheer"], ["bad", "shock"]],
+	"diet_mid.1": [["bad", "talk"]],
+	"diet_bad.1": [["good", "shock"], ["bad", "laugh"]],
+	"wolves.1": [["good", "shock"], ["bad", "laugh"]],
+	"wolves.2": [["good", "point"], ["bad", "torch"]],
+	"wolves.3": [["good", "point"], ["bad", "laugh"]],
+	"path": [["good", "point"], ["bad", "think"]],
+	"lean_good.1": [["good", "cheer"], ["bad", "facepalm"]],
+	"lean_bad.1": [["bad", "polish"], ["good", "shock"]],
+	"hungry_early.1": [["good", "shock"], ["bad", "shrug"]],
 	"grown.1": [["good", "cheer"]],
 	"grown.2": [["bad", "shrug"]],
 	"elder.1": [["good", "talk"]],

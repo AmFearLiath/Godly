@@ -5,12 +5,7 @@
 		"shape": "parts",
 		"main": "impress",
 		"parts": {
-			"impress": {
-				"type": "map",
-				"must": true,
-				"key": {"type": "ref", "to": "alignment/deeds.deeds"},
-				"of": {"type": "float", "min": 0, "max": 1}
-			},
+			"impress": {"type": "map", "must": true, "key": {"type": "ref", "to": "alignment/deeds.deeds"}, "of": {"type": "float", "min": 0, "max": 1}},
 			"rival": {
 				"type": "row",
 				"must": true,
@@ -31,14 +26,7 @@
 							"hits": {"type": "int", "must": true, "min": 1}
 						}
 					},
-					"says": {
-						"type": "map",
-						"must": true,
-						"of": {"type": "int", "min": 1},
-						"texts": {
-							"must": [{"key": "faith.say.{id}.#", "count_self": true}]
-						}
-					}
+					"says": {"type": "map", "must": true, "of": {"type": "int", "min": 1}, "texts": {"must": [{"key": "faith.say.{id}.#", "count_self": true}]}}
 				}
 			}
 		}

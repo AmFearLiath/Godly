@@ -3,13 +3,7 @@
 		"file": "plans.json",
 		"version": 1,
 		"shape": "map",
-		"key": {
-			"type": "either",
-			"of": [
-				{"type": "ref", "to": ["structures/buildings", "works/works.kinds"]},
-				{"type": "pick", "of": ["field"]}
-			]
-		},
+		"key": {"type": "either", "of": [{"type": "ref", "to": ["structures/buildings", "works/works.kinds"]}, {"type": "pick", "of": ["field"]}]},
 		"entry": {
 			"size": {"type": "float", "must": true, "min": 0.5, "unit": "m"},
 			"food": {"type": "float", "min": 0, "std": 0},

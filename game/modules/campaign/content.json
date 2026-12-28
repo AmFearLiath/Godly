@@ -26,10 +26,7 @@
 						{
 							"from": "prologue",
 							"as": "shot",
-							"then": [
-								{"key": "campaign.{id}.pro.{shot}", "when": {"tell": true}},
-								{"from": "say", "key": "campaign.{id}.pro.{shot}.#"}
-							]
+							"then": [{"key": "campaign.{id}.pro.{shot}", "when": {"tell": true}}, {"from": "say", "key": "campaign.{id}.pro.{shot}.#"}]
 						},
 						{
 							"from": "tasks",
@@ -46,20 +43,63 @@
 					]
 				},
 				"entry": {
-					"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+					"sign": {
+						"type": "pick",
+						"must": true,
+						"of": [
+							"heal",
+							"rain",
+							"food",
+							"forest",
+							"fireball",
+							"lightning",
+							"people",
+							"wood",
+							"stone",
+							"star",
+							"leaf",
+							"build",
+							"land",
+							"hut",
+							"house",
+							"manor",
+							"workshop",
+							"field",
+							"well",
+							"brazier",
+							"statue",
+							"mood",
+							"guard",
+							"sun",
+							"paw",
+							"douse",
+							"faith",
+							"blast",
+							"storm",
+							"wolf",
+							"deer",
+							"sword",
+							"watch",
+							"horns",
+							"cloud",
+							"fog",
+							"thunder",
+							"snow",
+							"book",
+							"moon",
+							"grab",
+							"throw",
+							"plus",
+							"cross"
+						]
+					},
 					"guide": {"type": "bool", "std": false},
 					"two_ends": {"type": "bool", "std": false},
 					"brake": {"type": "tuple", "of": [{"type": "float", "min": 0, "max": 4}, {"type": "text", "non_empty": true}]},
 					"world": {
 						"type": "map",
 						"must": true,
-						"key": {
-							"type": "either",
-							"of": [
-								{"type": "ref", "to": "worlds/settings"},
-								{"type": "pick", "of": ["seed", "map"]}
-							]
-						},
+						"key": {"type": "either", "of": [{"type": "ref", "to": "worlds/settings"}, {"type": "pick", "of": ["seed", "map"]}]},
 						"of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}
 					},
 					"with": {
@@ -96,7 +136,10 @@
 										"type": "tuple",
 										"of": [
 											{"type": "pick", "of": ["good", "bad"]},
-											{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+											{
+												"type": "pick",
+												"of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]
+											}
 										]
 									}
 								}
@@ -116,7 +159,56 @@
 									"type": "row",
 									"fields": {
 										"id": {"type": "text", "must": true, "non_empty": true},
-										"sign": {"type": "pick", "must": true, "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+										"sign": {
+											"type": "pick",
+											"must": true,
+											"of": [
+												"heal",
+												"rain",
+												"food",
+												"forest",
+												"fireball",
+												"lightning",
+												"people",
+												"wood",
+												"stone",
+												"star",
+												"leaf",
+												"build",
+												"land",
+												"hut",
+												"house",
+												"manor",
+												"workshop",
+												"field",
+												"well",
+												"brazier",
+												"statue",
+												"mood",
+												"guard",
+												"sun",
+												"paw",
+												"douse",
+												"faith",
+												"blast",
+												"storm",
+												"wolf",
+												"deer",
+												"sword",
+												"watch",
+												"horns",
+												"cloud",
+												"fog",
+												"thunder",
+												"snow",
+												"book",
+												"moon",
+												"grab",
+												"throw",
+												"plus",
+												"cross"
+											]
+										},
 										"after": {"type": "int", "min": 0, "unit": "s", "std": 8},
 										"start": {"type": "pick", "of": ["berries", "lose_child", "set_fire", "place_egg", "wake_rival", "raid", "wolves"]},
 										"side": {"type": "bool", "std": false},
@@ -131,7 +223,10 @@
 												"type": "tuple",
 												"of": [
 													{"type": "pick", "of": ["good", "bad"]},
-													{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+													{
+														"type": "pick",
+														"of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]
+													}
 												]
 											}
 										},
@@ -255,7 +350,10 @@
 												"type": "tuple",
 												"of": [
 													{"type": "pick", "of": ["good", "bad"]},
-													{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+													{
+														"type": "pick",
+														"of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]
+													}
 												]
 											}
 										},
@@ -324,7 +422,10 @@
 															"type": "tuple",
 															"of": [
 																{"type": "pick", "of": ["good", "bad"]},
-																{"type": "pick", "of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]}
+																{
+																	"type": "pick",
+																	"of": ["idle", "talk", "point", "shrug", "facepalm", "laugh", "cheer", "polish", "torch", "think", "cross", "scold", "shock", "tumble"]
+																}
 															]
 														}
 													},

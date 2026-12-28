@@ -3,10 +3,7 @@
 		"file": "lines.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": [{"from": ".", "key": "advisors.say.{id}.#", "max_len": 150}],
-			"own_prefix": "advisors.say."
-		},
+		"texts": {"must": [{"from": ".", "key": "advisors.say.{id}.#", "max_len": 150}], "own_prefix": "advisors.say."},
 		"entry": {
 			"type": "list",
 			"min": 1,

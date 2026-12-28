@@ -3,10 +3,7 @@
 		"file": "miracles.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": ["miracles.kind.{id}", "miracles.info.{id}"],
-			"own_prefix": ["miracles.kind.", "miracles.info."]
-		},
+		"texts": {"must": ["miracles.kind.{id}", "miracles.info.{id}"], "own_prefix": ["miracles.kind.", "miracles.info."]},
 		"entry": {
 			"cost": {"type": "float", "must": true, "min": 0},
 			"radius": {"type": "float", "must": true, "min": 1, "unit": "m"},
@@ -20,9 +17,61 @@
 					{"type": "float", "min": 0, "max": 1}
 				]
 			},
-			"burst": {"type": "pick", "of": ["", "dust", "rubble", "splinters", "chips", "leaves", "earth", "splash", "spark", "magic", "heal", "blast", "smoke"], "std": "magic"},
+			"burst": {
+				"type": "pick",
+				"of": ["", "dust", "rubble", "splinters", "chips", "leaves", "earth", "splash", "spark", "magic", "heal", "blast", "smoke"],
+				"std": "magic"
+			},
 			"held": {"type": "bool", "std": false},
-			"sign": {"type": "pick", "of": ["heal", "rain", "food", "forest", "fireball", "lightning", "people", "wood", "stone", "star", "leaf", "build", "land", "hut", "house", "manor", "workshop", "field", "well", "brazier", "statue", "mood", "guard", "sun", "paw", "douse", "faith", "blast", "storm", "wolf", "deer", "sword", "watch", "horns", "cloud", "fog", "thunder", "snow", "book", "moon", "grab", "throw", "plus", "cross"]},
+			"sign": {
+				"type": "pick",
+				"of": [
+					"heal",
+					"rain",
+					"food",
+					"forest",
+					"fireball",
+					"lightning",
+					"people",
+					"wood",
+					"stone",
+					"star",
+					"leaf",
+					"build",
+					"land",
+					"hut",
+					"house",
+					"manor",
+					"workshop",
+					"field",
+					"well",
+					"brazier",
+					"statue",
+					"mood",
+					"guard",
+					"sun",
+					"paw",
+					"douse",
+					"faith",
+					"blast",
+					"storm",
+					"wolf",
+					"deer",
+					"sword",
+					"watch",
+					"horns",
+					"cloud",
+					"fog",
+					"thunder",
+					"snow",
+					"book",
+					"moon",
+					"grab",
+					"throw",
+					"plus",
+					"cross"
+				]
+			},
 			"element": {"type": "ref", "to": "miracles/miracles"},
 			"effects": {
 				"type": "list",
@@ -35,7 +84,7 @@
 						"seconds": {"type": "float", "min": 0, "unit": "s"},
 						"n": {"type": "int", "min": 1},
 						"what": {"type": "pick", "of": ["wood", "berry", "blossom", "jungle", "food", "stone"]},
-						"wide": {"type": "float", "min": 0.1, "std": 1.0},
+						"wide": {"type": "float", "min": 0.1, "std": 1},
 						"reach": {"type": "float", "min": 1, "unit": "m"}
 					}
 				}
@@ -46,10 +95,7 @@
 		"file": "blocks.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": ["miracles.block.{id}"],
-			"own_prefix": "miracles.block."
-		},
+		"texts": {"must": ["miracles.block.{id}"], "own_prefix": "miracles.block."},
 		"entry": {
 			"args": {
 				"type": "map",
@@ -81,14 +127,11 @@
 		"file": "pairs.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {
-			"must": ["miracles.combo.{entry_id}"],
-			"own_prefix": "miracles.combo."
-		},
+		"texts": {"must": ["miracles.combo.{entry_id}"], "own_prefix": "miracles.combo."},
 		"entry": {
 			"id": {"type": "text", "must": true, "non_empty": true, "unique": true},
 			"radius": {"type": "float", "min": 1, "unit": "m"},
-			"wide": {"type": "float", "min": 0.1, "std": 1.0},
+			"wide": {"type": "float", "min": 0.1, "std": 1},
 			"tint": {"type": "color", "must": true},
 			"deed": {
 				"type": "tuple",
@@ -111,7 +154,7 @@
 						"seconds": {"type": "float", "min": 0, "unit": "s"},
 						"n": {"type": "int", "min": 1},
 						"what": {"type": "pick", "of": ["wood", "berry", "blossom", "jungle", "food", "stone"]},
-						"wide": {"type": "float", "min": 0.1, "std": 1.0},
+						"wide": {"type": "float", "min": 0.1, "std": 1},
 						"reach": {"type": "float", "min": 1, "unit": "m"}
 					}
 				}
