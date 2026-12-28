@@ -37,7 +37,8 @@ static func family(folk: String, n: int) -> int:
 
 ## Trägt Volk und Bauweise in die Beschreibung eines Dorfs ein. `own` ist das Volk des Spielers;
 ## das erste freie Dorf gehört immer zum anderen, das Dorf des Rivalen bleibt aus Stein.
-static func assign(specs: Array, own: String) -> Array:
+## `kin` legt für einzelne Dörfer (Nummer als Text) ein anderes Volk fest.
+static func assign(specs: Array, own: String, kin := {}) -> Array:
 	var other: String = "mist" if own == "vale" else "vale"
 	var out: Array = []
 	for s: Dictionary in specs:
@@ -45,7 +46,7 @@ static func assign(specs: Array, own: String) -> Array:
 		if int(t.god) == 1:
 			t.folk = "vale"
 		else:
-			t.folk = own if int(t.id) == 0 or int(t.id) % 4 == 3 else other
+			t.folk = str(kin.get(str(int(t.id)), own if int(t.id) == 0 or int(t.id) % 4 == 3 else other))
 			if t.folk != "vale" or int(t.id) == 0:
 				t.style = info[t.folk].style
 				t.rough = info[t.folk].rough

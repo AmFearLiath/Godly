@@ -491,6 +491,16 @@ func _build_air(row: HBoxContainer, tile: Callable) -> void:
 	root.add_child(_air_row)
 
 
+## Öffnet, was eine Aufgabe verlangt: Karte, Bauplan, Landformung, Himmel oder das Gespräch mit Grollmar.
+func act(what: String) -> void:
+	match what:
+		"map": Omg.mod("book").open("map")
+		"build": open_plans(true)
+		"air": open_air(true)
+		"land": Omg.mod("land").bar.open(true)
+		"parley": Omg.mod("faith").parley.open()
+
+
 func dismiss() -> bool:
 	if air_open():
 		open_air(false)
@@ -559,7 +569,8 @@ func _shout(key: String) -> void:
 
 ## Abschluss eines Kapitels: was war, und die Welt läuft weiter.
 func _chapter(number: int) -> void:
-	if root == null or _end != null:
+	# In der Kampagne schließt der Sternenpfad das Kapitel ab (shell.gd).
+	if root == null or _end != null or Omg.world.has("campaign"):
 		return
 	triumph.hush()
 	_end = PanelContainer.new()

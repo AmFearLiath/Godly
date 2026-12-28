@@ -126,7 +126,14 @@ func test_appearance() -> void:
 	var L: OmgAppearance = Omg.look
 	L.aim(1.0, 0.0, true)
 	eq(L.dominant(), "divine", "gut")
-	eq(L.color("ink").to_html(false), "3b2c14", "reine Farbe")
+	for side: Array in [["divine", 1.0, 0.0], ["mortal", 0.0, 0.0], ["infernal", 0.0, 1.0]]:
+		L.aim(side[1], side[2], true)
+		eq(L.color("ink").to_html(false), Color(str(L.profiles[side[0]].ink)).to_html(false), "reine Farbe " + side[0])
+	var worst := 21.0
+	for i in range(-20, 21):
+		L.aim(maxf(i / 20.0, 0.0), maxf(-i / 20.0, 0.0), true)
+		worst = minf(worst, OmgStyle.contrast(L.color("panel"), OmgStyle.ink()))
+	ok(worst >= 6.5, "Schrift auf Tafeln bleibt in jeder Mischung lesbar (%.1f)" % worst)
 	L.aim(0.8, 0.8)
 	near(L.target.x + L.target.y + L.target.z, 1.0, 1e-5, "Anteile ergeben 1")
 	for i in 600:

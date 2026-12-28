@@ -107,7 +107,7 @@ static func thread(into: Control, middle := false) -> void:
 	c.draw.connect(func() -> void:
 		var gold := Color(0.95, 0.78, 0.44, 0.85)
 		var x := c.size.x * 0.5 if middle else 7.0
-		OmgBand.strip(c.get_canvas_item(), Rect2(0, 6, c.size.x, 1.5), gold, c.size.x * 0.5 if middle else 0.0, c.size.x * 0.8)
+		OmgBand.strip(c.get_canvas_item(), Rect2(0, 5.6, c.size.x, 2.2), gold, c.size.x * 0.5 if middle else 0.0, c.size.x * 0.8)
 		c.draw_polygon(PackedVector2Array([Vector2(x - 7, 6.7), Vector2(x, 1.7), Vector2(x + 7, 6.7), Vector2(x, 11.7)]), PackedColorArray([gold, Color.WHITE, gold, gold.darkened(0.4)])))
 	into.add_child(c)
 

@@ -127,10 +127,8 @@ func _put(l: Label, words: String) -> void:
 func _go() -> void:
 	if _now.get("open") is Callable:
 		return _now.open.call()
-	match _now.get("open", ""):
-		"map": return Omg.mod("book").open("map")
-		"build": return Omg.mod("hud").open_plans(true)
-		"land": return Omg.mod("land").bar.open(true)
+	if _now.get("open", "") != "":
+		return Omg.mod("hud").act(_now.open)
 	var at: Vector3 = Omg.mod("quests").way(_now.id)
 	if at.is_finite():
 		Omg.mod("camera").visit(at)
