@@ -20,6 +20,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("frieze"):
+		await _gallery()
+		await menu.quit()
+		return
 	if Omg.args.has("courts"):
 		await preload("res://tools/courts.gd").new().run(self,cam,ground,town)
 		await menu.quit()
@@ -1707,7 +1711,15 @@ func _skybook(menu: OmgModule) -> void:
 	book.open("creature")
 	await get_tree().create_timer(.4).timeout
 	var items:=["rock_s","bush","mushroom","log","herb"]
-	book._hall.gallery.collection.arrange(items)
+	var pet: OmgCreature=Omg.mod("life").list[book._hall.pet_id]
+	var cache: Array=pet.soul.hoard
+	pet.soul.hoard=[]
+	for kind in items:
+		var t: OmgThing=Omg.mod("things").make("plant",{"kind":kind,"size":1.,"burn":.0},Transform3D(Basis.IDENTITY,pet.pos))
+		pet.soul.hoard.append(t.id)
+	book._hall.model(pet)
+	assert(book._hall.gallery.collection.get_child_count()==5)
+	pet.soul.hoard=cache
 	await _photo("hoard")
 	book.close()
 	Omg.mod("hud").shown=false
@@ -1717,3 +1729,32 @@ func _skybook(menu: OmgModule) -> void:
 		seal.open("call",{"end":ending,"days":14,"how":"","folk":93,"good":4,"bad":2})
 		await _photo("end_"+ending,3.8)
 		seal.queue_free()
+
+
+func _gallery() -> void:
+	var book:=Omg.mod("book")
+	var align:=Omg.mod("alignment")
+	align.recent=[["gift",.2],["raid",-.3],["miracle_rain",.15],["plunder",-.17],["growth",.34]]
+	book.open("being")
+	await _photo("deeds",1.82)
+	var hall: OmgHall=book._hall
+	hall.set_process(false)
+	var board:=Node3D.new()
+	hall.view.add_child(board)
+	board.position=Vector3(112,1.,0.)
+	var list: Array=hall.gallery.FRIEZE+["legend","next"]
+	for i in list.size():
+		var p:=Vector3((i%4-1.5)*1.32,(1.5-floori(i/4.))*.872-.4,0.)
+		var panel:=hall._part("fries_"+list[i],board,p)
+		var b:=panel.mesh.get_aabb().size
+		assert(absf(b.x-1.2)<.002 and absf(b.y-.8)<.002 and b.z<=.12)
+		hall._part("fries_frame",board,p+Vector3.BACK*.005)
+	hall.camera.look_at_from_position(board.position+Vector3(.0,.0,5.08),board.position)
+	await get_tree().create_timer(.44).timeout
+	await RenderingServer.frame_post_draw
+	var img:=hall.view.get_texture().get_image()
+	img.save_png(Omg.data_dir().path_join("frieze.png"))
+	print("Fries mit 14 Reliefs, Legende und Ausblick vermessen")
+	hall.set_process(true)
+	board.queue_free()
+	book.close()
