@@ -2,11 +2,16 @@ class_name OmgGenome
 extends RefCounted
 ## Doppeltes Erbgut. Jedes Gen trägt zwei Allele mit Wert und Durchsetzungskraft.
 ## Starke Allele verdecken schwache; verdeckte Anlagen können in Enkeln wieder erscheinen.
+## Beide Arten haben dieselben Gene. `species.json` sagt, wohin ihre Wildform neigt und welche Puppe sie zeigt.
 
+const FIRST := "brumm"
+
+static var species: Dictionary = {}
 static var table: Dictionary = {}
 static var order: PackedStringArray = []
 static var starts: PackedInt32Array = []        ## erste Gen-Nummer je Chromosom
 
+var kind := FIRST
 var value := [PackedFloat32Array(), PackedFloat32Array()]
 var force := [PackedFloat32Array(), PackedFloat32Array()]
 
@@ -14,6 +19,7 @@ var force := [PackedFloat32Array(), PackedFloat32Array()]
 static func load_table(path := "res://modules/life/genes.json") -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	table = d.genes
+	species = JSON.parse_string(FileAccess.get_file_as_string("res://modules/life/species.json"))
 	order = PackedStringArray()
 	starts = PackedInt32Array()
 	for c in d.chromosomes:
@@ -23,12 +29,14 @@ static func load_table(path := "res://modules/life/genes.json") -> void:
 
 
 ## Wildform mit natürlicher Streuung.
-static func wild(rng: OmgRng) -> OmgGenome:
+static func wild(rng: OmgRng, kind_ := FIRST) -> OmgGenome:
 	var g := OmgGenome.new()
+	g.kind = kind_ if species.has(kind_) else FIRST
+	var lean: Dictionary = species[g.kind].genes
 	for s in 2:
 		for n in order:
 			var t: Dictionary = table[n]
-			g.value[s].append(clampf(t.mean + rng.normal() * t.sd, t.min, t.max))
+			g.value[s].append(clampf(t.mean + float(lean.get(n, 0.0)) + rng.normal() * t.sd, t.min, t.max))
 			g.force[s].append(rng.f())
 	return g
 
@@ -48,6 +56,11 @@ func get_(name: String) -> float:
 func hidden(name: String) -> float:
 	var i := order.find(name)
 	return value[1][i] if force[0][i] >= force[1][i] else value[0][i]
+
+
+## Angaben der Art aus species.json.
+func trait_(what: String) -> Variant:
+	return species[kind][what]
 
 
 ## Mischerbigkeit 0..1; reinerbige Tiere sind anfälliger.
@@ -82,6 +95,7 @@ func gamete(rng: OmgRng, mutation := 0.03) -> Array:
 
 static func child(mother: OmgGenome, father: OmgGenome, rng: OmgRng, mutation := 0.03) -> OmgGenome:
 	var g := OmgGenome.new()
+	g.kind = mother.kind
 	var a := mother.gamete(rng, mutation)
 	var b := father.gamete(rng, mutation)
 	g.value = [a[0], b[0]]
@@ -90,11 +104,12 @@ static func child(mother: OmgGenome, father: OmgGenome, rng: OmgRng, mutation :=
 
 
 func pack() -> Dictionary:
-	return {"value": value.duplicate(true), "force": force.duplicate(true)}
+	return {"kind": kind, "value": value.duplicate(true), "force": force.duplicate(true)}
 
 
 static func unpack(d: Dictionary) -> OmgGenome:
 	var g := OmgGenome.new()
+	g.kind = str(d.get("kind", FIRST))      # ältere Spielstände kennen nur eine Art
 	g.value = [PackedFloat32Array(d.value[0]), PackedFloat32Array(d.value[1])]
 	g.force = [PackedFloat32Array(d.force[0]), PackedFloat32Array(d.force[1])]
 	return g if g.valid() else null
@@ -102,6 +117,8 @@ static func unpack(d: Dictionary) -> OmgGenome:
 
 ## Prüft fremde Daten: Länge und Wertebereich jedes Gens.
 func valid() -> bool:
+	if not species.has(kind):
+		return false
 	for s in 2:
 		if value[s].size() != order.size() or force[s].size() != order.size():
 			return false

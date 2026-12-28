@@ -181,5 +181,8 @@
 	"life.body.now.fat": "{name} has become round as a ball. Fewer treats and more exercise would help.",
 	"life.body.now.thin": "{name} is all skin and bones. Bring food before its strength fails.",
 	"life.body.now.strong": "All that hauling paid off: {name} has grown muscles.",
-	"life.why.treat": "a treat from you"
+	"life.why.treat": "a treat from you",
+	"life.species.brumm": "Brumm",
+	"life.species.ringel": "Ringelschweif",
+	"life.why.species": "Runs in the species"
 }

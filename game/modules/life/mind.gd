@@ -11,6 +11,7 @@ const DECAY := {"fear": 0.10, "anger": 0.035, "joy": 0.03, "bond": 0.0006, "stre
 static var acts: Dictionary = {}
 
 var genes: Dictionary = {}              ## ausgeprägte Werte
+var likes: Dictionary = {}              ## Vorlieben der Art je Handlung
 var need := {"hunger": 0.35, "thirst": 0.3, "fatigue": 0.1, "lonely": 0.3, "bored": 0.4, "comfort": 0.0}
 var mood := {"fear": 0.0, "anger": 0.0, "joy": 0.2, "bond": 0.15, "stress": 0.0}
 var learned: Dictionary = {}            ## "act:kind" -> erwarteter Wert -1..1
@@ -29,6 +30,7 @@ func _init(genome: OmgGenome = null, seed_value := 1) -> void:
 	if genome != null:
 		for g in OmgGenome.order:
 			genes[g] = genome.get_(g)
+		likes = genome.trait_("likes")
 
 
 func tick(dt: float, asleep: bool, cold: float) -> void:
@@ -90,6 +92,10 @@ func decide(options: Array) -> Dictionary:
 			if w > 0.01:
 				why.append(["mood." + m, w])
 			sum += w
+		var like: float = likes.get(o.act, 0.0)
+		if like != 0.0:
+			why.append(["species", like])
+			sum += like
 		var l := value(o.act, o.kind) * 0.95
 		if absf(l) > 0.01:
 			why.append(["learned", l])

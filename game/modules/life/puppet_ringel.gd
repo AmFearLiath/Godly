@@ -22,10 +22,15 @@ func dress(genome: OmgGenome) -> void:
 	for i in range(1,8):
 		body.skeleton.set_bone_pose_scale(body.bone["tail%d"%i],Vector3.ONE*growth)
 	body.paint("ringel",1.)
-	body.paint("coat",Color("de821f"))
-	body.paint("belly",Color("fff2d6"))
-	body.paint("stripe",Color("542719"))
-	body.paint("iris",Color("ffb237"))
+	# Das Erbgut färbt innerhalb der Art: von Fuchsrot bis Sandgold, die Mitte ist Astras Entwurf.
+	var coat := Color("de821f")
+	coat.h = clampf(coat.h+(genome.get_("coat_h")-.07)*.5,.03,.13)
+	coat.s = clampf(coat.s-(genome.get_("coat_l")-.27)*.55,.45,.95)
+	coat.v = clampf(coat.v+(genome.get_("coat_l")-.27)*.3,.7,1.)
+	body.paint("coat",coat)
+	body.paint("belly",Color("fff2d6").darkened((.7-genome.get_("belly_l"))*.35))
+	body.paint("stripe",Color("542719").lightened(genome.get_("stripe_l")*.3-.024))
+	body.paint("iris",Color.from_hsv(genome.get_("iris_h"),.8,1.))
 	body.paint("disc",.81)
 
 

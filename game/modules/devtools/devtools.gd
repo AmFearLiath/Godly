@@ -423,8 +423,12 @@ func _build_creature() -> Control:
 	row.add_child(OmgStyle.button("devtools.child", func() -> void:
 		if ids.size() > 1:
 			life.breed(ids[0], ids[1])))
-	row.add_child(OmgStyle.button("devtools.wild", func() -> void:
-		life.create(OmgGenome.wild(OmgRng.new(Time.get_ticks_usec())), _centre())))
+	v.add_child(row)
+	row = HBoxContainer.new()
+	for kind: String in OmgGenome.species:
+		var b := OmgStyle.button("", func() -> void: life.create(OmgGenome.wild(OmgRng.new(Time.get_ticks_usec()), kind), _centre(), {"name": OmgGenome.species[kind].name}))
+		b.text = OmgLoc.t("devtools.wild", {"kind": OmgLoc.t("life.species." + kind)})
+		row.add_child(b)
 	v.add_child(row)
 	v.add_child(OmgStyle.label("devtools.gene.head", "Strong"))
 	v.add_child(OmgStyle.label("devtools.gene.note", "Small"))

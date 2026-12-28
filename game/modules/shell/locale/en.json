@@ -92,5 +92,6 @@
 	"shell.net.trying": "Connecting …",
 	"shell.net.busy": "This port is already in use. Choose another one.",
 	"shell.net.hosting": "Friends on your network can reach you at this computer's address. For the internet, forward the port (UDP) in your router.",
-	"shell.net.open": "Your world is open. It keeps running while you are in the menu."
+	"shell.net.open": "Your world is open. It keeps running while you are in the menu.",
+	"shell.new.creature_hint": "Brumm or Ringel"
 }

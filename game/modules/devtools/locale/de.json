@@ -37,7 +37,7 @@
 	"devtools.praise": "Loben",
 	"devtools.punish": "Tadeln",
 	"devtools.child": "Nachwuchs erzeugen",
-	"devtools.wild": "Wildes Tier dazusetzen",
+	"devtools.wild": "{kind} dazusetzen",
 	"devtools.gene.head": "Gen, ausgeprägt und verdeckt",
 	"devtools.gene.note": "Regler setzen beide Anlagen. Aussehen ändert sich sofort.",
 	"devtools.reasons": "Letzte Entscheidung",

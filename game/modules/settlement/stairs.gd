@@ -100,10 +100,10 @@ static func _lift(steps: Array[Transform3D], first: int, height: Callable) -> vo
 	var up := PackedFloat32Array()
 	for i in range(first, steps.size()):
 		var most := 0.0
-		for x: float in [-1.3, -0.65, 0.0, 0.65, 1.3]:
-			var q := steps[i] * Vector3(x, 0, -0.25)
+		for k in range(-8, 9):
+			var q := steps[i] * Vector3(k * 0.16, 0, -0.25)
 			most = maxf(most, height.call(q.x, q.z) - steps[i].origin.y + 0.02)
-		up.append(minf(most, 0.55))
+		up.append(minf(most, 0.8))
 	for i in range(1, up.size()):
 		up[i] = maxf(up[i], up[i - 1] - 0.015)
 	for i in range(up.size() - 2, -1, -1):

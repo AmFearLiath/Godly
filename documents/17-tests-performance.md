@@ -14,13 +14,14 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 60 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 437 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 440 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände, weiche Bewegungsübergänge | 10 | 38 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten | 15 | 91 |
 | life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 125 |
+| species | Neigungen beider Arten, gewählte Art in der Welt, Paarung nur unter sich, Ei der Ahnen, Speichern, Entscheidungen unabhängig vom Zittern der Physik | 5 | 42 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 57 |
-| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier und Wölfen auf dem Weg ins Dorf | 1 | 76 |
+| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten und Wölfen auf dem Weg ins Dorf | 1 | 76 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 7 | 42 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
@@ -38,7 +39,7 @@
 | wild | ein Jahr ohne Spieler, Flucht, Überfall der Wölfe bei Tag und bei Nacht, jagende Kreatur, Tier in der Hand, Blitz, Regeln, Speichern, ältere Stände, Rudel meiden den Fluss | 10 | 42 |
 | hunt | Jagdhütte: Beute heimbringen, Schonung, Winter mit und ohne Hütte, Felle, Wecken bei Wölfen, liegende Tiere holen, Speichern, ältere Stände | 10 | 37 |
 | bridge | über die Brücke statt durchs Wasser auf drei Inseln, Karren, Wild, beschädigte Brücke, Laden, niemand bleibt an Steilstellen stecken, Wege schließen an beiden Enden an | 6 | 36 |
-| lanes | höchstens vier Arme je Kreuzung, nichts steht oder wächst auf Wegen, Wege schlängeln sich, alle Häuser erreichbar, Dorf wächst mit neuen Gassen, Treppen nur am Steilhang, Füße auf den Stufen, Speichern, ältere Stände | 6 | 49 |
+| lanes | höchstens vier Arme je Kreuzung, nichts steht oder wächst auf Wegen, Wege schlängeln sich, alle Häuser erreichbar, Dorf wächst mit neuen Gassen, Treppen nur am Steilhang, Füße auf den Stufen, Speichern, ältere Stände | 7 | 53 |
 | farm | Wachstum und Ernte, Regen, Feuer, Nahrungswunder, Fraß, alte Felder, ausgewogener Ertrag | 5 | 18 |
 | fish | Plätze am Hafen, Beruf, Weg über die Planken, Fang im Winter, Ende mit dem Hafen, Speichern, Beiwerk für ältere Häfen | 5 | 19 |
 
@@ -76,6 +77,8 @@ Mit laufendem Kalender auf „hoch“ im Frühling: 60, 61, 79, 59 und 68 Bilder
 Astras Meldung zum Netztest ist geklärt: Der zweite Teilnehmer verfälschte absichtlich auch den Holzvorrat. War der noch nicht berichtigt, fiel im Dorf deshalb ein weiterer Baum, was als vierte Abweichung zählte. Die Gegenprobe zeigte 345 statt 344 fehlende Pflanzen. Der Test verfälscht nun den Warenvorrat; zwei Läufe hintereinander blieben ohne Fehler.
 
 Nach Astras Runde 5 (Horizont, Nutztiere, Dorfalarm, weniger Zeichenaufrufe) am 28. Dezember auf „hoch“: 66, 67, 86, 65 und 74 Bilder je Sekunde, die Zeichenaufrufe im Dorf sanken von 2.697 auf 2.013. Mit Wildtieren in der Simulation: 65, 66, 85, 65 und 73, im Winter 65, 67, 86, 66 und 74. Die Rudel kosten im Mittel 0,02 ms je Takt, ein einzelner Takt mit Wegsuche bis zu 8 ms. Grafikspeicher 555 MB.
+
+Mit wählbarem Ringelschweif auf „hoch“: Dorf aus 85 m 71, aus 28 m 64, Kreatur aus 16 m 62 Bilder je Sekunde. Der Test `wild` misst seinen Aufwand jetzt gegen eine feste Rechenaufgabe, weil die Zeit allein auf einem beschäftigten Rechner um die Hälfte schwankt.
 
 Mit Astras Runde 7 (Marmortafeln, Früchte, Fischer, Mühle, Hühner, gemeinsame Hausoberflächen) auf „hoch“: Dorf aus 85 m 77, aus 28 m 66, Lichtung 86, Kreatur aus 16 m 62, Gewitter 88 Bilder je Sekunde. Die Zeichenaufrufe im Dorf sanken von rund 1.970 auf 1.345, der Grafikspeicher liegt bei 572 MB. Die Bauplatzsuche eines Dorfs braucht statt 25 nur noch rund 3 ms, das Anlegen neuer Gassen weiter 10 bis 38 ms.
 

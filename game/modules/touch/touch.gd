@@ -119,6 +119,8 @@ func take(who: int, t: OmgThing) -> void:
 	if h.hold == Vector3.ZERO:
 		h.hold = t.global_position + Vector3.UP
 	t.held = true
+	t.spot = Vector3.INF
+	t.rested = 0.0
 	t.gravity_scale = 0.0
 	t.sleeping = false
 	t.can_sleep = false

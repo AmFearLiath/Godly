@@ -181,5 +181,8 @@
 	"life.body.now.fat": "{name} ist kugelrund geworden. Weniger Leckerbissen und mehr Bewegung würden helfen.",
 	"life.body.now.thin": "{name} ist nur noch Haut und Knochen. Gib Futter, bevor die Kräfte schwinden.",
 	"life.body.now.strong": "Das viele Schleppen hat sich gelohnt: {name} hat Muskeln bekommen.",
-	"life.why.treat": "ein Leckerbissen von dir"
+	"life.why.treat": "ein Leckerbissen von dir",
+	"life.species.brumm": "Brumm",
+	"life.species.ringel": "Ringelschweif",
+	"life.why.species": "Liegt in der Art"
 }

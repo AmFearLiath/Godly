@@ -133,7 +133,7 @@ func world_begin(params: Dictionary) -> void:
 func world_ready() -> void:
 	if Omg.world.get("creature", true):
 		var mid: Vector3 = _ground.place("village")
-		var c := create(OmgGenome.wild(_rng), mid + Vector3(-16, 0, 15), {"name": Omg.world.get("creature_name", "Brumm")})
+		var c := create(OmgGenome.wild(_rng, str(Omg.world.get("creature_kind", OmgGenome.FIRST))), mid + Vector3(-16, 0, 15), {"name": Omg.world.get("creature_name", "Brumm")})
 		c.yaw = -0.8
 
 
@@ -159,7 +159,7 @@ func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
 	c.age = float(o.get("age", 1.2))
 	c.pos = _ground.on(at.x, at.z)
 	c.was = c.pos
-	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female}
+	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind}
 	_enter(c)
 	hatched.emit(c)
 	return c
@@ -184,7 +184,7 @@ func _enter(c: OmgCreature) -> void:
 	_root.add_child(c.shell)
 	_fit(c)
 	if not Omg.is_headless():
-		c.node = OmgPuppet.new()
+		c.node = load(c.genome.trait_("puppet")).new()
 		c.node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		c.node.ground = func(x: float, z: float) -> float: return _ground.height(x, z)
 		_root.add_child(c.node)
@@ -200,19 +200,21 @@ func refit(c: OmgCreature) -> void:
 
 func _fit(c: OmgCreature) -> void:
 	c.made = c.size()
-	c.shape.radius = 0.76 * c.made
-	c.shape.height = 3.1 * c.made
-	(c.shell.get_child(0) as CollisionShape3D).position = Vector3(0, 1.42, 0.12) * c.made
+	var hull: Array = c.genome.trait_("hull")
+	c.shape.radius = hull[0] * c.made
+	c.shape.height = hull[1] * c.made
+	(c.shell.get_child(0) as CollisionShape3D).position = Vector3(0, hull[2], hull[3]) * c.made
 	var top := c.shell.get_child(1) as CollisionShape3D
-	(top.shape as SphereShape3D).radius = OmgCreature.BULK[2][1] * c.made
-	top.position = OmgCreature.BULK[2][0] * c.made
+	var head: Array = c.genome.trait_("bulk")[2]
+	(top.shape as SphereShape3D).radius = head[3] * c.made
+	top.position = Vector3(head[0], head[1], head[2]) * c.made
 
 
 ## Nachwuchs aus zwei Eltern. Verwandtschaft senkt die Vielfalt und damit die Gesundheit.
 func breed(a: int, b: int) -> OmgCreature:
 	var x: OmgCreature = list.get(a)
 	var y: OmgCreature = list.get(b)
-	if x == null or y == null or x.female == y.female:
+	if x == null or y == null or x.female == y.female or x.genome.kind != y.genome.kind:
 		return null
 	var ma := x if x.female else y
 	var pa := y if x.female else x
@@ -244,13 +246,14 @@ func _egg_mesh(g: OmgGenome) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var base := Color.from_hsv(fposmod(0.08 + g.get_("size") * 0.4, 1.0), 0.16, 0.92)
+	var ring := g.kind == "ringel"
 	for j in 21:
 		for i in 25:
 			var v := j / 20.0 * PI
 			var u := i / 24.0 * TAU
 			var r := sin(v) * 0.6 * (1.0 + 0.16 * cos(v) * -1.0)
-			var spot := sin(u * 5.0 + j * 1.7) * sin(v * 9.0 + i * 0.6)
-			st.set_color(base.lerp(Color(0.42, 0.24, 0.16), smoothstep(0.35, 0.6, spot) * 0.8))
+			var spot := sin(u + v * 13.0) if ring else sin(u * 5.0 + j * 1.7) * sin(v * 9.0 + i * 0.6)
+			st.set_color(base.lerp(Color(0.78, 0.38, 0.12) if ring else Color(0.42, 0.24, 0.16), smoothstep(0.35, 0.6, spot) * 0.8))
 			st.set_smooth_group(0)
 			st.add_vertex(Vector3(cos(u) * r, 0.8 - cos(v) * -0.8, sin(u) * r))
 	for j in 20:
@@ -269,10 +272,12 @@ func _egg_mesh(g: OmgGenome) -> Mesh:
 
 ## Liegt das Ei warm: am Nest oder bei einer erwachsenen Kreatur?
 func snug(t: OmgThing) -> bool:
-	if t.global_position.distance_to(_ground.place("nest")) < NEST or _brooding(t.global_position):
+	if t.spot == Vector3.INF:
+		return false
+	if t.spot.distance_to(_ground.place("nest")) < NEST or _brooding(t.spot):
 		return true
 	for c in list.values():
-		if c.age >= ADULT and c.pos.distance_to(t.global_position) < 6.0 * c.size():
+		if c.age >= ADULT and c.pos.distance_to(t.spot) < 6.0 * c.size():
 			return true
 	return false
 
@@ -288,10 +293,10 @@ func _brood() -> void:
 		if not is_instance_valid(t) or t.kind != "egg" or t.held:
 			continue
 		if snug(t):
-			t.data.warm = float(t.data.warm) + (2.0 if _brooding(t.global_position) else 1.0) / BROOD
+			t.data.warm = float(t.data.warm) + (2.0 if _brooding(t.spot) else 1.0) / BROOD
 		if t.data.warm >= 1.0:
 			var d: Dictionary = t.data
-			var at: Vector3 = t.global_position
+			var at: Vector3 = t.spot if t.spot != Vector3.INF else _ground.place("nest")
 			_things.remove(t)
 			var c := create(OmgGenome.unpack(d.genome), at, {"mother": d.mother, "father": d.father, "female": d.female, "age": d.age})
 			var fx := Omg.mod("fx")
@@ -305,7 +310,7 @@ func _mate(c: OmgCreature) -> OmgCreature:
 	if c.age < ADULT or c.health < 0.6:
 		return null
 	for o: OmgCreature in list.values():
-		if o != c and o.female != c.female and o.age >= ADULT and o.pos.distance_to(c.pos) < SIGHT * 2.0 and not c.id in [o.mother, o.father] and not o.id in [c.mother, c.father]:
+		if o != c and o.genome.kind == c.genome.kind and o.female != c.female and o.age >= ADULT and o.pos.distance_to(c.pos) < SIGHT * 2.0 and not c.id in [o.mother, o.father] and not o.id in [c.mother, c.father]:
 			return o
 	return null
 
@@ -335,13 +340,31 @@ func bless(g: OmgGenome) -> OmgGenome:
 	return g
 
 
-## Ei der Ahnen am Genomheiligtum: ein fremdes Tier, das zum jüngsten der Herde passt.
+## Ei der Ahnen am Genomheiligtum: Wer allein ist, bekommt einen Partner seiner Art. Hat jeder einen,
+## schlüpft ein Tier der anderen Art.
 func call_egg(at: Vector3) -> bool:
 	var eggs: int = _things.list.filter(func(t: Variant) -> bool: return is_instance_valid(t) and t.kind == "egg").size() if _things != null else MOST
 	if list.size() + eggs >= MOST:
 		return false
-	var girls: int = list.values().filter(func(c: OmgCreature) -> bool: return c.female).size()
-	lay(bless(OmgGenome.wild(_rng)), at, {"female": girls * 2 < list.size() or list.is_empty(), "age": 0.4})
+	var kind := ""
+	var girl := list.is_empty()
+	for k: String in OmgGenome.species:
+		var girls: int = list.values().filter(func(c: OmgCreature) -> bool: return c.genome.kind == k and c.female).size()
+		var boys: int = list.values().filter(func(c: OmgCreature) -> bool: return c.genome.kind == k and not c.female).size()
+		if (girls == 0) != (boys == 0):
+			kind = k
+			girl = girls == 0
+			break
+	if kind == "":
+		# Die seltenere Art; am Anfang ohne jedes Tier entscheidet das Los.
+		var most := MOST + 1
+		for k: String in OmgGenome.species:
+			var n: int = list.values().filter(func(c: OmgCreature) -> bool: return c.genome.kind == k).size()
+			if n < most or n == most and _rng.chance(0.5):
+				most = n
+				kind = k
+		girl = _rng.chance(0.5)
+	lay(bless(OmgGenome.wild(_rng, kind)), at, {"female": girl, "age": 0.4})
 	return true
 
 
@@ -440,10 +463,10 @@ func _options(c: OmgCreature) -> Array:
 				add.call(need[1], need[2], (_flora.xform(id) as Transform3D).origin, id)
 	if _things != null:
 		for t in _things.list:
-			if is_instance_valid(t) and not t.held and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.global_position.distance_to(c.pos) < SIGHT * 0.6:
+			if is_instance_valid(t) and not t.held and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.spot.distance_to(c.pos) < SIGHT * 0.6:
 				var food: bool = t.kind == "beast" or t.kind == "plant" and _flora.info[t.data.kind].has("food")
 				if food or t.mass < 900.0 * c.made:
-					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
+					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.spot, t.id)
 					if food:
 						# Was der Gott ihm hinlegt, schmeckt auch ohne Hunger. So lässt es sich mästen.
 						out[-1].push = ["treat", 0.12 + 0.22 * c.mind.mood.bond]
@@ -854,6 +877,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 			var t: OmgThing = _things.by_id(c.goal.ref)
 			if t != null:
 				t.sleeping = false
+				t.spot = Vector3.INF
 				t.linear_velocity = (Vector3(-sin(c.yaw), 0.9, -cos(c.yaw)) * 9.0).rotated(Vector3.UP, c.mind.rng.between(-0.6, 0.6))
 		"build":
 			ok = _town.help_build(int(c.goal.ref), 3.0 * c.heft())

@@ -333,8 +333,8 @@ func _lying(home: Vector2) -> OmgThing:
 	for t in w._things.list if w._things != null else []:
 		if not is_instance_valid(t) or t.held or not w.dead(t) or t.data.until - Omg.tick > w.ROT - 200 or t.data.until - Omg.tick < 500:
 			continue
-		var p := Vector2(t.global_position.x, t.global_position.z)
-		if p.distance_to(home) < near_ and w.acts.open(p) and not _pet_near(t.global_position):
+		var p := Vector2(t.spot.x, t.spot.z)
+		if p.distance_to(home) < near_ and w.acts.open(p) and not _pet_near(t.spot):
 			near_ = p.distance_to(home)
 			best = t
 	return best
@@ -349,7 +349,7 @@ func _fetch(band: Dictionary) -> void:
 	var body: OmgThing = null
 	if band.bag.is_empty():
 		for t in w._things.list if w._things != null else []:
-			if is_instance_valid(t) and w.dead(t) and not t.held and Vector2(t.global_position.x, t.global_position.z).distance_to(band.at) < 5.0:
+			if is_instance_valid(t) and w.dead(t) and not t.held and Vector2(t.spot.x, t.spot.z).distance_to(band.at) < 5.0:
 				body = t
 				break
 	if band.bag.is_empty() and body == null or Omg.tick >= band.until:

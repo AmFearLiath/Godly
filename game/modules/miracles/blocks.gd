@@ -245,7 +245,7 @@ func _calm(e: Dictionary, at: Vector3, r: float, _f: float) -> void:
 
 func _warm(e: Dictionary, at: Vector3, r: float, _f: float) -> void:
 	for t in Omg.mod("things").list:
-		if is_instance_valid(t) and t.kind == "egg" and t.global_position.distance_to(at) < r:
+		if is_instance_valid(t) and t.kind == "egg" and t.spot.distance_to(at) < r:
 			t.data.warm = float(t.data.warm) + e.power
 
 

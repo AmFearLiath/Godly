@@ -48,6 +48,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-42 | Jedes Feld hat Frucht, Reife und Erntestand (`fields.gd`); wachsende Beete geben 0,8, reife 1,9 des früheren Ertrags | man sieht, wie es um die Versorgung steht, Regen und Wunder lohnen sich sichtbar | der Ertrag schwankt über den Umlauf, im Mittel bleibt er ähnlich |
 | E-43 | Fischer sind ein eigener Beruf mit Einzelplätzen auf Steg und Ufer; der Fang hängt von Laune und Wetter ab, nicht von der Ernte | der Hafen hilft über den Winter, ohne die Felder zu ersetzen | der Hafen ist kein Arbeitsplatz für Bauern mehr |
 | E-44 | Zwischenstufen für ferne Bauteile rechnet das Projekt selbst und legt sie in `models/lods.res` ab | der Import von Godot sprang von 4.664 Dreiecken je Sockel direkt auf 88, also erst sehr weit weg | nach neuen Modellen einmal `sh tools/stufen.sh` |
+| E-45 | Beide Kreaturenarten teilen Gene, Gehirn und Regeln; `species.json` verschiebt nur Mittelwerte der Wildform, Vorlieben, Trefferflächen und Puppe | eine dritte Art braucht ein Modell und einen Eintrag, keinen neuen Code; Erbgut, Spielstand und Netz bleiben gleich | Unterschiede im Wesen sind Neigungen, keine eigenen Fähigkeiten |
+| E-46 | Paarung nur innerhalb der Art | Mischformen bräuchten Zwischenmodelle, und klare Arten sind leichter zu lesen | wer beide Arten will, braucht das Genomheiligtum |
+| E-47 | Lose Dinge haben eine vereinbarte Ruhelage (`spot`), die mit dem Ereignis „zur Ruhe gekommen“ an alle geht | die Kreatur zielte auf die laufende Physiklage und wich im Netz deshalb ab; aufgefallen, weil Ringelschweif mehr spielt | Rollendes und Fliegendes ist für Kreaturen und Jäger erst nach gut einer Sekunde Ruhe ein Ziel |
 
 ## Widersprüche in den Vorgaben
 

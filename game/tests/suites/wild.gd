@@ -71,6 +71,15 @@ func _place(h: Dictionary, at: Vector2) -> void:
 	h.mid = at
 
 
+## Dauer einer festen Rechenaufgabe in µs. So lässt sich der Aufwand auch auf einem beschäftigten Rechner beurteilen.
+func _yardstick() -> float:
+	var t0 := Time.get_ticks_usec()
+	var v := Vector2.ONE
+	for i in 200000:
+		v = (v + Vector2(i & 7, 1.0)).rotated(0.1) * 0.9
+	return (Time.get_ticks_usec() - t0) / 200.0
+
+
 func test_a_year_without_a_god() -> void:
 	_begin()
 	var deer: int = _w.count("deer")
@@ -78,14 +87,18 @@ func test_a_year_without_a_god() -> void:
 	ok(_w.acts._nearest(_pack("wolf").mid) > 110.0, "der Bau liegt abseits")
 	var first: int = _w._next_beast
 	_pass(1.0)
-	var t0 := Time.get_ticks_usec()
-	_pass(3840.0)
-	var cost := (Time.get_ticks_usec() - t0) / 38400.0
+	var cost := 0.0
+	var unit := 0.0
+	for i in 8:
+		unit += _yardstick() / 8.0
+		var t0 := Time.get_ticks_usec()
+		_pass(480.0)
+		cost += (Time.get_ticks_usec() - t0) / 38400.0
 	ok(_w.count("deer") >= 8 and _w.count("deer") <= 40, "nach einem Jahr %d Hirsche und Rehe" % _w.count("deer"))
 	ok(_w.count("wolf") >= 1 and _w.count("wolf") <= 10, "und %d Wölfe" % _w.count("wolf"))
 	ok(_w._next_beast > first, "%d Junge und Zugewanderte" % (_w._next_beast - first))
 	ok(_kills.has("wolf"), "die Wölfe haben %d-mal Beute gemacht" % _kills.count("wolf"))
-	ok(cost < 200.0, "%.0f µs je Takt" % cost)
+	ok(cost / unit < 1.3, "%.0f µs je Takt, das %.2f-Fache des Maßes" % [cost, cost / unit])
 	for h in _w.herds.values():
 		for b in _w.members(h):
 			if b.herd != h.id or not _w.beasts.has(b.id):

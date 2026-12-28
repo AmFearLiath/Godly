@@ -48,7 +48,9 @@ func _ready() -> void:
 				shell._open_page(p[0])
 				await get_tree().create_timer(0.3).timeout
 			"play":
-				shell.play({"guide": p.size() > 1})
+				# play[:brumm|ringel|guide]
+				var pet_kind: String = p[1] if p.size() > 1 and OmgGenome.species.has(p[1]) else OmgGenome.FIRST
+				shell.play({"guide": p.size() > 1 and p[1] == "guide", "creature_kind": pet_kind})
 				await get_tree().create_timer(5.5).timeout
 			"welt":
 				# welt:<startwert>[:<einstellung>=<wert>…] spielt eine erzeugte Welt
@@ -387,6 +389,39 @@ func _ready() -> void:
 				var life := Omg.mod("life")
 				var b: Object = Omg.mod("structures").list[_built(p[2])]
 				life.orders.give(life.list.values()[0], p[1], b.id, b.at.origin, true)
+				continue
+			"face":
+				# face:<alter> prüft aus acht Richtungen, ob ein Strahl auf den sichtbaren Kopf auch das Tier trifft
+				var pet: OmgCreature = Omg.mod("life").list.values()[0]
+				pet.age = float(p[1]) if p.size() > 1 else pet.age
+				await get_tree().create_timer(2.5).timeout
+				var space := get_viewport().world_3d.direct_space_state
+				for part in ["head", "chest", "hip"]:
+					var body: OmgBody = pet.node.body
+					var at: Vector3 = body.global_transform * body.skeleton.get_bone_global_pose(body.bone[part]).origin
+					var hit := 0
+					var off := 0.0
+					for i in 8:
+						var from := at + Vector3(cos(i * TAU / 8.0), 0.55, sin(i * TAU / 8.0)) * 4.0 * pet.size()
+						var got := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 8))
+						if not got.is_empty() and got.collider == pet.shell:
+							hit += 1
+							off += got.position.distance_to(at) / pet.size() / 8.0
+					print("FACE %s %s %s: %d von 8, Hülle %.2f vor dem Knochen, Haltung %s" % [pet.genome.kind, part, (pet.shell.global_transform.affine_inverse() * at / pet.size()).snapped(Vector3.ONE * 0.01), hit, off, pet.node.pose])
+				continue
+			"egg":
+				# egg legt ein Ei, hebt es auf, setzt es am Nest ab und meldet Ruhelage und Wärme
+				var touch := Omg.mod("touch")
+				var nest: Vector3 = Omg.mod("terrain").place("nest")
+				var egg: OmgThing = Omg.mod("life").lay(OmgGenome.wild(OmgRng.new(3)), Omg.mod("terrain").place("crater"))
+				await get_tree().create_timer(2.0).timeout
+				touch.take(1, egg)
+				print("EGG in der Hand: ", egg.spot)
+				egg.global_position = nest + Vector3(2.0, 1.2, 0)
+				touch._drop({"v": Vector3.ZERO, "lift": 0.0, "view": 40.0}, 1)
+				for i in 4:
+					await get_tree().create_timer(1.5).timeout
+					print("EGG Ruhelage %s, Körper %s, Wärme %.3f" % [egg.spot, egg.global_position, egg.data.warm])
 				continue
 			"rub":
 				# langsam über die Stelle streichen
