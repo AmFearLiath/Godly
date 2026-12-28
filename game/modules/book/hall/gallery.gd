@@ -3,14 +3,15 @@ extends Node
 const FRIEZE := ["miracle","storm","build","rescue","destruction","birth","wedding","contest","dispute","conversion","feast","find","chance","disgrace"]
 const POSES := {
 	"map":["point","tumble"],"tasks":["think","torch"],"power":["cheer","facepalm"],
-	"being":["shock","laugh"],"creature":["polish","shrug"]
+	"being":["shock","laugh"],"creature":["polish","shrug"],"chronicle":["think","facepalm"]
 }
 const SEATS := {
 	"map":[Vector3(-2.87,.55,1.08),Vector3(2.94,.56,-.63)],
 	"tasks":[Vector3(-2.62,.49,-1.05),Vector3(2.49,.49,-1.04)],
 	"power":[Vector3(-3.61,.91,.39),Vector3(3.99,2.73,.12)],
 	"being":[Vector3(-2.63,2.49,.0),Vector3(2.64,2.46,.0)],
-	"creature":[Vector3(-1.73,.62,1.22),Vector3(1.71,.62,1.12)]
+	"creature":[Vector3(-1.73,.62,1.22),Vector3(1.71,.62,1.12)],
+	"chronicle":[Vector3(-3.12,.96,1.03),Vector3(3.12,.96,1.03)]
 }
 var _h: OmgHall
 var _tiers: Array=[[],[],[],[],[],[]]
@@ -258,3 +259,44 @@ func update(t: float) -> void:
 		for i in 2:
 			_pairs[i].position.y=_h._pans[i][0].position.y-1.38
 			_pairs[i].rotation.z=.082*sin(t*2.7+PI*i)
+
+
+## Der gewählte Eintrag bestimmt den rechten Fries. Links wachsen die Geschichten
+## der aktuellen Buchseite von oben nach unten. Die Feder ruht rechts unten.
+const EVENTS:={
+	"founded":"build","rescue_hunger":"rescue","rescue_cold":"rescue","hunger":"destruction",
+	"cold":"storm","raid_won":"contest","raid_lost":"destruction","gang_beaten":"contest",
+	"gang_lost":"destruction","wolves_beaten":"rescue","won_over":"conversion",
+	"turned_away":"dispute","risen":"miracle","rival_beaten":"dispute","chapter":"legend",
+	"built":"build","grown":"build","moved":"conversion","discovered":"find","find":"find",
+	"tale":"chance","wedding":"wedding","wrath":"storm","thrown":"disgrace","wonder":"miracle",
+	"sacrifice":"disgrace","treaty":"feast","oathbreak":"dispute","hatched":"birth",
+	"champion":"contest","beast_guard":"rescue","memory":"find","mischief":"chance"
+}
+var _carvings: Array[Node3D]=[]
+
+
+func remember(entries: Array, selected: Dictionary) -> void:
+	var fields: Array[String]=[]
+	for e in entries:
+		if e is Dictionary: fields.append(EVENTS.get(e.kind,"chance"))
+		if fields.size()==5: break
+	while fields.size()<5: fields.append("next")
+	fields.append(EVENTS.get(selected.get("kind",""),"next"))
+	fields.append("legend" if selected.get("told",0)>0 else "next")
+	fields.append("feast" if selected.get("fest",0)>0 else "next")
+	for i in fields.size():
+		if _carvings.size()<=i:
+			var slot:=Node3D.new()
+			_h.spots.chronicle.add_child(slot)
+			slot.position=_h._on_leaf(-3.09 if i<5 else 3.09,(1.06 if i<5 else .57)-float(i%5)*.49,.07)
+			slot.rotation.x=-_h.LEAF
+			slot.scale=Vector3.ONE*.489
+			_h._part("fries_frame",slot,Vector3.BACK*.005)
+			_carvings.append(slot)
+		var parent:=_carvings[i]
+		var name_:="fries_"+fields[i]
+		if parent.get_meta("relief","")==name_: continue
+		if parent.get_child_count()>1: parent.get_child(1).free()
+		_h._part(name_,parent)
+		parent.set_meta("relief",name_)

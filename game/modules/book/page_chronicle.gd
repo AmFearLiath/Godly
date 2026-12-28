@@ -138,6 +138,7 @@ func _turn(by: int) -> void:
 		_page = to
 		hall._sound("page")
 		_fill()
+		hall.gallery.remember(_pages[_page], _mod.entry(_pick))
 
 
 ## Verteilt die Einträge auf Seiten; ein neues Jahr bekommt eine eigene Zeile.
@@ -218,6 +219,7 @@ func _tell() -> void:
 	OmgKit.clear(_right)
 	_fresh.clear()
 	var e: Dictionary = _mod.entry(_pick)
+	hall.gallery.remember(_pages[_page], e)
 	if e.is_empty():
 		return
 	var r: Dictionary = _mod.rules[e.kind]
@@ -229,13 +231,11 @@ func _tell() -> void:
 	seal.tint = RED if e.tone < 0 else GILT
 	seal.custom_minimum_size.y = 128
 	v.add_child(seal)
-	var g := OmgGlyph.make(r.sign, 54, seal.tint)
-	g.set_anchors_preset(Control.PRESET_CENTER)
-	for side in [SIDE_LEFT, SIDE_TOP]:
-		g.set_offset(side, -27.0)
-	for side in [SIDE_RIGHT, SIDE_BOTTOM]:
-		g.set_offset(side, 27.0)
-	seal.add_child(g)
+	var path := "res://assets/ui/chronicle/%s.png" % e.kind
+	if ResourceLoader.exists(path):
+		seal.ink = load(path)
+	else:
+		_stamp(seal, r.sign)
 	var name_ := _write(v, _mod.title(e), 39, INK, true)
 	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var d: Array = _mod.date(e.day)
@@ -326,8 +326,20 @@ func _word(into: Control, words: String, fn: Callable, px: int, tint := RED) -> 
 	return b
 
 
+## Für zusätzliche Ereignisse aus Mods bleibt das gezeichnete Siegel erhalten.
+func _stamp(seal: Emblem, sign_: String) -> void:
+	var g := OmgGlyph.make(sign_, 54, seal.tint)
+	g.set_anchors_preset(Control.PRESET_CENTER)
+	for side in [SIDE_LEFT, SIDE_TOP]:
+		g.set_offset(side, -27.0)
+	for side in [SIDE_RIGHT, SIDE_BOTTOM]:
+		g.set_offset(side, 27.0)
+	seal.add_child(g)
+
+
 ## Gezeichnetes Siegel über der Geschichte: Je größer die Sage, desto mehr Strahlen.
 class Emblem extends Control:
+	var ink: Texture2D
 	var saga := 0
 	var tint := Color.BLACK
 
@@ -336,6 +348,17 @@ class Emblem extends Control:
 
 	func _draw() -> void:
 		var o := size * 0.5
+		if ink != null:
+			var extent := Vector2(560, 220) * minf(size.y / 220.0, size.x / 560.0)
+			draw_texture_rect(ink, Rect2(o - extent * 0.5, extent), false)
+			for side in [-1, 1]:
+				var c := o + Vector2(extent.x * 0.50 * side, 0)
+				var tail := Vector2(maxf(o.x - extent.x * 0.51, 0.0) * side, 0)
+				draw_line(c, c + tail, Color(tint, 0.60), 1.6, true)
+				for k in 1 + saga:
+					var d := c + tail * (0.19 * k)
+					draw_colored_polygon(PackedVector2Array([d + Vector2(-4,0), d + Vector2(0,-7), d + Vector2(4,0), d + Vector2(0,7)]), tint)
+			return
 		draw_arc(o, 46.0, 0.0, TAU, 64, tint, 2.4, true)
 		draw_arc(o, 41.0, 0.0, TAU, 64, Color(tint, 0.5), 1.2, true)
 		for k in 8 * saga:

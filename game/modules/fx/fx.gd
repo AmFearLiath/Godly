@@ -97,6 +97,7 @@ func start() -> void:
 			play("myth_timber",e.pos,.95,-10.))
 	for name in ["converted","pilgrims","family_walk"]:
 		ev.on(name,_town_wave.bind(name))
+	if Omg.mod("chronicle"): ev.on("holiday",_holiday)
 	ev.on("feast",func(e: Dictionary) -> void:
 		if _seals:
 			_seals.mark(e.pos,12.,Color("ffd873"),7,.39)
@@ -420,6 +421,22 @@ func _market(world: Node3D) -> void:
 		var play := preload("res://modules/fx/play.gd").new()
 		world.add_child(play)
 		play.populate(town.towns[0].center)
+
+
+func _holiday(e: Dictionary) -> void:
+	if not _seals or is_instance_valid(_feasts.get(e.town)): return
+	var town: Dictionary=Omg.mod("settlement").town(e.town)
+	var mist: bool=town.get("folk","vale")=="mist"
+	var build:=Omg.mod("structures")
+	if not build: return
+	if e.tone>=0:
+		for id in build.near(e.pos,9.):
+			var b: Object=build.list[id]
+			if b.done and b.town==e.town and b.kind=="plaza" and b.at.origin.distance_to(e.pos)<8.:
+				_feasts[e.town]=festival(b.at.origin,mist,"well")
+				festival(b.at*Vector3(0,0,-5),mist,"music")
+				return
+	_feasts[e.town]=festival(e.pos,mist,"ward" if e.tone<0 else "feast")
 
 
 func festival(at: Vector3,mist: bool,mode: String,flat:=false) -> Node3D:
