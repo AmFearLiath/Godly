@@ -24,6 +24,7 @@ func test_deeds_win_a_neutral_village() -> void:
 	ok(first > 0.03, "ein Wunder beeindruckt: %.2f" % first)
 	m.cast("food", t.center, true)
 	ok(_f.grip[1][0] - first < first * 0.8, "dasselbe Wunder zieht weniger: %.2f" % (_f.grip[1][0] - first))
+	Omg.mod("sky").hour = 21.0              # abends ist die Eule wach und antwortet sofort
 	var n := 2
 	while t.god != 0 and n < 40:
 		m.cast(["heal", "forest", "rain", "food", "lightning"][n % 5], t.center, true)

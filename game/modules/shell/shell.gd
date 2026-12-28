@@ -550,6 +550,13 @@ func _unhandled_input(e: InputEvent) -> void:
 				if Omg.mod("land") != null and Omg.mod("land").bar != null:
 					Omg.mod("land").bar.open(false)
 				Omg.mod("hud").open_plans(not Omg.mod("hud").plans_open())
+		KEY_G:
+			if state == "game" and Omg.mod("faith") != null:
+				var talk: OmgParley = Omg.mod("faith").parley
+				if talk.is_shown():
+					talk.close()
+				else:
+					talk.open()
 		KEY_V:
 			if state == "game":
 				Omg.mod("hud").open_air(not Omg.mod("hud").air_open())

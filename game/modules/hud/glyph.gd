@@ -192,6 +192,11 @@ func _draw() -> void:
 		"watch":
 			draw_arc(o,s*.33,0,TAU,24,c,w,true)
 			draw_circle(o,s*.135,c,true,-1,true)
+		"horns":
+			draw_arc(p.call(0,.2),s*.2,0,TAU,24,c,w*1.6,true)
+			for side in [-1.,1.]:
+				poly.call([[.12*side,-.12],[.52*side,-.3],[.6*side,-.86],[.84*side,-.34],[.7*side,.02],[.3*side,.1]],c)
+				draw_circle(p.call(.15*side,.14),s*.045,c,true,-1,true)
 		"cloud":
 			draw_circle(p.call(-.36,.14),s*.17,c,true,-1,true)
 			draw_circle(p.call(.02,-.1),s*.24,c,true,-1,true)

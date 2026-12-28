@@ -10,6 +10,8 @@ func refresh() -> void:
 	var now: Array = q.view() if q != null and q.go else []
 	if Omg.mod("tales") != null:
 		now.append_array(Omg.mod("tales").view())
+	if Omg.mod("faith") != null:
+		now.append_array(Omg.mod("faith").parley.view())
 	for id in _rows.keys():
 		if not now.any(func(g: Dictionary) -> bool: return g.id == id):
 			_rows[id].queue_free()
@@ -30,6 +32,8 @@ func _make(g: Dictionary) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.x = 312
 	b.pressed.connect(func() -> void:
+		if g.has("open"):
+			return g.open.call()
 		if g.has("tale"):
 			return Omg.mod("tales").open(g.tale)
 		var at: Vector3 = Omg.mod("quests").mark(g.id)

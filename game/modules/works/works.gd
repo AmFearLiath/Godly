@@ -309,7 +309,7 @@ func _do_foresee(b: Object, t: Dictionary) -> void:
 	var faith := Omg.mod("faith")
 	if t.god != 0 or faith == null or faith.foe.is_empty() or not faith.foe.awake or rest.get(b.id, 0) > Omg.tick:
 		return
-	if faith.foe.anger > 0.38 and faith.foe.raid.is_empty() and faith.foe.rest < 30:
+	if faith.foe.anger > 0.38 and faith.foe.raid.is_empty() and faith.foe.rest < 30 and faith.parley.peace() <= 0:
 		rest[b.id] = Omg.tick + 1800
 		Omg.events.send("notice", {"key": "works.omen.raid", "args": {}, "tone": "bad"})
 	elif not faith.foe.plan.is_empty() and faith.foe.plan.kind != "":

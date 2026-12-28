@@ -68,7 +68,8 @@ func test_fire_both_ways() -> void:
 func test_villages_love_or_fear() -> void:
 	_q.done.child = "good"
 	_q._begin("grove")
-	for i in 20:
+	Omg.mod("sky").hour = 21.0              # abends ist die Eule des Nebelvolks wach und antwortet sofort
+	for i in 34:
 		Omg.mod("miracles").cast(["heal", "food", "forest", "rain"][i % 4], _town.town(1).center, true)
 	simulate(2.0)
 	eq(_q.done.get("grove"), "good", "Zuneigung gewinnt das gute Ende")

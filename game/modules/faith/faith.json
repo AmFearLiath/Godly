@@ -3,6 +3,7 @@
 	"rival": {
 		"reach": 48.0, "power": 60.0, "limit": 220.0, "first": 10, "pause": [16, 34],
 		"raid": {"min": 6, "max": 14, "rest": 260, "time": 460, "hits": 12},
-		"says": {"hello": 2, "woo": 3, "care": 2, "punish": 3, "raid": 2, "raid_won": 1, "raid_lost": 2, "hit": 3, "losing": 2, "beaten": 1}
+		"says": {"hello": 2, "woo": 3, "care": 2, "punish": 3, "raid": 2, "raid_won": 1, "raid_lost": 2, "hit": 3, "losing": 2, "beaten": 1,
+			"gift": 2, "truce_yes": 2, "truce_price": 1, "truce_no": 2, "tribute_yes": 2, "tribute_no": 2, "bet": 2, "bet_broke": 1, "bet_won": 1, "bet_lost": 1, "mock": 3, "ask_tribute": 2, "ask_peace": 2, "ask_bet": 1, "ask_help": 2, "paid": 1, "refused": 2, "coward": 1, "helped": 1, "betrayed": 2, "pact_over": 1}
 	}
 }

@@ -15,6 +15,7 @@ var data: Dictionary = {}
 var grip: Dictionary = {}               ## Dorf -> [Einfluss des Spielers, Einfluss des Rivalen]
 var foe: Dictionary = {}
 var view: Node3D
+var parley := OmgParley.new(self)       ## Gespräche, Waffenruhe, Wetten
 var _worn: Dictionary = {}              ## "Gott:Dorf:Tat" -> Abnutzung
 var _rng := OmgRng.new()
 var _town: OmgModule
@@ -44,6 +45,7 @@ func start() -> void:
 	Omg.events.on("deed", _on_deed)
 	Omg.events.on("assault", _on_assault)
 	Omg.events.on("miracle", _on_miracle)
+	Omg.actions.define("parley", func(e: Dictionary, _who: int) -> bool: return parley.say(e.what), {"right": "miracle", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("what") is String and (e.what in OmgParley.WAYS or e.what in ["yes", "no"])})
 
 
 func world_begin(p: Dictionary) -> void:
@@ -60,6 +62,7 @@ func world_ready() -> void:
 
 
 func world_end() -> void:
+	parley.close()
 	if view != null:
 		view.queue_free()
 		view = null
@@ -78,6 +81,8 @@ func _on_deed(e: Dictionary) -> void:
 	push(t.id, e.god, float(data.impress.get(e.kind, 0.05)) * float(OmgFolks.of(t).likes.get(e.kind, 1.0)) * clampf(e.seen / (n * 0.35), 0.15, 1.0) / (1.0 + worn * 0.7))
 	if e.god == 0 and t.god != 0:
 		foe.anger = minf(foe.anger + (0.2 if t.god == 1 and e.valence < 0.0 else 0.05), 1.0)
+		if t.god == 1 and e.valence < 0.0:
+			parley.broke()
 
 
 ## Verschiebt den Einfluss in einem Dorf; bei vollem Vorsprung wechselt es den Gott.
@@ -176,6 +181,7 @@ func sim_tick(_dt: float) -> void:
 				wake()
 		else:
 			_live()
+			parley.tick()
 
 
 func _live() -> void:
@@ -221,8 +227,8 @@ func _choose() -> void:
 					break
 		elif t.id != 0:
 			for k in ["food", "heal", "forest", "rain", "lightning"]:
-				add.call("woo", k, at, 0.45 + grip[t.id][0] * 0.4)
-		if t.god == 0 and foe.anger > 0.25:
+				add.call("woo", k, at, 0.45 + grip[t.id][0] * 0.4 + (0.3 if foe.get("deal", {}).get("bet", {}).get("town", -1) == t.id else 0.0))
+		if t.god == 0 and foe.anger > 0.25 and parley.peace() <= 0:
 			var homes: Array = t.homes.filter(func(h: int) -> bool: return _build.list.has(h))
 			if homes.size() > 0:
 				add.call("punish", "lightning", _build.list[_rng.pick(homes)].at.origin, foe.anger * 1.1)
@@ -261,6 +267,7 @@ func _on_miracle(e: Dictionary) -> void:
 		foe.next = 24
 		foe.pos += Vector3.UP * 14.0
 		_say("hit")
+		parley.broke()
 		Omg.events.send("rival_hit", {"pos": foe.pos})
 
 
@@ -269,6 +276,8 @@ func _on_miracle(e: Dictionary) -> void:
 ## Ruft die Männer eines Rivalendorfs zu den Waffen und schickt sie zum nächsten Haus des Spielers.
 func _raid() -> bool:
 	var own := _own()
+	if parley.peace() > 0:
+		return false                         # Grollmar hält sein Wort
 	# Im dichten Nebel verläuft sich jeder Überfall, bevor er beginnt.
 	if Omg.mod("sky") != null and Omg.mod("sky").fog > 0.5 or own.is_empty() or not foe.raid.is_empty():
 		return false
@@ -359,7 +368,7 @@ func _process(delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"grip": grip, "foe": foe, "worn": _worn, "rng": _rng.state}
+	return {"grip": grip.duplicate(true), "foe": foe.duplicate(true), "worn": _worn, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
@@ -375,3 +384,9 @@ func alerts() -> Array:
 		return []
 	var t: Dictionary = _town.town(foe.raid.town)
 	return [{"id": "raid:%d" % foe.raid.site, "pos": _build.list[foe.raid.house].at.origin, "sign": "sword", "tone": "bad", "level": 3, "text": "alerts.raid", "args": {"town": t.name}}] if not t.is_empty() and t.god == 0 else []
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if parley.is_shown() and e.is_action_pressed("ui_cancel"):
+		parley.close()
+		get_viewport().set_input_as_handled()

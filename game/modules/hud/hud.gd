@@ -32,6 +32,7 @@ var _plan_button: Button
 var _land_button: Button
 var _air_row: OmgWeatherBar
 var _air_button: Button
+var _foe_button: Button                 ## Gespräch mit dem Rivalen, sobald er sich gezeigt hat
 var _end: PanelContainer
 var _clock: Label
 var _calendar: Control
@@ -276,6 +277,25 @@ func _build_stats() -> Control:
 	_dial.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
 	OmgLoc.bind(_dial, "tooltip_text", "hud.dial")
 	root.add_child(_dial)
+	if Omg.mod("faith") != null:
+		_foe_button = Button.new()
+		_foe_button.custom_minimum_size = Vector2(60, 60)
+		_foe_button.focus_mode = Control.FOCUS_NONE
+		Art.socket(_foe_button, "horns")
+		_foe_button.material.set_shader_parameter("hue", Color("c79bff"))
+		var g := OmgGlyph.make("horns", 34, Color("d9bcff"))
+		g.position = Vector2(13, 13)
+		g.size = Vector2(34, 34)
+		_foe_button.add_child(g)
+		OmgLoc.bind(_foe_button, "tooltip_text", "faith.talk.open")
+		_foe_button.pressed.connect(func() -> void: Omg.mod("faith").parley.open())
+		_foe_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+		_foe_button.offset_right -= _dial.get_combined_minimum_size().x + 12.0
+		_foe_button.offset_left = _foe_button.offset_right - 60.0
+		_foe_button.offset_top += 18.0
+		_foe_button.offset_bottom = _foe_button.offset_top + 60.0
+		_foe_button.visible = false
+		root.add_child(_foe_button)
 	return p
 
 
@@ -477,14 +497,19 @@ func _build_band() -> void:
 	Art.inlay(_band)
 
 
-func _shout(key: String) -> void:
-	if not _band: return
-	var mood := "mocking"
+## Gesichtsausdruck zu einem Satz des Rivalen.
+static func mood_of(key: String) -> String:
 	match key.get_slice(".",2):
-		"punish","raid","hit": mood = "angry"
-		"losing","raid_lost": mood = "impressed"
-		"beaten": mood = "beaten"
-	_band.speak(OmgLoc.t(key),mood)
+		"punish","raid","hit","truce_no","tribute_no","betrayed","refused","mock": return "angry"
+		"losing","raid_lost","truce_yes","tribute_yes","paid","helped","bet_lost","gift","ask_help","ask_peace": return "impressed"
+		"beaten": return "beaten"
+		"talk": return "angry" if key.ends_with("furious") else "impressed" if key.ends_with("friendly") else "mocking"
+	return "mocking"
+
+
+func _shout(key: String) -> void:
+	if not _band or Omg.mod("faith").parley.is_shown(): return
+	_band.speak(OmgLoc.t(key),mood_of(key))
 	if shown and Omg.mod("fx") != null:
 		Omg.mod("fx").ui("thud", -10.0)
 
@@ -617,6 +642,10 @@ func _process(delta: float) -> void:
 			_land_button.set_pressed_no_signal(Omg.mod("land").bar.is_open())
 			if air_open() and (_land_button.button_pressed or not Omg.mod("camera").enabled):
 				open_air(false)
+	if _foe_button != null:
+		_foe_button.visible = Omg.mod("faith").parley.open_()
+		if Omg.mod("faith").parley.is_shown():
+			_band.hide()                     # sein Gesicht ist schon im Gesprächsfenster
 	if _air_row != null:
 		_air_button.set_pressed_no_signal(air_open())
 		var now: String = OmgWeatherBar.sign_of(Omg.mod("sky").weather)
