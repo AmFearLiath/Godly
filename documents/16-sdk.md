@@ -321,6 +321,8 @@ Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Erg
 
 Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt, Kreaturengebäude, Chronik. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
+**Studio:** Module in `game/atelier/<name>/` laden nur mit dem Startparameter `atelier`, ihre Tests mit `DIR=atelier/tests sh tools/test.sh`. `without=hud,shell` lässt einzelne Module für einen Start weg. Konzept in [Kapitel 21](21-atelier.md), Schnittstellen in den [Verträgen](atelier/vertraege.md).
+
 ## Eigener Server
 
 `server.cmd port=27420 pass=geheim people=200`. Der Server lädt seine Welt wieder, sichert alle fünf Minuten und versteht im Fenster `save`, `stop`, `net`, `kick <nummer>` und alle Werkzeugbefehle. Nötig ist ein offener UDP-Port. Die Übertragung ist nicht verschlüsselt; das Passwort geht nur als gesalzene Prüfsumme über die Leitung.

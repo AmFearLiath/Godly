@@ -73,4 +73,4 @@ Schritt 2 geht den Gebäuden voraus: Ein Heim ohne Schätze und ein Bad ohne Vor
 
 ## Entscheidung des Projektgründers
 
-**Sterblichkeit der eigenen Kreatur.** Entschieden am 28. Dezember 2026: Weltregel mit drei Stufen, wählbar unter „Neue Welt“. „Unsterblich“ (sie altert, stirbt aber nie, Voreinstellung), „Erschöpfung“ (tödliche Wunden kosten sie Tage im Heim) und „Vergänglich“ (sie stirbt im hohen Alter, ihre Linie lebt weiter). Einzelheiten stehen in E-67 bis E-71.
+**Sterblichkeit der eigenen Kreatur.** Entschieden am 28. Dezember 2026: Weltregel mit drei Stufen, wählbar unter „Neue Welt“. „Unsterblich“ (sie altert, stirbt aber nie, Voreinstellung), „Erschöpfung“ (tödliche Wunden kosten sie Tage im Heim) und „Vergänglich“ (sie stirbt im hohen Alter, ihre Linie lebt weiter). Einzelheiten stehen in E-74 bis E-78.

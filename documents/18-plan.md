@@ -14,7 +14,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | 6 | Begebenheiten ausbauen: mehr Geschichten, eigene Bilder, Geschichten zwischen den Dörfern; Gegenwehr, zwölf Begebenheiten mit Folgen, Überlebende mit eigener Geschichte, Funde, Boot, verdeckte Karte und Handel sind da | jede Erkundung erzählt etwas |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
-| 9 | Welt-, Quest- und Kultureditor; Kampagne in sechs Kapiteln ist da | ein Kapitel lässt sich ohne Texteditor bauen |
+| 9 | Studio „Der achte Tag“ und Labor „Die Glaskugel“ nach [Kapitel 21](21-atelier.md), gebaut von Gemini, läuft neben den übrigen Punkten; der Anschluss im Framework ist da, Stand auf der [Tafel](atelier/tafel.md) | ein Kapitel lässt sich ohne Texteditor bauen und vor dem Spielen durchrechnen |
 | 10 | Wild ausbauen: Jagd und Fischfang im Spieltest abstimmen, begehbares Eis; Fischer am Hafen, Jagdhütte mit Fallen, Pirsch, Fellen und Schutz vor Wölfen ist da | Jagd und Fischfang tragen ein Dorf auf verschiedene Weise |
 | 11 | Erzeugte Inseln: weitere Brücken, Flussbetten; eine Brücke nahe dem eigenen Dorf, verzweigte und geschwungene Wege, verschachtelte Dörfer und Treppen sind da | |
 | 12 | Gamepad, Farbmodi, Steuerungsprofile | |
@@ -23,7 +23,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 
 - Woher sollen gute Sprecher für die Berater kommen?
 - Lizenz des Spiels und Prüfung von Name und Marke.
-- Zahl der Arten über zwei hinaus, Länge der Kampagne (G-034 bis G-036). Die Sterblichkeit der Kreatur ist entschieden, siehe E-67.
+- Zahl der Arten über zwei hinaus, Länge der Kampagne (G-034 bis G-036). Die Sterblichkeit der Kreatur ist entschieden, siehe E-74.
 
 ## Risiken
 

@@ -44,6 +44,14 @@ func test_versions() -> void:
 		eq(OmgModules.fits(c[0], c[1]), c[2], "%s gegen %s" % [c[0], c[1]])
 
 
+## Die Studio-Werkzeuge gehören nicht ins laufende Spiel: ohne Startparameter lädt keines davon.
+func test_atelier_stays_out() -> void:
+	eq(OmgModules.folders({}), ["res://modules"], "nur das Spiel")
+	eq(OmgModules.folders({"atelier": "1"}), ["res://modules", "res://atelier"], "Spiel und Studio")
+	var there := Omg.modules.ordered().filter(func(m: OmgModule) -> bool: return str(m.manifest.folder).begins_with(OmgModules.ATELIER))
+	ok(Omg.args.has("atelier") or there.is_empty(), "kein Studio-Modul im Spiel")
+
+
 func test_config_limits() -> void:
 	var c := OmgConfig.new()
 	c.setup(Omg.data_dir().path_join("test_config_%d" % Time.get_ticks_usec()))

@@ -7,8 +7,9 @@ const LANGS := ["de", "en"]
 func _tables() -> Dictionary:
 	var out := {"de": {}, "en": {}}
 	var dirs := ["res://framework"]
-	for d in DirAccess.get_directories_at("res://modules"):
-		dirs.append("res://modules/" + d)
+	for home in ["res://modules", OmgModules.ATELIER]:
+		for d in DirAccess.get_directories_at(home):
+			dirs.append(home.path_join(d))
 	for d in dirs:
 		for l in LANGS:
 			var f := "%s/locale/%s.json" % [d, l]
@@ -55,7 +56,7 @@ func test_code_strings() -> void:
 		RegEx.create_from_string("OmgLoc\\.bind\\([^,]+,\\s*\"[a-z_]+\",\\s*\"([a-z0-9_.]+)\"")]
 	var fixed := RegEx.create_from_string("\\.(?:text|tooltip_text|placeholder_text|title)\\s*=\\s*\"[^\"%]*[A-Za-zÄÖÜäöü]{3,}")
 	var count := 0
-	for f in _scripts("res://framework") + _scripts("res://modules"):
+	for f in _scripts("res://framework") + _scripts("res://modules") + _scripts(OmgModules.ATELIER):
 		var src := FileAccess.get_file_as_string(f)
 		for re: RegEx in finds:
 			for m in re.search_all(src):

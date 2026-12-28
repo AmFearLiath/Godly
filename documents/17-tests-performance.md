@@ -6,6 +6,7 @@
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
 | `sh tools/test.sh` | 40 Reihen, je eigener Prozess; eine Reihe ohne Ergebnis (Zeit abgelaufen, Absturz) zählt als Fehler | alle bestanden, Zahlen unten |
+| `DIR=atelier/tests sh tools/test.sh` | Studio: Anschluss, gleiche Welt zweimal im selben Prozess | 1 Reihe, 26 Prüfungen, 0 Fehler |
 | `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 30 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
@@ -13,7 +14,7 @@
 
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
-| core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 11 | 63 |
+| core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 12 | 66 |
 | texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 550 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände, weiche Bewegungsübergänge | 10 | 38 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten, Felsen rund ums Dorf | 16 | 96 |

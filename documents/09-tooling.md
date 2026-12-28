@@ -1,5 +1,7 @@
 # 09 · Developer Tools, Editoren, SDK und Administration
 
+Dieses Kapitel beschreibt das Ziel. Wie es gebaut wird, steht in [Kapitel 21](21-atelier.md): das Studio „Der achte Tag“ und das Labor „Die Glaskugel“.
+
 ## Verpflichtender Entwicklungsstandard
 Framework first. Jede neue Fähigkeit erweitert nötigenfalls zuerst Core/Contracts, SDK, Doku, Editor und Tests. Tooling ist Teil des Produkts, kein nachträglicher Luxus. Änderungen an Datenformaten haben Migration und Validierung. Admin-/Editoroberflächen immer aufgeräumt, intuitiv und nach wachsendem Umfang reorganisieren.
 

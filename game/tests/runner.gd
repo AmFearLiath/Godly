@@ -1,12 +1,16 @@
 extends Node
 ## Testläufer: `sh tools/test.sh [gruppe ...]`. Beendet sich mit der Fehlerzahl.
+## `dir=res://…` wählt einen anderen Ordner mit Testreihen.
+
+var _dir := "res://tests/suites"
 
 
 func _ready() -> void:
 	await get_tree().process_frame
 	var want: PackedStringArray = str(Omg.args.get("suite", "")).split(",", false)
+	_dir = str(Omg.args.get("dir", _dir))
 	var bad := 0
-	for f in DirAccess.get_files_at("res://tests/suites"):
+	for f in DirAccess.get_files_at(_dir):
 		if not f.ends_with(".gd"):
 			continue
 		var suite := f.get_basename()
@@ -17,7 +21,7 @@ func _ready() -> void:
 
 
 func _run(suite: String) -> int:
-	var script: GDScript = load("res://tests/suites/%s.gd" % suite)
+	var script: GDScript = load(_dir.path_join(suite + ".gd"))
 	if script == null or not script.can_instantiate():
 		print("[FEHLER] %s lässt sich nicht laden" % suite)
 		return 1

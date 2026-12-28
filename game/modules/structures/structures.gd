@@ -114,6 +114,9 @@ func world_begin(params: Dictionary) -> void:
 	_ground = Omg.mod("terrain")
 	_things = Omg.mod("things")
 	_rng = OmgRng.new(int(params.seed) + 31)
+	# Jede Welt zählt ihre Bauten neu, sonst hinge der Ablauf davon ab, was vorher lief.
+	_next = 1
+	_time = 0.0
 	root = Node3D.new()
 	root.name = "Structures"
 	add_child(root)
