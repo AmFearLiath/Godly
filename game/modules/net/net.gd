@@ -17,6 +17,7 @@ const PORT := 27420
 const CHECK_EVERY := 3                  ## Takte zwischen zwei Prüfsummen; eine Runde über alle Module dauert etwa fünf Sekunden
 const HAND_HZ := 20.0
 const WISH_LIMIT := 4096                ## Bytes je Client-Paket
+const PATIENCE := [20000, 45000]        ## Millisekunden ohne Antwort, bis eine Verbindung als verloren gilt; langsame Rechner stocken beim Aufbau der Welt
 const COLORS := [Color("#6fd3ff"), Color("#ffb648"), Color("#b58cff"), Color("#7be08a"), Color("#ff7d9c"), Color("#f2f2a0")]
 
 var mode := ""                          ## "", server, client
@@ -148,6 +149,7 @@ func world_end() -> void:
 
 
 func _on_peer(id: int) -> void:
+	_peer.get_peer(id).set_timeout(32, PATIENCE[0], PATIENCE[1])
 	if mode == "server":
 		_open.append(id)
 		_salts[id] = Crypto.new().generate_random_bytes(16).hex_encode()

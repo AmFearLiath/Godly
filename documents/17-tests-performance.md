@@ -5,9 +5,9 @@
 | Aufruf | Prüft | Letztes Ergebnis (28.12.2026) |
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
-| `sh tools/test.sh` | 40 Reihen, je eigener Prozess; eine Reihe ohne Ergebnis (Zeit abgelaufen, Absturz) zählt als Fehler | alle bestanden, Zahlen unten |
-| `sh tools/atelier_test.sh` | Studio: Anschluss, gleiche Welt zweimal im selben Prozess, Rechenkern der Glaskugel, Gegenprobe zur Inhaltsprüfung | 3 Reihen, 183 Prüfungen, 0 Fehler |
-| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 30 Prüfungen, 0 Fehler |
+| `sh tools/test.sh` | 42 Reihen, je eigener Prozess; eine Reihe ohne Ergebnis (Zeit abgelaufen, Absturz) zählt als Fehler | alle bestanden, Zahlen unten |
+| `sh tools/atelier_test.sh` | Studio: Anschluss, gleiche Welt zweimal im selben Prozess, Rechenkern der Glaskugel, Gegenprobe zur Inhaltsprüfung | 3 Reihen, 186 Prüfungen, 0 Fehler |
+| `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete, `ARGS="drag=9000"` stellt langsame Rechner nach | 30 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
 | `sh tools/leistung.sh` | Bildzeiten je Qualitätsstufe | Tabelle unten |
@@ -15,19 +15,20 @@
 | Reihe | Inhalt | Tests | Prüfungen |
 |---|---|---|---|
 | core | Kern, Ereignisse, Einstellungen, Zufall, Spielstände | 12 | 66 |
-| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 550 |
+| content | Inhaltsschicht: alle Kataloge gegen ihre Beschreibung, Fehlerarten, Entwürfe, Format | 9 | 560 |
+| texts | Sprachen vollständig, Platzhalter gleich, keine festen Texte, Beraterzeilen | 3 | 614 |
 | population | Alltag, Familien, Legenden, 30 Tage Überleben, Wunder ohne Stillstand, Last, alte Spielstände, weiche Bewegungsübergänge | 10 | 38 |
 | world | Gelände, Pflanzen, Verteilung der Bewohner, Stand auf Stufen, Zerstörung, Reparatur, Kosten, Felsen rund ums Dorf | 16 | 96 |
 | life | Genetik, Lernen, Aufträge, Leben in der Welt, ausgewachsene Kreatur, Umweg um Häuser, Körper nach Haltung, Aufgeben unerreichbarer Ziele | 18 | 129 |
 | species | Neigungen beider Arten, gewählte Art in der Welt, Paarung nur unter sich, Ei der Ahnen, Speichern, Entscheidungen unabhängig vom Zittern der Physik | 5 | 42 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
-| shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 64 |
-| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten und Wölfen auf dem Weg ins Dorf | 1 | 84 |
+| shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 66 |
+| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten und Wölfen auf dem Weg ins Dorf | 1 | 88 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 11 | 61 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
 | worlds | erzeugte Inseln, Regeln, Austauschcode, kleiner Start, Prüfsumme je Fassung | 6 | 63 |
-| works | jede Stätte steht stabil, Bedarf, Zuschläge, Nutzungen, Kreaturenstätten, Speichern | 12 | 250 |
+| works | jede Stätte steht stabil, Bedarf, Zuschläge, Nutzungen, Kreaturenstätten, Speichern | 12 | 258 |
 | journeys | Umzüge zu Fuß, Boot mit Anfahrt und Abfahrt, Händlerkarren, Verlust durch Blitz, Speichern | 5 | 24 |
 | discovery | Verdeckte Karte, Wunder nur bei Sicht, Kundschafter hin und zurück, Wachturm, Regel, Speichern | 8 | 24 |
 | finds | Lage der Funde, Folgen jeder Wahl, Raubzug, Gegenwehr mit Sieg und Niederlage, Beute zurückholen, Hinterhalt, Vertreiben, Jäger bei Nacht, Speichern, ältere Stände | 10 | 62 |
@@ -46,14 +47,15 @@
 | weather | gerufenes Wetter: Preis, Dauer, Felder, Stimmung, Gewitter, Nebel gegen Überfälle, Speichern, ältere Stände | 6 | 40 |
 | folk | zwei Völker: Zuordnung, Baustil, Namen, Vorlieben, Eule bei Tag und Nacht, eigenes Volk wählen, Speichern | 5 | 294 |
 | parley | Verhandeln: Geschenk, Waffenruhe, Preis, Tribut, Wette, eigene Forderungen, Wortbruch, Speichern, ältere Stände | 8 | 62 |
-| ascent | Ränge und erwachende Wunder, Fassungsvermögen, Preise je Gesinnung, Kraft aus dem Volk, Zuzug zu Fuß, Vorschau ohne Folgen, Aufgaben erst nach der Startsequenz, Welten ohne Aufstieg, Speichern | 11 | 66 |
+| ascent | Ränge und erwachende Wunder, Fassungsvermögen, Preise je Gesinnung, Kraft aus dem Volk, Zuzug zu Fuß, Vorschau ohne Folgen, Aufgaben erst nach der Startsequenz, Welten ohne Aufstieg, Speichern | 12 | 69 |
 | fish | Plätze am Hafen, Beruf, Weg über die Planken, Fang im Winter, Ende mit dem Hafen, Speichern, Beiwerk für ältere Häfen | 5 | 19 |
 | campaign | Fortschritt der Kampagne, Erbe von Kapitel zu Kapitel, Texte und Kamerafahrten vollständig, Weiterspielen | 7 | 129 |
 | chapters | jedes der sechs Kapitel wird gespielt: Insel, Startbedingungen, alle Aufgaben lösbar, Enden | 8 | 173 |
-| soul | Wesen der Kreatur: Unterschiede zweier Tiere, Ängste, Schätze, Freunde, Schmollen, Streiche, Erinnerungen, Speichern, ältere Stände | 8 | 62 |
-| stages | acht Kreaturengebäude in drei Stufen: Bestellung, Bau, Schaden je Stufe, Flicken, Gestalt nach Gesinnung, Wirkung auf das Tier, Wettkämpfe, Speichern, ältere Stände | 9 | 125 |
+| soul | Wesen der Kreatur: Unterschiede zweier Tiere, Ängste, Schätze, Freunde, Schmollen, Streiche, Erinnerungen, Speichern, ältere Stände | 8 | 63 |
+| stages | acht Kreaturengebäude in drei Stufen: Bestellung, Bau, Schaden je Stufe, Flicken, Gestalt nach Gesinnung, Wirkung auf das Tier, Wettkämpfe, Speichern, ältere Stände | 9 | 133 |
 | kin | Lebensalter, Unsterblich, Erschöpfung und Heim, Abschied, Nachfolge, letztes Ei, Fürsorge, Partnerwahl, drei Generationen, Chronik, Stammbaum, Speichern, ältere Stände, Weltregel, lange Stammbäume | 13 | 179 |
-| chronicle | Weltchronik: Regeln und Texte vollständig, Rettung wird drei Jahre lang gefeiert, Denkmäler, Gedenktage, Lebensläufe, Speichern, ältere Stände | 8 | 954 |
+| chronicle | Weltchronik: Regeln und Texte vollständig, Rettung wird drei Jahre lang gefeiert, Denkmäler, Gedenktage, Lebensläufe, Speichern, ältere Stände | 10 | 1286 |
+| customs | Küche, Zeichen, Feste mit Wunsch, eigener Bau, übernommene Sitten, Weltregel, Speichern | 11 | 59 |
 
 **Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.
 
@@ -79,6 +81,10 @@ Gemessen mit Wolken über unbekanntem Land, also im ungünstigsten Fall; ohne si
 **Neuester Stand, 28. Dezember 2026, auf „hoch“**, mit Astras Runde 8, Nebelvolk und Verhandlungen, ein Lauf ohne andere Programme: Dorf aus 85 m 89, Dorf aus 28 m 77, Lichtung 93, ausgewachsene Kreatur aus 16 m 72, Gewitter 96 Bilder je Sekunde, 549 MB Grafikspeicher. Das langsamste Bild lag zwischen 14 und 26 ms.
 
 Mit Generationen und Astras Runde 10 am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 91, Dorf aus 28 m 79, Lichtung 98, ausgewachsene Kreatur aus 16 m 75, Gewitter 90 Bilder je Sekunde, 555 bis 559 MB Grafikspeicher. Der volle Testlauf umfasste 40 Reihen mit 308 Tests und 4566 Prüfungen.
+
+Mit Völkerkultur am 28. Dezember: 42 Reihen, 332 Tests, 5430 Prüfungen, 0 Fehler. `hunt` und `diet` brauchen auf einem ausgelasteten Rechner mehr als die üblichen 180 s und wurden deshalb einzeln mit `T=400` wiederholt. Das Modul `customs` kostet bei 200 Bewohnern rund 16 µs je Takt. Bildraten wurden nicht neu gemessen, weil nebenher andere Rechenläufe liefen.
+
+**Verbindungsabbruch beim Beitreten, behoben:** Stockte ein Mitspieler beim Aufbau der Welt länger als die Geduld von ENet, trennte der Server ihn wortlos, und er spielte allein weiter. Die Frist beträgt jetzt mindestens 20 Sekunden (`PATIENCE` in `net.gd`). Gegenprobe mit neun Sekunden Stocken: vorher beide Teilnehmer verloren, jetzt 30 Prüfungen ohne Fehler. `netztest.sh` meldet Fehler nun auch als Endcode.
 
 Mit Göttersaal, Kampagne, Wesen, Gebäudestufen und Chronik am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 83, Dorf aus 28 m 75, Lichtung 99, ausgewachsene Kreatur aus 16 m 75, Gewitter 86 Bilder je Sekunde, 547 bis 551 MB Grafikspeicher. Das Buch der Erinnerung lief mit 136 Bildern je Sekunde, gemessen in einem kleinen Fenster (1100 × 700).
 

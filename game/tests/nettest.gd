@@ -71,7 +71,11 @@ func _client() -> void:
 		net.refused.disconnect(heard)
 		ok(why[0] == "password", "falsches Passwort wird abgelehnt (%s)" % why[0])
 	var got := [false]
-	net.joined.connect(func() -> void: got[0] = true)
+	net.joined.connect(func() -> void:
+		got[0] = true
+		# drag=<ms> stellt einen langsamen Rechner nach, der beim Aufbau der Welt stockt.
+		OS.delay_msec(int(Omg.args.get("drag", "0"))))
+	net.lost.connect(func() -> void: ok(false, "Verbindung zum Server gehalten"))
 	net.join("127.0.0.1", int(Omg.args.port), "geheim", "Gott %d" % nr)
 	var t0 := Time.get_ticks_msec()
 	while not got[0] and Time.get_ticks_msec() - t0 < 12000:
