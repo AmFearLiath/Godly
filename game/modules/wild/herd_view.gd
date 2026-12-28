@@ -78,6 +78,8 @@ func _process(delta: float) -> void:
 	var used := {"deer": 0, "doe": 0, "fawn": 0, "wolf": 0}
 	var map := Omg.mod("discovery")
 	var eye := cam.global_position
+	for id in _catches.keys():
+		_catch(id,now,used)
 	for h in wild.herds.values():
 		if Vector2(eye.x, eye.z).distance_to(h.mid) > FAR or map != null and not map.knows(wild._ground.on(h.mid.x, h.mid.y)):
 			continue
@@ -85,8 +87,6 @@ func _process(delta: float) -> void:
 			_show(wild.beasts[id], now, delta, used)
 		if not h.meal.is_empty():
 			_carcass(h.meal, used)
-	for id in _catches.keys():
-		_catch(id,now,used)
 	for kind in _packs:
 		_packs[kind].multimesh.visible_instance_count = used[kind]
 
@@ -156,7 +156,7 @@ func _show(b: Dictionary, now: float, delta: float, used: Dictionary) -> void:
 	used[kind] += 1
 
 
-## Beute am Fressplatz.
+## Die Beute, solange Wölfe daran fressen: das liegende Tier, auf die Seite gelegt.
 func _carcass(meal: Array, used: Dictionary) -> void:
 	var kind := Batch.model(wild.model(meal[1]),meal[1])
 	if used[kind] >= ROOM:

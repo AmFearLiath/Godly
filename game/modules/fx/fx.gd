@@ -328,6 +328,7 @@ func _market(world: Node3D) -> void:
 		return
 	OmgMaterials.named("bark").set_shader_parameter("bark",true)
 	world.add_child(preload("res://modules/fx/tracks.gd").new())
+	world.add_child(preload("res://modules/fx/bluff.gd").new())
 	var town := Omg.mod("settlement")
 	if town and not town.towns.is_empty():
 		var ridge := preload("res://modules/fx/horizon.gd").new()

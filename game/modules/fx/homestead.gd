@@ -29,6 +29,7 @@ func _exit_tree() -> void:
 	Omg.events.off("miracle",_water)
 
 
+var _snow_details: Array[MultiMeshInstance3D] = []
 var _shower: Tween
 
 func _water(e: Dictionary) -> void:
@@ -94,7 +95,19 @@ func _process(delta: float) -> void:
 		if not build.draw.child_entered_tree.is_connected(_prop):
 			build.draw.child_entered_tree.connect(_prop)
 			for n in build.draw.get_children(): _prop(n)
+		if build.trim and sky:
+			if not build.trim.child_entered_tree.is_connected(_detail):
+				build.trim.child_entered_tree.connect(_detail)
+				for n in build.trim.get_children(): _detail(n)
+			for i in range(_snow_details.size()-1,-1,-1):
+				if not is_instance_valid(_snow_details[i]): _snow_details.remove_at(i)
+				else: _snow_details[i].visible = sky.snow_cover>.26
 		_houses(build,eye)
+
+
+func _detail(n: Node) -> void:
+	if n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh and n.multimesh.mesh.has_meta("winter"):
+		_snow_details.append(n)
 
 
 ## Die Häuser behalten ihre Silhouetten und Schatten. Kleine Ausstattung

@@ -26,6 +26,45 @@ func _ready() -> void:
 	cam.set_process(false)
 	Omg.mod("hand").enabled = false
 	var spot: Vector3 = ground.on(town.x+95.,town.z+50.)
+	if Omg.args.has("herd"):
+		var wild: OmgWild = Omg.mod("wild")
+		Omg.speed = 0.
+		var at := Vector2(spot.x,spot.z)
+		var group: Dictionary = wild.herds[wild.settle("deer",at,0)]
+		for i in 4:
+			var id := wild.add(group,at+Vector2((i-1.5)*1.61,(-.71 if i%2 else .06)),i==0,7. if i<2 else 1.94)
+			wild.beasts[id].yaw = .55+.22*i
+			wild.beasts[id].act = 3
+		_close(cam,spot,Vector3(1.7,2.1,-7.72),1.1)
+		await _photo("quiet",2.4)
+		var t: OmgThing = wild.lift(group.ids[-1])
+		t.freeze = true
+		t.held = true
+		t.global_position += Vector3.UP*1.41
+		await _photo("alert",.42)
+		var clip := t.get_children().filter(func(child): return "_one" in child)
+		if clip.size()!=1 or int(clip[0]._one.multimesh.get_instance_custom_data(0).r)!=9:
+			push_error("Das Kitz zappelt nicht")
+		if not wild._view._startle.has(group.id): push_error("Warnung fehlt")
+		t.data.dead = true
+		t.global_position = ground.on(t.position.x,t.position.z)
+		await _photo("down",.31)
+		if clip.size()!=1 or int(clip[0]._one.multimesh.get_instance_custom_data(0).r)!=7:
+			push_error("Ruhepose fehlt")
+		Omg.speed = 1.
+		await _photo("flee",1.24)
+		await menu.quit()
+		return
+	if Omg.args.has("rocks"):
+		var bluff = Omg.mod("fx")._root.get_node("Bluff")
+		print("Vorsprünge ",bluff.ledges.size())
+		for i in mini(bluff.ledges.size(),3):
+			var p: Vector3 = bluff.ledges[i]
+			map.reveal(p,98.)
+			_close(cam,p,ground.normal(p.x,p.z)*17.,0.)
+			await _photo("rock"+str(i),1.4)
+		await menu.quit()
+		return
 	if Omg.args.has("magic"):
 		magic.open_forge()
 		await _photo("forge")

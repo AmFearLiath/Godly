@@ -14,7 +14,10 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
 	if part in ["antlers","hiderack","smoker"] or type in ["antlers","hiderack","smoker"]:
-		out.append(["trim_"+(type if part.is_empty() else part),Transform3D.IDENTITY])
+		# Ein geliefertes Dekormodell wird bereits vom Gebäudeteil selbst gezeichnet.
+		var prop := type if part.is_empty() else part
+		if not type.begins_with("decor_") or not ResourceLoader.exists("res://assets/models/decor/"+prop+".glb"):
+			out.append(["trim_"+prop,Transform3D.IDENTITY])
 	if type=="decor_well":
 		out.append(["trim_spring",Transform3D.IDENTITY])
 	elif type=="decor_planter":
@@ -709,7 +712,9 @@ static func _winter(path: bool) -> ArrayMesh:
 					st.add_vertex(root+d*radius if k<2 else tip)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/threshold.gdshader")
-	return _done([[st,mat]])
+	var mesh := _done([[st,mat]])
+	mesh.set_meta("winter",true)
+	return mesh
 
 
 ## Geweih um den Aufhängepunkt, Ofen und Rahmen vom Boden aus.
