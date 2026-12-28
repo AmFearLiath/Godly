@@ -34,6 +34,7 @@ func _ready() -> void:
 	surface.subdivide_depth = 40
 	_horizon.mesh = surface
 	_sky.shader = load("res://modules/shell/horizon.gdshader")
+	_sky.set_shader_parameter("riverbank", preload("res://modules/shell/riverbank.svg"))
 	_sky.set_shader_parameter("vista", load("res://modules/shell/valley.png"))
 	_sky.set_shader_parameter("noise_tex", OmgMaterials.tex("noise"))
 	_horizon.material_override = _sky

@@ -18,6 +18,9 @@ func _ready() -> void:
 	_key(KEY_ENTER)
 	await _snap(.54,"jump")
 	await _snap(.65,"hello")
+	var then := stage._time
+	await _snap(.51,"fade")
+	assert(stage._time>then+.36)
 	assert(log_==["ringel"])
 	stage.close()
 	Omg.config.set_value("access/reduced_motion",true)

@@ -529,7 +529,7 @@ struct Population {
 			float k = q.every ? cl((tick - q.stamp + alpha) / q.every) : 1, X = q.px + (q.x - q.px) * k, Z = q.pz + (q.z - q.pz) * k; if (std::fabs(q.x - q.px) + std::fabs(q.z - q.pz) > 20) X = q.x, Z = q.z; float yaw = q.pyaw + (facing(q) - q.pyaw) * k;
 			float s = scale(q), C = std::cos(yaw) * s, S = std::sin(yaw) * s, left = cl(1 - (q.since + (tick - q.stamp + alpha) * .1f) / BLEND, 0, q.shown < 32 ? .996f : .96f), ph = q.phase - q.dphase * (1 - k); ph -= std::floor(ph);   // im Stand bleibt die letzte Schrittphase stehen, sonst spränge das Bein beim Anhalten
 			
-			float v[16] = {C, 0, S, X, 0, s, 0, stand(X, Z), -S, 0, C, Z, (float)(q.shown & 63) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 63)) + (q.age > 58 ? .5f : 0)}; o.insert(o.end(), v, v + 16); }
+			float v[16] = {C, 0, S, X, 0, s, 0, stand(X, Z), -S, 0, C, Z, (float)(q.shown & 63) + left, ph, (std::floor(std::min(q.look, .999f) * 256) + .5f) / 256 + (q.carry > 0 ? 1 + std::min<int>(q.carry_kind, 2) : 0), (float)(q.job + 16 * (q.before & 63)) + (q.age > 58 ? .5f : 0) + (q.family >= 64 ? .25f : 0)}; o.insert(o.end(), v, v + 16); }
 	}
 	i32 pick(float x, float z, float r) const { i32 b = 0; float bd = r * r; for (const Citizen &q : c) if (q.alive && !q.inside && (q.mode == FREE || q.mode == LOST)) { float d = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d < bd) { bd = d; b = q.id; } } return b; }
 	void impact(std::vector<i32> &o, float x, float z, float r, float dmg) { for (Citizen &q : c) if (q.alive && !q.inside && q.mode == FREE) { float d = std::hypot(q.x - x, q.z - z); if (d < r) { q.health -= dmg * (1 - .5f * d / r); o.push_back(q.id); } } }

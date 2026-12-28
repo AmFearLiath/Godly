@@ -2,6 +2,13 @@ extends RefCounted
 ## Lokale Mimik und Gesten des Wolfsbären. Liest die laufende Tat und arbeitet
 ## in Körpermaßen, damit Jungtier und Riese die gleichen Kontaktpunkte haben.
 var act := ""
+var age := 10.
+var _peer := Vector3.INF
+var _reach := Vector3.ZERO
+var _near := false
+var _lead := false
+var _shared := .0
+var _duet_weight := .0
 var tired := .0
 var glow := Vector4.ZERO
 var wet := .0
@@ -67,13 +74,104 @@ var _air := .0
 var _snow := .0
 var _rain := .0
 var _last_act := ""
+var _meat := false
 var _offset := [Vector3.ZERO,Vector3.ZERO]
 const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fire":Vector3(1.,.139,.012),"storm":Vector3(.51,.21,1.)}
 
 
+## Nur zwei freie Nachbarn spielen miteinander. Die Zeit beider Rollen kommt aus
+## demselben Takt. Weder ein neuer Auftrag noch ein Weg werden dafür angelegt.
+func _free(c: OmgCreature) -> bool:
+	return c.speed<.22 and c.air<.01 and c.lead.is_empty() and c.orders.is_empty() and not is_instance_valid(c.load_) and (c.phase=="think" or (c.phase=="do" and c.act in ["sleep","rest","play","play_yard"]))
+
+
+func _nearest(c: OmgCreature, pack: Dictionary) -> OmgCreature:
+	var near: OmgCreature
+	var best := INF
+	var asleep := c.phase=="do" and c.act=="sleep"
+	for p: OmgCreature in pack.values():
+		if p==c or not _free(p) or asleep!=(p.phase=="do" and p.act=="sleep"): continue
+		var d := p.pos.distance_squared_to(c.pos)
+		var reach := (p.made+c.made)*2.46
+		if d<best and d<reach*reach:
+			near = p
+			best = d
+	return near
+
+
+func _partner(c: OmgCreature) -> void:
+	_peer = Vector3.INF
+	if not _free(c): return
+	var life := Omg.mod("life")
+	if not life or life.list.size()<2: return
+	var p := _nearest(c,life.list)
+	if not p or _nearest(p,life.list)!=c: return
+	_peer = p.pos+Vector3.UP*(1.68*p.made)
+	var delta := c.node.global_basis.inverse()*(p.pos-c.pos)
+	_reach = Vector3(delta.x,0,delta.z).normalized()
+	_lead = c.id<p.id
+	_near = delta.z<-.4 and p.pos.distance_to(c.pos)<(p.made+c.made)*1.98
+	_shared = (float(Omg.tick)/Omg.SIM_HZ+Omg._acc)+mini(c.id,p.id)*2.2
+
+
+func _duet(k: float) -> void:
+	if act=="sleep":
+		shift += _reach*.226*k
+		twist += .268*_reach.x*k
+		lid = maxf(lid,k)
+		ear -= .42*k
+		yaw -= .66*_reach.x*k
+		return
+	focus = _peer
+	var t := fposmod(_shared,4.4)
+	var play := k*smoothstep(.0,.47,t)*(1.-smoothstep(3.83,4.4,t))
+	var beat := TAU*t/1.49
+	var response := 0. if _lead else PI
+	var hop := maxf(.0,sin(beat+response))*play
+	grin = maxf(grin,play)
+	tail += sin(beat*2.)*play*.47
+	match int(_shared/4.4)%3:
+		0: # Spielverbeugung und Gegenhüpfer
+			tilt += hop*.49-.13*play
+			shift.y += .41*hop-.194*play
+			shift += _reach*(.239*play-.315*hop)
+			jaw += .52*hop
+			ear += hop
+			roll += sin(beat+response)*.11*play
+			for i in 2: _offset[i] += Vector3((i-.5)*.51,.59,-.34)*hop
+		1: # Abwechselnd antäuschen und die andere Pfote wegschieben
+			var dodge := maxf(.0,-sin(beat+response))*play
+			_offset[int(t/1.48)%2] += (_reach*.915+Vector3.UP*1.04)*hop
+			shift += _reach*(.34*hop-.24*dodge)
+			roll += .228*(hop-dodge)
+			twist -= .39*dodge
+			lid += .83*dodge
+			jaw += .38*hop
+			fierce = hop*.56
+		2: # Einmal Ohren putzen, dann Rollen tauschen
+			var wash := smoothstep(1.86,2.38,t)
+			if _lead: wash = 1.-wash
+			var lick := (.5+.5*sin(beat*2.))*wash*play
+			shift += _reach*play*(.19+.23*wash)
+			twist += (1.-wash)*play*.43
+			lid += (1.-wash)*play
+			ear -= .73*play
+			tilt += .39*lick-.18*play
+			if _near:
+				jaw += .48*lick
+				tongue += lick
+			else:
+				nod += .53*lick
+
+
 func sample(c: OmgCreature) -> void:
+	age = c.age
+	_partner(c)
 	act = c.act if c.phase=="do" else ""
 	_left = c.left
+	if act == "feed":
+		var life := Omg.mod("life")
+		_meat = life.has_method("fare") and life.call("fare",int(c.goal.get("ref",0)),c) == "meat"
 	_approach = c.act=="hunt" and c.phase=="go"
 	_resting = (c.phase=="think" or (c.phase=="do" and c.act=="rest")) and c.speed<.18
 	_breath = smoothstep(2.7,6.,c.speed/maxf(.3,c.size()))
@@ -215,7 +313,9 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 		jaw += .52*_breath
 		tongue += (.84+.12*sin(beat*1.72))*_breath
 	posing = false
-	if _resting and act in ["","rest"] and _pet<.1 and hear<.1 and _air<.1 and _refuse<.1 and _hit>1. and tension<.1 and radius==0. and Omg.tick-_catch_tick>3*Omg.SIM_HZ:
+	var together := _peer.is_finite() and _pet<.1 and _touch<.1 and _notice>1.62 and _air<.1 and _hit>1.4 and _refuse<.1
+	_duet_weight = move_toward(_duet_weight,1. if together else .0,dt*3.)
+	if not together and _resting and act in ["","rest"] and _pet<.1 and hear<.1 and _air<.1 and _refuse<.1 and _hit>1. and tension<.1 and radius==0. and Omg.tick-_catch_tick>3*Omg.SIM_HZ:
 		posing = _idle_index==0
 		_idle_time += dt
 		_habit(_idle_time)
@@ -294,10 +394,44 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			tilt += load_up*(.39 if act!="bring_wood" else .57)
 			shift.y -= load_up*(.12 if act!="bring_wood" else .05)
 			jaw -= .32*load_up
-		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person","eat_tree","eat_cattle","eat_fish":
+		"feed","gnaw","eat_meat","eat_cattle":
+			var gnaw := act != "feed" or _meat
+			# Mit den Pfoten abstützen, dann am zähen Ende ziehen und schlucken.
+			var bite := .5+.5*cos(beat*(2.7 if gnaw else 1.4))
+			var pull := smoothstep(.47,1.2,a)*(1.-smoothstep(2.52,3.16,a))
+			var gulp := smoothstep(2.81,3.15,a)*(1.-smoothstep(3.34,3.95,a))
+			tilt += rise*(-.18+.328*pull+.744*gulp)
+			shift += Vector3(.087*sin(beat)*pull,-.13+.117*pull,-.18+.304*pull)*rise
+			if gnaw:
+				twist += .21*pull*sin(beat*1.41)
+				tilt += .1*bite*pull
+			else:
+				# Die Nase folgt dem Obst im Trog. Der letzte Krümel geht nur mit Anlauf.
+				shift.z -= .34*pull
+				shift.y -= (.106+.091*bite)*pull
+				tilt -= .38*pull
+				twist += .11*pull*sin(beat*.41)
+			jaw += (.253+.43*bite)*rise*(1.-gulp)
+			lid += .93*gulp
+			ear -= .63*pull
+			for i in 2: _offset[i] += Vector3((i-.5)*.24,.39,-.285)*pull
+		"eat_person","eat_gift","eat_fish","ask_meal":
+			# Vorschnellen, schnapp, ein kurzer Schluckauf.
+			var snap := smoothstep(.0,.21,a)*(1.-smoothstep(.24,.54,a))
+			var gulp := smoothstep(.28,.65,a)*(1.-smoothstep(.73,1.04,a))
+			var hic := smoothstep(.96,1.06,a)*(1.-smoothstep(1.1,1.36,a))
+			shift.z -= .325*snap
+			shift.y += .14*hic-.165*snap
+			tilt += .714*gulp-.26*snap+.26*hic
+			jaw += .86*snap+.56*hic
+			lid += .83*gulp
+			surprise += .93*hic
+			ear += .72*hic
+			tongue += .42*hic
+		"eat_bush","eat_field","eat_store","eat_tree":
 			var bite := .5+.5*cos(beat*1.32)
 			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
-			var high := .21 if act=="eat_bush" else .17 if act=="eat_tree" else -.165 if act in ["eat_field","eat_fish"] else 0.
+			var high := .21 if act=="eat_bush" else .17 if act=="eat_tree" else -.165 if act=="eat_field" else 0.
 			tilt += rise*(high+.48*gulp-.178*bite)
 			nod += rise*.086*sin(beat*1.32)
 			yaw += rise*.132*cos(beat*.48)
@@ -413,6 +547,7 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	wet = move_toward(wet,maxf(_rain*(1.-_snow),power if element=="water" else .0),dt*(.52 if _rain>.0 or element=="water" else .064))
 	ash = move_toward(ash,power if element=="fire" else .0,dt*(.64 if element=="fire" else .045+wet*.52))
 	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
+	if together: _duet(_duet_weight)
 	for i in 2: paw[i] = (paw[i] as Vector3).lerp(_offset[i]*motion,1.-exp(-dt*19.))
 	shift *= motion
 	roll *= motion

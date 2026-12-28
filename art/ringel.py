@@ -30,15 +30,15 @@ def field(f, lo, hi, h):
 
 def trunk(p):
     q = mirror(p)
-    d = ell(p,HIP,(.504,.409,.466))
-    d = su(d,cone(p,HIP,CHEST,.323,.407),.155)
-    d = su(d,ell(p,CHEST,(.63,.536,.458)),.153)
+    d = ell(p,HIP,(.412,.335,.384))
+    d = su(d,cone(p,HIP,CHEST,.225,.316),.116)
+    d = su(d,ell(p,CHEST,(.563,.458,.403)),.153)
     d = su(d,cone(p,CHEST,HEAD,.383,.29),.093)
-    d = su(d,cone(q,SH,EL,.306,.148),.147)
-    d = su(d,cone(q,EL,WR,.161,.132),.113)
-    d = su(d,ell(q,(.769,.793,-.416),(.204,.226,.459),rot("x",-43)),.068)
-    d = su(d,cone(q,HP,KN,.294,.181),.093)
-    return su(d,cone(q,KN,HK,.176,.134),.108)
+    d = su(d,cone(q,SH,EL,.261,.129),.147)
+    d = su(d,cone(q,EL,WR,.139,.115),.113)
+    d = su(d,ell(q,(.769,.793,-.416),(.162,.178,.439),rot("x",-43)),.068)
+    d = su(d,cone(q,HP,KN,.238,.143),.093)
+    return su(d,cone(q,KN,HK,.149,.115),.108)
 
 
 def mane(p):
@@ -55,7 +55,7 @@ def mane(p):
 
 def mouth(p):
     x,y,z = p.T
-    return 2.139+.076*clamp(abs(x)/.234)**1.89+.017*x
+    return 2.139+.064*clamp(abs(x)/.234)**1.89+.112*x
 
 
 def face(p):
@@ -63,15 +63,15 @@ def face(p):
     d = ell(p,(0,2.381,-1.056),(.382,.279,.249))
     d = su(d,ell(p,(0,2.216,-1.21),(.29,.215,.252)),.043)
     d = su(d,ell(q,(.248,2.282,-1.205),(.094,.072,.089)),.03)
-    d = ss(d,ell(q,EYE,(.106,.066,.132)),.02)
+    d = ss(d,ell(q,EYE,(.095,.052,.129)),.02)
     # Das Maul ist am linken Mundwinkel leicht nach oben gezogen.
     slit = np.stack([p[...,0], p[...,1]-mouth(p.reshape(-1,3)).reshape(p.shape[:-1]),p[...,2]],-1)
-    d = ss(d,ell(slit,(0,0,-1.41),(.246,.026,.184)),.008)
+    d = ss(d,ell(slit,(0,0,-1.41),(.235,.018,.175)),.008)
     d = su(d,ell(p,(0,2.332,-1.374),(.068,.123,.093)),.031)
     d = su(d,ell(q,(.05,2.316,-1.437),(.051,.042,.044)),.014)
     d = ss(d,ell(q,(.059,2.302,-1.47),(.023,.017,.031)),.004)
-    outer = ell(q,(.423,2.3,-.93),(.122,.153,.079),rot("z",-23))
-    outer = ss(outer,ell(q,(.446,2.312,-.981),(.071,.104,.065)),.011)
+    outer = ell(q,(.423,2.3,-.93),(.097,.116,.068),rot("z",-23))
+    outer = ss(outer,ell(q,(.446,2.312,-.981),(.056,.081,.049)),.011)
     return np.minimum(d,outer)
 
 
@@ -80,13 +80,13 @@ def gloves(p):
     d = cone(q,WR,(.774,.188,-.881),.109,.141)
     for i in range(4):
         x = .632+i*.092
-        d = su(d,tube(q,[(x,.237,-.859),(x,.103,-.941),(x,.063,-.88),(x,.077,-.797)],
-                      [.053,.055,.049,.036]),.009)
+        d = su(d,tube(q,[(x,.237,-.859),(x,.119,-1.038),(x,.056,-1.079),(x,.068,-.992)],
+                      [.047,.046,.039,.03]),.009)
     d = su(d,cone(q,(.674,.241,-.823),(.566,.147,-.812),.066,.049),.024)
     d = su(d,cone(q,(.566,.147,-.812),(.615,.117,-.743),.047,.042),.012)
-    foot = ell(q,(.462,.15,.524),(.198,.15,.301))
+    foot = ell(q,(.462,.15,.524),(.224,.15,.347))
     for k in range(5):
-        foot = su(foot,ell(q,(.283+k*.085,.084,.257+.032*k),(.067-.004*k,.071,.119)),.009)
+        foot = su(foot,ell(q,(.283+k*.085,.084,.257+.032*k),(.074-.004*k,.071,.161)),.009)
     return np.minimum(d,foot)
 
 
@@ -201,7 +201,7 @@ def shapes(v,part):
         high=g((.167,2.47,-1.264),(.104,.037,.103))
         low=g((.162,2.365,-1.264),(.093,.043,.1))
         out["blink"]=st(zero,-.103*high+.055*low,-.058*(high+low))
-        out["smile"]=st(.054*sx*corner,.071*corner+.017*low+.011*brow,zero)
+        out["smile"]=st(.054*sx*corner,.071*corner+.012*low+.011*brow,zero)
         out["sad"]=st(-.016*sx*corner,-.079*corner+.061*brow,zero)
         out["angry"]=st(-.023*sx*brow,(ax-.209)*.49*brow,-.018*brow)
         out["snout"]=st(zero,zero,-.12*step(-1.223,-1.44,z)*step(2.42,2.29,y))
@@ -252,7 +252,7 @@ def coat():
             radius=np.hypot(u,w)
             a=np.arctan2(w,u)
             mark=step(.55,.74,ax)*step(.32,.259,radius)*step(.029,.006,abs((radius+.023*a+.061)%.141-.0705))
-            l=(.194+.095*step(.52,.71,ax)+.074*light)*step(.31,.645,y)*(1.-.55*step(.39,.21,radius))
+            l=(.26+.101*step(.52,.71,ax)+.058*light)*step(.31,.645,y)*(1.-.55*step(.39,.21,radius))
             comb=st(.19*x,-1.+zero,.32+zero)
         if part=="mane":
             beard=step(2.16,2.036,y)*step(-.887,-1.135,z)
@@ -260,10 +260,10 @@ def coat():
             light=clamp(.87+.16*n[:,1]+.135*beard)
             stripe=mark=zero
             crest=step(2.523,2.812,y)
-            l=.251+crest*.181+beard*.112
+            l=.281+crest*.278+beard*.137
             l*=1.-.91*step(-1.081,-1.262,z)*step(2.22,2.39,y)
             l*=1.-step(.25,.135,ax)*step(-1.08,-1.19,z)*step(2.025,2.107,y)*step(2.374,2.19,y)
-            comb=st(sx*(.58+.9*crest),-.93+2.*crest,.43+crest-.156*beard)
+            comb=st(sx*(.73+.64*crest),-.91+2.49*crest,.59+crest-.156*beard)
         if part=="tail":
             b=np.clip(np.searchsorted(PIVOT,t)-1,0,6)
             names=np.array([NAMES.index("tail"+str(i+1)) for i in range(7)])
@@ -272,7 +272,7 @@ def coat():
             bi[:,1]=names[np.minimum(6,b+1)]
             bw[:,0],bw[:,1]=1.-blend,blend
             length_along=np.cumsum(np.linalg.norm(np.diff(spiral(t),axis=0,prepend=spiral(t[:1])),axis=1))
-            stripe=step(.04,.31,np.cos(length_along*6.37))*.976
+            stripe=step(-.68,.74,np.cos(length_along*4.76))*.837
             light=step(.854,.992,t)
             mark=zero
             l=(.354-.194*t)*step(.015,.107,t)
@@ -287,7 +287,12 @@ def coat():
            tangent=np.c_[comb,np.ones(len(v))],custom0=np.c_[v,np.minimum(.113,l*.35)],
            custom1=np.zeros((len(v),4)),custom2=np.c_[comb,np.zeros(len(v))])
     for i,k in enumerate(KEYS): d[f"blend{i+1}"]=S[k]
-    return d,strands(v,n,comb,q,l,col,bi,bw,S,.86,cover=4.18)
+    f=strands(v,n,comb,q,l,col,bi,bw,S,1.,cover=5.1)
+    # Die Längsrichtung und der Ansatz bleiben, die Federkante wird schmaler.
+    strips=f['vertex'].reshape(-1,2,3)
+    mid=strips.mean(1,keepdims=True)
+    strips[:]=mid+.677*(strips-mid)
+    return d,f
 
 
 def material(d,i,points,bi,bw,tint,part="",uv=None,rp=None):
@@ -312,7 +317,7 @@ def details(d):
     v,n,q=field(smile_teeth,(-.271,2.095,-1.499),(.271,2.253,-1.25),.01)
     material(d,4,(v,n,q),*rigid(np.full(len(v),5)),np.ones((len(v),4)),"teeth")
 
-    v,n,q=field(gloves,(-1.093,-.061,-1.071),(1.093,.575,.892),.024)
+    v,n,q=field(gloves,(-1.093,-.061,-1.182),(1.093,.575,.892),.024)
     x,y,z=v.T
     hand=z<0.
     ids=np.where(x>0,14,22)+np.where(hand,0,3)
@@ -334,7 +339,7 @@ def details(d):
     count=len(unit_eye)
     sp=np.tile(unit_eye,(2,1))
     sign=np.repeat([1.,-1.],count)
-    v=sp*.089+EYE*np.c_[sign,np.ones((count*2,2))]
+    v=sp*.079+EYE*np.c_[sign,np.ones((count*2,2))]
     material(d,3,(v,sp,np.r_[q,q+count]),*rigid(np.repeat([11,19],count)),np.ones((count*2,4)),
              uv=sp[:,:2],rp=np.c_[sp,sign])
 
@@ -344,6 +349,13 @@ def export():
     details(d)
     d["joint_pos"]=np.array([j[2] for j in J])
     d["joint_parent"]=np.array([[NAMES.index(j[1]) if j[1] else -1] for j in J],np.int32)
+    # Die Gelenknamen und Gewichte bleiben. Zwischen Knöchel und Schulter
+    # strecken sich die Glieder, Gesicht und Hände behalten die Detailkoordinaten.
+    for obj in [d,f]:
+        for key,a in obj.items():
+            if not (key.endswith("vertex") or key=="joint_pos"): continue
+            x,y,z=a.T
+            a[:,1]+=.421*step(.078,1.93,y)
     OUT.mkdir(exist_ok=True,parents=True)
     for name,obj in [("ringel",d),("ringel_fell",f)]:
         for k,a in obj.items():

@@ -17,6 +17,15 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Blumenfässer, feinere Baumkronen, winterliche Beete, Herbstgras, Werkstattoberflächen, Regenpflaster, Gischt, Eisschollen und Wasserfäden | Prozedurale Bearbeitung der Spielmaterialien und eigener Pflanzen mit KI-Unterstützung in trim.gd, joinery.gd und den Pflanzen-, Wasser- und Geländeshadern | eigen |
 | Terrassenburg, Bogenbrücke und Ruine in der Ferne | Eigene prozedurale Modelle mit KI-Unterstützung aus horizon.gd und ridges.gdshader, Bildproben direkt aus Godot | eigen |
 | Einzeln ausfallende Schindeln und Regen auf Ziegeldächern | Vorhandene Dachmodelle, mit KI-Unterstützung nach zusammenhängenden Ziegeln gruppiert und in joinery.gd, cladding.gdshaderinc und shingles.gdshader animiert | eigen |
+| Grollmar, seine Hand und die Banner | Eigene, mit KI-Unterstützung programmierte Modelle und Animationen in fx/chisel.gd, fx/blackhand.gd und hud/grollmar.gd. Eigene Bannerzeichen im Shader, Mast aus art/staetten.py. Bildproben aus Godot. | eigen |
+| Uferlichter, Handlaternen und Polarlicht | Eigene KI-unterstützte Gestaltung in GDScript und Shadern. | eigen |
+| Hafen, Südwester, Kahn, Möwen, Fluke und Eislöcher | Eigene KI-unterstützte Gestaltung in fx/skiff.gd und Wasser-Shader. | eigen |
+| Ringelschweif, längere Glieder, Greifhand, Mimik und Fell, Maske riverbank.svg | Eigene KI-unterstützte Gestaltung in art/ringel.py und Shadern, Uferlinien nach valley.png. | eigen |
+| Lindenplatz, Brunnenstufen, Trog und drei Füllungen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern. Quellen art/staetten.py und fx/square.gd. | eigen |
+| Geschlossene Tierkörper von Kuh, Schaf, Hund und Katze | Eigene KI-unterstützte Gestaltung in art/fauna.py. Aufbereitung mit NumPy und scikit-image, nur zur Erzeugung nötig. | eigen |
+| Eier, Flaum, Schalenbruch und Begegnungen der Jungtiere | Eigene KI-unterstützte Gestaltung in GDScript und Shadern. | eigen |
+| Nebelvolk, mist_*.glb, Trachten und Geweiheulen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern nach Studie B. Quelle art/nebel.py und Fachwerk-Bausatz. | eigen |
+| Dünen-, Nebel- und Lagunenvolk, volk-a.jpg bis volk-c.jpg | KI-erzeugte Studien mit dem integrierten OpenAI-Bildwerkzeug auf Basis zweier Spielvorlagen des Auftraggebers. Bildaufträge in documents/presentation/voelker.md. | eigen |
 | Brumms Körperbau und Bewegungen | Eigene Formregler und Skelettanimationen aus art/kreatur.py und life/puppet.gd, mit KI-Unterstützung entwickelt. | eigen |
 | Göttliche Tafeln und Erfolgssiegel aus Runde 7 | Eigene Vektorgrafiken seraph.svg und eclipse.svg, Pfote und Spirale in regalia.gd, Materialien und Animationen mit KI-Unterstützung. Die Bildproben sind Aufnahmen aus Godot. | eigen |
 | Kurze Fanfaren triumph_good und triumph_bad | Mit OpenAI Sound KI-erzeugte Instrumentalaufnahmen, jeweils 3,8 Sekunden. | eigen |

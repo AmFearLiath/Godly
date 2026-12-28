@@ -91,6 +91,7 @@ func open() -> void:
 		_pets.append(actor)
 		actor.ground = func(_x,_z): return .0
 		actor.setup(OmgGenome.wild(OmgRng.new(7)))
+		actor.acting.age = .38
 		actor._expression.seed = 7+i
 		actor.set_process(false)
 		actor.position = Vector3(3.13-6.26*i,0,0)
@@ -215,12 +216,11 @@ func _choose(i: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _done: return
 	_time += delta
 	if _winner>=0: _after += delta
 	if not _calm:
 		for i in 2: _act(i,delta)
-	if _after>(.3 if _calm else 1.07):
+	if not _done and _after>(.3 if _calm else 1.07):
 		_done = true
 		chosen.emit(KINDS[_winner])
 

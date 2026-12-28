@@ -91,7 +91,7 @@
 "gifts": {"food": 0.12},
 "does": "quench", "many": true},
 "den": {"group": "beast", "form": "court", "w": 4, "d": 4, "work": 30, "style": "wood", "open": true, "does": "den", "with": [["den", 0, 0, 0, 0]]},
-"feeder": {"group": "beast", "form": "court", "w": 2, "d": 1, "work": 12, "style": "wood", "open": true, "does": "feed", "with": [["trough", 0, 0, 0, 0]]},
+"feeder": {"group": "beast", "form": "court", "w": 2, "d": 1, "work": 12, "style": "wood", "open": true, "does": "feed", "with": [["manger", 0, 0, 0, 0]]},
 "training": {"group": "beast", "form": "yard", "w": 4, "d": 4, "work": 26, "open": true, "needs": {"people": 30},
 "does": "train", "with": [["dummy", 0, 0, 0, 0], ["fence", -4.2, 0, 0, 90], ["fence", -4.2, 0, 2.1, 90], ["fence", -4.2, 0, -2.1, 90], ["fence", 4.2, 0, 0, 90], ["fence", 4.2, 0, -2.1, 90], ["fence", 0, 0, -4.0, 0], ["fence", 2.1, 0, -4.0, 0], ["fence", -2.1, 0, -4.0, 0]]},
 "playground": {"group": "beast", "form": "yard", "w": 4, "d": 3, "work": 24, "open": true, "needs": {"people": 30},

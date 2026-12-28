@@ -20,6 +20,7 @@ instance uniform bool injured = false;
 instance uniform bool ringer = false;
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
+instance uniform bool mist_people=false;
 instance uniform vec3 transition=vec3(0.);
 varying flat float mix_lod;
 varying flat int cloth;
@@ -82,13 +83,17 @@ void vertex() {
 	if(defence) gear = pb.z==25?25:22+int(look*3.);
 	bool seed=pb.z>=11 && pb.z<=18 && gear==1 && !calm;
 	if(pb.z==20 && omg_night>.16) gear=20;
+	if(gear==0 && (code==1 || code==2) && look<.59 && omg_night>.47 && figure!=2) gear=32;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r2=fract(look*41.77),r3=fract(look*97.13);
+	bool highland=(mist_people || fract(INSTANCE_CUSTOM.w*2.)>.41) && !(scout || outlaw);
+	bool mantle=highland && (pb.z==30 || (pb.z==31 && !angler && job!=9));
 	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && job!=9 && omg_year.z<.24+.44*r2));
 	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1 && !angler));
 	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
-	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
+	if(highland && pb.x==6 && (reg==11 || reg==12)) extras=true;
+	if (cape || extras || (!mantle && pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
@@ -108,6 +113,7 @@ void vertex() {
 			}
 		}
 	}
+	if(pb.z==32) pb.x=10;
 	bool held=hunter && pb.z==4;
 	if(held){
 		pb.x=10;
@@ -153,7 +159,7 @@ void vertex() {
 		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
 	}
 	float r1=fract(look*17.31);
-	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
+	cloth = (pb.z==32 && COLOR.r>.96)?18:(pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(angler){
@@ -211,6 +217,11 @@ void vertex() {
 	}
 	bool flame = pb.z==24 && VERTEX.y>.551;
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
+	if(pb.z==32){
+		// In der freien Gangart gibt es keinen Werkzeuganker. Der Bügel
+		// folgt dem Handballen, die Laterne hängt senkrecht darunter.
+		VERTEX=(m*vec4(.843,1.409,-.051,1.)).xyz+vec3(.049,-.003,.022)+lp;
+	}
 	if(line) {
 		vec3 anchor=(m*vec4(0.,2.35,0.,1.)).xyz;
 		VERTEX = anchor+vec3(lp.x,-lp.z+.1*(lp.y-2.35),lp.y-2.35+.37*lp.z);
@@ -358,7 +369,6 @@ void vertex() {
 	rough = .8;
 	back = vec3(0.);
 	vec2 pos = MODEL_MATRIX[3].xz;
-	vec2 sp = omg_infernal>.02 ? spread(pos) : vec2(0.);
 	if(reg==0) {
 		col *= mix(vec3(1.12,1.05,1.),vec3(.39,.30,.27),pow(r1,1.65));
 		rough = .6;
@@ -372,7 +382,7 @@ void vertex() {
 		if(job==2) dye = mix(vec3(.104,.048,.019),vec3(.149,.038,.024),r1);
 		if(job==3) dye = mix(vec3(.037,.061,.092),vec3(.087,.068,.084),r1);
 		if(job==4) dye = mix(vec3(.06,.076,.12),vec3(.141,.03,.021),r2);
-		if(job==5) dye = mix(vec3(.045,.088,.027),vec3(.118,.014,.013),sp.y);
+		if(job==5) dye = vec3(.045,.088,.027);
 		if(job==8) dye = outlaw?mix(vec3(.029,.05,.058),vec3(.119,.069,.027),r1):vec3(.24,.027,.014);
 		if(job==9) dye = mix(vec3(.039,.133,.052),vec3(.094,.14,.026),r1);
 		if(angler) dye = mix(vec3(.015,.106,.152),vec3(.034,.25,.227),r2);
@@ -392,7 +402,12 @@ void vertex() {
 	if(angler && reg==11) col *= vec3(.27,.58,.67);
 	if(angler && (pb.x==12 || pb.x==20 || pb.x==13 || pb.x==21) && lp.y<.481) col=vec3(.083,.035,.02);
 	if(hunter && reg==5) col*=vec3(.84,.354,.139);
-	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.76,.67,.59),sp.y);
+	if(highland && !angler && (reg==4 || reg==12 || reg==13 || reg==14)){
+		vec3 pine = vec3(.034,.191,.136);
+		vec3 berry = vec3(.37,.036,.047);
+		col=COLOR.rgb*mix(pine,berry,step(.49,fract(r3+float(figure)*.35)));
+		if(reg==14) col=col*.53+pine*.39;
+	}
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
 	if (pb.z==0 && lp.y<1.53 && abs(lp.x)<.31) {

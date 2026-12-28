@@ -41,5 +41,8 @@
 	"settlement.field.cut": "Eingebracht",
 	"settlement.field.hint": "Regen und fleißige Bauern lassen es schneller reifen.",
 	"settlement.field.reap": "Alles reif! Jetzt bringt das Feld am meisten.",
-	"settlement.job.10": "Fischer"
+	"settlement.job.10": "Fischer",
+	"settlement.folk.vale": "Talvolk",
+	"settlement.folk.mist": "Nebelvolk",
+	"settlement.folk.mist.met": "{town} gehört dem Nebelvolk. Es mag Nebel, Regen und alles, was wächst. Sonne findet es grell, Zorn beeindruckt es kaum. Vor großen Entscheidungen fragt es die Eule."
 }

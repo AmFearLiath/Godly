@@ -94,6 +94,8 @@ func sim_tick(_dt: float) -> void:
 	var low := 1e9
 	for id in build.list:
 		var b: Object = build.list[id]
+		if b.style == "mist":
+			continue                         # das Nebelvolk bleibt bei Schindeln und Wolle
 		if b.town < 0 or b.style == style or b.aim != "" or b.kind == "bridge" or build.info[b.kind].has("model") or style == "timber" and (b.kind == "temple" or build.info[b.kind].has("style")):
 			continue
 		var d: float = b.at.origin.distance_to(center)

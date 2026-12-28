@@ -14,14 +14,26 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
 	var bay := false
-	if type=="decor_well":
+	if type=="decor_bannerpole":
+		out.append(["trim_flag",Transform3D(Basis.from_scale(Vector3(1.05,1.77,1.)),Vector3(.6,4.95,.044))])
+	elif type=="decor_well":
 		out.append(["trim_spring",Transform3D.IDENTITY])
 	elif type=="decor_planter":
 		out.append(["trim_posy_"+str(seed_value%3),Transform3D.IDENTITY])
 	elif type=="decor_stall":
 		out.append(["trim_fair",Transform3D.IDENTITY])
-	if part == "beam" and home and style in ["marble", "stone"] and r.f() < 0.5:
-		out.append(["trim_flag", Transform3D(Basis.IDENTITY, Vector3(0, -0.02, 0))])
+	if part == "beam" and home and style in ["marble", "stone", "mist"] and (y>3.5 or r.f()<.5):
+		out.append(["trim_flag",Transform3D(Basis.from_scale(Vector3(1.34,1.29,1.)),Vector3(0,-.02,0))])
+	if style=="mist":
+		if part=="gable": out.append(["trim_verge",Transform3D.IDENTITY])
+		if part=="door":
+			out.append(["trim_lamp",Transform3D(Basis.from_scale(Vector3(1,1,.84)),Vector3(.803,0,.0))])
+			out.append(["trim_stoop",Transform3D(Basis.from_scale(Vector3(1,1,.67)),Vector3.ZERO)])
+		if part=="slope":
+			out.append(["trim_icicles",Transform3D.IDENTITY])
+		if part in ["window","bigwin"] and y<.1:
+			out.append(["trim_box_"+str(seed_value%3),Transform3D.IDENTITY])
+		return out
 	if home and style in ["timber","wood"]:
 		if part=="chimney" and r.f()<.67:
 			out.append(["trim_stack",Transform3D(Basis.from_scale(Vector3(1 if r.f()<.5 else -1,1,1)),Vector3.ZERO)])

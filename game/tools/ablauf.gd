@@ -391,6 +391,14 @@ func _ready() -> void:
 				# site:<bau>:<ort>[:<drehung>] stellt ein fertiges Gebäude auf, danach als Ziel bau-<bau> erreichbar
 				Omg.mod("settlement")._raise(_find(p[2]), float(p[3]) if p.size() > 3 else 0.0, p[1], Omg.mod("works").info[p[1]].get("style", "timber"), 0)
 				continue
+			"reveal":
+				# reveal:<ort>[:<radius>] nimmt die Wolken über einem Ort fort
+				Omg.mod("discovery").reveal(_find(p[1]), float(p[2]) if p.size() > 2 else 90.0)
+				continue
+			"fare":
+				# fare:<kost> füllt die erste Futterstätte
+				Omg.actions.request("fare", {"id": _built("feeder"), "fare": p[1]})
+				continue
 			"heave":
 				# heave[:<alter>] lässt die erste Kreatur etwas Schweres aufheben und davontragen
 				var life := Omg.mod("life")

@@ -1,6 +1,8 @@
 shader_type sky;
 render_mode use_quarter_res_pass;
 global uniform sampler2D omg_noise : filter_linear_mipmap, repeat_enable;
+uniform bool calm = false;
+uniform float winter_light = 0.;
 uniform vec3 sun = vec3(0.4, 0.5, 0.3); uniform vec3 moon = vec3(-0.4, 0.5, -0.3); uniform float day = 1.0; uniform float dusk = 0.0;  uniform float clouds = 0.45; uniform float storm = 0.0;
 global uniform float omg_divine; global uniform float omg_infernal;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -47,6 +49,29 @@ void sky() {
 			mountain = mix(mountain,vec3(.13,.079,.114),omg_infernal*.65);
 			mountain *= mix(vec3(.13,.16,.28),mix(vec3(1.),vec3(1.,.57,.45),dusk),day);
 			c = mix(c,mountain,(1.-smoothstep(max(peak,front),max(peak,front)+.002,d.y))*smoothstep(-.14,.12,d.y)*(.82-.54*storm));
+		}
+		if(day<.37 && d.y>.105){
+			float clear=(1.-smoothstep(.05,.37,day))*(1.-storm)*smoothstep(.105,.32,d.y);
+			float t=calm?0.:TIME;
+			if(winter_light>.18){
+				float a=atan(d.x,d.z);
+				float curtain=.40+.069*sin(a*4.+t*.141)+.057*sin(a*9.-t*.083);
+				float y=d.y-curtain;
+				float glow=smoothstep(-.013,.051,y)*(1.-smoothstep(.048,.36,y));
+				float beams=texture(omg_noise,vec2(a*1.81+t*.031,y*.46)).r;
+				vec3 tint=mix(vec3(.041,.651,.447),vec3(.191,.153,.456),smoothstep(.018,.156,y));
+				tint=mix(tint,vec3(.753,.094,.191),omg_infernal*.74);
+				c+=tint*glow*beams*clear*winter_light*.72;
+			}
+			float elapsed=mod(t,19.);
+			if(elapsed<1.38 && !calm){
+				float a=atan(d.x,d.z);
+				float u=a+.71+sin(floor(t/19.)*19.)*1.45;
+				float h0=d.y-.68+.36*u;
+				float delta=elapsed*.69-u;
+				float tail=smoothstep(-.016,.005,delta)*(1.-smoothstep(.0,.356,delta));
+				c+=vec3(.81,.903,1.)*clear*exp(-abs(h0)*594.)*tail*2.7*smoothstep(.0,.39,elapsed)*(1.-smoothstep(.77,1.34,elapsed));
+			}
 		}
 		COLOR = c;
 	}

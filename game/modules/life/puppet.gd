@@ -62,6 +62,10 @@ var _landing := 3.
 var _seated := false
 var _flex := .0
 var _rocking := false
+var _leg_length := 1.
+var _cub := .0
+var _head_size := Vector3.ONE
+var _growth_at := -1.
 var _expression := RandomNumberGenerator.new()
 
 
@@ -78,7 +82,24 @@ func setup(genome: OmgGenome) -> void:
 		_rest[l] = [body.rest(l + "1"), body.rest(l + "2"), body.rest(l + "3")]
 		_feet.append([Vector3.ZERO, Vector3.ZERO, false, 0.0])
 	dress(genome)
+	_head_size = body.skeleton.get_bone_pose_scale(body.bone.head)
 	detail(30.0)
+
+
+## Ruheskelett und IK benutzen dieselben Längen. Das ererbte Kopfmaß bleibt erhalten.
+func _grow() -> void:
+	var age: float = minf(acting.age,3.8)
+	if absf(age-_growth_at)<.001: return
+	_growth_at = age
+	_cub = 1.-smoothstep(.24,1.76,age)
+	var teen := smoothstep(1.31,2.1,age)*(1.-smoothstep(2.15,3.8,age))
+	var sk := body.skeleton
+	sk.set_bone_pose_scale(body.bone.head,_head_size*(1.+.185*_cub-.074*teen))
+	_leg_length = 1.-.18*_cub+.123*teen
+	for leg in LEGS:
+		for part in ["2","3"]:
+			var b: int = body.bone[leg+part]
+			sk.set_bone_pose_position(b,sk.get_bone_rest(b).origin*_leg_length)
 
 
 ## Überträgt das Erbgut auf Körperform und Fell; auch nachträglich aufrufbar.
@@ -129,11 +150,11 @@ func _figure() -> void:
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
 func detail(dist: float) -> void:
 	var d := dist / maxf(size * 3.0, 0.5)
-	var lod := 5 if d < 2.4 else (4 if d < 3.8 else (3 if d < 10.0 else (2 if d < 23.0 else 1)))
+	var lod := 5 if d < .81 else (4 if d < 1.14 else (3 if d < 2.61 else (2 if d < 12.0 else 1)))
 	if lod != _lod:
 		_lod = lod
 		OmgFur.dress(body.view, lod)
-	body.fell.visible = d < 90.0
+	body.fell.visible = d < 55.0
 
 
 ## Setzt alle Füße unter den Körper, z. B. nach einem Sprung an einen neuen Ort.
@@ -155,6 +176,7 @@ func _home(i: int, ahead: float) -> Vector3:
 func _process(delta: float) -> void:
 	if body == null or not is_visible_in_tree():
 		return
+	_grow()
 	delta = minf(delta, 0.05)
 	# Froude-Regel: vierfache Größe, halbes Tempo aller Schwingungen.
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
@@ -202,6 +224,7 @@ func _gait(delta: float) -> void:
 	var run := smoothstep(5.0, 8.0, rel)
 	var trot := smoothstep(1.8, 3.2, rel)
 	var stride := lerpf(1.35, 3.6, clampf(rel / 9.0, 0.0, 1.0))
+	stride *= _leg_length
 	stride *= 1.-.169*maxf(fat,0.)-.132*maxf(-fat,.0)+.065*brawn
 	var move := absf(speed) > 0.05 * size or absf(turning) > 0.25
 	var rate := maxf(speed / maxf(size, 0.1) / stride, absf(turning) * 0.45)
@@ -267,7 +290,9 @@ func _torso(delta: float) -> void:
 	# Runde watscheln, Dürre lassen den Kopf hängen (siehe Kopf).
 	var mass := maxf(fat,.0)
 	var motion := .0 if acting.calm else smoothstep(.1,1.2,rel)
-	roll += sin(beat)*.108*mass*motion
+	roll += sin(beat)*(.108*mass+.119*_cub)*motion
+	bob += (.053*sin(beat*2.-.72)+.031*sin(beat))*_cub*motion
+	bob += (_leg_length-1.)*1.14*(1.-clampf(maxf(hind,front),0.,1.))
 	var impact := .0
 	if _seated and not acting.calm and _landing<1.32:
 		var dt := maxf(.0,_landing-.19)
@@ -380,8 +405,8 @@ func _leg(i: int) -> void:
 	if i==1 and acting.scratch>.0:
 		var ear := sk.get_bone_global_pose(body.bone.ear_l).origin
 		t = t.lerp(ear+Vector3(-.25,-.145,.125),acting.scratch)
-	var a: float = r[0].distance_to(r[1])
-	var b: float = r[1].distance_to(r[2])
+	var a: float = r[0].distance_to(r[1])*_leg_length
+	var b: float = r[1].distance_to(r[2])*_leg_length
 	var d := clampf(s.distance_to(t), absf(a - b) + 0.05, a + b - 0.01)
 	var dir := (t - s).normalized()
 	var line: Vector3 = (r[2] - r[0]).normalized()

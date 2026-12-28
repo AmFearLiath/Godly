@@ -287,7 +287,7 @@ func _build_world() -> Control:
 	if build != null:
 		var want := {"kind": build.info.keys()[0], "style": "timber"}
 		v.add_child(_pair("devtools.building", _pick(build.info.keys(), func(n: String) -> String: return OmgLoc.t("structures.kind." + n), func(n: String) -> void: want.kind = n)))
-		v.add_child(_pair("devtools.style", _pick(["timber", "wood", "stone", "marble"], func(n: String) -> String: return n, func(n: String) -> void: want.style = n)))
+		v.add_child(_pair("devtools.style", _pick(["timber", "wood", "mist", "stone", "marble"], func(n: String) -> String: return n, func(n: String) -> void: want.style = n)))
 		v.add_child(OmgStyle.button("devtools.place", func() -> void: Omg.tools.run("build %s %s" % [want.kind, want.style])))
 	var flora := Omg.mod("flora")
 	if flora != null:

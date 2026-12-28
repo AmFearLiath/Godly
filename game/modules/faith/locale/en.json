@@ -23,5 +23,8 @@
 	"faith.say.hit.3": "Not the nails, I just had them filed!",
 	"faith.say.losing.1": "Keep them. They never sang properly anyway.",
 	"faith.say.losing.2": "You will regret this. I am writing it down.",
-	"faith.say.beaten.1": "Nobody left to call my name? It is getting so quiet ..."
+	"faith.say.beaten.1": "Nobody left to call my name? It is getting so quiet ...",
+	"faith.owl.waits": "{town} has almost made up its mind. First they have to ask the owl, and it sleeps until evening.",
+	"faith.owl.yes": "The owl in {town} nodded.",
+	"faith.owl.no": "The owl in {town} shook its head. All the way round."
 }

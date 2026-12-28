@@ -94,5 +94,9 @@
 	"worlds.fog": "Verdeckte Karte",
 	"worlds.fog.tip": "Ob unbekanntes Land unter Wolken liegt, bis jemand es erkundet",
 	"worlds.finds": "Funde und Wegelagerer",
-	"worlds.finds.tip": "Ob auf der Insel Schätze, Ruinen und Räuber zu entdecken sind"
+	"worlds.finds.tip": "Ob auf der Insel Schätze, Ruinen und Räuber zu entdecken sind",
+	"worlds.folk": "Dein Volk",
+	"worlds.folk.tip": "Das Talvolk baut Fachwerk und liebt Sonne. Das Nebelvolk baut Schindeldächer bis zum Boden, mag Nebel und Regen und fragt bei allem die Eule",
+	"worlds.folk.vale": "Talvolk",
+	"worlds.folk.mist": "Nebelvolk"
 }

@@ -129,7 +129,11 @@ func _show(a: Dictionary, time: float) -> void:
 			speed = 1.04 if a.kind==2 else 1.72
 	else:
 		clip = Batch.EAT if fposmod(t,17.)<12. else Batch.IDLE
-	var frame := Basis(Vector3.UP,turn).scaled(Vector3.ONE*float(a.scale))
+	var size := float(a.scale)
+	if a.kind==1 and a.index==2:
+		var spring: float = Omg.mod("sky").season
+		size *= .57+.43*smoothstep(.37,1.14,spring)
+	var frame := Basis(Vector3.UP,turn).scaled(Vector3.ONE*size)
 	var up: Vector3 = _land.normal(p.x,p.z)
 	var lean := Basis(Quaternion(Vector3.UP,up))
 	var widths := [1.32,.81,.56,.34]

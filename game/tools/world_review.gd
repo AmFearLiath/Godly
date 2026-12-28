@@ -16,6 +16,188 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("lanterns"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		cam.set_process(false)
+		Omg.mod("discovery").reveal(town,630.)
+		_close(cam,town,Vector3(10.,12.,19.),1.)
+		sky.hour = 20.86
+		await _photo("evening",2.32)
+		sky.hour = 2.
+		await _photo("sleep",1.17)
+		var citizen := OmgCrowd.single(0,Color(1.,.08,.113,0.),1.)
+		add_child(citizen)
+		citizen.position = ground.on(town.x,town.z+5.25)
+		citizen.rotation.y = -.681
+		var ids: PackedByteArray = citizen.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]
+		print("Lampe ",ids.count(32)," Uhr ",sky.hour," Nacht ",sky.night)
+		_close(cam,citizen.position,Vector3(1.16,1.4,3.54),1.)
+		await _photo("lantern",1.23)
+		if not ground.info.river.is_empty():
+			var p = ground.info.river[ground.info.river.size()/2]
+			var brook := Vector3(p[0],p[2],p[1])
+			var dots: MultiMeshInstance3D = Omg.mod("fx")._root.find_child("Uferlichter",false,false)
+			if dots and dots.multimesh:
+				print("Ufer ",dots.visible," ",dots.multimesh.instance_count)
+				brook=dots.multimesh.get_instance_transform(dots.multimesh.instance_count/2).origin
+			Omg.mod("discovery").reveal(brook,180.)
+			_close(cam,brook,Vector3(0,1.6,6),.21)
+			await _photo("brook",2.)
+		print(Omg.tools.run("season 3"))
+		sky.hour=23.
+		_close(cam,town,Vector3(-2,14.,8.),19.)
+		await _photo("aurora",2.2)
+		await menu.quit()
+		return
+	if Omg.args.has("tide"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var port := Omg.mod("settlement")
+		var t: Dictionary = port.towns[0]
+		var id := 0
+		for r in range(40,420,6):
+			for k in 24:
+				var at: Vector3 = ground.on(t.center.x+cos(k*TAU/24.)*r,t.center.z+sin(k*TAU/24.)*r)
+				if at.y<1. or at.y>4.: continue
+				for i in 8:
+					if Omg.mod("works").at_shore(at,i*TAU/8.):
+						id = port._raise(at,i*TAU/8.,"harbour","wood",t.id)
+						break
+				if id: break
+			if id: break
+		assert(id)
+		var b: Object = Omg.mod("structures").list[id]
+		Omg.mod("discovery").reveal(b.at.origin,260.)
+		cam.set_process(false)
+		sky.hour = 6.
+		var at: Vector3 = b.at*Vector3(0,0,13.)
+		_close(cam,at,b.at.basis*Vector3(-8.,7.,12.),.51)
+		await _photo("dock",3.3)
+		var boat := get_tree().get_first_node_in_group("skiffs")
+		if not boat:
+			push_error("Kein Boot am neuen Hafen")
+			await menu.quit()
+			return
+		print("Fahrt ",boat._base," Tiefe ",boat._dist)
+		sky.hour = 10.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_close(cam,boat._boat.global_position,b.at.basis*Vector3(5.,3.,7.),1.)
+		await _photo("boat",1.3)
+		sky.set_weather("storm",true)
+		boat._time=fposmod(1.09-id*3.91,36.)
+		_close(cam,boat._boat.global_position,b.at.basis*Vector3(8.,6.,15.),1.4)
+		await _photo("gale",.866)
+		sky.set_weather("clear",true)
+		sky.hour = 19.8
+		_close(cam,at,b.at.basis*Vector3(-9.,4.,10.),.31)
+		await _photo("harbour",1.51)
+		sky.hour = 13.
+		print(Omg.tools.run("season 3"))
+		_close(cam,at,b.at.basis*Vector3(4.,10.,11.),.21)
+		await _photo("holes",1.39)
+		await menu.quit()
+		return
+	if Omg.args.has("fair"):
+		var build := Omg.mod("structures")
+		var here: Object
+		for b: Object in build.list.values():
+			if b.kind=="plaza" and (not here or b.at.origin.distance_to(town)<here.at.origin.distance_to(town)): here=b
+		if not here:
+			var id: int = Omg.mod("settlement")._raise(town,0.,"plaza","stone",0)
+			here = build.list[id]
+		print("Markt ",here.at.origin)
+		var center: Vector3 = here.at.origin
+		Omg.mod("discovery").reveal(center,393.)
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		cam.set_process(false)
+		sky.hour = 14.
+		_close(cam,center,Vector3(4.,15.,20.),.45)
+		await _photo("market",3.3)
+		_close(cam,center,Vector3(4.,3.8,7.6),1.25)
+		await _photo("overflow",.62)
+		_close(cam,center,Vector3(18.,26.,32.).normalized()*45.,.0)
+		for tone in [1.,-1.]:
+			Omg.mod("alignment").set_look(tone,true)
+			await _photo("kind" if tone>0 else "evil",1.33)
+		sky.season = 3.
+		_close(cam,center,Vector3(-4.,11.,17.),.65)
+		await _photo("winter",1.11)
+		sky.season = 1.
+		Omg.mod("alignment").set_look(.0,true)
+		var base := MeshInstance3D.new()
+		add_child(base)
+		base.mesh = build.mesh("decor_manger")
+		print("Krippe ",base.mesh.get_aabb())
+		base.position = center+Vector3(0,.1,5.87)
+		_close(cam,base.position,Vector3(2.42,2.1,3.54),.59)
+		var filling := MeshInstance3D.new()
+		base.add_child(filling)
+		for k in ["empty","fruit","honey","meat"]:
+			if k!="empty": filling.mesh = build.mesh("decor_manger_"+k)
+			await _photo(k,.64)
+		await menu.quit()
+		return
+	if Omg.args.has("mist"):
+		await preload("res://tools/mist_review.gd").new().run(self)
+		await menu.quit()
+		return
+	if Omg.args.has("rival8"):
+		sky.hour = 12.1
+		Omg.mod("hand").enabled = false
+		cam.set_process(false)
+		var faith := Omg.mod("faith")
+		var house := Omg.mod("structures")
+		var people := Omg.mod("settlement")
+		var veil := Omg.mod("discovery")
+		var fx := Omg.mod("fx")
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.speed = .0
+		veil.reveal(town,1270.)
+		for k in ["hello.2","hit.3","raid_lost.1","beaten.1"]:
+			faith.spoke.emit("faith.say."+k)
+			await _photo(k.get_slice(".",0),.82)
+		hud.shown = false
+		for t in people.towns:
+			if t.god!=1 or not t.temple: continue
+			var temple: Object = house.list[t.temple]
+			_close(cam,temple.at.origin,temple.at.basis*Vector3(4.,8.,19.),3.)
+			await _photo("temple")
+			for b: Object in house.list.values():
+				if b.kind!="bannerpole" or b.town!=t.id: continue
+				_close(cam,b.at.origin,b.at.basis*Vector3(1.,4.5,6.),3.42)
+				await _photo("enemy")
+				Omg.events.send("converted",{"town":t.id,"god":0,"from":1})
+				await _photo("turn",.68)
+				await _photo("friend",1.)
+				break
+			break
+		var point := town+Vector3.UP*18.
+		faith.foe.pos = point
+		faith.wake()
+		_close(cam,point,Vector3(7.,9.,23.),-1.)
+		await _photo("wait",.9)
+		Omg.events.send("rival_hit",{"pos":point})
+		await _photo("hurt",.39)
+		Omg.events.send("rival_beaten",{})
+		await _photo("fall",.81)
+		await get_tree().create_timer(.96).timeout
+		assert(not fx._root.get_node("Blackhand").visible)
+		await menu.quit()
+		return
 	if Omg.args.has("spring"):
 		sky.hour = 10.1
 		hud.shown = false
@@ -296,9 +478,16 @@ func _ready() -> void:
 		cam.set_process(false)
 		var settlement := Omg.mod("settlement")
 		var steps: Array = []
+		var longest := Transform3D.IDENTITY
 		for way in settlement.all_ways():
 			var run := OmgStairs.plan(way[0],way[1],ground.height,settlement.steppable)
 			if run.steps.size()>steps.size(): steps = run.steps
+			for xf: Transform3D in run.steps:
+				if xf.basis.z.length()>longest.basis.z.length(): longest = xf
+		print("Streckung ",longest.basis.z.length())
+		Omg.mod("discovery").reveal(longest.origin,122.)
+		_close(cam,longest.origin,longest.basis.z.normalized()*2.9+Vector3.UP*2.7+longest.basis.x*1.1,.22)
+		await _photo("tread",1.1)
 		print("Stufen ",settlement.stairs.count()," Längster Weg ",steps.size()," Maße ",Omg.mod("structures").box("decor_step"))
 		assert(steps.size()>5)
 		var climb: Node = Omg.mod("fx")._root.get_node("Climb")

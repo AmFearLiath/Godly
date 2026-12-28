@@ -62,6 +62,7 @@ var _flash := 0.0
 func setup() -> void:
 	Omg.shader_global("omg_wind", 1.0)
 	Omg.shader_global("omg_night", 0.0)
+	Omg.shader_global("omg_late",0.)
 	Omg.shader_global("omg_cloud", 0.4)
 	Omg.shader_global("omg_season", 1.0)
 	Omg.shader_global("omg_year", Vector4.ZERO)
@@ -229,13 +230,13 @@ func _build() -> void:
 
 ## Grafikstufe 0 (sparsam) bis 3 (sehr hoch).
 func quality(q: int) -> void:
-	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], q < 2)
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][q], q < 3)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	# Zwei große Ausschnitte decken Dorf und Umland ab. Die höchste
 	# Stufe behält vier fein gestaffelte Kaskaden mit Überblendung.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_blend_splits = q > 2
-	get_viewport().mesh_lod_threshold = [1.3, 1.1, 1.0, 0.7][q]
+	get_viewport().mesh_lod_threshold = [1.9, 1.7, 1.48, 0.7][q]
 	env.ssao_enabled = q > 0
 	env.ssao_radius = 2.4
 	env.ssao_intensity = 2.2
@@ -278,7 +279,7 @@ func apply(delta: float) -> void:
 	_sky.set_shader_parameter("storm", storm)
 	sun.basis = Basis.looking_at(-(sun_dir if is_sun else moon))
 	if is_sun:
-		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.695, 0.41), maxf(dusk,evening*.86)) * Omg.look.color("sun").lerp(Color(1.,.925,.889),w.z*.74)
+		sun.light_color = Color(1, 0.925, 0.79).lerp(Color(1, 0.695, 0.41), maxf(dusk,evening*.86)) * Omg.look.color("sun").lerp(Color(1.,.979,.965),w.z*.96)
 		sun.light_energy = (2.85+.52*evening) * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(.77,.68,.85), w.z * .7)
@@ -304,6 +305,8 @@ func apply(delta: float) -> void:
 	var frost := (1.-smoothstep(.3,2.4,absf(hour-6.7)))*maxf(winter,autumn*.51)
 	Omg.shader_global("omg_year",Vector4(spring,autumn,winter,frost))
 	var calm := bool(Omg.config.get_value("access/reduced_motion"))
+	_sky.set_shader_parameter("calm",calm)
+	_sky.set_shader_parameter("winter_light",winter)
 	var liquid := rain*(1.-smoothstep(.12,.79,winter))
 	_drops.amount_ratio = liquid*(.35 if calm else 1.)
 	_drops.emitting = liquid>.03 and up<220.
@@ -315,9 +318,9 @@ func apply(delta: float) -> void:
 	env.tonemap_exposure = 1.12 * float(Omg.config.get_value("graphics/brightness", 1.0))
 	# Kaltes Streulicht im Schatten lässt Kupfer, Holz und Glut unterscheidbar.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if w.z>.01 else Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 1.-.61*w.z
-	env.ambient_light_color = Color(.46,.51,.635)
-	env.ambient_light_energy = lerpf(3.43, 0.82, light) + _flash * 3.0
+	env.ambient_light_sky_contribution = 1.-.96*w.z
+	env.ambient_light_color = Color(.52,.61,.759)
+	env.ambient_light_energy = lerpf(3.43, 0.82+.34*w.z, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
@@ -334,6 +337,7 @@ func apply(delta: float) -> void:
 	sun.light_volumetric_fog_energy = lerpf(1.0, .78, dusk)
 	Omg.shader_global("omg_season", season)
 	Omg.shader_global("omg_night", night)
+	Omg.shader_global("omg_late",smoothstep(20.64,26.8,hour+24. if hour<8. else hour))
 	Omg.shader_global("omg_wind", wind)
 	Omg.shader_global("omg_cloud", cloud)
 

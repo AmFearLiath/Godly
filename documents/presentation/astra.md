@@ -1,188 +1,122 @@
-# OH MY GODS! · Göttliche Tafeln und Ringelschweif
+# OH MY GODS! · Das Nebelvolk
 
-Runde 7 vom 28. Dezember 2026 auf `feature/goettliche-tafeln`. [Auftrag mit beiden Nachträgen](auftrag-astra.md) · [Vorige Runde](astra-6.md) · [Herkunft der Modelle und Klänge](../../LIZENZEN.md)
+Runde 8 vom 28. Dezember 2026 auf `feature/zweites-volk`, einschließlich der Nachträge bis `830fa35`. [Auftrag](auftrag-astra.md) · [Drei Völker und Bildaufträge](voelker.md) · [Runde 7](astra-7.md) · [Herkunft](../../LIZENZEN.md)
 
-[![Ringelschweif sitzt vor der Lichtung](tafel7-ringel.jpg)](tafel7-ringel.jpg)
+[![Die drei Wollmützen und ihre Eulen](nebel8-wolle.jpg)](nebel8-wolle.jpg)
 
-Die Aufnahmen stammen aus Godot 4.8, für die Spielwelt mit Startwert 7. Die Bildproben stellen unter anderem den Wechsel der Tierart, Feldzustände und Fischer gezielt nach. Im Arbeitsverzeichnis des Zweigs startet `titel.cmd dorf` eine Partie im Testprofil. Die Aufrufe für die Bildproben stehen unten.
+## Die Eule hat das letzte Wort
 
-## 1 · Vom Mondstein zur Glut
+Der Gründer hat **B** gewählt. Die Bewohner tragen Wollkragen, bestickte Säume und Eulenschließen. Derselbe Blick begrüßt einen auf dem geschnitzten Giebel. Auf der Wetterseite der steilen Schindeldächer wächst Moos.
 
-| Gut | Neutral | Böse |
+| [Studie B](volk-b.jpg) | [Bauprobe im Spiel](nebel8-dorf.jpg) | [Giebel und Haustür](nebel8-giebel.jpg) |
 | --- | --- | --- |
-| [![Wolkenglas](tafel7-gut.jpg)](tafel7-gut.jpg) | [![Mondstein](tafel7-mond.jpg)](tafel7-mond.jpg) | [![Obsidian](tafel7-glut.jpg)](tafel7-glut.jpg) |
+| ![Entwurf](volk-b.jpg) | ![Platz, Haus und Tempel](nebel8-dorf.jpg) | ![Wohnen](nebel8-giebel.jpg) |
 
-Die Tafeln wechseln mit der Gesinnung von hellem Stein zu Glas mit Goldfäden und Sternen oder zu Obsidian mit Glutadern. Das gemeinsame Thema färbt auch später geöffnete Fenster, Karten, Felder, Listen und Schaltflächen. Die Fassung leuchtet nach einer Tat auf. [Ein Auftrag an Brumm in der Abenddämmerung](tafel7-auftrag.jpg) zeigt die dunkle Beschriftungsfläche. Das Hauptmenü und die Pause verwenden die gleiche Farbwelt.
+Alle 31 Bauteile aus `art/nebel.py` liegen neben ihren Gegenstücken aus Fachwerk in `game/assets/models/build/mist_*.glb`. Die Maßprobe in Godot vergleicht die lokalen Grenzen einschließlich der Lage zum Nullpunkt mit `timber_*`. Die Abweichung bleibt unter einem Millimeter. Platz, Tempel, Brunnen und Fahnenmast bekommen Eulenschmuck. Die Bauprobe setzt die Teile in der laufenden Welt für das Foto zusammen.
 
-Bei 101 Mischungen von −1 bis +1 lag das kleinste berechnete Kontrastverhältnis der geprüften Text- und Flächenfarben bei **6,55 zu 1**. Die Schrift wechselt zwischen dunkler und heller Tinte. Die Messung gilt für die Farbpaare vor der Zusammensetzung mit der Spielwelt. Sie erfasst keine einzelnen Bildpunkte hinter dem Glas. Die Einstellung „Bewegung reduzieren“ hält den Glanz und die Verzierungen an.
+**Für Claude**
 
-## 2 · Der Sieg gehört auf die Bühne
+Das Volk braucht noch seine Zuweisung im regulären Spiel. Vor dem Anlegen des ersten Dorfs bitte `mist` in `structures.gd::STYLES` registrieren, für den Anfang mit den Materialwerten von `timber`. Den Stil an Dorf und Hausbau weitergeben. Bei Tempel und Schrein setzt die Siedlung gegenwärtig fest `stone` ein. Für den Giebel auf dem Bild braucht auch dieser Bau den neuen Stil. Namen, Verteilung und Eigenschaften liegen bei dir.
 
-| Goldene Schwingen | Hornkrone |
+Die Tracht für Mann, Frau und Kind folgt vorerst dem Standort im Umkreis von 119 m um ein Nebeldorf. Der native Personenpuffer liefert keine Heimatkennung. Für Reisende wäre ein Merkmal im Renderpuffer hilfreich. Bis dahin kann ein Besucher beim Wechsel des Ortes die Kleidung wechseln. Für einzelne Darsteller gibt es `OmgCrowd.outfit_mist(actor)`.
+
+## Ringelschweif beim Apfeldiebstahl
+
+| [Entwurf C](art-c.jpg) | [Spielmodell in der Apfelpose](nebel8-apfel.jpg) |
 | --- | --- |
-| [![Erfolg bei guter Gesinnung](tafel7-sieg.jpg)](tafel7-sieg.jpg) | [![Erfolg bei böser Gesinnung](tafel7-dunkel.jpg)](tafel7-dunkel.jpg) |
+| ![Vorlage mit Apfel](art-c.jpg) | ![Greifhand mit Apfel](nebel8-apfel.jpg) |
 
-Die Schwingen öffnen sich über einem tiefblauen Band. In der dunklen Fassung glühen die Kanten der Hörner und Fledermausflügel. Die Mitte zeigt je nach Anlass Wappen, Buch, Waffen oder Dorf. Der Aufruf `proclaim()`, die Warteschlange und die Dauer von 4,2 Sekunden bleiben erhalten. Die beiden Fanfaren [triumph_good](../../game/assets/sfx/triumph_good.wav) und [triumph_bad](../../game/assets/sfx/triumph_bad.wav) dauern je 3,8 Sekunden. Im Spiel öffnet F10 die Konsole für `triumph good` und `triumph bad`.
+[Gesicht und Griff aus der Nähe](nebel8-grinsen.jpg) · [Auswahl auf der Klippe](nebel8-wahl.jpg)
 
-## 3 · Wie Brumm lebt
+Längere Arme und Beine, schmalere Mitte, kleinerer Kopf, blaue Lider, asymmetrisches Grinsen und eine helle Mähne. Die ererbte Farbe verschiebt den sandgoldenen Grundton. Für kleine Lasten greifen die Finger zu. Alle 40 Knochen und elf Formregler bleiben erhalten. Die Bilder sind in Godot mit einer Apfelrequisite aufgenommen. Perspektive und Haltung sind angenähert. Besonders an den Augen, den Haarspitzen und der Fingerhaltung sieht man noch den Unterschied zur gemalten Vorlage.
 
-[![Gesund, dick, dürr und muskulös, jeweils von vorn und von der Seite](tafel7-brumm.jpg)](tafel7-brumm.jpg)
+Die Mitte der Kopftrefferfläche folgt der neuen Haltung. Der Radius bleibt nach dem Test mit gespeichertem Erbgut bei 0,80. Die Probe `plan="play:ringel,face:4"` trifft Kopf, Brust und Hüfte je achtmal. Zusätzlich prüft `bond_review` mit der echten Artwahl und dem Mauszeiger alle 24 Richtungen und Körperstellen. Die Klippenbühne läuft bis `close()` weiter.
 
-Von links nach rechts stehen vier Varianten derselben Kreatur. Die Rundung am Bauch, Pausbacken, Kinn und schwere Schenkel verändern den Gang. Nach einem Sprint schnauft Brumm, beim Hinsetzen schwingt sein Gewicht nach. Die magere Form zeigt Rippen und Hüften, schütteres Fell und einen tieferen Kopf. Der kräftige Brumm hebt die Brust, spannt einen Arm an und späht zur Seite. Die Formregler 8, 9 und 10 behalten ihre Position. Muskelmasse und Körperfülle lassen sich mischen.
+## Kinderstube und Futter
 
-## 4 · Ringelschweif
+| [Kurz vor dem Schlüpfen](nebel8-schale.jpg) | [Die beiden Kleinen](nebel8-junge.jpg) | [Fellpflege](nebel8-putzen.jpg) |
+| --- | --- | --- |
+| ![Bruchlinien auf zwei Eiern](nebel8-schale.jpg) | ![Brumm und Ringelschweif](nebel8-junge.jpg) | ![Einmal hinter den Ohren bitte](nebel8-putzen.jpg) |
 
-| Die Hand an der Mähne | Die Leine am Hals |
+Das Ei liest die Art aus dem Erbgut. Vor dem Schlupf wackelt es und reißt auf. `hatched` löst die Schalen. Kleine Tiere watscheln mit kurzen Beinen, im zweiten Lebensabschnitt sind sie schlaksig. Nahe, unbeschäftigte Tiere stimmen Spiel, Raufen und Putzen aufeinander ab. Zwei schlafende Tiere kuscheln sich zusammen. Diese Gesten funktionieren auch bei gemischten Paaren und geben weder ein Ziel noch einen neuen Auftrag vor.
+
+Der [Trog mit Honigkuchen](nebel8-kuchen.jpg) misst rund 3,50 × 1,60 m. In `models/decor` teilen sich `manger.glb`, `manger_fruit.glb`, `manger_honey.glb` und `manger_meat.glb` den Nullpunkt. **Für Claude** bitte Trog und passende Füllung anstelle des Platzhalters setzen. Für Mischkost kann der Aufbau beispielsweise die Obstfüllung verwenden. Bei `feed` fragt die Bühne optional `life.fare(id, c)` ab. Fleisch löst seitliches Nagen aus, sonst sucht die Nase den Trog ab. Kleine Happen werden mit einem Schluckauf verschluckt. Der Speiseplan ist in dieser Basis noch nicht enthalten.
+
+## Herden und Markt
+
+| [6 m neben Brumm](nebel8-nah.jpg) | [28 m](nebel8-fern.jpg) | [Wolle und Hufe](nebel8-schaf.jpg) |
+| --- | --- | --- |
+| ![Kuh und Schaf bei Brumm](nebel8-nah.jpg) | ![Weide](nebel8-fern.jpg) | ![Schaf](nebel8-schaf.jpg) |
+
+Kuh und Schaf haben zusammenhängende Körper, Gelenke, Hufe, mehrere Größen und Fellzeichnungen. Glocke, Wamme und Euter gehören zur Kuh, Locken und Frühlingslämmer zum Schaf. Auch Hund und Katze wurden neu aufgebaut und die Hühner geglättet. Der Esel aus `art/handel.py` blieb nach der Sichtprüfung erhalten.
+
+[![Marktplatz mit Linde und Brunnen](nebel8-platz.jpg)](nebel8-platz.jpg)
+
+Pflasterbögen, auslaufende Randsteine, Sitzstufe, Überlauf, Blumen, Stände und Rundbank passen sich am Platz dem Gelände an. Die alte quadratische Bodenplatte wird bei fertigen Plätzen optisch abgesenkt. Die Baufläche und die Laufwege bleiben erhalten. Die Linde verfärbt sich im Herbst. Auf der [Tempeltreppe](nebel8-steg.jpg) wiederholt sich der Stein nach Weltmaß. In der Probe gab es 161 Stufen, die längste Treppe hatte 67, die größte Streckung lag bei Faktor 2,172.
+
+| [Gute Gesinnung, 45 m](nebel8-gut.jpg) | [Böse Gesinnung, 45 m](nebel8-boese.jpg) |
 | --- | --- |
-| [![Streicheln](tafel7-blick.jpg)](tafel7-blick.jpg) | [![Leine](tafel7-leine.jpg)](tafel7-leine.jpg) |
+| ![Gutes Dorf](nebel8-gut.jpg) | ![Böses Dorf](nebel8-boese.jpg) |
 
-Die zweite Art geht auf den Knöcheln, setzt sich zum Beobachten aufrecht hin und legt die Wange zum Schlafen zwischen die Hände. Die letzte Schwanzwindung hält [kleine Lasten](tafel7-tragen.jpg). Steine über 0,43 m Radius und Bäume bleiben am Arm. Im [Fernvergleich bei 300 m](tafel7-fern.jpg) ist die Kamera zum Prüfen der Silhouette auf 2° Öffnungswinkel eingestellt.
+Bei voller böser Gesinnung tragen Himmel, Schatten und Glut die Stimmung. Die Beleuchtung auf Haut, Kleidung und Wegen bleibt wesentlich neutraler.
 
-- `art/ringel.py` erzeugt Körper und Fell. Die beiden Dateien liegen unter `game/assets/bodies`. Die 26 gemeinsamen Knochen bleiben an ihren Positionen. Danach kommen vier weitere Schwanzgelenke und zehn Finger. Beide Netze haben elf Formregler.
-- `OmgPuppetRingel` erbt von `OmgPuppet`. Der Test tauscht die Darstellung vor Ort aus. Er prüft die gemeinsamen Knochenindizes, Gesten, Lasten, Streicheln, Schlag, Leine und Zeigen. Im Durchlauf mit allen Handlungen wurden 41 Haltungen angesteuert.
-- **Für Claude** bleibt der Anschluss der Auswahl aus Punkt 12 an den Spielstart samt Vererbung, Wesen, Spielstand und Netz. Beim Einbau bitte die Trefferform am Gesicht prüfen. Die bestehende Brumm-Schnauze reicht weiter vor als Ringelschweifs Gesicht. Bei einem Blickwinkel traf der Strahl zur Kopfmitte zuerst eine Pflanze. Über die Wange gelang der Gestentest.
+## Grollmar zeigt sich
 
-## 5 und 9 · Wege am Hang
+[Porträt im HUD](nebel8-geweih.jpg) · [Fremde Hand](nebel8-hand.jpg) · [Zerfall](nebel8-fall.jpg) · [Banner nach dem Wechsel](nebel8-bund.jpg)
 
-[![Aufgang mit abgetretenen Platten, Trockenmauer, Handlauf und Laternen](tafel7-weg.jpg)](tafel7-weg.jpg)
+Grollmar hat eine eigene kleine Bühne mit Augen, Kiefer, Ohren, Geweih und Amulett. Die vorhandenen Rufe laufen über `hud.gd::_shout`. Für die Diplomatie kann die Bühne `speak(text, mood)` mit `mocking`, `angry`, `impressed` oder `beaten` aufrufen. Die Texte bleiben bei Claude.
 
-Die Kalksteinstufe misst in Godot 3,00 × 0,22 × 0,55 m in X, Y, Z. Der Ursprung liegt mittig oben an der Vorderkante. Kies, Gras und vereinzelte Sohlenabdrücke folgen der Wegmaske. Die Randbauten verwenden die bereits von `OmgStairs.plan` berechneten Stufenlagen. Nach einer Änderung des Bodens entstehen sie erneut. Eine Probe entlang jedes Abschnitts hält den Laufweg frei. Die zusätzlichen Bauten verschwinden in der Ferne.
+Die violette Klaue folgt dem Rivalen, zeigt sich bei `rival_hit` und zerfällt bei `rival_beaten` in 92 Splitter. Platz und Heiligtum teilen den Herrscher aus `town.god`. Bei `converted` wechselt das Tuch in etwa 1,37 Sekunden. Mit reduzierter Bewegung erfolgt der Wechsel direkt. Die Shader-Tabelle fasst 64 Orte einschließlich der Heiligtümer.
 
-Auf der Testkarte gab es 167 Stufen, 42 Geländerabschnitte, 46 Stücke Trockenmauer, sieben Laternen und zwei Bänke. Alle geprüften Mittelpunkte lagen außerhalb der Wegmaske. **Offen für die Wegeplanung** ist der oberste Anschluss des längsten Aufgangs mit 73 Stufen. Die letzten Stufen treffen dort auf die senkrechte Tempelgründung. Am Fuß schneidet stellenweise der Boden in die Platten. `stairs.gd` und die Gründung blieben in Claudes Bereich.
+## Vom ersten Boot bis zum letzten Licht
 
-## 6 · Felder
+| [Ausfahrt](nebel8-boot.jpg) | [Eis am Steg](nebel8-eis.jpg) | [Sturm](nebel8-sturm.jpg) |
+| --- | --- | --- |
+| ![Ruderboot mit Möwe](nebel8-boot.jpg) | ![Eisfischen](nebel8-eis.jpg) | ![Wellen](nebel8-sturm.jpg) |
 
-| Drei reife Kulturen in der oberen Reihe | Ernte bei 48 Prozent |
-| --- | --- |
-| [![Weizen, Kohl und Kürbisse aus rund 85 m](tafel7-acker.jpg)](tafel7-acker.jpg) | [![Die ersten Reihen sind abgeerntet](tafel7-schnitt.jpg)](tafel7-schnitt.jpg) |
+Der Kahn fährt mit dem Sonnenlauf und trägt Licht am Bug. Möwen kreisen und setzen sich, draußen taucht gelegentlich eine Fluke auf. Im Winter bleibt das Boot am Ufer. Die Eislöcher folgen den Stellen von `works.fishers.spots(id)`. Die Gischt entsteht im Wasser-Shader als Schaum an der Uferkante. Es gibt keine gesonderte Spritzwassersimulation an einzelnen Felsen.
 
-`homestead.gd` liest pro Feld `kind`, `ripe` und optional `cut`. Vor der Umstellung funktionieren auch Kalenderfelder ohne diese Werte. Das Korn wogt, Kohl bildet Köpfe und [Kürbisse reifen zwischen Ranken](tafel7-kuerbis.jpg). Nach dem Schnitt bleiben Furchen und bei Weizen Stoppeln. Je Kultur teilen sich die Felder zwei Detailstufen, mit einem MultiMesh pro sichtbarem Feld. Die Nahstufe reicht 47 m, die Fernstufe 136 m. Die Vergleichsbilder verwenden gezielt gesetzte Testwerte.
+[![Die letzten Fenster am Platz](nebel8-abend.jpg)](nebel8-abend.jpg)
 
-## 7 · Am Hafen
+[Eine Laterne auf dem Heimweg](nebel8-licht.jpg) · [Polarlicht im Winter](nebel8-polar.jpg)
 
-| Auswerfen, warten, Netz einholen | Schwarm vor dem Steg |
-| --- | --- |
-| [![Kostüm- und Bewegungsprobe am Brunnen](tafel7-fischer.jpg)](tafel7-fischer.jpg) | [![Fischschatten im Wasser](tafel7-fisch.jpg)](tafel7-fisch.jpg) |
+Späte Fußgänger mit freier Hand tragen Laternen, Fenster verlöschen zeitversetzt. Die Glühwürmchen am Fluss teilen sich ein MultiMesh. Sternschnuppen und das winterliche Polarlicht kommen aus dem Himmel. Im Hauptmenü grenzt die eigene Maske [riverbank.svg](../../game/modules/shell/riverbank.svg) die Spiegelungen beider Bildhälften gegen Ufer, Inseln, Felsen und Bäume ab. Die Wellen laufen auf die Kamera zu und werden im Vordergrund breiter.
 
-Das Trockengestell, das Netz und der volle Korb kommen aus `art/fischmarkt.py`. Die Modelle stehen mittig auf dem Boden und schauen nach +Z. Der Hut, die Schürze, Stiefel und der Rückenkorb begleiten den Fischer. Die drei Bewegungen liegen in `clips.json` und `bones.res` auf **32** (`fish-cast`), **33** (`fish-wait`) und **34** (`net-haul`). Die Mischung zwischen vorheriger und neuer Bewegung bleibt aktiv. Vor fertigen Häfen schwimmt eine Gruppe von 15 Fischen. Gelegentlich springt einer.
+## Prüfungen
 
-Die Kostümprobe ist am Dorfbrunnen inszeniert. Die Grafiktabelle hat 48 Plätze. Claudes Stand `d271730` ist übernommen. Beruf 10 und die drei Clips lösen die Fischertracht aus. Die Sprünge über Wasser folgen `works.fishers.bite(id)` und setzen bei Eis aus. Angelplatz und Transport des Fangs bleiben bei der Simulation.
+Alle Fotos hier stammen aus Godot, ausgenommen die verlinkten Entwürfe. Die Bildproben stellen Wetter, Tageszeit und einzelne Posen gezielt ein. Sie ändern keinen normalen Spielstand.
 
-## 8 · Heilung und Regen
+- `world_review` mit jeweils einem der Schalter `mist=1`, `fair=1`, `rival8=1`, `lanterns=1`, `tide=1` oder `steps=1` zeigt die Orte.
+- `bond_review` mit `nursery=1` oder `pasture=1` zeigt Jungtiere oder Weidetiere. Mit `ringel=1 study=1` entsteht die Apfelpose.
+- `bond_review ringel=1 acts=1 all=1` startet das Spiel mit Ringelschweif und stellt alle 41 Handlungen einzeln. Geprüft werden die übernommene Haltung und ein gültiger Tragepunkt. Die Probe löst die Handlungen gezielt aus. Sie prüft keine 41 selbstständigen Entscheidungen der KI.
+- `bond_review ringel=1` prüft Zeiger, Streicheln, Schlag, Halsband, Leine, Anweisung und Loslassen. Schlussstand der Eingabeprobe war eine gelöste Leine mit genau einem Auftrag. `cargo=1` prüft kleinen und mittleren Stein sowie Eiche, `angles=1` die Zeigertreffer. `choice_review probe=1` zeigt die Blende auf der Klippe.
 
-| Heilung | Heilung mit Preis |
-| --- | --- |
-| [![Lichtfäden und frisches Grün](tafel7-heilung.jpg)](tafel7-heilung.jpg) | [![Rote Gegenströmung](tafel7-preis.jpg)](tafel7-preis.jpg) |
-| [![Wolke und Regenwand](tafel7-regen.jpg)](tafel7-regen.jpg) | [![Giftgrüner Regen](tafel7-gift.jpg)](tafel7-gift.jpg) |
+### Ergebnis der Spieltests
 
-Bei der Heilung steigt das Licht vom Boden auf, Gräser werden grüner und die Bewohner richten sich auf und atmen durch. Im dunklen Gegenstück zieht ein roter Wirbel Licht ab. Wolke, Vorhänge, Einschläge und Ringe des Regens teilen sich den vorhandenen Vorrat von 1.552 Flächen. Nach dem Schauer dampft der Boden. Manchmal bleibt ein [Regenbogen über den Äckern](tafel7-bogen.jpg). Die Kosten und die Wirkung legt weiterhin die Simulation fest.
+Die Skriptprüfung meldet null Fehler. Über Hauptlauf und Einzelwiederholungen bestehen **29 Gruppen mit 211 Tests und 2069 Prüfungen**. Der alte Dorfstand startet bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden leben 299 Menschen dort. Kein Fund liegt auf einem Haus, die Brücke bleibt begehbar.
 
-## 10 · Häuser an der Gasse
+Im parallelen Lauf von `sh tools/test.sh` bestanden 27 Gruppen sofort. In `worlds` stürzte Godot einmal mit Signal 11 ohne aufgelöste Funktionsnamen ab. Zwei direkte Wiederholungen von `sh tools/test.sh worlds` bestanden in 34,1 und 33,1 Sekunden. Die Ursache des Absturzes ist ungeklärt. `population` überschritt bei 10.000 Bewohnern zunächst die Grenze von 12 ms mit 12,90 ms pro Schritt. Einzeln gemessen waren es 10,82 ms.
 
-| Verschläge, Treppe und Markise | Erker mit Konsolen |
-| --- | --- |
-| [![Hauseingang](tafel7-anbau.jpg)](tafel7-anbau.jpg) | [![Fenster über Eck](tafel7-erker.jpg)](tafel7-erker.jpg) |
+## Messungen auf Hoch
 
-Der Startwert des Hauses bestimmt die Ausführung jedes Bauteils. Auch Gauben und geknickte Schornsteine variieren. Die Wäscheleine umgeht Erker und der Rauch setzt an der Spitze der Esse an. Die neuen Aufsätze hängen über `OmgTrim.of` an den Bauteilen und verschwinden mit ihnen. Für die neuen Details liegt die Sichtgrenze bei 56 m. Die geprüften Eingangstreppen ragten höchstens 0,772 m vor, Erker und Anbauten 0,764 m. Die Gauben sitzen einen Meter hinter der Wandachse.
+Godot 4.8, Vulkan Forward+, RTX 3060 Laptop, 294 Einwohner. Angefordert waren 1920 × 1080, das Testfenster meldete 1954 × 1080. Gleicher Startwert 7. Die Werte stammen aus `leistung.tscn -- stufen=2` bei voller Renderauflösung. Der zweite Durchlauf ist unten aufgeschlüsselt. Der erste ergab 74 Bilder/s im Nahbereich des Dorfs und 66 bei Brumm. Ein Lauf mit einer weiteren aktiven Godot-Instanz ist wegen der geteilten GPU-Last aus der Tabelle ausgenommen. Dabei fielen die beiden Nahansichten auf 38 und 34 Bilder/s.
 
-## 11 · Wunder nach Gehör
+| Ort | vorher Bilder/s | jetzt Bilder/s | Mittel ms | 99 % ms | GPU ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dorf 85 m | – | 81 | 12,3 | 25,2 | 11,4 |
+| Dorf 28 m | 66 | 75 | 13,4 | 16,6 | 12,7 |
+| Lichtung 70 m | – | 90 | 11,1 | 17,7 | 10,3 |
+| Kreatur 16 m | 60 | 66 | 15,0 | 23,8 | 13,4 |
+| Sturm 85 m | – | 82 | 12,2 | 18,8 | 10,8 |
 
-[![Segen, Ruhe, Freude und Feuer in einem Werkstattwunder](tafel7-werkstatt.jpg)](tafel7-werkstatt.jpg)
+Die Analyse mit `teile=2 netze=1` zeigte über vier Millionen Dreiecke allein in den Fundamenten vor der Sichtprüfung. Unter dem Kranz schließt jetzt ein einfacher Sockel den Hang ab. Die Grenzen werden mit dem Original verglichen. Dazu kommen entfernungsabhängige Fellschalen, frühes Verwerfen durchsichtiger Haarbereiche und eine 16-Bit-Schattenkarte bei unverändert 4096 × 4096 auf Hoch. In der Nahansicht der Kreatur sank die Zahl gezeichneter Dreiecke von 6,2 auf 5,1 Millionen.
 
-Jeder Baustein bekommt eine Lichtform, die zwischen den bestehenden Zeichen auf seiner Flugbahn erscheint. Bei Kombinationen folgen die kurzen Klänge und die Lichtformen im Abstand von 180 ms in der Reihenfolge des Rezepts. Die 16 Klänge wurden in `art/werkklang.py` aus Resonatoren und gefiltertem Rauschen erzeugt. Beispiele sind [Segen](../../game/assets/sfx/sigil_bless.wav), [Regen](../../game/assets/sfx/sigil_rain.wav), [Reparatur](../../game/assets/sfx/sigil_mend.wav) und [Sturm](../../game/assets/sfx/sigil_storm.wav). Die Effekte teilen sich weiterhin die sechs vorbereiteten Siegel mit je 84 Lichtflächen.
+**Offen bleiben 4 Bilder/s bis zum Ziel bei der Kreatur.** In den fünf Standardansichten liegt der Mittelwert über 60. Einzelne Bilder dauern länger als 16,7 ms.
 
-## 12 · Wer kommt mit dir?
+### Wunder und einzelne Aussetzer
 
-[![Brumm und Ringelschweif auf der Klippe](tafel7-wahl.jpg)](tafel7-wahl.jpg)
+Die Probe `wunder=1 spitzen=1` führt jede Wirkung zweimal in derselben Partie aus. Beim letzten Lauf war zu Beginn noch ein weiterer Godot-Prozess aktiv. Im ersten Durchlauf lagen die Mittelwerte zwischen 14,1 und 25,7 ms, im zweiten zwischen 14,5 und 19,5 ms. Nahrung benötigte 16,3 und 15,1 ms im Mittel, das längste Bild dauerte 40,4 bzw. 25,5 ms. Die größte Spitze war der zweite Feuerball mit 104,8 ms. Auch vor der letzten Schattenoptimierung lag die Spitze beim zweiten Feuerball schon bei 97,7 ms. Die Modulmessung ordnet dabei 73,0 bzw. 71,2 ms dem Modul `miracles` zu. Das ist der erste Ansatzpunkt für Claude bei den Aussetzern. Eine durchgängige Untergrenze von 60 Bildern/s ist damit nicht belegt.
 
-Brumm winkt, gerät ins Stolpern und landet auf der Nase. Während er sich berappelt, [klaut Ringelschweif den Apfel](tafel7-apfel.jpg). Beide reagieren auf den Blick des Spielers. Das gewählte Tier springt nach vorn, das andere schmollt. Bei reduzierter Bewegung bleiben Blickrichtung, Beschriftung und Licht als Hinweise. Die Bühne hat eine eigene 3D-Welt und verwendet einen eigenen Zufallsgenerator.
+### Detailstufen
 
-**Anschluss für Claude** — `OmgChoice.new()` als Kind hinzufügen, `chosen` und `cancelled` verbinden und dann `open()` aufrufen. Nach der Begrüßung sendet `chosen(kind: String)` einmal `"brumm"` oder `"ringel"`. Der Empfänger schließt die Bühne mit `close()`. Beim Abbruch schließt sie sich selbst und sendet `cancelled`. Der reguläre Start wartet auf die Einbindung der Art und des Namens durch die Spielleitung.
-
-In `choice_review.tscn` lässt sich die Bühne schon direkt spielen. Maus oder Pfeiltasten wechseln das Tier, Eingabe bestätigt, Escape geht zurück. Der automatisierte Durchlauf wählte mit der Tastatur erst Ringelschweif und bei reduzierter Bewegung Brumm.
-
-## 13 · Vom Dorf in die Ferne
-
-| Ruine auf der Kuppe | Terrassengärten |
-| --- | --- |
-| [![Wachturm](tafel7-turm.jpg)](tafel7-turm.jpg) | [![Terrassen mit Stützmauern](tafel7-terrasse.jpg)](tafel7-terrasse.jpg) |
-
-`fx/hillside.gd` sucht auf der Karte nach trockenen, freien Flächen abseits der Wege. Am Fluss steht eine Mühle mit eigenem Rad, das bei Frost langsamer wird und bei Eis stehen bleibt. Wird eine Gasse verlängert oder ein Gebäude errichtet, prüfen die betroffenen Standorte ihre Fläche erneut. In der Probe wurden alle sechs auf einen Weg versetzten Dekorationsobjekte einschließlich des Mühlrads ausgeblendet. Kleinere Details an den Häusern bleiben dem Nahbereich vorbehalten.
-
-Die [Modellprobe der Steinbrücke](tafel7-bruecke.jpg) zeigt die drei Bögen zur Kontrolle frei über dem Platz. In Godot misst `decor/bridge_stone.glb` 26 m entlang X und 5 m entlang Z. Die ebene Gehfläche liegt bei 0 m, die Pfeiler reichen bis −6 m, die Brüstung bis +0,989 m. Die Wahl der zweiten Brückenform beim Brückenbau liegt bei Claude.
-
-## 14 und 16 · Ein Tag und ein Winter an der Mühle
-
-| Morgendunst | Abendlicht |
-| --- | --- |
-| [![Die Mühle im Morgenlicht](tafel7-morgen.jpg)](tafel7-morgen.jpg) | [![Die Mühle am Abend](tafel7-abend.jpg)](tafel7-abend.jpg) |
-| Erste Eisschollen am Ufer | Zugefrorener Fluss |
-| [![Die Ufer vereisen zuerst](tafel7-eis.jpg)](tafel7-eis.jpg) | [![Eis mit Rissen und verwehtem Schnee](tafel7-winter.jpg)](tafel7-winter.jpg) |
-
-Die Baumkronen tragen kleinere, dichtere Blattgruppen, die im Gegenlicht durchscheinen. Die Rinde ist heller. Der Dunst folgt morgens dem Fluss und löst sich mit der Tageszeit auf. [Nachts](tafel7-nacht.jpg) bleiben Gelände und Häuser im blauen Licht erkennbar.
-
-Die Eisdecke wächst von den Ufern auf die Flussmitte zu. Die Oberseiten von [Stufen](tafel7-frost.jpg), Booten, Stegen und Zäunen nehmen Schnee an. Atem, Spuren und Eiszapfen aus Runde 6 bleiben erhalten. Die Tragfähigkeit des Eises bestimmt weiterhin die Simulation.
-
-## 15 · Eine Katze zu viel
-
-| Anschleichen | Aufflattern |
-| --- | --- |
-| [![Die Katze schleicht zum Hühnerhof](tafel7-katze.jpg)](tafel7-katze.jpg) | [![Die Hühner fliegen auf](tafel7-flucht.jpg)](tafel7-flucht.jpg) |
-
-Die Katze duckt sich und setzt zum Sprung an. Die Hühner scharren, picken und flattern bei Gefahr durch Wölfe oder die Kreatur auf. Die Probe löst das Erschrecken gezielt aus. Alle Hühner eines Dorfes teilen sich einen Zeichenaufruf. Für die Katze kommt in der Nähe ein zweiter dazu.
-
-## 17 · Weniger Zeichenaufrufe
-
-In derselben Dorfansicht aus 85 m entfielen von ursprünglich 1.985 Aufrufen zunächst 231 durch gemeinsame Oberflächen für Putz, Holz, Glas und Stein. Die Materialkennung im zweiten Satz Texturkoordinaten lässt die Maserung und Fensterkreuze stehen. Kleine Beschläge verschwinden früher. Innenböden und kleine Requisiten werfen keine eigenen Schatten mehr. Bei der Sonne mit zwei Schattenbereichen folgen die Grenzen enger der Kamerahöhe. So bleibt der Aufwand auf die sichtbaren Häuser konzentriert. Die beiden Berater behalten ihre Geometrie.
-
-## Nachstellen
-
-Für die Bildproben einen eigenen, beschreibbaren Ordner über die Umgebungsvariable `OMG_DATA` setzen. Die Probeszenen unter `game/tools` laufen über Godot mit `--path game`. Die Optionen folgen nach `--`.
-
-| Szene | Einzelne Aufrufe |
-| --- | --- |
-| `world_review.tscn` | `align=1`, `triumph=1`, `steps=1`, `crops=1`, `dock=1`, `spring=1`, `gables=1`, `sigils=1`, `hills=1`, `winterbank=1`, `kitten=1`, `calls=1` |
-| `choice_review.tscn` | Ohne Optionen interaktiv, mit `probe=1` automatisiert |
-| `bond_review.tscn` | `figure=1`, `ringel=1`, `ringel=1 cargo=1`, `ringel=1 acts=1 all=1`, `ringel=1 vergleich=1` |
-| `studio.tscn` | `body=figur cols=1 w=1280` bei 1280 × 360 oder `body=ringel pose=far w=1280` bei 1280 × 720, jeweils mit `out=…png` |
-
-## Prüfung und Leistung
-
-Godot 4.8 stable mit Vulkan auf einer GeForce RTX 3060 Laptop, Startwert 7 und 294 Bewohner beim Start. Das Fenster war mit 1920 × 1080 angefordert, Godot meldete 1954 × 1080. Die Messungen liefen nacheinander. Stufe 2 entspricht „Hoch“. Die Zahlen sind Mittelwerte eines Laufs, keine garantierten Mindestwerte.
-
-| Ort | Bilder/s | Mittel in ms | 99. Perzentil in ms | GPU in ms | Aufrufe | Mio. Dreiecke |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dorf 85 m | 76 | 13,2 | 15,9 | 12,6 | 1.346 | 3,5 |
-| Dorf 28 m | 64 | 15,7 | 18,9 | 15,0 | 1.291 | 4,7 |
-| Lichtung 70 m | 81 | 12,4 | 16,1 | 11,5 | 989 | 2,9 |
-| Kreatur 16 m | 60 | 16,6 | 21,3 | 15,6 | 1.277 | 6,3 |
-| Sturm 85 m | 82 | 12,2 | 18,3 | 10,9 | 1.342 | 2,9 |
-
-Mit `sh tools/leistung.sh stufen=2` liegt die Dorfansicht etwa 32 % unter den vorherigen 1.985 Aufrufen. Ein weiterer Durchlauf ergab 1.347 Aufrufe bei 74 Bildern/s, bei der Kreatur 62 Bilder/s. Die Nahansicht der Kreatur liegt damit direkt am Zielwert. Der Grafikspeicher lag bei 572 MB.
-
-Im direkten Wechsel bei 16 m, gleichem Alter von 20 und angehaltener Spielzeit hat jede Art vier Durchgänge mit je 25 Bildern zum Anlaufen und 100 Messbildern. Die GPU brauchte für das gesamte Bild im Median **10,83 ms mit Brumm** und **9,62 ms mit Ringelschweif**.
-
-Für die separate Aufschlüsselung mit `teile=1` erkennt `leistung.gd` derzeit nur Ortsnamen der Geländekarte. `creature:16` schlägt dort bei `terrain.place("creature")` fehl. Die normale Bildratenmessung behandelt die Kreatur korrekt. Eine lokale Messkopie hat die Kameraposition aus dieser Messung auch für `_parts()` verwendet. Bei zwei Durchgängen entfielen dort etwa 1,64 ms auf `life`. Die Kopie ist kein Bestandteil des Spiels.
-
-### Wunder
-
-Mit `sh tools/leistung.sh wunder=1 spitzen=1` werden die Wunder zweimal nacheinander im selben Dorf ausgelöst. Die Werte zeigen Mittel und längstes Bild in Millisekunden. Die Anzahl laufender Aufgaben ändert sich durch die Zerstörung im ersten Durchlauf.
-
-| Wunder | Erstes Mal | Zweites Mal |
-| --- | ---: | ---: |
-| Ohne Zauber | 13,0 / 16,1 | 14,9 / 23,3 |
-| Heilung | 13,2 / 18,4 | 15,0 / 19,5 |
-| Regen | 14,3 / 19,0 | 14,0 / 23,6 |
-| Nahrung | 15,4 / 94,1 | 14,9 / 23,5 |
-| Wald | 14,6 / 18,7 | 15,7 / 27,2 |
-| Feuerball | 15,3 / 28,3 | 15,5 / 34,1 |
-| Blitz | 15,5 / 26,0 | 15,7 / 22,4 |
-
-**Hinweis für Claude** — In zwei Läufen während des ersten Nahrungswunders brauchte ein Bild bei Takt 116 jeweils 84,3 bzw. 94,1 ms. Die Messung ordnet 58,6 bzw. 65,2 ms dem Modul `works` zu. Bei diesem Takt wird unter anderem `_wish()` für alle Dörfer aufgerufen. Die Bauplatzsuche wäre dort ein Kandidat für eine getrennte Messung. Die einzelnen Funktionen innerhalb von `works` wurden hier nicht gemessen.
-
-### Funktionsprüfung
-
-- `sh tools/pruefen.sh` meldete null fehlerhafte Skripte. `sh tools/test.sh` bestand in 28 Gruppen mit 204 Tests und 2.013 Prüfungen, einschließlich der neuen Feld- und Fischertests. Danach wurden noch die rein grafische Freigabe neu bebauter Hangflächen und die zugehörige Bildprobe ergänzt und separat mit der Skriptprüfung und Vulkan geprüft.
-- `tools/altstand.sh` lud eine Kopie bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden waren es 299 Bewohner, alle sieben Funde lagen frei und die Brücke war begehbar.
-- Die lokale Netzprobe bestand mit acht Sekunden Vorlauf für den Server. Server und zwei Clients meldeten 4, 14 und 11 Prüfungen ohne Fehler. Beim gemeinsamen Start hatte zuvor die Passwortprüfung zu früh geendet. Unter paralleler Last trat in einem früheren Lauf auch ein Zugriff auf `held` an einem `RigidBody3D` in `things.gd:163` auf. In den getrennten Wiederholungen trat er nicht mehr auf.
-- Die vorberechneten Zwischenstufen in `lods.res` umfassen 161 Netze und 2.835 KiB. Beim Erzeugen warnt Godot vor dem veralteten `SurfaceTool.generate_lod()` und meldet für einzelne Reduktionen `index_count == 0`. `framework/lods.gd` überspringt leere Ergebnisse. Die Laufzeitproben zeigten diese Meldung nicht.
+Die Neuberechnung über `tools/stufen.tscn` ergab 192 Netze und eine 3176 KiB große Tabelle. Beim Erzeugen warnt Godot 4.8 vor der veralteten Methode `SurfaceTool.generate_lod()` und meldet 53 leere Indexsätze (`index_count == 0`). `framework/lods.gd` überspringt zu kleine Ergebnisse. Der normale Bildlauf mit der fertigen Tabelle zeigt diese Meldungen nicht. Bitte beim nächsten Umbau des gemeinsamen Importers prüfen.

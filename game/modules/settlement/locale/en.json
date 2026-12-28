@@ -41,5 +41,8 @@
 	"settlement.field.cut": "Brought in",
 	"settlement.field.hint": "Rain and busy farmers make it ripen faster.",
 	"settlement.field.reap": "All ripe! This is when the field yields most.",
-	"settlement.job.10": "Fisher"
+	"settlement.job.10": "Fisher",
+	"settlement.folk.vale": "Vale folk",
+	"settlement.folk.mist": "Mist folk",
+	"settlement.folk.mist.met": "{town} belongs to the mist folk. They like fog, rain and anything that grows. They find sunshine glaring, and wrath hardly impresses them. Before big decisions they ask the owl."
 }

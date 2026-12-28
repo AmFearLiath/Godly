@@ -25,9 +25,8 @@ var _speaker := ""
 var _notes: VBoxContainer
 var _goals: OmgGoals
 var side: VBoxContainer                 ## rechte Spalte mit Aufgaben und Meldungen
-var _band: PanelContainer
-var _band_text: Label
-var _band_left := 0.0
+const Grollmar = preload("res://modules/hud/grollmar.gd")
+var _band: Grollmar
 var _plan_row: OmgPlanBar
 var _plan_button: Button
 var _land_button: Button
@@ -195,7 +194,7 @@ func world_end() -> void:
 	_rows.clear()
 	_miracles.clear()
 	_stats.clear()
-	_band_left = 0.0
+	_band = null
 	_end = null
 	triumph = null
 	_atlas = null
@@ -472,30 +471,20 @@ func open_plans(on: bool) -> void:
 
 ## Sprechband am oberen Rand: der Rivale meldet sich.
 func _build_band() -> void:
-	_band = PanelContainer.new()
-	_band.theme_type_variation = "Bubble"
-	_band.visible = false
-	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
-	_band.add_child(v)
-	var n := OmgStyle.label("faith.rival", "Strong")
-	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(n)
-	_band_text = OmgStyle.label("")
-	_band_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_band_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_band_text)
+	_band = Grollmar.new()
+	_band.hide()
 	root.add_child(_band)
 	Art.inlay(_band)
 
 
 func _shout(key: String) -> void:
-	if _band == null:
-		return
-	_band_text.text = OmgLoc.t(key)
-	_band_text.custom_minimum_size.x = clampf(_band_text.text.length() * 9.5, 200.0, 520.0)
-	_band_left = clampf(2.5 + _band_text.text.length() * 0.06, 3.5, 8.0)
+	if not _band: return
+	var mood := "mocking"
+	match key.get_slice(".",2):
+		"punish","raid","hit": mood = "angry"
+		"losing","raid_lost": mood = "impressed"
+		"beaten": mood = "beaten"
+	_band.speak(OmgLoc.t(key),mood)
 	if shown and Omg.mod("fx") != null:
 		Omg.mod("fx").ui("thud", -10.0)
 
@@ -619,8 +608,6 @@ func _process(delta: float) -> void:
 		return
 	_place_bubble()
 	_card.reset_size()
-	_band_left -= delta
-	_band.visible = _band_left > 0.0
 	if _band.visible:
 		_band.reset_size()
 		_band.position = Vector2((root.size.x - _band.size.x) / 2, 22)
@@ -814,7 +801,7 @@ func _meter(key: String, value: float, tone := "accent") -> void:
 func _person(p: Dictionary) -> void:
 	if p.is_empty():
 		return
-	_line("%s, %s" % [OmgLoc.t("settlement.job.%d" % p.job), OmgLoc.t("hud.age", {"n": int(p.age)})])
+	_line("%s, %s" % [OmgLoc.t("settlement.job.%d" % p.job), OmgLoc.t("hud.age", {"n": int(p.age)})] + ("" if p.folk == "vale" else ", " + OmgLoc.t("settlement.folk." + p.folk)))
 	_line(OmgLoc.t("hud.doing", {"what": OmgLoc.t("settlement.act.%d" % p.act)}))
 	_meter("hud.mood", p.mood, "good")
 	_meter("hud.hunger", p.hunger, "bad")

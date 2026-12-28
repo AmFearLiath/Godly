@@ -190,7 +190,7 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 
 `OmgDiet` in `life/diet.gd` entscheidet nach der Gesinnung: `side(moral)` nennt `good`, `mid` oder `bad`, `eats(kreatur, handlung)`, was in Frage kommt. Neue Nahrung ist eine Handlung in `acts.json` und eine Zeile dort.
 
-- Futterstätten: Handlung `fare {id, fare}` mit `mixed`, `fruit`, `honey` oder `meat`, `""` richtet sich nach dem Pflegeplan. `life.fare(id, kreatur)` liefert, was gerade im Trog liegt. Sättigung, Fettgehalt, Kraftfutter und Kosten stehen in `FARES`.
+- Futterstätten: Handlung `fare {id, fare}` mit `mixed`, `fruit`, `honey` oder `meat`, `auto` richtet sich nach dem Pflegeplan. `life.fare(id, kreatur)` liefert, was gerade im Trog liegt. Sättigung, Fettgehalt, Kraftfutter und Kosten stehen in `FARES`.
 - Kühe und Schafe: `OmgLivestock` in `settlement/livestock.gd`. `spots(ort)` nennt die Plätze einer Weide, `here`, `nearest` und `take` fragen und holen ein Tier, nach anderthalb Tagen ist es nachgewachsen. Die Anzeige `fx/meadow.gd` richtet sich danach.
 
 ## Erfolgsmeldung

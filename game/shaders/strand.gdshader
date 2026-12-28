@@ -18,6 +18,8 @@ void fragment() {
 	vec2 px = fwidth(UV * vec2(textureSize(strands, 0))); float mip = max(0.5 * log2(max(dot(px, px), 1e-4)), 0.0);
 	ALPHA = clamp(s.a * (1.0 + mip * 0.30), 0.0, 1.0); ALPHA_SCISSOR_THRESHOLD = 0.31+own.x*.12; ALPHA_ANTIALIASING_EDGE = 0.30; ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(strands, 0));
 	if(lean>.0) ALPHA*=1.-lean*smoothstep(.45,.71,nz.g+.29*own.x);
+	// Durchsichtige Flügel eines Haarbands brauchen keine zweite Lichtrechnung.
+	if (ALPHA < 0.15) discard;
 	// Einzelne Fasern entlang des Haarverlaufs trennen. Ausblenden, bevor
 	// der Abstand kleiner als ein Bildpunkt wird.
 	float near_fur=1.-smoothstep(5.,12.,-VERTEX.z);

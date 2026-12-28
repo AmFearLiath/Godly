@@ -30,8 +30,9 @@ var _width := 1.
 var _female := false
 
 
-func build(path: String, who: int, lod: int, scout := false, outlaw := false) -> ArrayMesh:
+func build(path: String, who: int, lod: int, scout := false, outlaw := false, mist := false) -> ArrayMesh:
 	var key := path+"#scout" if scout else path+"#outlaw" if outlaw else path
+	if mist: key += "#mist"
 	if _cache.has(key):
 		return _cache[key]
 	var source: ArrayMesh = load(path)
@@ -55,6 +56,7 @@ func build(path: String, who: int, lod: int, scout := false, outlaw := false) ->
 	else:
 		_equipment()
 		_fishing()
+		if mist and lod<2: _highland()
 	a[Mesh.ARRAY_TANGENT] = null
 	a[Mesh.ARRAY_INDEX] = _tris
 	a[Mesh.ARRAY_VERTEX] = _v
@@ -704,6 +706,12 @@ func _equipment() -> void:
 		_far_gear()
 		return
 	if not _child:
+		_prop = 32
+		_shaft(Vector3.DOWN*.125,Vector3.UP*.036,.013,.013,BRASS,7)
+		_shaft(Vector3.DOWN*.334,Vector3.DOWN*.144,.099,.098,Color(1.,.53,.031),8,1.,6)
+		for y in [-.351,-.134]:
+			_shaft(Vector3.UP*(y-.025),Vector3.UP*(y+.027),.125,.123,HIDE,8,.89,6)
+		_prop = 0
 		_defence()
 	for job in [1,2,3,4,9,10]:
 		_prop = job
@@ -863,4 +871,31 @@ func _fishing() -> void:
 		var p := Vector3(.433-.054*i,-.133*(i+1),.057*(i+1))
 		_shaft(p,Vector3(-p.x,p.y,p.z),.012,.013,LINEN,5)
 	_shaft(Vector3(-.17,-.573,.26),Vector3(.147,-.574,.26),.072,.087,Color(.16,.42,.49),7,.31)
+	_prop = 0
+
+## Der Eulenbund trägt einen breiten Wollkragen, eine Augenschließe und eine Zipfelmütze.
+func _highland() -> void:
+	var fleece := WOOL*Color(.81,.683,.46)
+	var w := .333 if _man else .282 if _female else .254
+	_bone = 5
+	_prop = 30
+	_loft([[1.286,w*.88,.197,.0,4],[1.38,w,.225,.0,5],[1.461,w*.81,.162,.0,5],[1.49,.117,.11,.0,5]],fleece,5,.046,PI,17)
+	if _lod==0:
+		for i in 12:
+			var a := i*TAU/12.
+			_oval(Vector3(w*.89*sin(a),1.389-.044*cos(a),.203*cos(a)),Vector3(.069,.075,.069),fleece,5,0.,7)
+		_oval(Vector3(0,1.304,.244),Vector3(.075,.081,.017),HIDE,8)
+		for j in [-1,1]:
+			_oval(Vector3(j*.033,1.32,.259),Vector3(.029,.032,.009),BRASS*1.6,7)
+			_oval(Vector3(j*.033,1.321,.267),Vector3(.012,.017,.007),SHADE,8)
+		_oval(Vector3(0,1.281,.264),Vector3(.014,.019,.012),BRASS,7)
+	_bone = HEAD
+	_prop = 31
+	var cap := Color(.253,.016,.028) if _man else Color(.015,.108,.072) if _female else Color(.42,.125,.014)
+	_loft([[1.758,.224,.202,.014,6],[1.845,.237,.235,.0,6],[1.993,.194,.181,-.039,6],[2.116,.085,.081,-.156,6],[2.13,.032,.025,-.286,6]],cap,8,.029,PI,15)
+	_loft([[1.765,.224,.221,.008,6],[1.801,.246,.235,.008,6],[1.857,.239,.237,.0,6]],fleece,5,0.,PI,15)
+	_oval(Vector3(0,2.117,-.285),Vector3.ONE*.067,BRASS,7)
+	if _lod==0:
+		for j in range(-4,5):
+			_oval(Vector3(.245*sin(j*.285),1.812,.243*cos(j*.285)+.009),Vector3(.016,.03,.016),cap,8,.52,6)
 	_prop = 0

@@ -23,5 +23,8 @@
 	"faith.say.hit.3": "Nicht auf die Nägel, die waren frisch gefeilt!",
 	"faith.say.losing.1": "Behalt sie. Die haben sowieso nie richtig gesungen.",
 	"faith.say.losing.2": "Das wirst du bereuen. Ich schreibe es mir auf.",
-	"faith.say.beaten.1": "Niemand mehr, der meinen Namen ruft? Es wird so still hier ..."
+	"faith.say.beaten.1": "Niemand mehr, der meinen Namen ruft? Es wird so still hier ...",
+	"faith.owl.waits": "{town} hat sich fast entschieden. Erst fragen sie die Eule, und die schläft bis zum Abend.",
+	"faith.owl.yes": "Die Eule in {town} hat genickt.",
+	"faith.owl.no": "Die Eule in {town} hat den Kopf geschüttelt. Einmal ganz herum."
 }

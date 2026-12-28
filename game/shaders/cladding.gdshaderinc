@@ -1,4 +1,5 @@
 #include "ground.gdshaderinc"
+global uniform float omg_late;
 global uniform vec4 omg_glow : source_color;
 uniform sampler2D oak : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D lime : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -152,6 +153,11 @@ void fragment(){
 		light = vec3(.34,.72,.92)*(.06+smoothstep(.68,.92,flicker)*.34+fresnel*fresnel*.42);
 		uv += vec2(.0,-t*.29);
 		rough = .19;
+		if(layer==9){
+			base=mix(vec3(.032,.077,.083),vec3(.135,.214,.203),flicker);
+			light*=.23+.13*spray;
+			rough=.46;
+		}
 		depth = .33;
 	} else {
 		// Die bernsteinfarbenen Scheiben leuchten am Abend ohne zusätzliche Lichtquellen.
@@ -159,7 +165,10 @@ void fragment(){
 		float fire = (.56+.34*grain.g+.076*sin(TIME*2.35+world.x))*(.50+glow*.52+variation*.38);
 		vec3 amber = mix(vec3(.58,.095,.013),vec3(1.,.452,.075),glow);
 		base = mix(vec3(.084,.045,.023),vec3(.046,.089,.129),1.-glow)*fire;
-		light = mix(amber,vec3(1.,.083,.01),charred)*fire*(.72+3.06*omg_night);
+		float room=fract(sin(dot(floor(MODEL_MATRIX[3].xz*.53),vec2(8.631,51.74)))*1234.53);
+		float awake=1.-.955*omg_night*smoothstep(room,room+.069,omg_late*.93);
+		light = mix(amber,vec3(1.,.083,.01),charred)*fire*(.72+3.06*omg_night)*awake;
+		base*=.28+.72*awake;
 		rough = .3;
 		depth = .19;
 	}

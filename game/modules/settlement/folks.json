@@ -1,0 +1,22 @@
+{
+	"vale": {
+		"id": 0,
+		"style": "timber",
+		"rough": "wood",
+		"temple": "stone",
+		"likes": {},
+		"feel": {}
+	},
+	"mist": {
+		"id": 1,
+		"style": "mist",
+		"rough": "mist",
+		"temple": "mist",
+		"owl": true,
+		"likes": {"weather_fog": 2.4, "weather_rain": 1.4, "miracle_rain": 1.3, "growth": 1.7, "creature_good": 1.5, "weather_clear": 0.6, "weather_storm": 0.7, "wrath": 0.6, "throw": 0.7},
+		"feel": {"weather_fog": 0.3, "weather_rain": 0.2, "weather_clear": -0.08, "weather_storm": -0.2},
+		"m": ["Uhlrik", "Kauzbert", "Nebbo", "Moorwin", "Tannrik", "Filzmann", "Grimbart", "Knurz", "Farnold", "Holmger", "Schummer", "Wolkhart", "Dunstan", "Rauhbart", "Moosmund", "Eulert", "Pilzwin", "Lodrik", "Torfgard", "Schindo", "Brummund", "Dämmrich", "Käuzlin", "Wetterolf", "Harzger", "Quellmar", "Fichtold", "Knorrik", "Tauwin", "Zapfrid", "Murmel", "Wollrad"],
+		"f": ["Eulalia", "Wolke", "Moorhild", "Flocke", "Tauwine", "Farnhild", "Nebula", "Schleierlind", "Käuzchen", "Wollgard", "Moosgunde", "Distel", "Regina", "Federike", "Tannhild", "Bruma", "Pilzine", "Dunstine", "Harzlind", "Morgentau", "Lodrun", "Efeuline", "Raureifa", "Quelline", "Wacholda", "Birkhild", "Mützlind", "Zapfine", "Abendrun", "Heidrun", "Schummrine", "Flechtrud"],
+		"family": ["Wollmütz", "Eulenohr", "Nebelkrug", "Schindler", "Moosbart", "Pilzkorb", "Tauwetter", "Käuzler", "Lodenrock", "Dunstmann", "Hornkauz", "Zapfenstreich", "Regenfass", "Morgengrau", "Wolkenbruch", "Farnkraut", "Strickstrumpf", "Glimmdocht", "Torfstich", "Harzfinger", "Schafskalt", "Bergdohle", "Unkenruf", "Nachtlicht", "Fichtennadel", "Rauchfang", "Wetterhahn", "Moorhuhn", "Schlummer", "Knopfauge", "Siebenschläfer", "Steilhang"]
+	}
+}

@@ -59,6 +59,7 @@ var _worn: Dictionary = {}               ## Bauten, deren Stufen neu zu vermesse
 func setup() -> void:
 	_specs = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/towns.json"))
 	names = JSON.parse_string(FileAccess.get_file_as_string("res://modules/settlement/names.json"))
+	OmgFolks.read()
 	Omg.events.define("person_born", {"id": TYPE_INT})
 	Omg.events.define("person_died", {"id": TYPE_INT, "cause": TYPE_INT})
 	Omg.events.define("gift", {"what": TYPE_STRING, "amount": TYPE_FLOAT, "pos": TYPE_VECTOR3})
@@ -122,10 +123,11 @@ func world_ready() -> void:
 	_round_rocks()
 	if Omg.world.get("people", 200) > 0:
 		var called := {}
-		for spec in _ground.info.get("towns", _specs):
+		var specs := OmgFolks.assign(_ground.info.get("towns", _specs), str(Omg.world.get("folk", "vale")))
+		for spec in specs:
 			called[{0: "own", 2: "foe"}.get(int(spec.id), "free")] = str(spec.name)
 		Omg.loc.names = called.merged({"own": "Morgenthal", "free": "Erlenbruch", "foe": "Rabenfels"})
-		for spec in _ground.info.get("towns", _specs):
+		for spec in specs:
 			if int(spec.id) == 0 or Omg.world.get("others", true):
 				found(spec, int(Omg.world.get("people", 200)) if int(spec.id) == 0 else int(spec.people))
 	_step_ways()
@@ -207,6 +209,17 @@ func _sweep_rocks() -> void:
 	_round_rocks()
 
 
+## Stellt ein fremdes Volk vor, sobald sein Dorf entdeckt ist.
+func _meet() -> void:
+	var map := Omg.mod("discovery")
+	for t in towns:
+		if t.has("met") or t.id == 0 or t.get("folk", "vale") == "vale" or map != null and not map.knows(t.center):
+			continue
+		t.met = true
+		Omg.events.send("notice", {"key": "settlement.folk.%s.met" % t.folk, "args": {"town": t.name}, "tone": "good"})
+		return
+
+
 ## Um große Felsen gehen die Leute herum.
 func _round_rocks() -> void:
 	for b in _flora.boulders():
@@ -217,7 +230,7 @@ func _round_rocks() -> void:
 func found(spec: Dictionary, count: int) -> void:
 	var id := int(spec.id)
 	var mid: Vector3 = _ground.place(spec.place)
-	var town := {"id": id, "name": spec.name, "center": mid, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0, "stone_seen": 0.0}
+	var town := {"id": id, "name": spec.name, "center": mid, "folk": spec.folk, "style": spec.style, "rough": spec.rough, "god": int(spec.god), "homes": [], "temple": 0, "store": 0, "plots": [], "greens": [], "wood_seen": 0.0, "stone_seen": 0.0}
 	towns.append(town)
 	people.set_foreign(id, int(town.god != 0))
 	_streets(town, count, int(spec.rings))
@@ -307,7 +320,7 @@ func _shrine(town: Dictionary, spec: Dictionary) -> void:
 	var to := mid - temple
 	var yaw := atan2(to.x, to.z)
 	var small: bool = town.id == 0 and int(Omg.world.get("people", 200)) < 60
-	town.temple = _raise(temple, yaw, "shrine" if small and Omg.mod("works") != null else "temple", "stone", town.id)
+	town.temple = _raise(temple, yaw, "shrine" if small and Omg.mod("works") != null else "temple", OmgFolks.of(town).temple, town.id)
 	town.shrine = temple
 	for k in [[-1, 1], [1, 1]]:
 		_place("brazier", temple + Basis(Vector3.UP, yaw) * Vector3(k[0] * 5.4, 0, 9.5), 0.0, town.id)
@@ -725,7 +738,7 @@ func _settle_people(count: int, town: Dictionary) -> void:
 		var b: Object = _build.list[h]
 		var cap := int(_build.info[b.kind].cap)
 		var at: Vector3 = b.at.origin
-		var name_: int = family % names.family.size()
+		var name_: int = OmgFolks.family(town.folk, family)
 		family += 1
 		var n := mini(cap - 1, count - made)
 		var where: int = town.id
@@ -1071,6 +1084,8 @@ func sim_tick(dt: float) -> void:
 		people.set_season(_sky.along(_sky.HARVEST), _sky.along(_sky.COLD), _sky.along(_sky.FUEL))
 	people.run(dt)
 	trails.tick()
+	if Omg.tick % 200 == 100 and Omg.tick > 600:
+		_meet()
 	var ev: PackedInt32Array = people.take_events()
 	for i in range(0, ev.size(), 4):
 		_event(ev[i], ev[i + 1], ev[i + 2], ev[i + 3])
@@ -1311,6 +1326,9 @@ func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 func deed(kind: String, at: Vector3, r: float, valence: float, strength: float, awe: float, god := 0) -> int:
 	# Taten eines fremden Gottes beeindrucken, stärken aber nicht den Glauben an den eigenen.
 	var t := town_at(at, 140.0)
+	if not t.is_empty() and god == 0:
+		# Was dem einen Volk gefällt, ist dem anderen zu grell oder zu nass.
+		valence = OmgFolks.of(t).feel.get(kind, valence)
 	var n: int = people.witness(DEEDS.get(kind, 0), at.x, at.z, r, valence, strength, awe if t.is_empty() or t.god == god else awe * 0.2)
 	Omg.events.send("deed", {"kind": kind, "pos": at, "seen": n, "valence": valence, "god": god})
 	return n
@@ -1322,14 +1340,17 @@ func full_name(id: int) -> String:
 	var i: PackedInt32Array = people.info_i(id)
 	if i.size() == 0:
 		return ""
-	return "%s %s" % [names.f[i[0] % 64] if i[2] else names.m[i[0] % 64], names.family[i[1] % names.family.size()]]
+	var own: Dictionary = OmgFolks.info[OmgFolks.of_family(i[1])]
+	var book: Dictionary = own if own.has("family") else names
+	var first: Array = book.f if i[2] else book.m
+	return "%s %s" % [first[i[0] % first.size()], book.family[i[1] % OmgFolks.SPAN % book.family.size()]]
 
 
 ## Neue Bürger ziehen ins eigene Dorf; die letzten `kids` von ihnen sind Kinder. Liefert ihre Nummern.
 func join(n: int, kids: int) -> Array[int]:
 	var t: Dictionary = towns[0]
 	var rng := OmgRng.new(Omg.tick * 31 + int(Omg.world.seed))
-	var family := rng.below(64)
+	var family := OmgFolks.family(t.get("folk", "vale"), rng.below(64))
 	var ids: Array[int] = []
 	for i in n:
 		var age := rng.between(4.0, 12.0) if i >= n - kids else rng.between(20.0, 36.0)
@@ -1347,7 +1368,7 @@ func person(id: int) -> Dictionary:
 	var f: PackedFloat32Array = people.info_f(id)
 	if i.size() == 0:
 		return {}
-	return {"id": id, "name": full_name(id), "female": i[2] == 1, "job": i[3], "act": i[4], "partner": i[5], "mother": i[6], "father": i[7], "home": i[8], "town": i[10], "pos": Vector3(f[0], f[1], f[2]), "age": f[3], "hunger": f[4], "energy": f[5], "social": f[6], "health": f[7], "mood": f[8], "love": f[9], "fear": f[10], "belief": f[11], "traits": f.slice(12, 18), "scores": f.slice(18)}
+	return {"id": id, "name": full_name(id), "female": i[2] == 1, "folk": OmgFolks.of_family(i[1]), "job": i[3], "act": i[4], "partner": i[5], "mother": i[6], "father": i[7], "home": i[8], "town": i[10], "pos": Vector3(f[0], f[1], f[2]), "age": f[3], "hunger": f[4], "energy": f[5], "social": f[6], "health": f[7], "mood": f[8], "love": f[9], "fear": f[10], "belief": f[11], "traits": f.slice(12, 18), "scores": f.slice(18)}
 
 
 ## Figur für die Hand oder den Flug, passend zum Bewohner.

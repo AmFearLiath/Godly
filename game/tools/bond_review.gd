@@ -106,7 +106,8 @@ func _ready() -> void:
 	var menu := Omg.mod("shell")
 	Omg.args.menu = "1"
 	await menu.open()
-	await menu.play({"guide":false,"seed":7})
+	var ring := Omg.args.has("ringel") and not Omg.args.has("vergleich")
+	await menu.play({"guide":false,"seed":7,"creature_kind":"ringel" if ring else OmgGenome.FIRST})
 	_life = Omg.mod("life")
 	_hand = Omg.mod("hand")
 	_cam = Omg.mod("camera")
@@ -144,12 +145,42 @@ func _ready() -> void:
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
 	if Omg.args.has("ringel"):
-		await _ringel()
 		if Omg.args.has("vergleich"):
+			await _ringel()
 			await menu.quit()
 			return
+		assert(_c.genome.kind=="ringel" and _c.node is OmgPuppetRingel)
+		print("Spielstart ",_c.genome.kind)
 		_view(Vector3(4.59,2.38,-6.14),Vector3(0,1.62,-.06))
 		await _wait(1.13,"ringel")
+	if Omg.args.has("study"):
+		await _study()
+		await menu.quit()
+		return
+	if Omg.args.has("pasture"):
+		await _pasture()
+		await menu.quit()
+		return
+	if Omg.args.has("angles"):
+		Omg.speed = 0.
+		var count := 0
+		for i in 8:
+			var a := i*TAU/8.
+			_view(Vector3(sin(a)*7.,3.4,cos(a)*7.),Vector3.UP*1.6)
+			await _wait(.18)
+			for key in ["hip","chest","head"]:
+				var joint: Transform3D = _hand.bond._joint(_c,key)
+				_move(_cam.node.unproject_position(joint.origin))
+				await _wait(.12)
+				if _hand.target.get("type")=="creature": count += 1
+				else: print("Daneben ",i," ",key," ",_hand.target.get("type")," ",_c.node.to_local(joint.origin))
+		print("Treffer aus acht Richtungen ",count,"/24")
+		await menu.quit()
+		return
+	if Omg.args.has("nursery"):
+		await _nursery()
+		await menu.quit()
+		return
 	if Omg.args.has("figure"):
 		_hand.enabled = false
 		Omg.speed = 0.
@@ -354,3 +385,148 @@ func _gestures() -> void:
 	await _wait(.71,"after")
 	if _hand.bond.leading!=0 or _c.orders.is_empty(): push_error("Auftrag fehlgeschlagen")
 	print("Abschluss ",Engine.get_frames_drawn(),", Leine ",_hand.bond.leading,", Aufträge ",_c.orders.size())
+
+
+## Beide Schalen laufen durch den Brutpfad. Danach nur den Bildtakt anhalten,
+## damit die drei Begegnungen für die Fotos reproduzierbar bleiben.
+func _nursery() -> void:
+	Omg.speed = 0.
+	_hand.enabled = false
+	_c.node.hide()
+	var eggs := []
+	var at := _here
+	for i in 2:
+		var g := OmgGenome.wild(OmgRng.new(37+i),["brumm","ringel"][i])
+		var t: OmgThing = _life.lay(g,at+Vector3((i-.5)*2.21,0,0))
+		t.freeze = true
+		t.position.y -= .19
+		eggs.append(t)
+	_cam.node.global_position = at+Vector3(.0,1.67,-5.24)
+	_cam.node.look_at(at+Vector3.UP*.87)
+	await _wait(.91,"eggs")
+	for t in eggs: t.data.warm = .964
+	await _wait(.61,"crack")
+	for t in eggs: t.data.warm = 1.
+	var n: int = _life.list.size()
+	_cam.node.global_position = at+Vector3(.0,2.1,-6.)
+	_cam.node.look_at(at+Vector3.UP*1.)
+	_life._brood()
+	assert(_life.list.size()==n+2)
+	var young: Array = _life.list.values().slice(n)
+	for c: OmgCreature in young:
+		c.yaw = .25 if c.genome.kind=="ringel" else -.23
+		c.yaw_was = c.yaw
+		_life._show_at(c,1.)
+		c.node.plant_feet()
+	await _wait(.26,"pop")
+	await _wait(1.48,"young")
+	_c.pos += Vector3.RIGHT*42.
+	_c.was = _c.pos
+	var b: OmgCreature = young[0]
+	var r: OmgCreature = young[1]
+	for age in [.11,2.,5.]:
+		var scale0: float = .0
+		for c: OmgCreature in young:
+			c.age = age
+			_life.refit(c)
+			scale0 += c.size()*.5
+		for c: OmgCreature in young:
+			c.pos = at+Vector3((-1.925 if c==b else 1.925)*scale0,0.,0.)
+			c.was = c.pos
+			c.yaw = -1.15 if c==b else 1.12
+			c.yaw_was = c.yaw
+			_life._show_at(c,1.)
+			c.node.plant_feet()
+		_cam.node.global_position = at+Vector3(.0,2.5,-8.4)*scale0
+		_cam.node.look_at(at+Vector3.UP*1.41*scale0)
+		await _wait(.62,"size"+str(int(age)))
+		assert(b.node.acting._peer.is_finite())
+		if age<1.:
+			_life.set_process(false)
+			for i in 3:
+				for c: OmgCreature in young: c.node.acting._shared = i*4.4+.41
+				await _wait(.67,["play","spar","wash"][i])
+			_life.set_process(true)
+			for c: OmgCreature in young:
+				c.phase = "do"
+				c.act = "sleep"
+				c.left = 40.
+				c.goal = {"kind":"self","pos":c.pos,"ref":0}
+			await _wait(1.1,"nap")
+			for c: OmgCreature in young:
+				c.phase = "think"
+				c.act = ""
+		print("Alter ",age," Kopf ",b.node.body.skeleton.get_bone_pose_scale(b.node.body.bone.head)," Bein ",b.node._leg_length)
+
+func _pasture() -> void:
+	Omg.speed = .0
+	_hand.enabled = false
+	var ground := Omg.mod("terrain")
+	var origin := _here
+	_c.age = .19
+	_c.pos = origin+Vector3(-1.88,0,1.05)
+	_c.was = _c.pos
+	_life.refit(_c)
+	_life._show_at(_c,1.)
+	_c.node.plant_feet()
+	var list := []
+	for kind in ["cow","sheep","dog","cat"]:
+		var pen := preload("res://modules/fx/fauna.gd").new()
+		add_child(pen)
+		pen.setup(kind,3)
+		list.append(pen)
+		var d: Vector2 = {"cow":Vector2(.42,.34),"sheep":Vector2(1.6,-1.23),"dog":Vector2(3.21,-.44),"cat":Vector2(2.68,-1.28)}[kind]
+		for i in 3:
+			var p: Vector3 = ground.on(origin.x+d.x-i*3.47,origin.z+d.y+3.46*i)
+			var xf := Transform3D(Basis(Vector3.UP,.97-i*.71).scaled(Vector3.ONE*(1.-.18*i)),p)
+			pen.pose(i,xf,0 if i==0 else 3,i*.13)
+		pen.multimesh.visible_instance_count = 3
+	for item in [["pasture6",6.,.12],["pasture28",28.,.39],["calf",3.42,.51],["lamb",2.4,.15],["pets",2.63,-.43]]:
+		var target := origin+Vector3(0,.94,0)
+		if item[0]=="lamb": target = list[1].multimesh.get_instance_transform(0).origin+Vector3.UP*.47
+		if item[0]=="pets": target = list[2].multimesh.get_instance_transform(0).origin+Vector3(.0,.32,-.49)
+		if item[0]=="calf": target = list[0].multimesh.get_instance_transform(0).origin+Vector3.UP*.96
+		var offset := Vector3(sin(item[2]),.24 if item[1]<10. else .71,-cos(item[2])).normalized()
+		_cam.node.global_position = target+offset*item[1]
+		_cam.node.look_at(target)
+		await _wait(.75,item[0])
+	var cow: Object = list[0]
+	cow.pose(0,cow.multimesh.get_instance_transform(0),3,.25,.0)
+	_cam.node.global_position = origin+Vector3(-.2,1.5,-4.)
+	_cam.node.look_at(origin+Vector3.UP*.67)
+	await _wait(.8,"grazing")
+
+
+func _study() -> void:
+	Omg.speed = .0
+	_hand.enabled = false
+	_c.age = 4.
+	_life.refit(_c)
+	_life._show_at(_c,1.)
+	_c.node.plant_feet()
+	var fruit: OmgThing = Omg.mod("things").make("plant",{"kind":"rock_s","size":.332,"burn":.0},Transform3D(Basis.IDENTITY,_here))
+	fruit.freeze = true
+	fruit.hide()
+	_c.load_ = fruit
+	var cut := preload("res://modules/fx/chisel.gd").new()
+	cut.bead(Vector3.ZERO,Vector3(.106,.098,.107),Color("f64b09"))
+	cut.curve([Vector3.UP*.062,Vector3(.018,.138,0)],[.012,.007],Color("602f11"))
+	cut.bead(Vector3(.047,.112,0),Vector3(.049,.021,.027),Color("7eab36"),.59)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	var apple := cut.mount(self,mat)
+	apple.scale = Vector3.ONE*_c.size()
+	_cam.node.fov = 34.
+	_view(Vector3(6.46,2.04,-6.76),Vector3(.63,1.97,.436))
+	for i in 117:
+		await get_tree().process_frame
+		apple.global_position = _c.node.carry
+		_c.node.look_at_ = apple.global_position
+		if i==32: print("Apfel ",_c.node.to_local(apple.global_position))
+		if i==54: await _wait(.0,"study")
+		if i==55: _view(Vector3(1.34,2.94,-3.49),Vector3(.29,2.88,-.471))
+		if i==92: await _wait(.0,"smirk")
+		if i==93: _view(Vector3(4.,2.15,-6.),Vector3(.0,1.86,.284))
+	await _wait(.0,"turn")
+	_c.load_ = null
+	fruit.queue_free()

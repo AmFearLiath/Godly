@@ -16,6 +16,7 @@ const WISHES := {
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
+var _known := false
 var _cross: Array[MultiMeshInstance3D] = []
 var _mist: Array[MultiMesh] = []
 
@@ -142,6 +143,22 @@ static func single(who: int, data: Color, size := 1.0) -> MultiMeshInstance3D:
 
 ## Der Aufklärer hat sein eigenes Netz, damit Rucksack und Laterne nur
 ## an den wenigen Reisenden und nicht an jedem Dorfbewohner hängen.
+## Tracht für eine einzelne Figur oder einen Ring des Dorfes.
+static func outfit_mist(n: MultiMeshInstance3D, lod := 0, whole := true) -> void:
+	var who: int = n.material_override.get_shader_parameter("figure")
+	n.multimesh.mesh = Portraits.new().build("res://assets/crowd/%s_%d.res"%[WHO[who],lod],who,lod,false,false,true)
+	n.set_instance_shader_parameter("mist_people",whole)
+
+
+## Wer die Tracht trägt, steht im Bildpuffer: Die Herkunft hängt an der Familie, nicht am Ort (OmgFolks).
+func _villages() -> void:
+	_known = true
+	if not Omg.mod("settlement").towns.any(func(t: Dictionary) -> bool: return t.style=="mist"): return
+	for i in 6:
+		outfit_mist(_groups[i],i/3,false)
+		if i<3: outfit_mist(_cross[i],1,false)
+
+
 static func outfit_scout(n: MultiMeshInstance3D) -> void:
 	var who: int = n.material_override.get_shader_parameter("figure")
 	n.multimesh.mesh = Portraits.new().build("res://assets/crowd/%s_0.res" % WHO[who],who,0,true)
@@ -187,6 +204,7 @@ func _breath() -> void:
 
 
 func show_(people: Object, cam: Vector3, high: float) -> void:
+	if not _known: _villages()
 	var sky := Omg.mod("sky")
 	var cold: bool = sky and sky.snow_cover>.21 and high<RINGS[1] and not Omg.config.get_value("access/reduced_motion")
 	if cold and _mist.is_empty(): _breath()

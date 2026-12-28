@@ -94,5 +94,9 @@
 	"worlds.fog": "Hidden map",
 	"worlds.fog.tip": "Whether unknown land lies under clouds until someone explores it",
 	"worlds.finds": "Finds and bandits",
-	"worlds.finds.tip": "Whether treasures, ruins and robbers can be discovered on the island"
+	"worlds.finds.tip": "Whether treasures, ruins and robbers can be discovered on the island",
+	"worlds.folk": "Your people",
+	"worlds.folk.tip": "The vale folk build timber frames and love the sun. The mist folk build shingle roofs down to the ground, like fog and rain and ask the owl about everything",
+	"worlds.folk.vale": "Vale folk",
+	"worlds.folk.mist": "Mist folk"
 }

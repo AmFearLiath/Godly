@@ -30,6 +30,7 @@ class Model:
     def __init__(self):
         self.p, self.col, self.bones, self.tris = [], [], [], []
         self.bind = {}
+        self.blend = {}
         self.clips = {}
 
     def joint(self, name, center):
@@ -101,7 +102,7 @@ class Model:
         normal=np.array([unit(n) if np.linalg.norm(n)>1e-7 else V(0,1,0) for n in normal])
         colors = np.clip(np.array(self.col)*(1+.12*normal[:,1:2]),0,1)
         attrs = {"POSITION":put(xyz*scale,3),"NORMAL":put(normal,3),"COLOR_0":put(colors,3),
-                 "JOINTS_0":put(self.bones,4,"u1"),"WEIGHTS_0":put([[1,0,0,0]]*len(xyz),4)}
+                 "JOINTS_0":put(self.bones,4,"u1"),"WEIGHTS_0":put([[1-self.blend.get(i,0),self.blend.get(i,0),0,0] for i in range(len(xyz))],4)}
         g["materials"]=[{"name":"Fell","pbrMetallicRoughness":{"metallicFactor":0,"roughnessFactor":.91}}]
         g["meshes"]=[{"primitives":[{"attributes":attrs,"indices":put(self.tris,1,"<u2"),"material":0}]}]
         for what, (length, frames) in self.clips.items():
@@ -136,6 +137,77 @@ KINDS = {
     'sheep': (.83,.345,.406,.555,.33,.182,.26,'ebd8b8','49332f','fff6d8')
 }
 
+def pelt(m, name, pole, skull, front, back, w,h,L, hw, snout, legs):
+    """Eine einzige geschlossene Haut von der Stirn bis zur Fessel.
+    Distanzfelder und Gewichtung entstehen nur beim Export (scikit-image)."""
+    from skimage.measure import marching_cubes
+    cow, sheep = name=='cow', name=='sheep'
+    farm = cow or sheep
+    step = .032 if farm else .041
+    origin = V(-.52,-.04,-1.34)
+    x,y,z = np.mgrid[-.52:.52:step,-.04:1.55:step,-1.34:.94:step]
+    sdf = np.ones_like(x)
+    def mass(c,r,blend=.069,rot=0):
+        nonlocal sdf
+        dx,dy,dz=x-c[0],y-c[1],z-c[2]
+        val = (np.sqrt((dx/r[0])**2+((dy*cos(rot)+dz*sin(rot))/r[1])**2+((dz*cos(rot)-dy*sin(rot))/r[2])**2)-1)*min(r)
+        sdf=np.minimum(sdf,val)-blend*.25*np.clip(1-abs(sdf-val)/blend,0,1)**2
+    height = m.bind['body'][1]
+    mass(V(0,height,-.105),(w*1.04,h,L*.866))
+    mass(V(0,height+.046,.325),(w*.95,h*.93,L*.555))
+    mass(V(0,height+.102,.0),(w*.83,h*.79,L*1.018))
+    mass((pole+skull)*.5,(w*.689,w*.79,np.linalg.norm(skull-pole)*.807),.087,atan2(skull[1]-pole[1],pole[2]-skull[2]))
+    if cow: mass(pole+V(0,-.045,-.22),(.074,.236,.149),.054,-.24)
+    mass(skull,(hw,hw*1.132,hw*1.18),.044)
+    mass(skull+V(0,-hw*.238,-snout*.51),(hw*.79,hw*.687,snout*.598),.046,-.25)
+    for tag,side,fore,hip,knee,foot in legs:
+        u = .051 if sheep else .065 if cow else .059
+        mass(hip+V(-.047*side,-.036,0),(w*.546,h*.802,L*.326),.068)
+        mid = hip*.43+knee*.57+V(.0,0,-.006 if fore else -.05)
+        mass(mid,(u*1.49,.239,u*(1.71 if fore else 2.03)),.047)
+        mass(knee,(u*.921,u*1.341,u*1.05),.04)
+        for t in np.linspace(.0,1.,6):
+            mass(knee+(foot-knee)*t,(u*.72,u*1.13,u*.76),.022)
+    pts,idx,_,_=marching_cubes(sdf,0.,spacing=(step,)*3)
+    pts += origin
+    # Rückt die fetten Wollwirbel bis an die Silhouette.
+    if sheep:
+        for i,p in enumerate(pts):
+            a,b,c=p
+            if b<.47 or c<-.647: continue
+            d=V(a,(b-height)*.94,c*.49)
+            t=sin(43*c+2.1*sin(24*b))*cos(32*b-1.6*sin(a*29))+sin(a*39+cos(b*51))
+            pts[i] += unit(d)*t*.009
+    j0=len(m.p)
+    a,b,c = pts[idx].transpose(1,0,2)
+    if np.sum(a*np.cross(b,c))<0: idx=idx[:,::-1]
+    m.tris.extend(idx.astype(int)+j0)
+    def smooth(k):
+        a=max(0.,min(1.,k))
+        return a*a*(3.-2.*a)
+    keys=list(m.bind)
+    for p in pts:
+        a,b,c=p
+        tag,side,fore,hip,knee,foot = min(legs,key=lambda l:(l[4][0]-a)**2+(l[4][2]-c)**2)
+        d=-(c-pole[2])+.246*(b-pole[1])
+        if d>.012 and b>height-.21:
+            u=smooth((d-.016)/.278)
+            v=smooth((d-.208)/.168)
+            joint=('neck','head',v) if d>.208 else ('body','neck',u)
+        elif b<height+.136 and abs(c)>.14:
+            v=smooth((knee[1]+.085-b)/.173)
+            joint=(tag,tag+'shin',v) if v else ('body',tag,smooth((height+.137-b)/.365))
+        else:
+            joint=('body','body',0.)
+        j,k,t=joint
+        m.p.append(p)
+        m.bones.append([keys.index(j),keys.index(k),0,0])
+        m.blend[len(m.p)-1]=t
+        # Grün markiert die zusammenhängende Haut im Zwischenformat.
+        m.col.append(V(.0,1.,.0))
+    assert len(m.p)<65535
+
+
 def animal(name):
     scale,w,h,L,neck,hw,snout,brown,black,white = KINDS[name]
     fur,dark,pale = map(color,(brown,black,white))
@@ -165,14 +237,12 @@ def animal(name):
             if (i+k)%5==0: return fur*.72
         if deer and p[2]>.81*L: return pale
         return fur*(.78+.22*cos(p[2]*7.))
-    m.tube([(V(0,height+t*h,z*L),w*rx,h*ry) for z,t,rx,ry in
-            [(-1,.11,.21,.37),(-.86,.03,.77,.84),(-.64,.01,1.,1.),(-.26,0,1.04,.95),
-             (.11,.016,.95,.81 if not cow else 1.08),(.44,.07,.8,.68 if pawed else .86),
-             (.68,.07,.91,.89),(.91,.03,.78,.74),(1.04,0,.37,.43)]],coat,12)
-    if sheep:
-        for i in range(19):
-            a=TAU*(i%5)/5
-            m.oval(V(w*sin(a)*.78,height+.11+h*.57*cos(a),L*(-.71+.46*(i//5))),.159,.163,.19,pale*(.78+.09*(i%3)),sides=6,rings=3)
+    smooth = cow or sheep or pet
+    if not smooth:
+        m.tube([(V(0,height+t*h,z*L),w*rx,h*ry) for z,t,rx,ry in
+                [(-1,.11,.21,.37),(-.86,.03,.77,.84),(-.64,.01,1.,1.),(-.26,0,1.04,.95),
+                 (.11,.016,.95,.81),(.44,.07,.8,.68 if pawed else .86),
+                 (.68,.07,.91,.89),(.91,.03,.78,.74),(1.04,0,.37,.43)]],coat,12)
     if fawn:
         for side in (-1,1):
             for row in range(2):
@@ -183,15 +253,16 @@ def animal(name):
                     r=.019+.005*cos(4*i+row+side)
                     m.oval(p,.016,r,r*1.35,pale,sides=6,rings=3)
     if cow:
-        m.oval(V(0,height-h*.77,.26),.153,.125,.18,color("e69e86"))
+        m.oval(V(0,height-h*.77,.26),.178,.151,.199,color("e69e86"),sides=16,rings=9)
         for side in (-1,1):
-            m.limb(V(.069*side,height-h,.26),V(.069*side,height-h-.081,.255),.025,.016,color('c57a6d'))
+            for z in [.183,.313]:
+                m.limb(V(.067*side,height-h,z),V(.069*side,height-h-.105,z),.029,.018,color('c57a6d'),10)
     m.joint('neck',pole)
     def mane(p,k,i):
         if k<2 and p[2]<pole[2]-.1: return pale*.94
         if wolf or buck: return dark*(1.15+.18*(i%3))
         return fur
-    m.tube([(pole+(skull-pole)*k,w*u,w*u*1.22) for k,u in [(-.22,.81),(.13,1.05),(.48,.81),(.94,.59),(1.08,.38)]],mane,11)
+    if not smooth: m.tube([(pole+(skull-pole)*k,w*u,w*u*1.22) for k,u in [(-.22,.81),(.13,1.05),(.48,.81),(.94,.59),(1.08,.38)]],mane,11)
     if wolf or buck or pet:
         for i in range(22):
             a=i*TAU/11+.13*(i//11)
@@ -200,14 +271,14 @@ def animal(name):
             m.limb(p,p+V(.098*sin(a),-.166-.022*(i%3),.119*cos(a)+.032),.079,.004,dye,6)
     m.joint('head',skull)
     face=dark if sheep else fur
-    m.oval(skull,hw,hw*1.14,hw*1.19,face,sides=12,rings=7)
+    if not smooth: m.oval(skull,hw,hw*1.14,hw*1.19,face,sides=12,rings=7)
     muzzle=skull+V(0,-hw*.46,-snout)
-    m.tube([(skull+V(0,-hw*t,-snout*k),hw*rx,hw*ry) for k,t,rx,ry in
+    if not smooth: m.tube([(skull+V(0,-hw*t,-snout*k),hw*rx,hw*ry) for k,t,rx,ry in
            [(.26,.04,.89,.91),(.56,.19,.68,.67),(.95,.43,.69 if cow else .47,.4),(1.09,.51,.5 if cow else .37,.25)]],
            lambda p,k,i: pale if p[1]<muzzle[1] or (pawed and k>1) else face*.95,10)
-    m.oval(muzzle+V(0,.026,-.018),hw*(.62 if cow else .425),hw*.275,hw*.31,color('cb8471') if cow or cat else eyes,sides=9,rings=4)
+    m.oval(muzzle+V(0,.026,-.018),hw*(.816 if cow else .425),hw*(.469 if cow else .275),hw*(.463 if cow else .31),color('cb8471') if cow or cat else eyes,sides=16 if smooth else 9,rings=8 if smooth else 4)
     for side in (-1,1):
-        if cow: m.oval(muzzle+V(side*.055,.034,-.064),.019,.015,.013,eyes,sides=6,rings=3)
+        if cow: m.oval(muzzle+V(side*.068,.046,-.086),.027,.023,.016,eyes,sides=9,rings=5)
         p=skull+V(hw*.713*side,hw*.133,-hw*.74)
         m.oval(p,hw*.31,hw*.27,hw*.27,dark if not sheep else pale,sides=8,rings=4)
         m.oval(p+V(hw*.106*side,0,-hw*.118),hw*.227,hw*.217,hw*.241,eyes,sides=9,rings=5)
@@ -237,7 +308,14 @@ def animal(name):
                     m.limb(origin,mid,.025,.014,color('ae7241'),7)
                     m.limb(mid,tip,.015,.001,color('dfb978'),7)
                     if k==2: m.limb(mid,mid+V(side*.109,.12,.026),.012,.001,color('deb477'),6)
-    if name=='dog' or cow:
+    if cow:
+        # Leder, Messingkante, offene Krempe und Klöppel.
+        m.limb(pole+(skull-pole)*.423,pole+(skull-pole)*.594,.219,.215,color('87351e'),22,1.23)
+        b=pole+V(0,-.196,-.292)
+        m.tube([(b+V(0,k,0),r,r*.774) for k,r in [(-.123,.109),(-.101,.106),(-.072,.081),(.012,.065),(.033,.023)]],color('f7ac39'),18)
+        m.oval(b+V(0,-.13,0),.033,.036,.031,eyes,sides=10)
+        m.limb(b,b+V(0,.15,.043),.021,.022,color('4a2815'))
+    if name=='dog':
         m.limb(pole+(skull-pole)*.28,pole+(skull-pole)*.47,w*.965,w*.97,color('ac2c1a'),12,1.19)
         m.oval(pole+V(0,-.099,-.278),.077,.081,.065,color('edab37'))
     m.joint('jaw',jaw)
@@ -263,15 +341,15 @@ def animal(name):
             hip=(front if fore else back)+V(side*w*.601,0,0)
             knee=V(hip[0],hip[1]*.49,hip[2]+(.042 if fore else .143))
             foot=V(hip[0],.066,hip[2]+(-.038 if fore else .086))
-            thick=.036 if fawn else .046 if deer else .068
+            thick=.036 if fawn else .046 if deer or sheep else .068
             legs.append((tag,side,fore,hip,knee,foot))
             m.joint(tag,hip)
-            m.tube([(hip+V(0,.1,0),thick*1.52,thick*2.25),
+            if not smooth: m.tube([(hip+V(0,.1,0),thick*1.52,thick*2.25),
                     (hip,thick*1.98,thick*2.61),
                     (hip*.51+knee*.49+V(0,0,-.013 if fore else -.092),thick*1.35,thick*(1.9 if fore else 2.48)),
                     (knee+V(0,-.022,0),thick*.85,thick)],fur if not sheep else dark,8)
             m.joint(tag+'shin',knee)
-            m.tube([(knee+V(0,.031,0),thick*.88,thick),(knee*.64+foot*.36,thick*.66,thick*.73),
+            if not smooth: m.tube([(knee+V(0,.031,0),thick*.88,thick),(knee*.64+foot*.36,thick*.66,thick*.73),
                     (foot,thick*.7,thick*.7)],pale if pawed else dark,7)
             m.oval(foot+V(0,.032,0),thick*.81,thick*1.03,thick*.81,pale if pawed else dark,sides=6,rings=3)
             m.joint(tag+'foot',foot)
@@ -282,6 +360,7 @@ def animal(name):
             else:
                 for k in (-1,1):
                     m.limb(foot+V(.014*k,.039,0),foot+V(.024*k,-.046,-.034),thick*.58,thick*.74,eyes,6,1.58)
+    if smooth: pelt(m,name,pole,skull,front,back,w,h,L,hw,snout,legs)
     def frame(clip,phase):
         dead,alert,held=clip=="dead",clip=="alert",clip=="held"
         t=0. if dead else TAU*phase
@@ -402,4 +481,5 @@ def animal(name):
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True,parents=True)
-    for species in KINDS: animal(species)
+    import sys
+    for species in sys.argv[1:] or KINDS: animal(species)

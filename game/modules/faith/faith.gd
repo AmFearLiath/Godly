@@ -75,7 +75,7 @@ func _on_deed(e: Dictionary) -> void:
 	var key := "%d:%d:%s" % [e.god, t.id, e.kind]
 	var worn: float = _worn.get(key, 0.0)
 	_worn[key] = worn + 1.0
-	push(t.id, e.god, float(data.impress.get(e.kind, 0.05)) * clampf(e.seen / (n * 0.35), 0.15, 1.0) / (1.0 + worn * 0.7))
+	push(t.id, e.god, float(data.impress.get(e.kind, 0.05)) * float(OmgFolks.of(t).likes.get(e.kind, 1.0)) * clampf(e.seen / (n * 0.35), 0.15, 1.0) / (1.0 + worn * 0.7))
 	if e.god == 0 and t.god != 0:
 		foe.anger = minf(foe.anger + (0.2 if t.god == 1 and e.valence < 0.0 else 0.05), 1.0)
 
@@ -88,7 +88,31 @@ func push(id: int, god: int, amount: float) -> void:
 	g[god] = minf(g[god] + amount, 1.0)
 	var t: Dictionary = _town.town(id)
 	if t.god != god and g[god] >= 1.0 and g[other] <= 0.3:
+		if OmgFolks.of(t).has("owl") and not _owl_awake():
+			if t.get("asks", -1) != god:
+				t.asks = god
+				Omg.events.send("notice", {"key": "faith.owl.waits", "args": {"town": t.name}, "tone": "good" if god == 0 else "bad"})
+		else:
+			_convert(t, god)
+
+
+## Das Nebelvolk fragt vor jeder großen Entscheidung die Eule. Bei Tag schläft sie.
+func _owl_awake() -> bool:
+	var sky := Omg.mod("sky")
+	return sky == null or sky.hour >= 20.0 or sky.hour < 6.0
+
+
+## Abends antwortet die Eule: Wer dann noch klar vorn liegt, bekommt das Dorf.
+func _ask_owl(t: Dictionary) -> void:
+	var god: int = t.asks
+	t.erase("asks")
+	if t.god == god:
+		return
+	if grip[t.id][god] >= 0.7 and grip[t.id][1 - god] <= 0.45:
+		Omg.events.send("notice", {"key": "faith.owl.yes", "args": {"town": t.name}, "tone": "good" if god == 0 else "bad"})
 		_convert(t, god)
+	else:
+		Omg.events.send("notice", {"key": "faith.owl.no", "args": {"town": t.name}, "tone": "bad" if god == 0 else "good"})
 
 
 func _convert(t: Dictionary, god: int) -> void:
@@ -140,6 +164,8 @@ func sim_tick(_dt: float) -> void:
 		var g: Array = grip[t.id]
 		for i in 2:
 			g[i] = clampf(g[i] + (0.0025 if t.god == i else -0.0012), 0.0, 1.0)
+		if t.has("asks") and _owl_awake():
+			_ask_owl(t)
 		# Ohne Tempel verblasst der Glaube an den fernen Gott.
 		if t.god == 1 and _build.whole(int(t.get("temple", -1))) < 0.35:
 			g[1] = maxf(g[1] - 0.008, 0.0)

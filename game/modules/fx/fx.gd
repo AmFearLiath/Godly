@@ -347,14 +347,21 @@ func _market(world: Node3D) -> void:
 	if not is_instance_valid(world) or world!=_root:
 		return
 	OmgMaterials.named("bark").set_shader_parameter("bark",true)
+	if Omg.mod("things") and Omg.mod("life"): world.add_child(preload("res://modules/fx/brood.gd").new())
+	if Omg.mod("structures") and Omg.mod("life"): world.add_child(preload("res://modules/fx/fodder.gd").new())
 	world.add_child(preload("res://modules/fx/tracks.gd").new())
 	world.add_child(preload("res://modules/fx/shoal.gd").new())
+	world.add_child(preload("res://modules/fx/fireflies.gd").new())
 	var climb := preload("res://modules/fx/climb.gd").new()
 	climb.name = "Climb"
 	world.add_child(climb)
 	world.add_child(preload("res://modules/fx/bluff.gd").new())
 	var town := Omg.mod("settlement")
 	if town and not town.towns.is_empty():
+		world.add_child(preload("res://modules/fx/standards.gd").new())
+		world.add_child(preload("res://modules/fx/eyrie.gd").new())
+		world.add_child(preload("res://modules/fx/square.gd").new())
+		if Omg.mod("faith"): world.add_child(preload("res://modules/fx/blackhand.gd").new())
 		var ridge := preload("res://modules/fx/horizon.gd").new()
 		_root.add_child(ridge)
 		ridge.raise_at(town.towns[0].center)
