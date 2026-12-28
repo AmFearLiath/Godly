@@ -11,6 +11,7 @@ void vertex() {
 	vec2 w = textureLod(noise_tex, rp.xz * 0.31 + vec2(TIME * 0.06, TIME * 0.045) + own.x * 0.04, 0.0).rg - 0.5;
 	VERTEX += (vec3(w.x, -abs(w.y) * 0.4, w.y) * 0.55 - NORMAL * 0.30 * state.y) * way * way * own.y; VERTEX += (vec3(w.x,.48+w.y,.42)*breeze.y-t*.64*brushed(rp))*own.y*way*way;
 	VERTEX += mane(rp)*own.y*way*way*1.52;
+	VERTEX += (NORMAL*.27-t*.19)*max(pelage.w-1.,0.)*own.y*way;
 	dir = (MODELVIEW_MATRIX * vec4(t, 0.0)).xyz;
 }
 void fragment() {

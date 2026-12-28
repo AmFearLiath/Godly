@@ -102,6 +102,13 @@ func animate(actor: Node3D,dt: float) -> void:
 	if bun.visible:
 		bun.transform=token.transform
 		token.hide()
+	if a.nursing and u<.56:
+		var hand: Transform3D=actor.body.skeleton.get_bone_global_pose(actor.body.bone.leg_r3)
+		var scale_: float=smoothstep(.01,.12,u)*(1.-smoothstep(.37,.56,u))
+		bun.visible=scale_>.001
+		bun.position=hand.origin+Vector3(.0,.172,-.055)
+		bun.rotation=Vector3(.21,-.37,.1)
+		bun.scale=Vector3.ONE*maxf(.001,scale_*.56)
 	bush.position=Vector3(.0,.0,-2.43)
 	for j in water.size():
 		var drop: Node3D=water[j]

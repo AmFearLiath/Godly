@@ -98,10 +98,12 @@ void fragment() {
 	}
 	vec3 vd = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(o1 * 13.0, 0.0)).xyz + 1e-5); NORMAL = normalize(NORMAL - vd * tuft * 0.34 * rough * tip);
 	float sky = clamp((INV_VIEW_MATRIX * vec4(NORMAL,0.)).y,0.,1.);
-	float frost = state.w*pelage.w*smoothstep(.31,.82,sky)*smoothstep(1.16,1.79,rp.y)*smoothstep(.26,.64,nz.g);
+	// Oberhalb von 1 steht der Jungtieranteil, kein zusätzlicher Schnee.
+	float coat_weight = min(pelage.w,1.);
+	float frost = state.w*coat_weight*smoothstep(.31,.82,sky)*smoothstep(1.16,1.79,rp.y)*smoothstep(.26,.64,nz.g);
 	ALBEDO = mix(ALBEDO,vec3(.74,.82,.94)*(.83+tip*.29),frost);
-	AO_LIGHT_AFFECT -= .27*pelage.w;
-	BACKLIGHT = col * (.22+.38*pelage.w) * tip;
+	AO_LIGHT_AFFECT -= .27*coat_weight;
+	BACKLIGHT = col * (.22+.38*coat_weight) * tip;
 	ROUGHNESS*=1.-.38*state.y;
 	EMISSION = coat_glow(coat_mark(rp + o1 * 0.4, COLOR.a), mix(0.25, 1.0, tip) * c2.a * 1.3)+element_light(rp,nz.g);
 	EMISSION += sky_fibers(ALBEDO,rp,tip,NORMAL,VIEW,TANGENT,sky,nz.g);

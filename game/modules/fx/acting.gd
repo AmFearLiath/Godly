@@ -192,6 +192,9 @@ func sample(c: OmgCreature) -> void:
 			act="greet_friend"
 		if act=="bathe" and (c.soul.get("scared","")=="water" or c.soul.get("dread",{}).get("water",.0)>.44):
 			act="fuss"
+	# Beim Folgen und Humpeln beginnt die Bewegung bereits auf dem Weg.
+	if c.phase=="go" and c.act in ["trail","limp"]: act=c.act
+	nursing=c.act=="nurse" and act=="cradle"
 	if _parent:
 		act="cradle"
 	elif _refuse>.0 and c.speed<.46 and not weight and c.phase not in ["fall","held","carry"]:
@@ -206,6 +209,20 @@ func sample(c: OmgCreature) -> void:
 	if bearing or (_set_down>.0 and act.is_empty()): act="treasure"
 	_left = c.left
 	_target=c.goal.get("pos",Vector3.INF) if act in ["admire","greet_friend","cradle","tease"] else Vector3.INF
+	if act in ["cradle","vigil","teach","trail"]:
+		var other: OmgCreature=Omg.mod("life").list.get(c.goal.get("ref",0))
+		if other and is_instance_valid(other.node):
+			var buddy:=other.node
+			_target=other.pos+Vector3.UP*other.size()*(.81 if act=="vigil" else 1.56)
+			if nursing:
+				var head:=buddy.body.skeleton.get_bone_global_pose(buddy.body.bone.head)
+				var muzzle:=Vector3(0,-.135,-.54 if other.genome.kind=="ringel" else -.91)
+				_target=buddy.body.to_global(head*muzzle)
+				# Nur die Mimik des freien Jungen folgt dem angebotenen Bissen.
+				if other.phase=="think" or other.act in ["trail","look","rest"]:
+					buddy.acting._crumb=.09
+					buddy.acting._chew=story
+					buddy.acting._teacher=c.pos+Vector3.UP*c.size()*1.08
 	if _parent:
 		_target=_peer
 		_peer=Vector3.INF
@@ -667,6 +684,16 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
 	if together: _duet(_duet_weight)
 	_story(_action,dt)
+	if _crumb>0.:
+		_crumb=maxf(0.,_crumb-dt)
+		var bite:=sin(PI*smoothstep(.22,.48,_chew))
+		var swallow:=sin(PI*smoothstep(.47,.62,_chew))
+		var blink:=sin(PI*smoothstep(.66,.88,_chew))
+		focus=_teacher
+		jaw+=.54*bite
+		nod+=.113*swallow-.105*blink
+		lid+=.51*swallow+.84*blink
+		grin+=.31*swallow
 	_set_down=maxf(.0,_set_down-dt)
 	for i in 2: paw[i] = (paw[i] as Vector3).lerp(_offset[i]*motion,1.-exp(-dt*19.))
 	shift *= motion
@@ -729,6 +756,7 @@ func _habit(t: float) -> void:
 
 ## Eigene Intervalle bleiben relativ zur tatsächlichen Dauer der Handlung.
 const QUIRKS := {
+	"teach":"idea","trail":"curiosity","vigil":"","weary":"","limp":"","farewell":"",
 	"treasure":"pride","admire":"treasure","hide":"idea","sulk":"jealousy",
 	"refuse":"defiance","mimic":"curiosity","tease":"boredom","bathe":"joy",
 	"fuss":"fear","greet_friend":"friend","mourn":"friend","cradle":"friend","startle":"fear"
@@ -744,6 +772,10 @@ var _parent:=false
 var _care: Node3D
 var _carrying:=false
 var _set_down:=.0
+var nursing:=false
+var _chew := -1.0
+var _crumb := 0.0
+var _teacher := Vector3.INF
 var _target := Vector3.INF
 var _gesture := Vector2.ZERO
 
@@ -769,7 +801,9 @@ func _story(act_time: float, dt: float) -> void:
 		_previous=act
 		thought(QUIRKS[act])
 	story=clampf(act_time/length,0.,1.)
-	if act=="refuse" and _refuse>.0:
+	if act in ["weary","vigil","limp","trail","farewell"]:
+		story=fmod(act_time,3.8)/3.8
+	elif act=="refuse" and _refuse>.0:
 		story=1.-_refuse
 	elif act=="cradle" and _parent:
 		story=fmod(act_time/length,1.)
@@ -783,7 +817,7 @@ func _story(act_time: float, dt: float) -> void:
 	var tap:=sin(PI*smoothstep(.33,.56,u))
 	var beat:=sin(5.*TAU*u)
 	var hop:=sin(PI*smoothstep(.53,.75,u))
-	if _target.is_finite() and act in ["admire","greet_friend","cradle","tease"]:
+	if _target.is_finite() and act in ["admire","greet_friend","cradle","tease","teach","trail","vigil"]:
 		focus=_target
 	match act:
 		"treasure":
@@ -876,7 +910,68 @@ func _story(act_time: float, dt: float) -> void:
 			lid+=.62*swell
 			shift.y-=.088*swell
 			tail=.0
+		"teach":
+			# Zweimal vormachen, in der Pause den Schüler anschauen.
+			var phase:=fposmod(u*2.,1.)
+			var lift:=smoothstep(.0,.24,phase)*(1.-smoothstep(.39,.66,phase))
+			var flourish:=smoothstep(.20,.41,phase)*(1.-smoothstep(.47,.73,phase))
+			var teach:=sin(PI*smoothstep(.03,.61,phase))
+			_offset[1]=Vector3(.34*lift,1.31*lift,-.71*flourish)
+			twist+=.29*lift-.15*flourish
+			roll+=.143*lift
+			tilt+=.22*teach-.27*flourish
+			ear+=.63*(1.-teach)
+			nod-=.11*sin(TAU*smoothstep(.68,.92,phase))
+			grin+=.43*late
+		"trail":
+			var trip:=sin(PI*smoothstep(.27,.44,u))
+			var catch_up:=sin(PI*smoothstep(.48,.69,u))
+			var bound:=sin(PI*smoothstep(.72,.86,u))
+			jump=(.47*catch_up+.21*bound)*(.2 if calm else 1.)
+			shift+=Vector3(.10*trip,-.24*trip+.39*catch_up+.19*bound,-.15*trip)
+			nod-=.41*trip-.21*catch_up
+			roll+=.22*trip
+			ear-=.6*trip-.53*catch_up
+			_offset[0]=Vector3(-.14,.11,-.47)*trip
+			surprise+=.77*trip
+			grin+=.48*catch_up
+		"vigil":
+			var lean:=smoothstep(.1,1.4,act_time)
+			shift+=Vector3(.097,-.071,-.26)*lean
+			twist+=.36*lean
+			tilt-=.23*lean
+			ear-=.67*lean
+			lid+=.61*lean
+			quiet=1.
+			_offset[0]=Vector3(.13,.12,-.38)*lean
+		"limp":
+			ear-=.52
+			roll+=.09
+			tilt-=.39
+			twist-=.13
+			lid+=.26
+		"weary","farewell":
+			var breath:=pow(.5-.5*cos(u*TAU),1.6)
+			shift.y+=.072*breath
+			nod+=.046*breath
+			twist+=.32
+			jaw+=.127*(1.-breath)
+			lid+=.83
+			ear-=.52
+			quiet=.7
 		"cradle":
+			if nursing:
+				var present:=smoothstep(.04,.31,u)*(1.-smoothstep(.52,.67,u))
+				var wipe:=sin(PI*smoothstep(.61,.96,u))
+				_offset[1]=Vector3(-.28,.88,-.68)*present
+				_offset[0]=Vector3(.21,.56,-.39)*wipe
+				tilt+=.408*present
+				nod-=.11*tap
+				twist+=.24*wipe
+				grin+=.46*late
+				shift.z+=.336*swell
+				yaw+=.188*present
+				return
 			var lick:=maxf(.0,sin(u*TAU*3.))*swell
 			yaw-=.57*swell
 			twist-=.28*swell
@@ -907,7 +1002,8 @@ func stance(normal: String) -> String:
 		"greet_friend": return "lie" if story>.41 else "stand"
 		"tease": return "cower" if story<.39 else "look"
 		"bathe","fuss": return "sit"
-		"cradle": return "lie"
+		"teach","trail","limp","vigil","weary","farewell": return act
+		"cradle": return "cradle" if nursing else "lie"
 		"startle": return "cower" if story>.31 else "stand"
 		"treasure": return "stand"
 	return normal

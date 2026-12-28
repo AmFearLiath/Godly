@@ -36,5 +36,20 @@ void fragment() {
 		nose*=.72+.28*smoothstep(.001,.012,abs(rp.x));
 		vec3 tongue = mix(vec3(0.50, 0.135, 0.135), vec3(0.62, 0.22, 0.20), n); ALBEDO = mix(tongue, nose, COLOR.g); ROUGHNESS = mix(0.36, 0.17 + 0.28 * t.b, COLOR.g); SPECULAR = 0.55; NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(t.rg * 2.0 - 1.0, 0.0, 0.0)).xyz * mix(.18,.48,COLOR.g)); }
 	else { ALBEDO = mix(vec3(0.74, 0.67, 0.52), vec3(0.86, 0.82, 0.72), n); ROUGHNESS = 0.22; SPECULAR = 0.6; }
+	// Brumms Nasenspiegel. Das warme Streiflicht um die beiden Vertiefungen
+	// behält auch unter der Mähne eine lesbare Silhouette.
+	if(mode==1 && COLOR.g>.5 && rp.z < -2.175){
+		vec2 uv=vec2(abs(rp.x)-.056,rp.y-2.216);
+		float side=smoothstep(2.315,2.351,-rp.z);
+		float hole=length(vec2(uv.x,uv.y-.25*uv.x)*vec2(34.,46.));
+		float dark=(1.-smoothstep(.59,1.15,hole))*side;
+		float rim=exp(-6.*abs(hole-1.11))*side;
+		float brow=smoothstep(2.223,2.285,rp.y);
+		float grain=texture(noise_tex,rp.xy*2.35+rp.z*.61).b;
+		float sheen=(.26+.74*grain)*brow*(.56+.44*side);
+		ALBEDO=ALBEDO*(1.-.94*dark)+vec3(.09,.065,.061)*rim;
+		EMISSION+=vec3(.138,.143,.169)*(sheen+.27*rim)*(1.-dark);
+		ROUGHNESS=mix(.33,.17,brow)+.36*dark;
+	}
 	if(mode==1) EMISSION+=spell.rgb*spell.w*mix(1.04,.04,COLOR.g);
 }
