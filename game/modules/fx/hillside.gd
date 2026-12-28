@@ -152,16 +152,33 @@ func _mill(level: float) -> void:
 		for j in 10:
 			var w := .4*(10-j)
 			_wall(Vector3(-w,5.1+j*.29,z),Vector3(w,5.1+j*.29,z),4.77+j*.29,.54,wood)
+		for height: float in [1.73,3.98]:
+			for pos: float in [-1.57,1.57]:
+				_wall(Vector3(3.46*side,height,pos-.47),Vector3(3.46*side,height,pos+.47),height-1.11,.63,SLOT)
+				_wall(Vector3(3.46*side,height,pos-.036),Vector3(3.46*side,height,pos+.036),height-1.11,.71,wood)
+				_wall(Vector3(3.46*side,height-1.01,pos-.61),Vector3(3.46*side,height-1.01,pos+.61),height-1.18,.87,CAP)
+		for y: float in [.21,2.52,4.91]:
+			_wall(Vector3(3.46*side,y,-3.22),Vector3(3.46*side,y,3.22),y-.235,.75,wood)
+		for p: float in [-2.9,.0,2.9]:
+			_wall(Vector3(3.46*side,5.,p-.112),Vector3(3.46*side,5.,p+.112),.0,.786,wood)
+		for x: float in [-2.57,.0,2.57]:
+			_wall(Vector3(x-.045,4.21,z),Vector3(x+.045,4.21,z),3.11,.726,wood)
+			_wall(Vector3(x-.47,3.78,z),Vector3(x+.47,3.78,z),3.68,.74,wood)
+			_wall(Vector3(x-.48,4.43,z),Vector3(x+.48,4.43,z),4.24,.864,wood)
 		for row in 7:
 			var x := row*.61*side
 			var y := 8.04-.478*row
 			var a := Vector3(x,y,-3.78)
 			var b := Vector3(x,y,3.78)
 			var d := Vector3(.69*side,-.539,0)
-			_quad(a,b,b+d,a+d,tile.lightened(.025*(row%3)))
-			_wall(a+d,b+d,y-.672,.16,tile.darkened(.21))
+			for j in 17:
+				var p := a.lerp(b,j/17.)
+				var end := a.lerp(b,(j+1.)/17.)
+				_quad(p,end,end+d,p+d,tile.lightened(.018*((j*7+row)%6)))
+			_wall(a+d,b+d,y-.704,.146,tile.darkened(.23))
 	_drum(Vector3(2.,6.,-1.),.547,.431,2.74,DARK,6)
 	_drum(Vector3(2.,8.59,-1.),.57,.57,.29,CAP,6)
+	_wall(Vector3(-.51,2.25,-2.94),Vector3(.51,2.25,-2.94),-.21,.79,wood)
 	_wall(Vector3(-.23,level+2.35,3.16),Vector3(.23,level+2.35,4.98),level+1.93,.36,DARK)
 	_place("Mill",278.)
 	_begin(_face*Vector3(0,level+2.14,4.36),_face.basis.z)
@@ -173,6 +190,7 @@ func _mill(level: float) -> void:
 			var off: Vector3 = u*z
 			_quad(off+a*2.39,off+b*2.39,off+b*2.13,off+a*2.13,wood)
 			if i%2==0:
-				_quad(off,off+a*2.3,off+a*2.3+b-a,off+b-a,wood)
+				_quad(off,off+a*2.3,off+a*2.3+(b-a)*.53,off+(b-a)*.53,wood)
+			_quad(off+a*2.173,off+b*2.173,off+b*2.084,off+a*2.084,DARK)
 		_quad(a*2.51-u*.673,a*2.51+u*.673,a*1.954+u*.673,a*1.954-u*.673,CAP)
 	_wheel = _place("Millwheel",278.)

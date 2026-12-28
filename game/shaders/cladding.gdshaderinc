@@ -181,7 +181,7 @@ void fragment(){
 		float shelf=smoothstep(.32,.79,normal_world.y+.13*(grain.g-.4));
 		float icy=max(omg_year.z,omg_year.w*.43);
 		float snow=smoothstep(.1,.78,icy+.28*(grain.r-.5))*shelf*(1.-harm);
-		base=mix(base,vec3(.53,.641,.768)*(.57+.57*grain.g),snow*(layer==3?.894:.66));
+		base=mix(base,vec3(.53,.641,.768)*(.57+.57*grain.g),snow*(layer==3?.894:(layer==0?.91:.73)));
 		rough=mix(rough,.785,snow);
 		depth*=1.-.47*snow;
 	}

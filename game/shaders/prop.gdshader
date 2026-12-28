@@ -6,6 +6,7 @@ uniform sampler2D tex_a : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moss_a : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D moss_n : filter_linear_mipmap, repeat_enable;
+uniform bool cap_snow=false;
 uniform bool bark=false;
 uniform vec3 mount=vec3(0.);
 uniform float metallic = 0.0; uniform float rough = 1.0; uniform float bump = 1.0; uniform float glow = 0.0; uniform float mossy = 0.0; uniform float rocky = 0.0; uniform float worn = 0.0; uniform vec3 base : source_color = vec3(1.0);
@@ -41,7 +42,14 @@ void fragment() {
 		float snow=smoothstep(.19,.89,omg_year.z+.23*(n.g-.5))*settle;
 		float rime=max(omg_year.w,.62*omg_year.z)*smoothstep(.09,.68,wn.y+.41*(n.g-.36));
 		snow=max(snow,rime*(.47+.4*a.a));
-		c=mix(c,vec3(.464,.581,.679)*(.58+.65*a.a),snow*.86);
+		if(cap_snow){
+			vec3 drift=texture(omg_noise,wp.xz*vec2(.86,.274)+wp.y*.114).rgb;
+			float powder=smoothstep(.12,.77,omg_year.z+.42*(drift.r-.5));
+			snow=max(snow,powder*smoothstep(.057,.61,wn.y+.37*(drift.g-.45)));
+			c=mix(c,vec3(.62,.711,.825)*(.773+.36*drift.b),snow*.98);
+		}else{
+			c=mix(c,vec3(.464,.581,.679)*(.58+.65*a.a),snow*.86);
+		}
 		r=mix(r,.82,snow);
 	}
 	ALBEDO = c * mix(1.0, cloud_shade(wp.xz), 0.8); METALLIC = metallic; ROUGHNESS = clamp(r, 0.05, 1.0); AO = ao; AO_LIGHT_AFFECT = 0.4; SPECULAR = 0.45;

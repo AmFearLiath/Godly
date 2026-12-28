@@ -70,6 +70,56 @@ func _ready() -> void:
 			await get_tree().create_timer(.96).timeout
 		await menu.quit()
 		return
+	if Omg.args.has("winterbank"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,1040.)
+		cam.set_process(false)
+		var hill: Node = Omg.mod("fx")._root.get_node("Hillside")
+		for c in hill.get_children():
+			if c.name!="Mill": continue
+			for i in 5:
+				sky.hour = [6.8,18.79,22.,11.,11.][i]
+				print(Omg.tools.run("season "+str([1.,1.,1.,2.52,3.][i])))
+				_close(cam,c.position,c.basis*Vector3(10.,8.,22.),1.84)
+				await _photo("bank"+str(i),1.18)
+		var shots := 0
+		for way in Omg.mod("settlement").all_ways():
+			var run := OmgStairs.plan(way[0],way[1],ground.height,Omg.mod("settlement").steppable)
+			if run.steps.size()<18: continue
+			var base: Transform3D = run.steps[4]
+			_close(cam,base.origin,base.basis.z*5.+Vector3.UP*2.9+base.basis.x*2.47,.38)
+			await _photo("frost"+str(shots),.92)
+			shots+=1
+		await menu.quit()
+		return
+	if Omg.args.has("calls"):
+		var build := Omg.mod("structures")
+		cam.jump(town,85.,.4)
+		Omg.speed = .0
+		await get_tree().create_timer(1.).timeout
+		var groups := {}
+		for m in Omg.get_children():
+			for item in m.find_children("*","GeometryInstance3D",true,false):
+				if not item.is_visible_in_tree(): continue
+				var category := str(m.name)
+				if item.get_parent()==build.trim: category = "trim"
+				elif item.get_parent()==build.draw:
+					var tag: String = item.multimesh.mesh.get_meta("ornament","")
+					category = "houses" if tag=="" else "props"
+				groups.get_or_add(category,[]).append(item)
+		for key in groups:
+			var before := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			for item in groups[key]: item.hide()
+			for i in 5: await get_tree().process_frame
+			print(key," ",before-int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))," / ",before)
+			for item in groups[key]: item.show()
+			for i in 5: await get_tree().process_frame
+		await menu.quit()
+		return
 	if Omg.args.has("hills"):
 		hud.shown = false
 		Omg.mod("hand").enabled = false

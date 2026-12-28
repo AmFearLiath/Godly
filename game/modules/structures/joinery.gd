@@ -4,6 +4,7 @@ enum Surface { OAK, BEAM, LIME, TILE, STONE, GLASS, SIGN, WATER, MARBLE, SPRAY }
 static var _tiles: ShaderMaterial
 static var _palette := {}
 static var _hearths := {}
+static var _winter := {}
 static var _sacred := {}
 
 
@@ -95,6 +96,15 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 		mesh = tub
 	if type.begins_with("decor_"):
 		mesh.set_meta("ornament",type.trim_prefix("decor_"))
+	if type in ["decor_step","decor_step_post","decor_pier","decor_boat","decor_rowboat","decor_bridge_stone"] or type.contains("fence"):
+		for i in mesh.get_surface_count():
+			var base: Material = mesh.surface_get_material(i)
+			if not base is ShaderMaterial or base.shader!=preload("res://shaders/prop.gdshader"): continue
+			if not _winter.has(base):
+				var dust: ShaderMaterial = base.duplicate()
+				dust.set_shader_parameter("cap_snow",true)
+				_winter[base] = dust
+			mesh.surface_set_material(i,_winter[base])
 	if type=="decor_antlers":
 		# Vor den vorspringenden Türbalken hängen, ohne die vom Bauplan
 		# benutzten Maße und Nachbarschaften des Wandstücks zu verändern.

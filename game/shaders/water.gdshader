@@ -53,7 +53,7 @@ void fragment() {
 	}
 	if(omg_year.z>.06 && (pool>.5 || (river && fall<.37))){
 		float winter=smoothstep(.08,.98,omg_year.z);
-		vec2 drift=river ? vec2(UV.x*3.1,(UV.y-TIME*1.27)*.34) : wp.xz*.243;
+		vec2 drift=river ? vec2(UV.x*3.1,UV.y*.34) : wp.xz*.243;
 		vec3 grain=texture(omg_noise,drift*.214).rgb;
 		// Gebrochene Kanten, im Bach bleibt zwischen den Platten Wasser sichtbar.
 		vec2 q=drift+(grain.gb-.5)*.51;
@@ -62,9 +62,17 @@ void fragment() {
 		float edge=max(max(cell.x,cell.y),.69*(cell.x+cell.y));
 		float crack=1.-smoothstep(.005,.024,abs(edge-.484));
 		if(river){
-			float extent=.357*winter+.53*(grain.r-.54);
-			ice=(1.-smoothstep(extent-.023,extent,edge))*(1.-smoothstep(.03,.34,fall))*(1.-boil);
-			rime=smoothstep(extent-.08,extent,edge);
+			// Das Eis wächst ortsfest vom Ufer her. Strömung und Fälle bleiben offen.
+			float bank=abs(UV.x)+.132*(grain.g-.51)+.063*(grain.b-.5);
+			float extent=mix(1.02,-.16,winter);
+			float border=bank-extent;
+			ice=smoothstep(-.037,.048,border)*(1.-smoothstep(.03,.34,fall))*(1.-boil);
+			vec3 wind=texture(omg_noise,wp.xz*vec2(.157,.038)+wp.z*.028).rgb;
+			float seams=abs(grain.g+.13*wind.b-.61);
+			float fissure=(1.-smoothstep(.004,.023,seams))*smoothstep(.36,.57,wind.r);
+			float powder=smoothstep(.37,.73,.61*wind.g+.26*grain.r+.32*bank);
+			rime=max(.81*(1.-smoothstep(.0,.123,border)),max(crack*.39,fissure));
+			rime=max(rime,powder*winter);
 		}else{
 			float limit=mix(.0,12.,winter*winter);
 			float margin=height_at(wp.xz)+limit-wp.y+.97*(grain.b-.5);
@@ -101,5 +109,5 @@ void fragment() {
 		EMISSION=mix(EMISSION,rapid*(1.-omg_night*.83)*cs,fall);
 		SPECULAR*=1.-fall*.64;
 	}
-	ALPHA = river ? mix(1.,smoothstep(.0,18.,UV.y)*smoothstep(1.,.72,abs(UV.x)),omg_year.z) * smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + (max(rag, 0.0)*.62+spray*.19) * fall) : smoothstep(0.0, 0.05, dep + 0.02);
+	ALPHA = river ? mix(1.,smoothstep(.0,18.,UV.y)*smoothstep(1.,.94,abs(UV.x)),omg_year.z) * smoothstep(0.0, 0.12, dep + fall) * smoothstep(1.0, 0.86, abs(UV.x) + (max(rag, 0.0)*.62+spray*.19) * fall) : smoothstep(0.0, 0.05, dep + 0.02);
 }
