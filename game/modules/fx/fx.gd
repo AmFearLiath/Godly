@@ -338,6 +338,7 @@ func _market(world: Node3D) -> void:
 	if not is_instance_valid(world) or world!=_root:
 		return
 	OmgMaterials.named("bark").set_shader_parameter("bark",true)
+	if Omg.mod("things") and Omg.mod("life"): world.add_child(preload("res://modules/fx/brood.gd").new())
 	world.add_child(preload("res://modules/fx/tracks.gd").new())
 	world.add_child(preload("res://modules/fx/shoal.gd").new())
 	var climb := preload("res://modules/fx/climb.gd").new()

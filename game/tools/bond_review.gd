@@ -106,7 +106,8 @@ func _ready() -> void:
 	var menu := Omg.mod("shell")
 	Omg.args.menu = "1"
 	await menu.open()
-	await menu.play({"guide":false,"seed":7})
+	var ring := Omg.args.has("ringel") and not Omg.args.has("vergleich")
+	await menu.play({"guide":false,"seed":7,"creature_kind":"ringel" if ring else OmgGenome.FIRST})
 	_life = Omg.mod("life")
 	_hand = Omg.mod("hand")
 	_cam = Omg.mod("camera")
@@ -144,12 +145,34 @@ func _ready() -> void:
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
 	if Omg.args.has("ringel"):
-		await _ringel()
 		if Omg.args.has("vergleich"):
+			await _ringel()
 			await menu.quit()
 			return
+		assert(_c.genome.kind=="ringel" and _c.node is OmgPuppetRingel)
+		print("Spielstart ",_c.genome.kind)
 		_view(Vector3(4.59,2.38,-6.14),Vector3(0,1.62,-.06))
 		await _wait(1.13,"ringel")
+	if Omg.args.has("angles"):
+		Omg.speed = 0.
+		var count := 0
+		for i in 8:
+			var a := i*TAU/8.
+			_view(Vector3(sin(a)*7.,3.4,cos(a)*7.),Vector3.UP*1.6)
+			await _wait(.18)
+			for key in ["hip","chest","head"]:
+				var joint: Transform3D = _hand.bond._joint(_c,key)
+				_move(_cam.node.unproject_position(joint.origin))
+				await _wait(.12)
+				if _hand.target.get("type")=="creature": count += 1
+				else: print("Daneben ",i," ",key," ",_hand.target.get("type"))
+		print("Treffer aus acht Richtungen ",count,"/24")
+		await menu.quit()
+		return
+	if Omg.args.has("nursery"):
+		await _nursery()
+		await menu.quit()
+		return
 	if Omg.args.has("figure"):
 		_hand.enabled = false
 		Omg.speed = 0.
@@ -354,3 +377,75 @@ func _gestures() -> void:
 	await _wait(.71,"after")
 	if _hand.bond.leading!=0 or _c.orders.is_empty(): push_error("Auftrag fehlgeschlagen")
 	print("Abschluss ",Engine.get_frames_drawn(),", Leine ",_hand.bond.leading,", Aufträge ",_c.orders.size())
+
+
+## Beide Schalen laufen durch den Brutpfad. Danach nur den Bildtakt anhalten,
+## damit die drei Begegnungen für die Fotos reproduzierbar bleiben.
+func _nursery() -> void:
+	Omg.speed = 0.
+	_hand.enabled = false
+	_c.node.hide()
+	var eggs := []
+	var at := _here
+	for i in 2:
+		var g := OmgGenome.wild(OmgRng.new(37+i),["brumm","ringel"][i])
+		var t: OmgThing = _life.lay(g,at+Vector3((i-.5)*2.21,0,0))
+		t.freeze = true
+		t.position.y -= .19
+		eggs.append(t)
+	_cam.node.global_position = at+Vector3(.0,1.67,-5.24)
+	_cam.node.look_at(at+Vector3.UP*.87)
+	await _wait(.91,"eggs")
+	for t in eggs: t.data.warm = .964
+	await _wait(.61,"crack")
+	for t in eggs: t.data.warm = 1.
+	var n: int = _life.list.size()
+	_cam.node.global_position = at+Vector3(.0,2.1,-6.)
+	_cam.node.look_at(at+Vector3.UP*1.)
+	_life._brood()
+	assert(_life.list.size()==n+2)
+	var young: Array = _life.list.values().slice(n)
+	for c: OmgCreature in young:
+		c.yaw = .25 if c.genome.kind=="ringel" else -.23
+		c.yaw_was = c.yaw
+		_life._show_at(c,1.)
+		c.node.plant_feet()
+	await _wait(.26,"pop")
+	await _wait(1.48,"young")
+	_c.pos += Vector3.RIGHT*42.
+	_c.was = _c.pos
+	var b: OmgCreature = young[0]
+	var r: OmgCreature = young[1]
+	for age in [.11,2.,5.]:
+		var scale0: float = .0
+		for c: OmgCreature in young:
+			c.age = age
+			_life.refit(c)
+			scale0 += c.size()*.5
+		for c: OmgCreature in young:
+			c.pos = at+Vector3((-1.925 if c==b else 1.925)*scale0,0.,0.)
+			c.was = c.pos
+			c.yaw = -1.15 if c==b else 1.12
+			c.yaw_was = c.yaw
+			_life._show_at(c,1.)
+			c.node.plant_feet()
+		_cam.node.global_position = at+Vector3(.0,2.5,-8.4)*scale0
+		_cam.node.look_at(at+Vector3.UP*1.41*scale0)
+		await _wait(.62,"size"+str(int(age)))
+		assert(b.node.acting._peer.is_finite())
+		if age<1.:
+			_life.set_process(false)
+			for i in 3:
+				for c: OmgCreature in young: c.node.acting._shared = i*4.4+.41
+				await _wait(.67,["play","spar","wash"][i])
+			_life.set_process(true)
+			for c: OmgCreature in young:
+				c.phase = "do"
+				c.act = "sleep"
+				c.left = 40.
+				c.goal = {"kind":"self","pos":c.pos,"ref":0}
+			await _wait(1.1,"nap")
+			for c: OmgCreature in young:
+				c.phase = "think"
+				c.act = ""
+		print("Alter ",age," Kopf ",b.node.body.skeleton.get_bone_pose_scale(b.node.body.bone.head)," Bein ",b.node._leg_length)

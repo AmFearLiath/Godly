@@ -91,6 +91,7 @@ func open() -> void:
 		_pets.append(actor)
 		actor.ground = func(_x,_z): return .0
 		actor.setup(OmgGenome.wild(OmgRng.new(7)))
+		actor.acting.age = .38
 		actor._expression.seed = 7+i
 		actor.set_process(false)
 		actor.position = Vector3(3.13-6.26*i,0,0)
