@@ -163,6 +163,17 @@ static func row(into: Control, high: float, fn: Callable, on := false) -> HBoxCo
 
 
 static func text(into: Control, key: String, kind := "", args := {}, wrap := true) -> Label:
+	if key=="campaign.count" and Omg.mod("campaign") and args.has("n"):
+		var campaign:=Omg.mod("campaign")
+		var id: String=campaign.order[int(args.n)-1]
+		var ending: String=campaign.progress.done.get(id,{}).get("end","")
+		var hue: Color={"bad":EMBER,"even":SKY}.get(ending,GOLD)
+		into.add_child(preload("res://modules/hud/constellation.gd").new(args.n,not campaign.is_open(id),hue))
+	if key=="campaign.end.head" and into.get_child_count()>0:
+		var seal:=into.get_child(0) as Medal
+		if seal:
+			seal.custom_minimum_size.y=168.
+			seal.add_child(preload("res://modules/hud/coda.gd").new(seal.sign_,seal.tint))
 	var l := OmgStyle.label(key, kind, args)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
