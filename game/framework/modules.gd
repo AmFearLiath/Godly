@@ -11,6 +11,9 @@ extends RefCounted
 ##   ticks     bool                 nimmt am Simulationstakt teil
 
 const FOLDERS := ["res://modules"]
+## Die Studio-Werkzeuge liegen im selben Projekt, laden aber nur mit dem Startparameter `atelier`.
+## Im Spiel und auf dem Server kosten sie damit nichts.
+const ATELIER := "res://atelier"
 
 var problems: Array[Dictionary] = []
 
@@ -24,7 +27,7 @@ var _by_id: Dictionary = {}
 func boot(kernel: Node) -> void:
 	_kernel = kernel
 	var found: Array[Dictionary] = []
-	for f in FOLDERS:
+	for f in folders(kernel.args):
 		found.append_array(scan(f))
 	# Fremde Erweiterungen liegen im Datenordner und sind abschaltbar.
 	if kernel.config.get_value("core/mods_enabled", true):
@@ -42,6 +45,11 @@ func boot(kernel: Node) -> void:
 		_spawn(m)
 	for m in _order:
 		m.start()
+
+
+## Eigene Modulordner je nach Startparametern.
+static func folders(args: Dictionary) -> Array:
+	return FOLDERS + [ATELIER] if args.has("atelier") else FOLDERS.duplicate()
 
 
 ## Liest alle Manifeste eines Ordners.
