@@ -51,6 +51,12 @@ func _view(offset: Vector3, focus: Vector3) -> void:
 
 ## Tauscht nur die Darstellung in der isolierten Testpartie aus.
 func _ringel() -> void:
+	if Omg.args.has("vergleich"):
+		_c.age = 20.
+		_life.refit(_c)
+		_life._show_at(_c,1.)
+		_c.node.size = _c.size()
+		_c.node.plant_feet()
 	var bear := _c.node
 	var n := OmgPuppetRingel.new()
 	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -71,7 +77,8 @@ func _ringel() -> void:
 		return
 	_hand.enabled = false
 	Omg.speed = .0
-	_view(Vector3(-9.,4.,-12.65)/n.size,Vector3(.0,1.52,-.09))
+	_view(Vector3(9.,6.,-11.79)/n.size,Vector3(.0,1.3,.0))
+	print("Größe ",n.size," Kameraabstand ",_cam.node.global_position.distance_to(_here))
 	await _wait(1.)
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid,true)
