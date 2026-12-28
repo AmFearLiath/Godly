@@ -11,6 +11,7 @@ var _start := Vector3.INF
 var _epoch := -1
 var _count := -1
 var _moisture := .0
+var _quality := -1
 var _stones: MultiMesh
 var _blades: MultiMesh
 var _at := 0
@@ -72,6 +73,10 @@ func _process(dt: float) -> void:
 	_next -= dt
 	if _next>.0: return
 	_next = .45
+	var detail := int(Omg.config.get_value("graphics/grass",2))
+	if detail!=_quality and _land._mat:
+		_quality=detail
+		_land._mat.set_shader_parameter("distant_grass",detail>=2)
 	var eye := get_viewport().get_camera_3d()
 	if not eye: return
 	var epoch := floori(float(Omg.tick-120)/OmgTrails.PACE)

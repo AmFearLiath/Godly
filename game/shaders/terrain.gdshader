@@ -6,6 +6,7 @@ uniform sampler2DArray tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 cam;
 uniform float after_rain = 0.;
+uniform bool distant_grass = true;
 uniform mat4 pads = mat4(0.);
 uniform vec4 renew = vec4(0.);
 instance uniform float cell = 1.0;
@@ -186,6 +187,24 @@ void fragment() {
 		float speck=(1.-smoothstep(.15,.23,abs(d.x)+abs(d.y)*.43))*smoothstep(.32,.43,leaf);
 		float litter=omg_year.y*w_for*(1.-w_road)*smoothstep(.4,.72,nf.g);
 		c.rgb=mix(c.rgb,mix(vec3(.21,.045,.009),vec3(.67,.295,.03),leaf),litter*(.21+.72*speck*(1.-smoothstep(25.,57.,dist))));
+	}
+	// Dieselben Farbinseln unter den Halmen und im Fernbild. Der Wind ist
+	// breit genug, um auch vom Inselblick aus abzulesen, wohin er zieht.
+	if(distant_grass && w_grass>.061 && dist>27. && omg_year.z<.82) {
+		float blade=smoothstep(27.,73.,dist)*w_grass*(1.-smoothstep(.26,.64,w_road));
+		vec3 tuft=texture(omg_noise,wp.xz*vec2(.079,.116)+nf.rg*.057).rgb;
+		float crest=smoothstep(.407,.752,.39*nz.g+.33*cv.g+.35*nf.b-.41*damp-.27*bowl);
+		float clover=smoothstep(.424,.734,.41*nz.b+.37*nf.r+.36*damp);
+		vec3 meadow_c=mix(c.rgb,c.rgb*vec3(.64,.83,1.14),clover);
+		meadow_c=mix(meadow_c,vec3(.47,.329,.096)*(.76+tuft.b*.43),crest*.58);
+		float breeze=texture(omg_noise,wp.xz*vec2(.0028,.0068)-TIME*vec2(.006,.003)*omg_wind).r;
+		meadow_c*=.61+.62*tuft.g+.19*nf.b+.26*(breeze-.5)*omg_wind;
+		vec2 bed = wp.xz*.78+nf.rg*.91;
+		vec2 seed = scatter(floor(bed));
+		float speck = 1.-smoothstep(.021,.148,length(fract(bed)-.24-.51*seed));
+		speck *= smoothstep(.485,.645,nf.b+.16*nz.g)*step(.39,seed.x);
+		vec3 flowers=mix(vec3(.922,.679,.23),vec3(.97,.886,.812),step(.51,nz.r));
+		c.rgb=mix(c.rgb,mix(meadow_c,flowers,speck*(.29+.48*omg_year.x)),blade);
 	}
 	if(omg_year.z+omg_year.w>.001){
 		float settle=smoothstep(.48,.94,N.y+nf.b*.131)*smoothstep(.0,1.13,wp.y);

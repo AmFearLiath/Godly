@@ -154,9 +154,11 @@ void fragment(){
 		uv += vec2(.0,-t*.29);
 		rough = .19;
 		if(layer==9){
-			base=mix(vec3(.032,.077,.083),vec3(.135,.214,.203),flicker);
-			light*=.23+.13*spray;
-			rough=.46;
+			float pearl=smoothstep(.51,.87,flicker)*spray;
+			base=mix(vec3(.014,.093,.132),vec3(.154,.467,.513),flicker);
+			light*=.29+.21*spray;
+			light+=vec3(.424,.613,.66)*pearl;
+			rough=.146;
 		}
 		depth = .33;
 	} else {
@@ -206,7 +208,7 @@ void fragment(){
 	}
 	float ash = state.x*smoothstep(.22,.74,grain.b+state.x*.67);
 	ALBEDO = mix(base,vec3(.017,.012,.014),ash)*cloud_shade(world.xz);
-	ROUGHNESS = mix(rough,.31,omg_center.w*.6*smoothstep(.0,.63,normal_world.y));
+	ROUGHNESS = mix(rough,.184,omg_center.w*.82*smoothstep(.0,.63,normal_world.y));
 	AO = ao;
 	AO_LIGHT_AFFECT = .57;
 	#ifdef JOINED

@@ -286,7 +286,7 @@ func apply(delta: float) -> void:
 		sun.light_energy = (2.85+.52*evening) * smoothstep(-0.04, 0.16, e) * (1.0 - storm * 0.62)
 	else:
 		sun.light_color = Color(0.55, 0.68, 1.0).lerp(Color(.77,.68,.85), w.z * .7)
-		sun.light_energy = 0.88 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
+		sun.light_energy = 1.03 * smoothstep(-0.04, -0.16, e) * (1.0 - storm * 0.4)
 	# Schattenweite folgt der Kamerahöhe, damit nah scharf und fern vorhanden ist.
 	var cam := get_viewport().get_camera_3d()
 	var up := 40.0
@@ -328,7 +328,7 @@ func apply(delta: float) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if w.z>.01 else Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.-.96*w.z
 	env.ambient_light_color = Color(.52,.61,.759)
-	env.ambient_light_energy = lerpf(3.43, 0.82+.34*w.z, light) + _flash * 3.0
+	env.ambient_light_energy = lerpf(3.62, .937+.32*w.z, light) + _flash * 3.0
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
@@ -367,11 +367,11 @@ func _rain() -> GPUParticles3D:
 	m.gravity = Vector3.ZERO
 	p.process_material = m
 	var q := QuadMesh.new()
-	q.size = Vector2(0.027, 0.67)
+	q.size = Vector2(.039,.89)
 	var look := StandardMaterial3D.new()
 	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.albedo_color = Color(0.75, 0.86, 1., 0.29)
+	look.albedo_color = Color(.79,.895,1.,.42)
 	var ramp := GradientTexture2D.new()
 	ramp.fill = GradientTexture2D.FILL_RADIAL
 	ramp.fill_from = Vector2(.5,.5)

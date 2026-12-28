@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled;
+render_mode cull_disabled, specular_schlick_ggx;
 #include "ground.gdshaderinc"
 uniform sampler2D stone : repeat_enable, filter_linear_mipmap;
 uniform bool garden = false;
@@ -35,5 +35,10 @@ void fragment(){
 	}
 	c=mix(c,vec3(.758,.816,.907),omg_year.z*smoothstep(.34,.81,grain.r+NORMAL.y*.15));
 	ALBEDO=c*cloud_shade(world.xz);
-	ROUGHNESS=.926;
+	ROUGHNESS=garden?.91:mix(.926,.181,omg_center.w*(.76+.24*grain.g));
+	if(garden && COLOR.g>COLOR.r) {
+		if(!FRONT_FACING) NORMAL=-NORMAL;
+		BACKLIGHT=c*.46;
+		ALBEDO*=.73+grain.r*.47;
+	}
 }

@@ -6,9 +6,15 @@ varying float up;
 varying float far;
 void vertex() { up = 1.0 - UV.y * 2.0; float d = distance(CAMERA_POSITION_WORLD, NODE_POSITION_WORLD); far = smoothstep(20.0, 90.0, d); VERTEX.xz *= 1.0 + d * 0.004; }
 void fragment() {
-	float edge = pow(abs(dot(normalize(NORMAL), VIEW)), 1.6);
-	float filigree = pow(max(0.,cos(UV.x*37.699+up*32.-TIME*1.35)),14.);
-	float run = .23 + .17*sin(up*24.-TIME*2.6)+.85*filigree;
-	run *= smoothstep(.0,.11,up);
-	ALBEDO = tint.rgb * edge * run * pow(max(1.0 - up * 2.0, 0.0), 1.4) * mix(0.32, 1.75, far);
+	float ray = abs(dot(normalize(NORMAL), VIEW));
+	float edge = smoothstep(.08,.99,ray);
+	float core = pow(ray,12.);
+	vec2 uv = vec2(UV.x*41.,up*84.-TIME*.78);
+	vec2 cell = floor(uv);
+	vec2 rnd = fract(sin(vec2(dot(cell,vec2(8.47,194.7)),dot(cell,vec2(41.3,83.8))))*4347.);
+	float dust = 1.-smoothstep(.01,.154,length((fract(uv)-.26-.47*rnd)*vec2(.66,1.31)));
+	dust *= smoothstep(.49,.74,rnd.x)*(.68+.32*sin(rnd.y*22.+TIME*2.7));
+	float pulse=.91+.09*sin(TIME*1.78-up*8.);
+	float light = (.176*edge+.223*core)*pulse+1.49*edge*dust;
+	ALBEDO = tint.rgb*light*(1.-smoothstep(.01,.68,up))*mix(.335,1.56,far)*smoothstep(-.02,.054,up);
 }

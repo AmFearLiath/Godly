@@ -93,3 +93,16 @@ func mount(parent: Node, mat: Material, at := Vector3.ZERO) -> MeshInstance3D:
 	_colors = PackedColorArray()
 	_idx = PackedInt32Array()
 	return obj
+
+
+## Zwei geknickte Blatthälften mit gemeinsamer Mittelrippe.
+func leaf(root: Vector3, along: Vector3, side: Vector3, paint: Color) -> void:
+	var start := _p.size()
+	var n := along.cross(side).normalized()
+	if n.y<.0: n = -n
+	var crown := root+along*.46+Vector3.UP*.052
+	_p.append_array(PackedVector3Array([root,crown-side,crown+side,root+along,crown+Vector3.UP*.046]))
+	for j in 5:
+		_n.append((n+Vector3.UP*.41+side*(j-2.)).normalized())
+		_colors.append((paint*(.71+.102*j)).srgb_to_linear())
+	for i in [0,1,4,0,4,2,4,1,3,4,3,2]: _idx.append(start+i)

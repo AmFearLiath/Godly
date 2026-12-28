@@ -176,9 +176,18 @@ func _linden(place: Node3D, at: Vector3, mist: bool) -> void:
 		m.curve([Vector3.UP*1.82,tip*.67+Vector3.UP*.258,tip],[.116,.069,.032],oak,7)
 		for k in 5:
 			var p := tip*(1.-k*.126)+Vector3.UP*(k*.762)+tangent*(.45*cos(k*8.+j))
-			m.bead(p,Vector3(.844,.69,.796),leaf*(.61+.106*k+.12*cos(j*61.)),.24*j,9)
-			for i in 5:
-				m.bead(p+tangent*(i*.247-.56)+v*(.65-.05*absf(i-2))+Vector3.UP*(.33*sin(i*85.+j)),Vector3(.236,.167,.233),leaf*(.86+.057*k),i*.4,6)
+			if k>0:
+				m.curve([tip,tip.lerp(p,.67)+v*.29,p],[.078,.044,.023],oak,5)
+			# Rosetten an den Triebspitzen, mit Lücken für den Blick in die Krone.
+			for i in 12:
+				var yaw := 2.4*i+1.01*k+j*.73
+				var fan := Vector3(cos(yaw),0,sin(yaw))
+				var axis := fan.cross(Vector3.UP)
+				var root := p+fan*(.24+.36*sin(i*1.72))+Vector3.UP*(.33*cos(i*7.31+j))
+				var color := leaf*(.57+.087*k+.154*sin(i*32.+j))
+				for side in [-1.,1.]:
+					m.leaf(root,fan*.49+axis*side*.235+Vector3.UP*(.241*sin(yaw)-.106),axis*.181,color)
+				m.leaf(root-fan*.2,fan*.54+Vector3.UP*.22,axis*.203,color*1.18)
 	var lime := m.mount(place,_mat,at)
 	lime.set_instance_shader_parameter("eagle",mist)
 	lime.visibility_range_end = 126.

@@ -404,9 +404,21 @@ def beastfount(s):
     """Dorfbrunnen: Götterwesen gießt Wasser in ein achteckiges Becken."""
     r = rng(22); s.lathe((0, 0, 0), [(3.3, 0), (3.25, .14), (2.7, .16)], "cut", 8); s.lathe((0, 0, .12), [(2.65, 0), (2.75, .1), (2.6, .2), (2.6, .66), (2.8, .76), (2.8, .9), (2.35, .9), (2.3, .5)], "marble", 8); s.lathe((0, 0, .72), [(2.36, 0), (0, .01)], "crystal", 8, (.45, .75, .95))
     s.lathe((0, 0, .5), [(1.0, 0), (.9, .5), (1.05, .72), (1.05, .9), (0, .9)], "cut", 12); beast(s, (0, 0, 1.4), 1.0, "marble"); s.lathe((0, -.75, 1.98), [(.1, 0), (.34, .14), (.38, .24), (.3, .2), (0, .16)], "brass", 12)
-    for k, x in enumerate((-.25, 0, .25)): s.line([(x, -1.05, 2.18), (x * 1.3, -1.35, 2.05), (x * 1.6, -1.6, 1.5), (x * 1.8, -1.72, .75)], .06, "crystal", 6, .09)
-    for p in around(8, 2.62, .98, .5): s.ball(p, .13, "brass", 7, 5)
-
+    # Drei runde, fallende Strahlen. Die äußeren lösen sich in dünnere Schnüre auf.
+    for k, x in enumerate((-.223, 0, .223)):
+        def jet(t):
+            return Vector((x * (1 + .83*t), -1.02 - .745*t, 2.196 + .174*t - 1.65*t*t))
+        s.line([jet(i/15) for i in range(16)], .079, "crystal", 12, .043)
+        for side in (-1, 1):
+            s.line([jet(i/15)+Vector((.058*side, -.029*i/15, .017*math.sin(i*1.6))) for i in range(11)], .026, "crystal", 7, .011)
+            for i in range(3):
+                t = .72+i*.107
+                s.ball(jet(t)+Vector((side*.079, -.031, .035*side)), .024, "crystal", 7, 5)
+        for i in range(10):
+            a = i * math.tau/10
+            s.ball((x*1.8+.122*math.sin(a), -1.735+.126*math.cos(a), .753+.025*math.cos(a*4)), .059, "crystal", 7, 4)
+    for p in around(8, 2.62, .98, .5):
+        s.ball(p, .13, "brass", 24, 16)
 
     # Sitzkante aus zwei versetzten Kränzen, Wasserspeier und kleine Überläufe.
     s.lathe((0,0,0),[(3.22,.01),(3.25,.172),(2.94,.214),(2.84,.388),(2.47,.45)],"cut",36)
