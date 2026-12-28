@@ -86,6 +86,12 @@ func start() -> void:
 	var ev := Omg.events
 	ev.on("land_shaped",_shaped)
 	ev.on("work_used",_used)
+	ev.on("work_grow",func(e: Dictionary) -> void:
+		if _seals: play("myth_timber",e.pos,.95,-10.))
+	ev.on("contest",func(e: Dictionary) -> void:
+		if _seals:
+			if e.won: _seals.mark(e.pos,10.,Color("ffd873"),7,.46)
+			_audience(e.pos))
 	ev.on("building_done",func(e: Dictionary)->void:
 		if _seals and e.kind in ["manor","bridge","store","temple","workshop","house","cottage","arena","den","beastschool","training"]:
 			play("myth_timber",e.pos,.95,-10.))
@@ -182,8 +188,12 @@ func _used(e: Dictionary) -> void:
 		"awe": _seals.mark(e.pos,9.,Color("74baff"),6,.34)
 		"show":
 			_seals.mark(e.pos,8.,Color("f9a136"),7,.45)
-			play("myth_stands",e.pos,1.,-7.)
-			play("myth_children",e.pos,1.,-13.)
+			_audience(e.pos)
+
+
+func _audience(pos: Vector3) -> void:
+	play("myth_stands",pos,1.,-7.)
+	play("myth_children",pos,1.,-13.)
 
 
 func _town_wave(e: Dictionary, what: String) -> void:
