@@ -9,13 +9,13 @@ Stand 28. Dezember 2026, abends. Grundlage ist `origin/entwicklung`. Runde 1 (A1
 | 1 | **A1c · Auflagen** aus der Abnahme | alle sechs Punkte der Tafel erledigt, je mit Test |
 | 2 | **A2 · Fenster des Studios** | siehe unten |
 | 3 | **A3 · Gemeinsame Bausteine** | siehe unten |
-| 4 | **A4 · Sprachen** | siehe unten; beginnt erst, wenn A1b auf der Tafel „übernommen“ heißt |
+| 4 | **A4 · Sprachen** | siehe unten; A1b ist erledigt |
 | 5 | **A5 · Bibliothek** | siehe unten |
 | nebenbei | **Messreihe** mit der Glaskugel, siehe unten | Bericht liegt vor |
 
-Der Reihe nach, höchstens zwei Pakete zugleich. Lieber A1c und A2 ganz fertig als alles halb. Vor dem Beginn und vor jedem Paket `git fetch origin` und `git merge origin/entwicklung`: Ich stelle gerade die Inhaltsdateien aufs gemeinsame Format um und die Module auf `Omg.content` (A1b). Deshalb in dieser Zeit **keine Inhaltsdateien schreiben**, auch nicht zum Ausprobieren; Schreibtests laufen wie bisher in eigenen Ordnern.
+Der Reihe nach, höchstens zwei Pakete zugleich. Lieber A1c und A2 ganz fertig als alles halb. Vor dem Beginn und vor jedem Paket `git fetch origin` und `git merge origin/entwicklung`. A1b ist erledigt: Inhaltsdateien im gemeinsamen Format, Module auf `Omg.content`. Echte Inhaltsdateien schreibst du trotzdem nur, wenn der Projektgründer im Studio speichert; Schreibtests laufen wie bisher in eigenen Ordnern.
 
-**Zur Zusammenarbeit an `framework/content.gd` und `schema.gd`:** Sie bleiben deine Dateien. Ich habe `OmgSchema._same()` ergänzt und füge für A1b `OmgContent.copy(id)` hinzu. Neue Haltungen, Arten oder Bauten tragen Astra und ich selbst in die `content.json` des Moduls ein; der Test `content` erinnert uns daran.
+**Zur Zusammenarbeit an `framework/content.gd` und `schema.gd`:** Sie bleiben deine Dateien. Ich habe `OmgSchema._same()` ergänzt und `OmgContent.copy(id)` ergänzt. Neue Haltungen, Arten oder Bauten tragen Astra und ich selbst in die `content.json` des Moduls ein; der Test `content` erinnert uns daran.
 
 ### Messreihe: Ist das Spiel so schwer, wie wir glauben?
 

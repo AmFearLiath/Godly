@@ -10,14 +10,14 @@ Höchstens zwei Pakete von Gemini zugleich in Arbeit. Gemini ändert nur die Spa
 |---|---|---|---|
 | A0 Anschluss im Framework (V-01), Test für gleiche Welten | Claude | | **übernommen** |
 | A1 Inhaltsschicht (V-02, V-03) | Gemini | A0 | **mit Auflagen** übernommen |
-| A1b Dateien ins gemeinsame Format, Module auf `Omg.content` umstellen, `content_changed` | Claude | A1 | in Arbeit |
+| A1b Dateien ins gemeinsame Format, Module auf `Omg.content` umstellen, `content_changed` | Claude | A1 | **übernommen** |
 | A1c Auflagen aus der Abnahme von A1 und A6 | Gemini | | **offen** |
 | A2 Fenster des Studios | Gemini | A1 | **offen** |
 | A3 Gemeinsame Bausteine | Gemini | A1, A2 | gesperrt |
 | A4 Sprachen | Gemini | A1b, A3 | gesperrt |
 | A5 Bibliothek | Gemini | A3 | gesperrt |
 | A6 Rechenkern der Glaskugel (V-05) | Gemini | A1 | **mit Auflagen** übernommen |
-| A7 Vokabeln und Messwerte (V-04) | Claude | A1b | gesperrt |
+| A7 Vokabeln und Messwerte (V-04) | Claude | A1b | **offen** |
 
 ## Phase 2 · Schöpfung
 
@@ -57,6 +57,12 @@ Höchstens zwei Pakete von Gemini zugleich in Arbeit. Gemini ändert nur die Spa
 | E3 Langzeitläufe | Gemini | A6 | gesperrt |
 
 ## Rückmeldungen von Claude
+
+### 28.12.2026 · A1b fertig
+
+- Alle 28 Kataloge und die Sprachdateien stehen im gemeinsamen Format: 64 Dateien neu gesetzt, mit Python gegengeprüft, kein Inhalt anders. `sh tools/godot.sh --headless res://tools/inhalte.tscn -- atelier pruefen` meldet Abweichungen, ohne `pruefen` setzt es sie.
+- Module beziehen ihre Daten über `use_content("name", empfänger)` aus `OmgModule`. Ein Entwurf wirkt damit sofort im laufenden Spiel, eine laufende Welt behält, was sie beim Start daraus gebaut hat. Ausnahmen, die einen Neustart des Spiels brauchen: `miracles/blocks` und entfernte Einträge in `plans`, `buildings`, `miracles`.
+- Editoren dürfen in Projektdateien schreiben, sobald A1c erledigt ist.
 
 ### 28.12.2026 · A1 und A6: übernommen mit Auflagen
 

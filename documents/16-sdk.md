@@ -321,6 +321,8 @@ Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Erg
 
 Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt, Kreaturengebäude, Chronik. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
+**Inhalte lesen:** `use_content("faith", func(d: Dictionary) -> void: data = d)` in `setup()` holt den Katalog `<modul>/faith` aus der Inhaltsschicht, als eigene Kopie. Ändert das Studio ihn, kommt die neue Fassung über denselben Empfänger. Außerhalb von Modulen: `Omg.content.copy("faith/faith")` (eigene Kopie) oder `read` (gemeinsame Fassung, nie verändern). Neue Kataloge brauchen eine Beschreibung in `content.json`, siehe [Vertrag V-03](atelier/vertraege.md). `sh tools/godot.sh --headless res://tools/inhalte.tscn -- atelier` setzt alle Dateien ins gemeinsame Format.
+
 **Studio:** Module in `game/atelier/<name>/` laden nur mit dem Startparameter `atelier`, ihre Tests mit `sh tools/atelier_test.sh`. `without=hud,shell` lässt einzelne Module für einen Start weg. Konzept in [Kapitel 21](21-atelier.md), Schnittstellen in den [Verträgen](atelier/vertraege.md).
 
 ## Eigener Server
