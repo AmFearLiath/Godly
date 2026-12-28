@@ -2,7 +2,7 @@
 
 Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
 
-**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Eine Kampagne fehlt vollständig, ebenso alles über zwei Völker und zwei Kreaturenarten hinaus.
+**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Eine Solo-Kampagne mit sechs Kapiteln ist da, aber noch von niemandem durchgespielt. Alles über zwei Völker und zwei Kreaturenarten hinaus fehlt.
 
 ## Technischer Nachweis (Kapitel 08)
 
@@ -27,7 +27,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-002 | umgesetzt | Greifen, Tragen, Werfen, Pflanzen, Streicheln, Schlagen; Tests `world`, `shared` |
 | G-003 | umgesetzt | Kamera von Bodennähe bis Inselblick; nur mit Maus und Tastatur, kein Gamepad |
 | G-004 | teilweise | vier Stufen gemessen; die Bildqualität nähert sich dem Zielbild, erreicht es aber noch nicht |
-| G-005 | teilweise | Sandbox und ein Einstieg mit Startsequenz, Aufgaben und Entscheidungen, Test `quests`; sechs Ränge vom kleinen zum allmächtigen Gott, Test `ascent`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne fehlt |
+| G-005 | teilweise | Sandbox und ein Einstieg mit Startsequenz, Aufgaben und Entscheidungen, Test `quests`; sechs Ränge vom kleinen zum allmächtigen Gott, Test `ascent`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne siehe G-059 |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
 | G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, schlank, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; ihre Gesinnung bestimmt die Kost, der Spieler wählt Pflegeplan und Futter und lässt sie mit Bäumen und Felsen trainieren, Test `diet`; Tröge zeigen ihre Füllung, einige Handlungen haben noch knappe Bewegungen |
 | G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf; zwei Arten mit eigenem Wesen, Paarung nur unter sich, Test `species`; weitere Arten und Räuber-Beute-Beziehungen zwischen Kreaturen fehlen |
@@ -39,7 +39,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine`; spürbare Folgen für Preise, Zuzug, Kraft und fremde Dörfer, erklärt in der Startsequenz und im Fenster „Dein Weg“, Test `ascent` |
 | G-015 | teilweise | 81 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 1814 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 2550 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
@@ -54,13 +54,23 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
-| G-042 | umgesetzt | 44 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
+| G-042 | umgesetzt | 42 baubare Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
 | G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash`; Jagd auf Wild und Vertreiben von Wölfen, Test `wild` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
 | G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
+| G-050 | umgesetzt | jedes Tier hat Lieblinge, Ängste, Schätze, Freunde, Launen und Erinnerungen und nennt seine Gründe, Test `soul`; zwei Wesen unterscheiden sich messbar; eigene Bewegungen dafür fehlen |
+| G-051 | teilweise | Ei, Kindheit, Wachstum, Vererbung; Alter, Fürsorge, Stammbaum fehlen, Sterblichkeit ist zu entscheiden |
+| G-052 | teilweise | acht Gebäude mit je drei Stufen, Bau durch Bewohner, Schaden je Stufe, gütige und schreckliche Gestalt, Test `stages`; Teile vorerst aus vorhandenen Modellen, keine Gestalt je Volk |
+| G-053 | teilweise | Kraft, Ausdauer, Geschick, Leibesfülle, Zauberkunst; Selbstvertrauen und geistige Reife fehlen |
+| G-054 | teilweise | zwei Völker mit Bau, Tracht, Namen, Vorlieben; Feste, Musik, Küche und Aberglaube je Volk fehlen |
+| G-055 | teilweise | Streiche, Begebenheiten, übertriebene Sagen; ein allgemeiner Baukasten für Vorfälle fehlt |
+| G-056 | umgesetzt | Weltchronik mit Wahrheit und Sage, Denkmäler, Feiertage, Lebenslauf jeder Kreatur, Test `chronicle`; Bilder je Ereignis fehlen |
+| G-057 | teilweise | drei Disziplinen in der Arena gegen Dorfgegner, zweite Tiere und das Untier des Rivalen, Test `stages`; keine Turniere zwischen Spielern |
+| G-058 | teilweise | 39 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
+| G-059 | umgesetzt | sechs Kapitel mit Vorspann, eigenen Aufgaben, Enden und Epilog, Tests `campaign`, `chapters`; Schwierigkeit und Länge nie von Menschen erprobt |
 | G-049 | umgesetzt | Voreinstellungen, Regeln auch während der Partie, Austausch als kurzer Code |
 
 ## Qualitätsbewertung
@@ -70,7 +80,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bereich | Note | Begründung |
 |---|---|---|
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
-| Leistung | 2 | auf „hoch“ an allen fünf Messorten 72 bis 96 Bilder/s; einzelne lange Bilder nach Wundern sind noch ungeklärt |
+| Leistung | 2 | auf „hoch“ an allen fünf Messorten 75 bis 99 Bilder/s; einzelne lange Bilder nach Wundern sind noch ungeklärt |
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen laufen weich ineinander, auf Treppen und Stegen stehen sie auf den Stufen und Planken |
 | Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; zwei Arten zur Wahl |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
@@ -81,6 +91,12 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Spielspaß, Balance, Einstieg | keine | keine Spieltests mit Menschen |
 
 ## Bekannte Schwächen
+
+- Kampagne: Jede Aufgabe ist im Test lösbar, aber kein Mensch hat ein Kapitel zu Ende gespielt. Länge, Tempo und Schwierigkeit sind geschätzt.
+- Kreaturengebäude: Die Stufen 2 und 3 bestehen aus vorhandenen Modellen und wirken teils zusammengestellt. Astras Bausätze ersetzen sie ohne Code.
+- Wettkämpfe laufen als kurzer Auftritt mit Meldung ab, Gegner aus den Dörfern sind nicht zu sehen.
+- Zum Fest kommen vom ganzen Dorf nur einige Leute, im Test zwölf von neunzig; eigene Tänze und Schmuck fehlen.
+- Die Chronik kennt 33 Arten von Ereignissen mit je einer Sage in drei Größen. Wer viele Jahre spielt, liest manche zweimal.
 
 - Werkzeuge treffen Boden und Werkbank nicht überall genau, weil alle dieselbe Griffhöhe haben.
 - Ab und zu dauert ein einzelnes Bild nach einem Wunder 36 bis 64 ms. Die größte Ursache, das ständige Neupflastern des Marktplatzes, ist behoben; der Rest entsteht beim Zeichnen und ist nicht geklärt.

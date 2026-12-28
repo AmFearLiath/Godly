@@ -47,6 +47,7 @@ game/modules/regenbogen/
 | Zufall | `OmgRng.new(startwert)`; in der Simulation nie `randf()` |
 | Tafeln | `hud/ornament.gd`: `skin()` als Theme, `inlay(tafel)`; Stile `Card`, `Bubble`, `Goal`, `Sheet`; freie Bänder mit `OmgBand.make(…)` und `OmgBand.strip(…)` |
 | Göttersaal | `Omg.mod("book").open(station)`, `.close()`, `.is_shown()`; Stationen in `PAGES` (`book.gd`) und `STAND` (`hall.gd`); Bauteile aus `models/hall` über `_part(name, …)` |
+| Schließen mit Esc | `dismiss() -> bool` im Modul: oberstes Fenster schließen; erst wenn keines offen ist, kommt die Pause |
 | Spielstände | `Omg.saves.save(platz)`, `.load_slot(platz)`, `.snapshot()`, `.restore(stand)` |
 
 ## Regeln für netzfähige Module
@@ -85,6 +86,8 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 | wild | Rudel, Jagd, Wölfe am Dorf, Tiere in der Hand, siehe [Wildtiere](#wildtiere) |
 | finds | Funde in `finds.json`, `gang` für Zug und Kampf der Wegelagerer, Ereignisse `find_used` und `gang_fight` |
 | tales | `begin(name, {who, after})`, `choices(name)`, `pick(name, schritt, antwort)`; Ereignisse `tale`, `tale_told` |
+| campaign | sechs Kapitel in `chapters.json`, `params(kapitel)`, `is_open(kapitel)`, Signal `passed`; Ereignis `chapter_done` |
+| chronicle | `note(art, werte, ort, dorf, tier)`, `book(tier, nur_sagen)`, `truth(e)`, `told(e)`, `holidays(dorf)`; Ereignisse `chronicle`, `saga`, `holiday`; Regeln in `chronicle.json` |
 | year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
 | alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |
@@ -98,6 +101,38 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 ```
 
 Der Eintrag gehört in `works.json` oder an `Omg.mod("works").define(...)`, dazu die Texte `structures.kind.teahouse` und `works.about.teahouse`. Bauleiste, Vorschaubild, Bedarf, Bauablauf, Besuch durch Bewohner und Zuschläge folgen daraus von selbst.
+
+## Ausbaustufen eines Bauwerks
+
+```
+"den": {"group": "beast", "form": "court", "w": 4, "d": 4, "work": 30, "does": "den",
+        "stages": [{"work": 26, "needs": {"people": 35}, "brings": ["visit"], "gifts": {"social": 0.04}},
+                   {"work": 58, "needs": {"people": 70}, "guard": 0.12}]}
+```
+
+- `stages` in `works.json` nennt Aufwand, Bedarf und Wirkung der Stufen 2 und 3: `brings` (Fähigkeiten), `gifts` (Zuschläge), dazu wahlweise `role`, `cap`, `yard`, `staff`, `guard`. `since` sagt, ab welcher Stufe das alte `does` gilt.
+- `works/stages.json` nennt die Teile je Stufe: `{"den": {"2": [["lantern", x, y, z, winkel], …]}}`, vom Mittelpunkt aus in Metern. Ein Teil `a|b|c` steht für neutral, gütig, schrecklich; ein Teil `@name` ist ein Stück aus dem Baukasten im Stil des Hauses. Fehlt die Angabe mit `|`, sucht das Spiel selbst nach `<teil>_light` und `<teil>_dark`.
+- `Omg.mod("structures").grade(id)` nennt die Stufe, die gerade wirkt. Ist die Hälfte einer Stufe zerstört, ruht sie, die darunter wirkt weiter. `works.stages.offers(art, stufe)` nennt ihre Fähigkeiten, `works.grade(fähigkeit, ort, umkreis)` die beste Stufe in der Nähe.
+- Ausbau bestellen: Handlung `work_grow {id}`. Werkzeug: `stage 3 den`. Texte: `works.stage.<art>.<stufe>`.
+- Wettkämpfe (`works/contest.gd`): Disziplinen `pull`, `race`, `charm`; Ereignis `contest {id, who, game, won, grand, pos}`.
+
+## Eintrag in die Chronik ohne Code
+
+```
+"raid_won": {"on": "raid_over", "if": {"beaten": true}, "town": "target", "weight": 4, "tone": 1, "sign": "sword", "theme": "good"}
+```
+
+Der Eintrag gehört in `modules/chronicle/chronicle.json`, dazu die Texte `chronicle.<art>.title` und `.true` (was geschah), ab Gewicht 4 auch `.told.1` bis `.told.3` (was man erzählt) und `.day` (Name des Festtags). Der Test `chronicle` prüft sie alle.
+
+- `on` und `if`: Ereignis und Bedingung; ein Feld mit Liste passt auf jeden Wert darin, `seen` und `count` sind Mindestwerte. `during: ["year", "famine"]` verlangt, dass das Dorf dort gerade eingetragen ist.
+- Ort: `town` (Feld mit der Dorfnummer oder `"pos"`), `building`, `person`, `home` (eigenes Hauptdorf), `any` (auch fremde Dörfer), `pet` (Feld mit der Kreatur), `private` (nur im Lebenslauf der Kreatur).
+- `args`: Werte für den Text. `{feld}` übernimmt ein Feld, `@schlüssel.{feld}` wird erst beim Lesen übersetzt, `town:feld`, `person:feld` und `building:feld` liefern Namen. `{town}`, `{folk}`, `{name}` und `{count}` gibt es immer. Ganze Zahlen wachsen beim Weitererzählen.
+- Wiederholung: `merge` (Tage, in denen Gleiches nur gezählt wird), `once`, `first` (nur das erste Mal je Wert), `add` (Feld, das sich summiert).
+- `theme` wählt das Denkmal: `good`, `dark`, `beast`. Weltregel `holidays` schaltet Feiertage ab.
+
+## Kapitel der Kampagne
+
+Ein Kapitel in `campaign/chapters.json` besteht aus `world` (wie bei „Neue Welt“), `with` (Startwerte wie `people`, `others`, `day`, `hour`), `prologue` (Kamerafahrten: `for`, `at`, `far`, `turn`, `tilt`, `say`, `tell`) und `tasks` (Aufbau wie in `quests.json`; ein bloßer Name übernimmt die Aufgabe aus den freien Welten). `brake: [jahreszeit, aufgabe]` hält das Jahr an, bis die Aufgabe erfüllt ist. Der Fortschritt liegt in `campaign.dat` neben den Spielständen, Gesinnung und Kreatur ziehen von Kapitel zu Kapitel mit. `chapter wolves` in der Konsole trägt ein Kapitel als bestanden ein, `chapter:wolves` im Fotowerkzeug beginnt es.
 
 ## Eigenes Wunder ohne Code
 
@@ -220,6 +255,15 @@ Das Modul `ascent` macht aus Gläubigen Macht. Es gilt nur in Welten mit `Omg.wo
 - **Wahl des Spielers:** Handlung `creature_plan {id, plan}` mit `""`, `slim`, `round` oder `strong`. Der Plan verschiebt nur Neigungen, siehe `OmgDiet.guide`. Der Auftrag `heave` lässt sie einen Baum oder Felsen stemmen.
 - Das Ereignis `creature_body` meldet `fat`, `thin` oder `strong`, sobald eine Schwelle fällt.
 
+## Wesen der Kreatur
+
+`life/soul.gd` gibt jedem Tier bei der Geburt ein eigenes Wesen, teils aus dem Erbgut, teils aus dem gespeicherten Zufall der Simulation: Leibspeise, Abscheu, Lieblingsspiel, Sammelstück, Lieblingsstunde, Ängste und fünf Eigenarten (`pride`, `jealous`, `mischief`, `shy`, `stubborn`). Der Zustand liegt als Wörterbuch in `creature.soul` und wird gespeichert.
+
+- `soul.recall(tier, was, werte)` legt eine Erinnerung an (Text `life.past.<was>`), sie steht auch im Lebenslauf der Chronik. `soul.reveal(tier, was)` deckt eine Eigenheit auf, `soul.offend(tier, grund)` kränkt es, `soul.thought(tier)` liefert, was es denkt.
+- Ereignisse: `creature_known`, `creature_memory`, `prank`.
+- Eine Tat in `acts.json` darf `show` nennen: die Haltung der Puppe. Kennt die Puppe sie nicht, spielt die Grundbewegung.
+- `wind` (Ausdauer) und `poise` (Geschick) wachsen durch Laufen, Tragen, Parcours und Kletterwand; siehe `physique.gd`.
+
 ## Kost der Kreatur
 
 `OmgDiet` in `life/diet.gd` entscheidet nach der Gesinnung: `side(moral)` nennt `good`, `mid` oder `bad`, `eats(kreatur, handlung)`, was in Frage kommt. Neue Nahrung ist eine Handlung in `acts.json` und eine Zeile dort.
@@ -263,7 +307,7 @@ Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Erg
 
 ## Entwicklerwerkzeuge
 
-Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
+Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt, Kreaturengebäude, Chronik. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
 ## Eigener Server
 
