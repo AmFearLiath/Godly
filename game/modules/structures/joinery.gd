@@ -162,10 +162,66 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 				if type in ["decor_well","decor_trough","decor_bath","decor_channel"] or not type.begins_with("decor_"):
 					mesh.surface_set_material(i,finish(Surface.WATER))
 			"pane": mesh.surface_set_material(i,finish(Surface.GLASS))
-	return mesh
+	return _together(mesh)
 
 static func _calm(key: String, on: Variant) -> void:
 	if key=="access/reduced_motion":
 		if _tiles: _tiles.set_shader_parameter("calm",bool(on))
+		if _common: _common.set_shader_parameter("calm",bool(on))
 		for material in _hearths.values():
 			material.set_shader_parameter("calm",bool(on))
+
+
+## Für Holz, Putz, Fensterscheiben und Stein reicht eine Oberfläche.
+## UV2.x behält den Schlüssel jeder Schindel, UV2.y trägt die Materialnummer.
+## Die Geometrie bleibt vollständig, auch für den Aufbau der Zwischenstufen.
+static var _common: ShaderMaterial
+
+
+static func _together(mesh: Mesh) -> Mesh:
+	if mesh.get_surface_count()<2: return mesh
+	var layers := PackedInt32Array()
+	for i in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(i)
+		var id := int(_palette.find_key(mat)) if mat in _palette.values() else -1
+		if _tiles and mat==_tiles: id = 3
+		if id not in [0,2,3,4,5]: return mesh
+		layers.append(id)
+	var joined := []
+	joined.resize(Mesh.ARRAY_MAX)
+	var offset := 0
+	for i in layers.size():
+		var a := mesh.surface_get_arrays(i)
+		var count: int = a[Mesh.ARRAY_VERTEX].size()
+		var ids: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for k in ids.size(): ids[k] += offset
+		a[Mesh.ARRAY_INDEX] = ids
+		var tags := PackedVector2Array()
+		if a[Mesh.ARRAY_TEX_UV2]!=null: tags = a[Mesh.ARRAY_TEX_UV2]
+		tags.resize(count)
+		for j in count:
+			tags[j] = Vector2(tags[j].x if layers[i]==3 else .0,float(layers[i]))
+		a[Mesh.ARRAY_TEX_UV2] = tags
+		for k in Mesh.ARRAY_MAX:
+			if i==0: joined[k] = a[k]
+			elif (a[k]==null)!=(joined[k]==null): return mesh
+			elif a[k]!=null: joined[k].append_array(a[k])
+		offset += count
+	if not _common:
+		_common = ShaderMaterial.new()
+		_common.shader = preload("res://shaders/together.gdshader")
+		_common.set_shader_parameter("oak",preload("res://assets/tex/old_oak.png"))
+		_common.set_shader_parameter("lime",preload("res://assets/tex/limewash.png"))
+		_common.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
+		_common.set_shader_parameter("relief",OmgMaterials.tex("wood_n"))
+		_common.set_shader_parameter("rock_relief",OmgMaterials.tex("stone_n"))
+		_common.set_shader_parameter("lime_relief",OmgMaterials.tex("plaster_n"))
+		_common.set_shader_parameter("pane_relief",OmgMaterials.tex("crystal_n"))
+		_common.set_shader_parameter("calm",Omg.config.get_value("access/reduced_motion"))
+		if not Omg.config.changed.is_connected(_calm): Omg.config.changed.connect(_calm)
+	var shell := ArrayMesh.new()
+	shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,joined)
+	shell.surface_set_material(0,_common)
+	shell.resource_name = mesh.resource_name
+	for key in mesh.get_meta_list(): shell.set_meta(key,mesh.get_meta(key))
+	return shell

@@ -5,7 +5,14 @@ uniform sampler2D lime : source_color,filter_linear_mipmap_anisotropic,repeat_en
 uniform sampler2D stone : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic,repeat_enable;
 #ifdef SHINGLES
+#ifdef JOINED
+varying flat int layer;
+uniform sampler2D rock_relief : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D lime_relief : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pane_relief : filter_linear_mipmap_anisotropic, repeat_enable;
+#else
 const int layer = 3;
+#endif
 uniform bool calm=false;
 #else
 uniform int layer = 0;
@@ -18,6 +25,9 @@ varying vec3 normal_world;
 varying vec2 influence;
 varying float ground;
 void vertex(){
+	#ifdef JOINED
+	layer=int(UV2.y+.5);
+	#endif
 	// Scharnier beider Türflügel. Beschläge und Bretter drehen sich gemeinsam.
 	if(layer==1 && COLOR.a<.42 && danger.z>.001){
 		float side=sign(VERTEX.x);
@@ -29,7 +39,7 @@ void vertex(){
 		NORMAL.xz=turn*NORMAL.xz;
 	}
 	#ifdef SHINGLES
-	if(INSTANCE_CUSTOM.w>.24){
+	if(layer==3 && INSTANCE_CUSTOM.w>.24){
 		float chance=smoothstep(.24,1.,INSTANCE_CUSTOM.w)*.39;
 		if(fract(UV2.x+INSTANCE_CUSTOM.z)<chance) VERTEX=vec3(0.);
 	}
@@ -190,11 +200,18 @@ void fragment(){
 	ROUGHNESS = mix(rough,.31,omg_center.w*.6*smoothstep(.0,.63,normal_world.y));
 	AO = ao;
 	AO_LIGHT_AFFECT = .57;
+	#ifdef JOINED
+	if(layer==2) NORMAL_MAP=vec3(texture(lime_relief,uv).rg,1.);
+	else if(layer==3 || layer==4) NORMAL_MAP=vec3(texture(rock_relief,uv).rg,1.);
+	else if(layer==5) NORMAL_MAP=vec3(texture(pane_relief,uv).rg,1.);
+	else NORMAL_MAP=vec3(texture(relief,uv).rg,1.);
+	#else
 	NORMAL_MAP = vec3(texture(relief,uv).rg,1.);
+	#endif
 	NORMAL_MAP_DEPTH = depth;
 	SPECULAR = .27;
 	#ifdef SHINGLES
-	if(omg_center.w>.04 && omg_year.z<.4 && -VERTEX.z<38.){
+	if(layer==3 && omg_center.w>.04 && omg_year.z<.4 && -VERTEX.z<38.){
 		vec2 spot=world.xz*6.37;
 		float seed=fract(sin(dot(floor(spot),vec2(34.15,81.79)))*418.263);
 		float age=fract((calm?.0:TIME*1.98)+seed);
