@@ -1,4 +1,10 @@
 {
+	"shell.choice.title": "Who’s coming with you?",
+	"shell.choice.brumm": "Brumm",
+	"shell.choice.ringel": "Ringelschweif",
+	"shell.choice.line0": "Waves a paw. Lands on his nose.",
+	"shell.choice.line1": "Would steal the stars for you. Or that apple.",
+	"shell.choice.welcome": "From now on, you’re a team.",
 	"shell.name": "Menu and game flow",
 	"shell.studio.title": "Title studio",
 	"shell.studio.divine": "Divine",

@@ -1,4 +1,10 @@
 {
+	"shell.choice.title": "Wer kommt mit dir?",
+	"shell.choice.brumm": "Brumm",
+	"shell.choice.ringel": "Ringelschweif",
+	"shell.choice.line0": "Winkt mit der Pfote. Landet auf der Nase.",
+	"shell.choice.line1": "Würde dir die Sterne stehlen. Oder den Apfel.",
+	"shell.choice.welcome": "Ab heute seid ihr zu zweit.",
 	"shell.name": "Menü und Spielablauf",
 	"shell.studio.title": "Titelwerkstatt",
 	"shell.studio.divine": "Göttlich",
