@@ -84,7 +84,7 @@ func start() -> void:
 	Omg.actions.define("work_grow", func(e: Dictionary, _who: int) -> bool: return stages.grow(int(e.id)), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
 		return e.get("id") is int and _build.list.has(e.id) and _town.town(_build.list[e.id].town).get("god", -1) == 0})
 	Omg.events.on("creature_act", func(e: Dictionary) -> void:
-		if Omg.authority and e.act == "show" and not bouts.is_empty():
+		if e.act == "show" and not bouts.is_empty():
 			var c: OmgCreature = Omg.mod("life").list.get(int(e.id))
 			if c != null and bouts.has(int(c.goal.get("ref", 0))):
 				contest.perform(c, int(c.goal.ref)))
@@ -431,6 +431,8 @@ func uses(id: int) -> Array:
 func about(id: int) -> Array[String]:
 	var out: Array[String] = []
 	var b: Object = _build.list.get(id)
+	if b != null and Omg.mod("chronicle") != null:
+		out = Omg.mod("chronicle").about(id)
 	if b == null or not info.has(b.kind) or not info[b.kind].has("stages"):
 		return out
 	var most: int = _build.stages(b.kind)

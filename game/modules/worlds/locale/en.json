@@ -100,5 +100,7 @@
 	"worlds.folk.vale": "Vale folk",
 	"worlds.folk.mist": "Mist folk",
 	"worlds.awaken": "Ascent",
-	"worlds.awaken.tip": "Whether miracles awaken as your believers grow in number, and kindness or terror has real consequences"
+	"worlds.awaken.tip": "Whether miracles awaken as your believers grow in number, and kindness or terror has real consequences",
+	"worlds.holidays": "Holidays",
+	"worlds.holidays.tip": "Whether villages celebrate the anniversaries of great events"
 }

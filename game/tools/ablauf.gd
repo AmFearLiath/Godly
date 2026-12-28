@@ -442,8 +442,22 @@ func _ready() -> void:
 				# öffnet die Erbgutkarte der ersten Kreatur
 				Omg.mod("life").card.open(_find("creature"))
 				await get_tree().create_timer(0.3).timeout
+			"note":
+				# note:<art>[:<sage 0..3>[:<tag>]] trägt etwas in die Chronik ein
+				var saga := Omg.mod("chronicle")
+				saga._command([p[1]])
+				saga.list[-1].told = int(p[2]) if p.size() > 2 else 0
+				saga.list[-1].fest = maxi(saga.list[-1].told - 1, 0)
+				if p.size() > 3:
+					saga.list[-1].day = int(p[3])
+					Omg.mod("sky").day = maxi(Omg.mod("sky").day, int(p[3]))
+				continue
 			"site":
 				# site:<bau>:<ort>[:<drehung>] stellt ein fertiges Gebäude auf, danach als Ziel bau-<bau> erreichbar
+				# site:<bau>:free sucht den Bauplatz wie im Spiel
+				if p[2] == "free":
+					Omg.mod("works").place(p[1], Omg.mod("settlement").towns[0])
+					continue
 				Omg.mod("settlement")._raise(_find(p[2]), float(p[3]) if p.size() > 3 else 0.0, p[1], Omg.mod("works").info[p[1]].get("style", "timber"), 0)
 				continue
 			"parley":

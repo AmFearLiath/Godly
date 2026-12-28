@@ -213,5 +213,11 @@
 	"works.foe.charm.3": "the choir with the new hat",
 	"works.foe.charm.4": "a calf with a ribbon",
 	"works.foe.grand": "Snarlgrim, the rival's beast",
-	"works.fame.line": "Day {n}: {name} defeats {foe}"
+	"works.fame.line": "Day {n}: {name} defeats {foe}",
+	"structures.kind.memorial": "Monument of kindness",
+	"structures.kind.memorial_dark": "Monument of wrath",
+	"structures.kind.memorial_beast": "Monument of the creature",
+	"works.about.memorial": "Here a village remembers your good deed.",
+	"works.about.memorial_dark": "Here a village remembers your wrath. Very quietly.",
+	"works.about.memorial_beast": "Here a village remembers your creature."
 }

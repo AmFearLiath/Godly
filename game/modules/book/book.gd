@@ -1,7 +1,7 @@
 class_name OmgBook
 extends OmgModule
-## Der Göttersaal: ein Ort über den Wolken für alles, was man in Ruhe nachsieht. Fünf Stationen: Weltenbecken (M),
-## Schicksalsfenster (O), Himmelstreppe (P), Seelenwaage und Ebenbild. Bühne und Kamera liegen in `hall.gd`, die
+## Der Göttersaal: ein Ort über den Wolken für alles, was man in Ruhe nachsieht. Sechs Stationen: Weltenbecken (M),
+## Schicksalsfenster (O), Himmelstreppe (P), Seelenwaage, Ebenbild und das Buch der Erinnerung (I). Bühne und Kamera liegen in `hall.gd`, die
 ## Schrift jeder Station in `page_*.gd`. Der Saal greift nie selbst in die Welt ein, sondern über `Omg.actions`.
 
 const PAGES := {
@@ -10,6 +10,7 @@ const PAGES := {
 	"power": ["faith", KEY_P, preload("res://modules/book/page_power.gd")],
 	"being": ["mood", 0, preload("res://modules/book/page_being.gd")],
 	"creature": ["paw", 0, preload("res://modules/book/page_creature.gd")],
+	"chronicle": ["book", KEY_I, preload("res://modules/book/page_chronicle.gd")],
 }
 
 var page := ""                          ## aufgeschlagene Seite, leer = zu
@@ -45,6 +46,7 @@ func pages() -> Array:
 			"tasks": return Omg.mod("quests") != null and Omg.mod("quests").go
 			"power": return Omg.mod("ascent") != null
 			"being": return Omg.mod("alignment") != null
+			"chronicle": return Omg.mod("chronicle") != null
 			"creature": return Omg.mod("life") != null and not Omg.mod("life").list.is_empty()
 		return true)
 
