@@ -7,6 +7,8 @@ signal shifted(deed: String, change: Dictionary)
 var axes: Dictionary = {}
 var data: Dictionary = {}
 var _style := ""
+var recent: Array = []                  ## letzte Taten: [Tat, Neigung zum Guten (+) oder Bösen (-)]
+var _vision := false                    ## die Startsequenz zeigt gerade, wie die Welt werden könnte
 
 
 func setup() -> void:
@@ -39,6 +41,8 @@ func _clear() -> void:
 func world_begin(_p: Dictionary) -> void:
 	_clear()
 	_style = ""
+	recent = []
+	_vision = false
 	var at: Vector3 = Omg.mod("terrain").place("temple")
 	Omg.shader_global("omg_center", Vector4(at.x, at.y, at.z, 0.0))
 
@@ -54,6 +58,7 @@ func judge(deed: String, weight := 1.0) -> void:
 			v *= 1.0 - absf(axes[a]) * 0.8
 		axes[a] = clampf(axes[a] + v, -1.0, 1.0)
 	_push()
+	_note(deed, d)
 	shifted.emit(deed, d)
 	Omg.events.send("alignment", {"deed": deed, "divine": Omg.look.target.x, "infernal": Omg.look.target.z})
 
@@ -66,6 +71,62 @@ func lean() -> float:
 	return sum
 
 
+## Wohin eine Tat zieht: über null zum Guten, darunter zum Bösen.
+func pull(deed: String) -> float:
+	var d: Dictionary = data.deeds.get(deed, {})
+	var sum := 0.0
+	for a in d:
+		sum += d[a] * data.weights.get(a, 0.0)
+	return sum
+
+
+## Merkt sich die letzten Taten für das Fenster „Dein Weg“; gleiche zählen zusammen.
+func _note(deed: String, _d: Dictionary) -> void:
+	var p := pull(deed)
+	if absf(p) < 0.004:
+		return
+	for i in recent.size():
+		if recent[i][0] == deed:
+			recent.remove_at(i)
+			break
+	recent.push_front([deed, p])
+	recent = recent.slice(0, 6)
+
+
+## Ausgeprägtes Wesen: 1 ganz gut, -1 ganz böse, dazwischen fließend. Kleine Ausschläge zählen nicht.
+func side() -> float:
+	var l := lean()
+	return smoothstep(0.10, 0.75, l) - smoothstep(0.10, 0.75, -l)
+
+
+## Spürbare Folge der Gesinnung als Faktor, siehe `effects` in deeds.json. `at` fragt nach einem
+## anderen Wesen als dem jetzigen, etwa 1.0 für ganz gut.
+func factor(what: String, at := INF) -> float:
+	var e: Dictionary = data.effects.get(what, {})
+	if e.is_empty() or not Omg.world.get("awaken", false) and at == INF:
+		return 1.0
+	var s := side() if at == INF else at
+	return lerpf(1.0, float(e.good if s > 0.0 else e.bad), absf(s))
+
+
+## Zeigt für einen Augenblick, wie die Welt aussähe: 1 himmlisch, -1 höllisch. `envision(0)` beendet
+## die Vorschau. Am Wesen des Gottes ändert das nichts, und kein Haus wechselt dabei den Stil.
+func envision(value: float, seconds := 1.6) -> void:
+	_vision = value != 0.0
+	Omg.look.inertia = seconds
+	if _vision:
+		Omg.look.aim(maxf(value, 0.0), maxf(-value, 0.0))
+	else:
+		_push()
+
+
+## Schließt die Vorschau ab: Ab jetzt verwandelt sich die Welt wieder in ihrem ruhigen Takt.
+func wake_up() -> void:
+	_vision = false
+	_push(true)
+	Omg.look.inertia = 6.0
+
+
 func set_look(value: float, instantly := false) -> void:
 	for a in data.weights:
 		axes[a] = clampf(value, -1.0, 1.0)
@@ -73,12 +134,14 @@ func set_look(value: float, instantly := false) -> void:
 
 
 func _push(instantly := false) -> void:
+	if _vision:
+		return
 	var l := lean()
 	Omg.look.aim(smoothstep(0.10, 0.75, l), smoothstep(0.10, 0.75, -l), instantly)
 
 
 func sim_tick(_dt: float) -> void:
-	if Omg.tick % 30 != 7:
+	if Omg.tick % 30 != 7 or _vision:
 		return
 	# Gebäude wechseln den Baustil, sobald eine Seite klar überwiegt.
 	var w: Vector3 = Omg.look.weights
@@ -107,10 +170,11 @@ func sim_tick(_dt: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"axes": axes, "style": _style}
+	return {"axes": axes, "style": _style, "recent": recent}
 
 
 func load_state(s: Dictionary) -> void:
 	axes = s.axes
 	_style = s.style
+	recent = s.get("recent", [])
 	_push(true)

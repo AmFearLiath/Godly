@@ -46,7 +46,7 @@ func setup() -> void:
 	t.add_command("power", "devtools.cmd.power", func(a: Array) -> String:
 		var m := Omg.mod("miracles")
 		if a.size() > 0:
-			m.power = clampf(float(a[0]), 0.0, m.LIMIT)
+			m.power = clampf(float(a[0]), 0.0, m.limit())
 		return "%.0f" % m.power, true)
 	t.add_command("days", "devtools.cmd.days", func(a: Array) -> String:
 		var n := clampi(int(a[0]) if a.size() > 0 else 1, 1, 30)

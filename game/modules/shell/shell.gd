@@ -17,7 +17,7 @@ var _layout := Vector2.ZERO
 var _loading: Label
 var _speaker_side := 0.
 
-var state := ""                         ## intro, menu, game, pause
+var state := ""                         ## intro, menu, arrival, game, pause
 var layer: CanvasLayer
 var root: Control
 var stage: OmgStage
@@ -33,6 +33,7 @@ var _skip: Label
 var _fps: Label
 var _intro: OmgIntro
 var _auto := AUTOSAVE
+var _arrival: OmgArrival                ## Startsequenz einer neuen Welt
 var _choice: OmgChoice                  ## Bühne, auf der man sein Tier wählt
 var _pending: Dictionary = {}           ## Weltangaben, solange die Wahl läuft
 var _new := {"creature_name": "", "guide": true, "world": {}}
@@ -149,6 +150,8 @@ func start() -> void:
 func world_end() -> void:
 	if is_instance_valid(_intro):
 		_intro.free()
+	if is_instance_valid(_arrival):
+		_arrival.free()
 	stage = null
 
 
@@ -329,19 +332,44 @@ func play(params: Dictionary = {}) -> void:
 	if _choice != null:
 		_choice.queue_free()
 		_choice = null
+	# Die Startsequenz beginnt im ersten Licht und endet am Morgen, wenn das Dorf an die Arbeit geht.
+	var opening: bool = p.get("arrival", false) and Omg.mod("ascent") != null and int(p.get("people", 0)) > 0
+	if opening and not p.has("hour"):
+		p.hour = 5.6
+	p.arrival = opening
 	Omg.begin_world(p)
 	_enter_game()
 	var cam := Omg.mod("camera")
 	var at: Vector3 = Omg.mod("terrain").place("village")
-	cam.jump(at, 320.0, 0.35)
-	_fade_to(0.0, 0.8)
-	await cam.get_tree().create_timer(0.2).timeout
-	cam.fly(at, 85.0, 3.2, 0.35)
-	_busy = false
+	if opening:
+		await _open_world()
+	else:
+		cam.jump(at, 320.0, 0.35)
+		_fade_to(0.0, 0.8)
+		await cam.get_tree().create_timer(0.2).timeout
+		cam.fly(at, 85.0, 3.2, 0.35)
+		_busy = false
 	if p.get("guide", false):
-		await get_tree().create_timer(3.0).timeout
+		await get_tree().create_timer(1.6 if opening else 3.0).timeout
 		if state == "game":
-			Omg.mod("advisors").begin_guide()
+			Omg.mod("advisors").begin_guide(opening)
+	elif opening:
+		Omg.mod("advisors").resume()
+
+
+## Startsequenz: Das Dorf ruft, ein Gott antwortet. Danach übernimmt der Spieler die Hand.
+func _open_world() -> void:
+	_steer(false)
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	state = "arrival"
+	_arrival = OmgArrival.new()
+	add_child(_arrival)
+	_arrival.begin()
+	_fade_to(0.0, 1.6)
+	_busy = false
+	await _arrival.finished
+	state = "game"
+	_steer(true)
 
 
 func load_game(slot: String) -> void:
@@ -352,6 +380,7 @@ func load_game(slot: String) -> void:
 	await _fade_to(1.0, 0.35)
 	if Omg.saves.load_slot(slot):
 		_enter_game()
+		Omg.mod("advisors").resume()
 	else:
 		_subtitle("", "core.load.failed", 3.5)
 	_fade_to(0.0, 0.6)
@@ -722,7 +751,7 @@ func _page_new(v: VBoxContainer) -> void:
 	var form := OmgWorldForm.new(_new.world)
 	var go := OmgStyle.button("shell.new.start", func() -> void:
 		_new.world = form.choice.duplicate()
-		choose(form.params({"guide": _new.guide, "creature_name": str(_new.creature_name)})))
+		choose(form.params({"guide": _new.guide, "arrival": true, "creature_name": str(_new.creature_name)})))
 	go.add_theme_font_size_override("font_size", 22)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_END
 	v.add_child(go)

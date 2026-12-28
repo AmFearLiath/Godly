@@ -68,7 +68,7 @@ func world_begin(p: Dictionary) -> void:
 	open.clear()
 	done.clear()
 	_due.clear()
-	go = p.get("story", false) and not p.get("guide", false)
+	go = p.get("story", false) and not p.get("guide", false) and not p.get("arrival", false)
 	_rng = OmgRng.new(int(p.seed) + 5)
 
 
@@ -189,7 +189,7 @@ func _finish(id: String, end: String) -> void:
 func _reward(r: Dictionary) -> void:
 	var m := Omg.mod("miracles")
 	if m != null and r.has("power"):
-		m.power = minf(m.power + r.power, m.LIMIT)
+		m.add_power(r.power)
 	for i in 3:
 		var k: String = ["food", "wood", "stone"][i]
 		if r.has(k):

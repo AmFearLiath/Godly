@@ -60,5 +60,13 @@
 	"advisors.say.diet_good.1.2": "Fish and fruit. All this decency is making me ill.",
 	"advisors.say.diet_mid.1.1": "It is wondering again whether neighbours count as a meal. I am keeping an open mind.",
 	"advisors.say.diet_bad.1.1": "It is looking at people like a menu. Please, do something!",
-	"advisors.say.diet_bad.1.2": "A fussy eater no more. Cows, trees, tax collectors, the lot."
+	"advisors.say.diet_bad.1.2": "A fussy eater no more. Cows, trees, tax collectors, the lot.",
+	"advisors.say.path.1": "Press P. It shows what your people give you and where your deeds are pulling you.",
+	"advisors.say.path.2": "On the left is Pip's advice. On the right is the fun part.",
+	"advisors.say.lean_good.1.1": "Do you feel that? They're starting to love you! Healing and rain cost you less now.",
+	"advisors.say.lean_good.1.2": "And every fireball gets pricier. Love is bad for business.",
+	"advisors.say.lean_bad.1.1": "They flinch when you clear your throat. Fire and lightning cost you less now. You're welcome.",
+	"advisors.say.lean_bad.1.2": "And fewer families move here! You can still turn back. Try healing someone!",
+	"advisors.say.hungry_early.1.1": "The store is running empty! Bring berries, fish or game to the storehouse, or make it rain on the fields.",
+	"advisors.say.hungry_early.1.2": "Feeding is still asleep, after all. Oh well. Manual labour."
 }

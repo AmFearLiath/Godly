@@ -1,6 +1,14 @@
 {
 	"axes": ["mercy", "order", "selfless", "peace", "earnest", "tradition"],
 	"weights": {"mercy": 0.42, "order": 0.10, "selfless": 0.26, "peace": 0.22},
+	"effects": {
+		"bright": {"good": 0.7, "bad": 1.3},
+		"dark": {"good": 1.3, "bad": 0.7},
+		"pilgrims": {"good": 2.0, "bad": 0.5},
+		"dread": {"good": 0.5, "bad": 2.0},
+		"charm": {"good": 1.4, "bad": 0.7},
+		"terror": {"good": 0.7, "bad": 1.4}
+	},
 	"deeds": {
 		"gift": {"mercy": 0.02, "selfless": 0.05, "order": 0.01},
 		"miracle_heal": {"mercy": 0.07, "selfless": 0.05, "peace": 0.03},

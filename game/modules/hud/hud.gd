@@ -88,6 +88,8 @@ func _hail() -> void:
 		var t: Dictionary = own.call(e.town)
 		if not t.is_empty():
 			cheer.call("faith", t.name))
+	Omg.events.on("ascended", func(e: Dictionary) -> void:
+		cheer.call("rise", OmgLoc.t("ascent.rank.%d" % e.rank), {"what": Omg.mod("ascent").gives(e.rank)}))
 
 
 func start() -> void:
@@ -276,6 +278,12 @@ func _build_stats() -> Control:
 	_dial = OmgDial.new()
 	_dial.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
 	OmgLoc.bind(_dial, "tooltip_text", "hud.dial")
+	if Omg.mod("ascent") != null:
+		_dial.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_dial.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				_dial.accept_event()
+				Omg.mod("ascent").open())
 	root.add_child(_dial)
 	if Omg.mod("faith") != null:
 		_foe_button = Button.new()
@@ -370,7 +378,7 @@ func _fill_miracles() -> void:
 		key.add_theme_color_override("font_color",Color("ffdb90"))
 		b.add_child(key)
 		var cost := OmgStyle.label("", "Small")
-		cost.text = str(int(m.cost(k)))
+		cost.text = str(roundi(m.cost(k)))
 		cost.add_theme_color_override("font_color",Omg.look.color("light_text"))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		cost.offset_top = -20
@@ -547,6 +555,8 @@ func _chapter(number: int) -> void:
 func _hint(k: String) -> void:
 	var m := Omg.mod("miracles")
 	var text := "%s\n%s" % [OmgLoc.t("miracles.kind." + k), m.about(k)]
+	if m.asleep(k) > 0:
+		text += "\n" + OmgLoc.t("miracles.asleep", {"n": m.asleep(k)})
 	for p: Array in m.partners(k):
 		text += "\n" + OmgLoc.t("miracles.with", {"other": OmgLoc.t("miracles.kind." + p[0]), "what": OmgLoc.t("miracles.combo." + p[1]) if p[1] in m.found else "???"})
 	_show_tip(_miracles[k], text)
@@ -659,7 +669,14 @@ func _process(delta: float) -> void:
 		_dial.limit = m.limit()
 		for k in _miracles:
 			_miracles[k].set_pressed_no_signal(m.kind == k)
-			_miracles[k].disabled = m.power < m.cost(k)
+			var need: int = m.asleep(k)
+			_miracles[k].disabled = need > 0 or m.power < m.cost(k)
+			# Der Preis folgt Rang, Wesen und Akademien; ein schlafendes Wunder nennt stattdessen, wie viele Gläubige es weckt.
+			var tag: Label = _miracles[k].get_child(2)
+			var text := OmgLoc.t("hud.sleeps", {"n": need}) if need > 0 else str(roundi(m.cost(k)))
+			if tag.text != text:
+				tag.text = text
+				_miracles[k].queue_redraw()
 	_due -= delta
 	if _due > 0.0:
 		return
@@ -761,6 +778,7 @@ func _show_target() -> void:
 			_creature(Omg.mod("life").list.get(t.id))
 		"beast":
 			_line(Omg.mod("wild").doing(t.id))
+			_line(OmgLoc.t("wild.hint"))
 		"field":
 			var f: Dictionary = Omg.mod("settlement").crops.find(t.id)
 			if not f.is_empty():
@@ -769,7 +787,6 @@ func _show_target() -> void:
 				else:
 					_meter("settlement.field.cut", f.cut, "accent")
 				_line(OmgLoc.t("settlement.field.hint" if f.ripe < 1.0 else "settlement.field.reap"))
-			_line(OmgLoc.t("wild.hint"))
 		"find":
 			var finds := Omg.mod("finds")
 			if finds.list.has(t.id):

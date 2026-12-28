@@ -34,7 +34,7 @@ func _ready() -> void:
 			"set":
 				# set:<einstellung>:<wert>
 				var old: Variant = Omg.config.get_value(p[1])
-				Omg.config.set_value(p[1], int(p[2]) if old is int else p[2])
+				Omg.config.set_value(p[1], p[2] == "true" if old is bool else int(p[2]) if old is int else p[2])
 				continue
 			"press":
 				# press:<textschlüssel> drückt den Knopf mit diesem Text
@@ -52,6 +52,30 @@ func _ready() -> void:
 				var pet_kind: String = p[1] if p.size() > 1 and OmgGenome.species.has(p[1]) else OmgGenome.FIRST
 				shell.play({"guide": p.size() > 1 and p[1] == "guide", "creature_kind": pet_kind})
 				await get_tree().create_timer(5.5).timeout
+			"arrive":
+				# arrive[:<wert>=<angabe>…] beginnt eine neue Welt mit der Startsequenz
+				var begin := {}
+				for e in p.slice(1):
+					begin[e.get_slice("=", 0)] = float(e.get_slice("=", 1)) if e.get_slice("=", 1).is_valid_float() else e.get_slice("=", 1)
+				shell.play(Omg.mod("worlds").params(begin, begin.merged({"arrival": true, "guide": begin.has("guide")}, true)))
+				while shell.state != "arrival":
+					await get_tree().process_frame
+				continue
+			"scene":
+				# scene:<nummer>[:<sekunden>] springt in der Startsequenz zu einem Bild und lässt es so lange laufen
+				while shell._arrival._at < int(p[1]):
+					shell._arrival._next()
+					await get_tree().create_timer(0.05).timeout
+				await get_tree().create_timer(float(p[2]) if p.size() > 2 else 3.0).timeout
+				continue
+			"path":
+				# path[:zu] öffnet oder schließt „Dein Weg“
+				if p.size() > 1:
+					Omg.mod("ascent").close()
+				else:
+					Omg.mod("ascent").open()
+				await get_tree().create_timer(0.8).timeout
+				continue
 			"welt":
 				# welt:<startwert>[:<einstellung>=<wert>…] spielt eine erzeugte Welt
 				var pick := {"map": "random", "seed": p[1]}

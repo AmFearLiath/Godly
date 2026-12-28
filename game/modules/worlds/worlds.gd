@@ -87,7 +87,7 @@ func seed_of(text: String) -> int:
 ## Weltangaben für `Omg.begin_world`.
 func params(choice: Dictionary, more: Dictionary = {}) -> Dictionary:
 	var c := clean(choice)
-	var out := {"id": c.map, "seed": seed_of(c.seed), "people": int(c.people), "stock": float(c.stock), "power": float(c.power), "creature": c.creature, "story": c.story, "year": int(c.year), "folk": str(info.folk.of[c.folk]), "rules": {}}
+	var out := {"id": c.map, "seed": seed_of(c.seed), "people": int(c.people), "stock": float(c.stock), "power": float(c.power), "creature": c.creature, "story": c.story, "awaken": c.awaken, "year": int(c.year), "folk": str(info.folk.of[c.folk]), "rules": {}}
 	if c.map == "random":
 		out.gen = {"v": int(ClassDB.instantiate("OmgWorldgen").version()), "seed": out.seed}
 		for k in ORDER:

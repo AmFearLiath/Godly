@@ -60,5 +60,13 @@
 	"advisors.say.diet_good.1.2": "Fisch und Früchte. Mir wird ganz schlecht vor lauter Anstand.",
 	"advisors.say.diet_mid.1.1": "Es überlegt wieder, ob Nachbarn eine Mahlzeit sind. Ich bin da ganz offen.",
 	"advisors.say.diet_bad.1.1": "Es schaut die Leute an wie eine Speisekarte. Bitte, tu etwas!",
-	"advisors.say.diet_bad.1.2": "Endlich kein wählerischer Esser mehr. Kühe, Bäume, Steuereintreiber, alles."
+	"advisors.say.diet_bad.1.2": "Endlich kein wählerischer Esser mehr. Kühe, Bäume, Steuereintreiber, alles.",
+	"advisors.say.path.1": "Drück P. Da siehst du, was dein Volk dir schenkt und wohin deine Taten dich ziehen.",
+	"advisors.say.path.2": "Links steht, was Pip dir rät. Rechts steht, was Spaß macht.",
+	"advisors.say.lean_good.1.1": "Merkst du das? Sie fangen an, dich zu lieben! Heilung und Regen kosten dich jetzt weniger.",
+	"advisors.say.lean_good.1.2": "Und jeder Feuerball wird teurer. Liebe ist schlecht fürs Geschäft.",
+	"advisors.say.lean_bad.1.1": "Sie zucken zusammen, wenn du dich räusperst. Feuer und Blitz kosten dich jetzt weniger. Gern geschehen.",
+	"advisors.say.lean_bad.1.2": "Und es ziehen weniger Familien her! Du kannst noch umkehren. Heil doch mal jemanden!",
+	"advisors.say.hungry_early.1.1": "Das Lager wird leer! Leg Beeren, Fisch oder Wild ans Vorratshaus, oder lass es über den Feldern regnen.",
+	"advisors.say.hungry_early.1.2": "Die Speisung schläft ja noch. Tja. Handarbeit."
 }

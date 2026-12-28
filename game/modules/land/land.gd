@@ -324,7 +324,7 @@ func undo(who: int) -> bool:
 			var c := Vector3(b.get_center().x, 0, b.get_center().y)
 			_after(c, c, b.size.length() * 0.5)
 		if Omg.mod("miracles") != null:
-			Omg.mod("miracles").power = minf(Omg.mod("miracles").power + s.spent, Omg.mod("miracles").LIMIT)
+			Omg.mod("miracles").add_power(s.spent)
 		return true
 	return false
 

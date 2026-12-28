@@ -56,8 +56,8 @@ func start() -> void:
 	var ok := func(e: Dictionary, _who: int) -> bool:
 		var g := Omg.mod("terrain")
 		return e.get("kind") is String and info.has(e.kind) and e.get("at") is Vector3 and e.at.is_finite() and g.inside(e.at.x, e.at.z)
-	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and _clear(e.at) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
-	Omg.actions.define("weather", func(e: Dictionary, _who: int) -> bool: return call_weather(e.kind), {"right": "miracle", "rate": 1.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("kind") is String and (e.kind == "" or WEATHER.has(e.kind))})
+	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and _awake(e.kind) and _clear(e.at) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
+	Omg.actions.define("weather", func(e: Dictionary, _who: int) -> bool: return _awake("weather") and call_weather(e.kind), {"right": "miracle", "rate": 1.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("kind") is String and (e.kind == "" or WEATHER.has(e.kind))})
 	Omg.actions.define("conjure", _conjure, {"right": "miracle", "rate": 2.0, "check": ok})
 	# Eigene Wunder gehören zur Welt: Sie stehen im Spielstand und gelten für alle Mitspieler.
 	Omg.actions.define("miracle_make", func(e: Dictionary, _who: int) -> bool: return make(e.slot, e.def), {"right": "rules", "rate": 2.0, "check":
@@ -140,7 +140,6 @@ func element(k: String) -> String:
 	return info.get(k, {}).get("element", k)
 
 
-## Preis eines Wunders nach den Regeln der Welt.
 ## Ruft Sonne, Wolken, Nebel, Regen oder Gewitter über die ganze Insel. Leer gibt der Natur das Wetter zurück.
 func call_weather(which: String) -> bool:
 	var sky := Omg.mod("sky")
@@ -170,12 +169,40 @@ func call_weather(which: String) -> bool:
 
 func weather_cost(which: String) -> float:
 	var works := Omg.mod("works")
-	return WEATHER[which].cost * float(Omg.rule("miracle_cost")) * (works.power.cost if works != null else 1.0)
+	var feel: float = WEATHER[which].feel
+	return WEATHER[which].cost * float(Omg.rule("miracle_cost")) * (works.power.cost if works != null else 1.0) * _favour(signf(feel) if absf(feel) > 0.1 else 0.0)
 
 
-## Akademien senken ihn überall, Wunderstätten in ihrer Nähe.
+## So viele Gläubige braucht ein Wunder, um zu erwachen; 0, wenn es wach ist.
+func asleep(k: String) -> int:
+	return Omg.mod("ascent").needs(k) if Omg.mod("ascent") != null else 0
+
+
+## Fragt vor einer Handlung nach; ein schlafendes Wunder sagt, was ihm fehlt.
+func _awake(k: String) -> bool:
+	var need := asleep(k)
+	if need > 0:
+		Omg.events.send("notice", {"key": "miracles.asleep", "args": {"n": need}, "tone": "bad"})
+	return need == 0
+
+
+## Ist ein Wunder gütig (1), zornig (-1) oder keins von beidem (0)?
+func tone(k: String) -> float:
+	if element(k) == "fireball":
+		return -1.0
+	return signf(float(info[k].deed[1])) if info[k].has("deed") else 0.0
+
+
+## Wem etwas im Wesen liegt, den kostet es weniger; wider die eigene Natur wird es teurer.
+func _favour(kind_: float) -> float:
+	var being := Omg.mod("alignment")
+	var up := Omg.mod("ascent")
+	return (being.factor("bright" if kind_ > 0.0 else "dark") if being != null and kind_ != 0.0 else 1.0) * (up.factor("thrift") if up != null else 1.0)
+
+
+## Preis eines Wunders nach den Regeln der Welt. Akademien senken ihn überall, Wunderstätten in ihrer Nähe.
 func cost(k: String, at := Vector3.INF) -> float:
-	var c := float(info[k].cost) * float(Omg.rule("miracle_cost"))
+	var c := float(info[k].cost) * float(Omg.rule("miracle_cost")) * _favour(tone(k))
 	var works := Omg.mod("works")
 	if works != null:
 		c *= works.power.cost * (0.7 if at != Vector3.INF and works.boost(at) else 1.0)
@@ -184,17 +211,39 @@ func cost(k: String, at := Vector3.INF) -> float:
 
 ## Fassungsvermögen der göttlichen Kraft; große Heiligtümer erweitern es.
 func limit() -> float:
-	return LIMIT + (Omg.mod("works").power.limit if Omg.mod("works") != null else 0.0)
+	var up := Omg.mod("ascent")
+	return (up.limit(LIMIT) if up != null else LIMIT) + (Omg.mod("works").power.limit if Omg.mod("works") != null else 0.0)
 
 
+## Gibt oder nimmt Kraft. Was schon über dem Rand steht, geht dabei nicht verloren.
 func add_power(amount: float) -> void:
-	power = clampf(power + amount, 0.0, limit())
+	power = clampf(power + amount, 0.0, maxf(limit(), power))
+
+
+## Glaubenskraft je Sekunde aus dem Alltag, ohne die Gebete am Tempel: jeder Mensch zählt, je fester er
+## glaubt. In Welten mit Aufstieg bringt auch Furcht Kraft, am meisten für einen gefürchteten Gott.
+func flow() -> float:
+	var town := Omg.mod("settlement")
+	var gain := 0.05
+	var being := Omg.mod("alignment")
+	var dread: float = 0.003 * being.factor("dread") if being != null and Omg.world.get("awaken", false) else 0.0
+	for t in town.towns:
+		if t.god == 0:
+			var s: PackedFloat32Array = town.people.summary(t.id)
+			gain += s[0] * (s[5] * 0.004 + s[4] * dread)
+	return gain * _strength()
+
+
+func _strength() -> float:
+	var works := Omg.mod("works")
+	var up := Omg.mod("ascent")
+	return (works.power.gain if works != null else 1.0) * (up.factor("gain") if up != null else 1.0) * float(Omg.rule("power_gain"))
 
 
 ## Wunder, das als Körper in die Hand kommt.
 func _conjure(e: Dictionary, who: int) -> bool:
 	var hands := Omg.mod("touch")
-	if hands == null or not info[e.kind].get("held", false) or power < cost(e.kind) or hands.held(who) != null:
+	if hands == null or not _awake(e.kind) or not info[e.kind].get("held", false) or power < cost(e.kind) or hands.held(who) != null:
 		return false
 	power -= cost(e.kind)
 	var t: OmgThing = Omg.mod("things").make("fireball", {"radius": info[e.kind].radius}, Transform3D(Basis.IDENTITY, e.at))
@@ -245,6 +294,8 @@ func arm(which: String) -> void:
 	var hand := Omg.mod("hand")
 	if which == kind or hand == null or hand.held != null:
 		return disarm()
+	if not _awake(which):
+		return
 	if power < cost(which):
 		Omg.events.send("notice", {"key": "miracles.too_weak", "args": {}, "tone": "bad"})
 		return
@@ -296,6 +347,8 @@ func cast(k: String, at: Vector3, free := false, god := 0, force := 1.0) -> bool
 	var r: float = m.radius * (0.5 + 0.5 * force)
 	if god == 0 and Omg.mod("works") != null and Omg.mod("works").boost(at):
 		r *= 1.25
+	if god == 0 and Omg.mod("ascent") != null:
+		r *= Omg.mod("ascent").factor("reach")
 	var town := Omg.mod("settlement")
 	var fx := Omg.mod("fx")
 	var life := Omg.mod("life")
@@ -475,14 +528,11 @@ func sim_tick(dt: float) -> void:
 	var town := Omg.mod("settlement")
 	if town != null and Omg.tick % 10 == 1:
 		# Gebete am Tempel zählen voll, stiller Glaube im Alltag gibt einen kleinen, steten Strom.
-		var gain := 0.05
+		var gain := 0.0
 		for t in town.towns:
 			if t.god == 0:
-				var s: PackedFloat32Array = town.people.summary(t.id)
-				gain += town.people.take_belief(t.id) * 4.0 + s[0] * s[5] * 0.004
-		if Omg.mod("works") != null:
-			gain *= Omg.mod("works").power.gain
-		power = minf(power + gain * float(Omg.rule("power_gain")), limit())
+				gain += town.people.take_belief(t.id) * 4.0
+		add_power(gain * _strength() + flow())
 	for c in clouds.duplicate():
 		c[2] -= dt
 		if Omg.tick % 10 == 4:

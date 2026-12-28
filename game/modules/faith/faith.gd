@@ -78,11 +78,19 @@ func _on_deed(e: Dictionary) -> void:
 	var key := "%d:%d:%s" % [e.god, t.id, e.kind]
 	var worn: float = _worn.get(key, 0.0)
 	_worn[key] = worn + 1.0
-	push(t.id, e.god, float(data.impress.get(e.kind, 0.05)) * float(OmgFolks.of(t).likes.get(e.kind, 1.0)) * clampf(e.seen / (n * 0.35), 0.15, 1.0) / (1.0 + worn * 0.7))
+	push(t.id, e.god, float(data.impress.get(e.kind, 0.05)) * float(OmgFolks.of(t).likes.get(e.kind, 1.0)) * clampf(e.seen / (n * 0.35), 0.15, 1.0) / (1.0 + worn * 0.7) * _touch_of(e))
 	if e.god == 0 and t.god != 0:
 		foe.anger = minf(foe.anger + (0.2 if t.god == 1 and e.valence < 0.0 else 0.05), 1.0)
 		if t.god == 1 and e.valence < 0.0:
 			parley.broke()
+
+
+## Ein geliebter Gott gewinnt fremde Dörfer leichter mit Güte, ein gefürchteter leichter mit Schrecken.
+func _touch_of(e: Dictionary) -> float:
+	var being := Omg.mod("alignment")
+	if e.god != 0 or being == null or e.valence == 0.0:
+		return 1.0
+	return being.factor("charm" if e.valence > 0.0 else "terror")
 
 
 ## Verschiebt den Einfluss in einem Dorf; bei vollem Vorsprung wechselt es den Gott.

@@ -9,6 +9,7 @@ const STAY := 14                        ## so viele Bewohner behält jedes Dorf
 const PULL := 0.22                      ## so viel besser muss es anderswo sein
 const REST := 1800                      ## Takte Ruhe zwischen zwei Umzügen eines Dorfs
 const BOAT := 3600                      ## Takte zwischen zwei Booten
+const WALK := 1500                      ## Takte zwischen zwei Familien, die zu Fuß kommen
 const SAIL := 5.5                       ## Boot, Meter je Sekunde
 const PACE := 2.1                       ## Karren, Meter je Sekunde
 const LOAD := [45.0, 26.0, 16.0]        ## größte Fuhre je Ware: Nahrung, Holz, Stein
@@ -19,6 +20,7 @@ const GOODS := ["food", "wood", "stone"]
 var trips: Array = []                   ## {id, from, to, way, at, cargo: [Ware, Menge], back, wait}
 var quiet: Dictionary = {}              ## Dorf -> Takt, bis zu dem niemand umzieht
 var boat := 0                           ## Takt des nächsten Boots
+var walkers := WALK                      ## Takt der nächsten Familie zu Fuß
 var voyage: Dictionary = {}             ## Boot unterwegs: {town, out, in_, at, back, wait}
 var known: Array = []                   ## Handelswege, von denen der Spieler schon weiß
 var _next := 1
@@ -32,6 +34,7 @@ var _ship: Ferry
 
 
 func setup() -> void:
+	Omg.events.define("pilgrims", {"town": TYPE_INT, "count": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("moved", {"from": TYPE_INT, "to": TYPE_INT, "count": TYPE_INT})
 	Omg.events.define("caravan", {"id": TYPE_INT, "from": TYPE_INT, "to": TYPE_INT})
 	Omg.events.define("traded", {"from": TYPE_INT, "to": TYPE_INT, "what": TYPE_STRING, "got": TYPE_STRING})
@@ -51,6 +54,7 @@ func world_begin(p: Dictionary) -> void:
 	known = []
 	voyage = {}
 	boat = 1200
+	walkers = WALK
 	_next = 1
 
 
@@ -74,6 +78,7 @@ func sim_tick(dt: float) -> void:
 	if Omg.tick % BEAT == 170 and Omg.rule("migration", true):
 		_migrate()
 		_boats()
+		_pilgrims()
 	if Omg.tick % BEAT == 20:
 		for t in _town.towns:
 			_trade(t)
@@ -153,6 +158,25 @@ func _boats() -> void:
 		return
 
 
+## In Welten mit Aufstieg spricht sich ein Gott herum: Familien kommen zu Fuß und bleiben, sobald ein Haus
+## frei ist und es zu essen gibt. Zu einem geliebten Gott kommen sie oft, zu einem gefürchteten selten.
+func _pilgrims() -> void:
+	if walkers > Omg.tick or not Omg.world.get("awaken", false):
+		return
+	for t in _town.towns:
+		if t.god != 0 or room(t) < 2 or _town.people.stock(t.id)[0] < _town.people.summary(t.id)[0] * 1.5:
+			continue
+		var being := Omg.mod("alignment")
+		walkers = Omg.tick + int(WALK / (being.factor("pilgrims") if being != null else 1.0))
+		var at: Vector3 = _town._flat(t.center, 62.0, 96.0, 5.0)
+		var n := _family(t, at)
+		if Omg.mod("discovery") != null:
+			Omg.mod("discovery").reveal(at, 26.0)
+		Omg.events.send("pilgrims", {"town": t.id, "count": n[1], "pos": at})
+		Omg.events.send("notice", {"key": "journeys.pilgrims.fear" if being != null and being.side() < -0.15 else "journeys.pilgrims", "args": {"town": t.name, "name": _town.full_name(n[0]), "n": n[1]}, "tone": "good"})
+		return
+
+
 ## Freie Fahrrinne vor einem Hafen: [Anlegestelle, Punkt weit draußen] oder [].
 func _lane(from: Vector3) -> Array:
 	var ground := Omg.mod("terrain")
@@ -201,6 +225,13 @@ func _sail(dt: float) -> void:
 
 ## Eine Familie geht an Land und gehört fortan zum Dorf.
 func _land(t: Dictionary, at: Vector3) -> void:
+	var f := _family(t, at)
+	if t.god == 0:
+		Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(f[0]), "n": f[1]}, "tone": "good"})
+
+
+## Eltern und bis zu zwei Kinder, die an diesem Ort ankommen: [Nummer der Mutter, Kopfzahl]
+func _family(t: Dictionary, at: Vector3) -> Array:
 	var family := _rng.below(64)
 	var a: int = _town.people.add(t.id, at.x, at.z, _rng.between(20.0, 32.0), 1, _rng.below(64), family)
 	var o: int = _town.people.add(t.id, at.x + 1.0, at.z, _rng.between(20.0, 34.0), 0, _rng.below(64), family)
@@ -209,8 +240,7 @@ func _land(t: Dictionary, at: Vector3) -> void:
 	for i in _rng.below(3):
 		_town.people.kin(_town.people.add(t.id, at.x, at.z + 1.0 + i, _rng.between(2.0, 12.0), _rng.below(2), _rng.below(64), family), a, o)
 		n += 1
-	if t.god == 0:
-		Omg.events.send("notice", {"key": "journeys.boat", "args": {"town": t.name, "name": _town.full_name(a), "n": n}, "tone": "good"})
+	return [a, n]
 
 
 # ---------------------------------------------------------------- Handel
@@ -431,13 +461,14 @@ func _make(t: Dictionary) -> Array:
 
 
 func save_state() -> Dictionary:
-	return {"trips": trips, "quiet": quiet, "boat": boat, "voyage": voyage, "known": known, "next": _next, "rng": _rng.state}
+	return {"trips": trips, "quiet": quiet, "boat": boat, "walkers": walkers, "voyage": voyage, "known": known, "next": _next, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
 	trips = s.trips
 	quiet = s.quiet
 	boat = s.boat
+	walkers = s.get("walkers", Omg.tick + WALK)
 	voyage = s.get("voyage", {})
 	known = s.known
 	_next = s.next
