@@ -11,7 +11,7 @@ const GUIDE := ["welcome", "move", "tree", "stroke", "miracle", "path", "free"]
 const REST := {"gift": 45.0, "throw": 25.0, "ruin": 30.0, "heal": 50.0, "fireball": 40.0, "forest": 60.0, "lightning": 45.0, "rain": 60.0, "food": 60.0, "creature_good": 90.0, "creature_bad": 40.0, "birth": 200.0, "legend": 160.0, "divine": 900.0, "infernal": 900.0, "idle": 150.0, "hungry": 120.0, "hungry_early": 120.0, "lean_good": 900.0, "lean_bad": 900.0, "bare": 240.0, "wolves": 300.0, "body_fat": 400.0, "body_thin": 300.0, "body_strong": 600.0, "diet_good": 600.0, "diet_mid": 600.0, "diet_bad": 600.0, "spring": 900.0, "summer": 900.0, "autumn": 900.0, "winter": 900.0, "fire": 60.0}
 
 ## Anlässe, die ein laufendes Gespräch unterbrechen dürfen.
-const URGENT := ["story", "throw", "ruin", "fire", "fireball", "lightning", "creature_bad", "hungry", "hungry_early", "bare", "wolves", "body_thin"]
+const URGENT := ["story", "throw", "ruin", "fire", "fireball", "lightning", "creature_bad", "hungry", "hungry_early", "bare", "wolves", "body_thin", "spent", "farewell"]
 
 var lines: Dictionary = {}
 var figures: Dictionary = {}

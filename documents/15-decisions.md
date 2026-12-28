@@ -70,6 +70,11 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-64 | Zerstörung legt nur die beschädigte Stufe still | Schaden ist spürbar, aber nie der Verlust des ganzen Hauses | Wirkungen fragen immer `grade`, nie die bestellte Stufe |
 | E-65 | Die Chronik hört nur auf Ereignisse und greift nirgends in fremde Module ein; was aufgeschrieben wird, steht in `chronicle.json` | jedes neue Ereignis kann ohne Code Geschichte werden | Feste sind kein Ereignis „Tat“, sonst schriebe sich das Fest selbst ins Buch |
 | E-66 | Das Buch zeigt immer beide Fassungen: was geschah und was man erzählt. Mit jedem Fest wächst die Sage, die Wahrheit bleibt | der Witz entsteht aus dem Abstand, und niemand verliert den Überblick | Zahlen in Sagen werden vervielfacht (7, 40, 300) |
+| E-67 | Die Sterblichkeit der Kreatur ist eine Weltregel mit drei Stufen: Unsterblich, Erschöpfung, Vergänglich. Voreinstellung ist Unsterblich (Freigabe des Projektgründers vom 28.12.2026) | wer sein Tier nie verlieren will, muss es nicht; wer Linien und Abschiede mag, bekommt sie | alte Spielstände bleiben unsterblich, die Regel lässt sich im Spiel ändern |
+| E-68 | Kein Tier geht ohne Vorwarnung: Zwischen dem Ende der Lebensspanne und dem Abschied liegt immer ein ganzer Tag, auch nach einem Regelwechsel | der Verlust soll berühren, nicht ärgern | Wunden töten nie, sie erschöpfen nur |
+| E-69 | Lebensalter (`lived`) und Wachstum (`age`) sind getrennt | die Weltregel für schnelleres Wachstum verkürzt so nicht das Leben | ältere Stände übernehmen das Wachstum als Alter |
+| E-70 | Nachfolger ist der älteste lebende Nachkomme; ohne Nachkommen bleibt ein letztes Ei am Nest | die Linie des Spielers reißt nie ganz ab | der Spieler darf jederzeit ein anderes Tier erwählen |
+| E-71 | Der Stammbaum ist ein Sternbild am Himmel des Göttersaals, keine Tabelle | passt zur Göttersimulation, Verstorbene haben dort einen Platz | gezeigt werden höchstens 28 Tiere, die nächsten Verwandten zuerst |
 
 ## Widersprüche in den Vorgaben
 

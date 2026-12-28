@@ -5,7 +5,7 @@
 | Aufruf | Prüft | Letztes Ergebnis (28.12.2026) |
 |---|---|---|
 | `sh tools/pruefen.sh` | alle Skripte übersetzen | 0 Fehler |
-| `sh tools/test.sh` | 39 Reihen, je eigener Prozess; eine Reihe ohne Ergebnis (Zeit abgelaufen, Absturz) zählt als Fehler | alle bestanden, Zahlen unten |
+| `sh tools/test.sh` | 40 Reihen, je eigener Prozess; eine Reihe ohne Ergebnis (Zeit abgelaufen, Absturz) zählt als Fehler | alle bestanden, Zahlen unten |
 | `sh tools/netztest.sh` | Server und zwei Clients als echte Prozesse, `LAG=80` verzögert Pakete; braucht einen freien Rechner | 30 Prüfungen, 0 Fehler |
 | `sh tools/bild.sh ablauf <name> plan=…` | echter Spielablauf mit echter Mauseingabe, Bild nach `proben/` | von Hand angesehen |
 | `sh tools/bild.sh studio <name> body=teile kinds=…` | Übersicht einzelner Modelle und Gebäude | von Hand angesehen |
@@ -51,6 +51,7 @@
 | chapters | jedes der sechs Kapitel wird gespielt: Insel, Startbedingungen, alle Aufgaben lösbar, Enden | 8 | 173 |
 | soul | Wesen der Kreatur: Unterschiede zweier Tiere, Ängste, Schätze, Freunde, Schmollen, Streiche, Erinnerungen, Speichern, ältere Stände | 8 | 62 |
 | stages | acht Kreaturengebäude in drei Stufen: Bestellung, Bau, Schaden je Stufe, Flicken, Gestalt nach Gesinnung, Wirkung auf das Tier, Wettkämpfe, Speichern, ältere Stände | 9 | 125 |
+| kin | Lebensalter, Unsterblich, Erschöpfung und Heim, Abschied, Nachfolge, letztes Ei, Fürsorge, Partnerwahl, drei Generationen, Chronik, Stammbaum, Speichern, ältere Stände, Weltregel | 12 | 175 |
 | chronicle | Weltchronik: Regeln und Texte vollständig, Rettung wird drei Jahre lang gefeiert, Denkmäler, Gedenktage, Lebensläufe, Speichern, ältere Stände | 8 | 954 |
 
 **Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.

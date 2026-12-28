@@ -36,7 +36,7 @@ void fragment() {
 		float thick = 0.80 * gene.y * pow(max(1.0 - s / reach, 0.0), 0.70) + 0.10 * smoothstep(12.0, 40.0, -VERTEX.z);
 		if(d>thick) discard;
 	}
-	float rough = smoothstep(0.02, 0.09, len); vec3 col = coat_color(COLOR, nz) * mix(1.0, mix(0.80, 1.22, c1.a), 0.25 + 0.75 * rough) * mix(0.90, 1.10, c2.a);
+	float rough = smoothstep(0.02, 0.09, len); vec3 col = aged(coat_color(COLOR, nz), rp, nz) * mix(1.0, mix(0.80, 1.22, c1.a), 0.25 + 0.75 * rough) * mix(0.90, 1.10, c2.a);
 	// Haarspitzen heller, Wurzeln dunkel
 	float tip = clamp(s / reach, 0.0, 1.0); float deep = smoothstep(0.02, 0.10, len); vec3 fur = coat_state(col * mix(mix(1.0, 0.34, deep), 1.28, tip), tip, rp.y, nz);
 	vec3 skin = mix(vec3(0.42, 0.20, 0.17), col, 0.55); skin = mix(skin, vec3(0.30, 0.060, 0.055), zone.x); skin = mix(skin, vec3(0.055, 0.042, 0.042), max(0.,zone.y)); skin = mix(skin, vec3(0.45, 0.24, 0.20), zone.z * 0.8);

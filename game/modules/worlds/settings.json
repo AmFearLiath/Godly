@@ -16,6 +16,7 @@
 	"stock": {"group": "start", "from": 0.25, "to": 3.0, "std": 1.0},
 	"power": {"group": "start", "from": 0, "to": 300, "step": 10, "std": 100},
 	"creature": {"group": "start", "std": true},
+	"mortality": {"group": "start", "of": ["eternal", "weary", "mortal"], "std": 0, "rule": true},
 	"story": {"group": "start", "std": true},
 	"awaken": {"group": "start", "std": true},
 	"year": {"group": "start", "from": 4, "to": 24, "step": 1, "std": 8},

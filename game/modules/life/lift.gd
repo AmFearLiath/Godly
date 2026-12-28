@@ -119,7 +119,7 @@ func _land(c: OmgCreature, speed: float) -> void:
 	if fx != null and speed > 6.0:
 		fx.burst("dust", c.pos + Vector3.UP * 0.3, clampf(size * 0.8 + harm * 0.1, 0.8, 5.0))
 	if harm > 0.0:
-		c.health = maxf(c.health - harm * 0.012, 0.1)
+		life.kin.wound(c, harm * 0.012)
 		c.mind.feel("fear", clampf(harm * 0.02, 0.0, 0.5))
 		c.mind.feel("stress", 0.2)
 		if like(c) < 0.0:
@@ -132,7 +132,7 @@ func _land(c: OmgCreature, speed: float) -> void:
 func _put_to_use(c: OmgCreature) -> void:
 	var works := Omg.mod("works")
 	var build := Omg.mod("structures")
-	if works == null or build == null:
+	if works == null or build == null or c.spent > 0.0:
 		return
 	for id in build.near(c.pos, NEAR_SITE):
 		var b: Object = build.list[id]

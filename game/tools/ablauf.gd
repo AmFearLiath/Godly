@@ -38,7 +38,7 @@ func _ready() -> void:
 				continue
 			"press":
 				# press:<textschlüssel> drückt den Knopf mit diesem Text
-				for b in shell.root.find_children("*", "Button", true, false):
+				for b in get_tree().root.find_children("*", "Button", true, false):
 					if b.is_visible_in_tree() and b.text == OmgLoc.t(p[1]):
 						b.pressed.emit()
 						break
@@ -442,6 +442,21 @@ func _ready() -> void:
 				# öffnet die Erbgutkarte der ersten Kreatur
 				Omg.mod("life").card.open(_find("creature"))
 				await get_tree().create_timer(0.3).timeout
+			"scroll":
+				# scroll:<punkte> rollt alle sichtbaren Listen auf diese Höhe
+				for b in get_tree().root.find_children("*", "ScrollContainer", true, false):
+					if b.is_visible_in_tree():
+						b.scroll_vertical = int(p[1])
+				await get_tree().create_timer(0.3).timeout
+				continue
+			"kin":
+				# kin[:<lebensjahre>[:spent]] stellt eine Familie über vier Generationen auf, die Ältesten sind gegangen
+				# kin:end nimmt dem Gott sein Tier, als wäre es an Altersschwäche gestorben
+				if p.size() > 1 and p[1] == "end":
+					Omg.mod("life").kin.depart(Omg.mod("life").own(), "age")
+				else:
+					_family(float(p[1]) if p.size() > 1 else 2.0, p.size() > 2)
+				continue
 			"note":
 				# note:<art>[:<sage 0..3>[:<tag>]] trägt etwas in die Chronik ein
 				var saga := Omg.mod("chronicle")
@@ -1093,3 +1108,31 @@ func _state() -> String:
 	var town := Omg.mod("settlement")
 	var s: PackedFloat32Array = town.people.stock(0)
 	return "SAY Ziel %s | gehalten %s | Bewohner %d | Lager %s | Kraft %.0f | Achsen %s | Kreatur froh %.2f hält still %.1f" % [hand.label(hand.target) + " " + str(hand.target.get("type")), hand.held, town.people.count(), s, Omg.mod("miracles").power, Omg.mod("alignment").axes, Omg.mod("life").list.values()[0].mind.happiness(), Omg.mod("life").list.values()[0].attend]
+
+
+## Eine Beispielfamilie: Großeltern (verstorben), Eltern, drei Junge und ein Enkel, mit gemischtem Erbgut.
+func _family(years: float, spent: bool) -> void:
+	var life := Omg.mod("life")
+	var c: OmgCreature = life.own()
+	var rng := OmgRng.new(77)
+	var mix := func(a: OmgCreature, b: OmgCreature, girl: bool, age: float) -> OmgCreature:
+		return life.create(OmgGenome.child(a.genome, b.genome, rng), c.pos + Vector3(rng.between(-9, 9), 0, rng.between(-9, 9)), {"female": girl, "age": age, "mother": a.id if a.female else b.id, "father": b.id if a.female else a.id})
+	var gran: OmgCreature = life.create(OmgGenome.wild(rng, c.genome.kind), c.pos + Vector3(8, 0, 4), {"female": true, "age": 3.0})
+	var pa: OmgCreature = life.create(OmgGenome.wild(rng, c.genome.kind), c.pos + Vector3(-8, 0, 4), {"female": false, "age": 3.0})
+	var son: OmgCreature = mix.call(gran, pa, false, 3.0)
+	mix.call(gran, pa, true, 3.0)
+	c.female = true
+	life.book[c.id].female = true
+	c.mate = son.id
+	son.mate = c.id
+	var kids: Array = []
+	for i in 3:
+		kids.append(mix.call(c, son, i == 0, [3.0, 1.4, 0.35][i]))
+	var guest: OmgCreature = life.create(OmgGenome.wild(rng, c.genome.kind), c.pos + Vector3(4, 0, -9), {"female": false, "age": 3.0})
+	mix.call(kids[0], guest, false, 0.2)
+	for o: OmgCreature in [gran, pa]:
+		o.lived = OmgKin.span(o) * 1.1
+		life.kin.depart(o, "age")
+	c.lived = years * OmgKin.year()
+	if spent:
+		life.kin.collapse(c, "wound")

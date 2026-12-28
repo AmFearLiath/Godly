@@ -25,7 +25,7 @@ func dress(genome: OmgGenome) -> void:
 	coat.h = clampf(coat.h+(genome.get_("coat_h")-.07)*.277,.082,.133)
 	coat.s = clampf(coat.s-(genome.get_("coat_l")-.27)*.37,.39,.79)
 	coat.v = clampf(coat.v+(genome.get_("coat_l")-.27)*.3,.7,1.)
-	body.paint("coat",coat)
+	_tint(coat)
 	body.paint("belly",Color("fff2d6").darkened((.7-genome.get_("belly_l"))*.35))
 	body.paint("stripe",Color("89532f").lightened(genome.get_("stripe_l")*.3-.024))
 	body.paint("iris",Color.from_hsv(.082+.036*genome.get_("iris_h"),.77,.71))

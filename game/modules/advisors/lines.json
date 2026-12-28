@@ -444,5 +444,13 @@
 			"bad",
 			"shrug"
 		]
-	]
+	],
+	"grown.1": [["good", "cheer"]],
+	"grown.2": [["bad", "shrug"]],
+	"elder.1": [["good", "talk"]],
+	"elder.2": [["bad", "laugh"]],
+	"spent.1": [["good", "shock"]],
+	"spent.2": [["bad", "shrug"]],
+	"farewell.1": [["good", "think"]],
+	"farewell.2": [["bad", "cross"]]
 }

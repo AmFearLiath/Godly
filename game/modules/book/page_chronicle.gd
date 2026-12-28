@@ -34,6 +34,9 @@ var _bold: Font = preload("res://assets/fonts/Inter-fett.ttf")
 
 func _ready() -> void:
 	_mod = Omg.mod("chronicle")
+	if hall.story > 0:
+		_view = str(hall.story)
+		hall.story = 0
 	_left = _sheet()
 	_right = _sheet()
 	_tabs = OmgKit.box(false, 4)
@@ -106,7 +109,19 @@ func _refresh(again := false) -> void:
 
 
 func _pets() -> Array:
-	return Omg.mod("life").list.keys().slice(0, 3) if Omg.mod("life") != null else []
+	var life := Omg.mod("life")
+	if life == null:
+		return []
+	# Dein Tier zuerst, dann die übrigen; ein aufgeschlagener Lebenslauf bekommt sein eigenes Lesezeichen.
+	var out: Array = life.list.keys()
+	if life.own() != null:
+		out.erase(life.own().id)
+		out.push_front(life.own().id)
+	var open_ := int(_view) if _view.is_valid_int() else 0
+	out = out.slice(0, 3)
+	if open_ > 0 and not open_ in out:
+		out = out.slice(0, 2) + [open_]
+	return out
 
 
 # ---------------------------------------------------------------- Linke Seite

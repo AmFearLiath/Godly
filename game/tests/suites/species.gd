@@ -63,7 +63,7 @@ func test_kinds_keep_to_themselves() -> void:
 	var he: OmgCreature = _life.create(OmgGenome.wild(r, "ringel"), at + Vector3(6, 0, 0), {"female": false, "age": 3.0})
 	var own: OmgCreature = _life.create(OmgGenome.wild(r, "ringel"), at + Vector3(0, 0, 6), {"female": true, "age": 3.0})
 	ok(_life.breed(she.id, he.id) == null, "keine Mischlinge")
-	eq(_life._mate(he), own, "gewählt wird die eigene Art")
+	eq(_life.kin.match_(he), own, "gewählt wird die eigene Art")
 	eq(_life.breed(own.id, he.id).genome.kind, "ringel", "das Junge ist von derselben Art")
 
 

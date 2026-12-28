@@ -22,6 +22,7 @@ Der Projektgründer hat eine große Erweiterung beschrieben: Die Kreatur wird da
 - **Wesen der Kreatur** ist fertig: Sie hat Lieblinge, Ängste, Schätze, Freunde und schlechte Laune. Dreizehn neue Taten in `life/acts.json` nennen unter `show` die Haltung, die sie gern hätten. Sobald deine Puppe eine davon kennt, wird sie ohne weiteren Code gespielt.
 - **Die acht Kreaturengebäude** lassen sich in drei Stufen bauen. `works/stages.json` gibt es schon, gefüllt mit vorhandenen Modellen als Zwischenstand. Sie wartet auf deine Bausätze, siehe Punkt 2.
 - **Das Buch der Erinnerung** ist die sechste Station im Saal (`page_chronicle.gd`, Modelle `buch`, `lesepult`, `feder`), siehe Punkt 4.
+- **Generationen** sind fertig: Tiere altern, ziehen Junge auf, finden Partner und können je nach Weltregel zusammenbrechen oder sterben. Der Stammbaum steht als Sternbild am Himmel des Ebenbilds (`book/lineage.gd`), siehe Punkt 3.
 
 ## 1 · Der Göttersaal
 
@@ -99,6 +100,14 @@ Ab jetzt hat jedes Tier Lieblinge, Ängste und Macken. Das muss man sehen, ohne 
 | `mourn` | sitzt still an einem Ort, Ohren tief |
 | `cradle` | legt sich um ein Junges, leckt es, schiebt es mit der Nase |
 | `startle` | Angst vor einem bestimmten Ding: macht einen Satz, versteckt sich hinter etwas viel zu Kleinem |
+| `teach` | macht einem Jungen etwas übertrieben langsam vor, wartet, macht es noch einmal |
+| `trail` | Junges: tapst hinterher, stolpert, holt hüpfend auf |
+| `vigil` | setzt sich dicht neben ein erschöpftes oder altes Tier und lehnt den Kopf an |
+| `weary` | liegt flach, atmet schwer, hebt nur ein Ohr; beim Gehen (`limp`) schont es eine Pfote |
+
+**Alter und Abschied.** Tiere werden jetzt alt. Die Puppe bekommt `aged(0..1)`: Bisher ergraut das Fell, vom Gesicht her. Es fehlen eine eigene Altersgestalt (hängende Brauen, längerer Bart, leicht gebeugter Rücken), eine Kindergestalt mit großen Augen und zu großen Pfoten und eine ruhige Szene für den Abschied: Das Tier rollt sich ein, Lichtpunkte steigen auf, an der Stelle wächst ein Baum. Dieser Baum darf ein eigenes Modell werden, mit einem Halsband oder Tatzenabdruck am Stamm, in guter und böser Fassung.
+
+**Sternbild der Ahnen** (`book/lineage.gd`, Knopf „Stammbaum“ am Ebenbild): Jedes Tier ist ein Stern in seiner Fellfarbe, Lebende leuchten golden, Verstorbene blau, das eigene trägt eine Krone. Heute zeigen alle dieselbe Pfote. Schöner wäre ein kleines gemaltes Porträt je Art und Fellzeichnung sowie ein Sternenhimmel, der an dieser Stelle dichter wird.
 
 Dazu **Gedankenblasen**: kleine gemalte Zeichen über dem Kopf statt Text, ruhig und selten. Gebraucht werden Hunger, Durst, Schlaf, Langeweile, Lieblingsding, Lieblingsmensch, Angst, Trotz, Stolz, Eifersucht, Neugier, Idee (heckt etwas aus). Bitte als Symbole im vorhandenen Zeichensatz (`OmgGlyph`), Namen `mind_<wort>`.
 

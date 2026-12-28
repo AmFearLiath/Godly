@@ -303,7 +303,7 @@ func _kindle(amount: float) -> void:
 
 func _beast() -> Object:
 	var life := Omg.mod("life")
-	return life.list.values()[0] if life != null and not life.list.is_empty() else null
+	return life.own() if life != null else null
 
 
 # ---------------------------------------------------------------- Auskunft

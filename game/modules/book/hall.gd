@@ -34,6 +34,9 @@ var beam: Node3D
 var flames: Array = []
 var pet: OmgPuppet
 var pet_id := -1
+var gaze := false                        ## am Ebenbild: Blick in den Himmel, zum Sternbild der Ahnen
+var story := 0                          ## dieses Tier schlägt das Buch der Erinnerung als Nächstes auf
+var _lift := 0.0
 var _quill: MeshInstance3D
 var lean := 0.0                         ## Neigung der Waage, -1 schrecklich .. 1 gütig
 var _root: Control
@@ -512,6 +515,7 @@ func model(c: OmgCreature) -> void:
 	stand_.add_child(pet)
 	pet.setup(c.genome)
 	pet.acting.age = c.age
+	pet.aged(OmgKin.frail(c))
 	pet.rotation.y = PI + 0.42
 	pet.detail(5.0)
 	pet.plant_feet()
@@ -522,7 +526,8 @@ func _live(c: OmgCreature) -> void:
 	pet.anger = c.mind.mood.anger
 	pet.fear = c.mind.mood.fear
 	pet.build(c.fat, c.might)
-	pet.pose = "lie" if c.act == "sleep" and c.phase == "do" else "sit" if pet.joy > 0.3 else "stand"
+	pet.aged(OmgKin.frail(c))
+	pet.pose = "lie" if c.spent > 0.0 or c.act == "sleep" and c.phase == "do" else "sit" if pet.joy > 0.3 else "stand"
 	var m := _root.get_local_mouse_position() / extent()
 	pet.look_at_ = camera.global_position + Vector3((m.x - 0.4) * 5.0, (0.5 - m.y) * 2.5 - 0.6, 0)
 
@@ -532,6 +537,7 @@ func _live(c: OmgCreature) -> void:
 func turn(k: String) -> void:
 	var first := where == ""
 	where = k
+	gaze = false
 	_calm = Omg.config.get_value("access/reduced_motion")
 	if page != null:
 		var old := page
@@ -634,6 +640,11 @@ func _process(delta: float) -> void:
 		f.material_override.set_shader_parameter("clock", _clock)
 	var want := _pose(where)
 	var s: Vector4 = STAND[where][3]
+	_lift = move_toward(_lift, 1.0 if gaze and where == "creature" else 0.0, 1.0 if _calm else delta / 1.1)
+	if _lift > 0.0:
+		var up := smoothstep(0.0, 1.0, _lift)
+		want.basis = want.basis.rotated(want.basis.x, 0.84 * up)
+		s = s.lerp(Vector4(0.44, 0.0, 1.0, 0.17), up)
 	if _go < 1.0:
 		_go = minf(_go + delta / 0.85, 1.0)
 		var t := smoothstep(0.0, 1.0, _go)

@@ -100,6 +100,7 @@ func color(c: OmgCreature, options: Array) -> void:
 			var f := feeling(c, "p", int(o.ref))
 			if absf(f) > 0.1:
 				why.append(["friend" if f > 0.0 else "foe", f * (0.35 if o.act in ["greet", "comfort"] else -0.8)])
+		life.kin.color(c, o, why)
 		if not why.is_empty():
 			o.soul = why
 
@@ -534,19 +535,19 @@ func _near(c: OmgCreature, what: String) -> bool:
 
 
 ## Jemand ist gestorben: Freunde trauern an dem Ort, an dem sie ihn zuletzt sahen.
-func lost(id: int) -> void:
+func lost(id: int, who := "p", grave := Vector3.INF) -> void:
 	for c: OmgCreature in life.list.values():
-		var k := "p" + str(id)
+		var k := who + str(id)
 		if not c.soul.friends.has(k):
 			continue
 		var f: Array = c.soul.friends[k]
 		c.soul.friends.erase(k)
 		if f[0] >= CLOSE:
-			var home: Vector3 = life._town.town_at(c.pos).get("center", c.pos)
-			c.soul.grief = {"name": f[1], "pos": life._ground.on(home.x + 9.0, home.z - 9.0), "left": 1.0}
+			var home: Vector3 = life._town.town_at(c.pos).get("center", c.pos) if life._town != null else c.pos
+			c.soul.grief = {"name": f[1], "pos": grave if grave != Vector3.INF else life._ground.on(home.x + 9.0, home.z - 9.0), "left": 1.0}
 			c.mind.mood.joy = 0.0
 			c.mind.feel("stress", 0.3)
-			recall(c, "grief", {"who": f[1]})
+			recall(c, "grief" if who == "p" else "grief_beast", {"who": f[1]})
 
 
 # ---------------------------------------------------------------- Kennenlernen und Erinnern
@@ -582,6 +583,15 @@ func recall(c: OmgCreature, what: String, args := {}) -> void:
 	Omg.events.send("creature_memory", {"id": c.id, "what": what, "args": args.merged({"name": c.name}), "pos": c.pos})
 
 
+## Ein Erlebnis als Satz. Werte mit @ sind Schlüssel und werden erst hier übersetzt.
+static func past_text(c: OmgCreature, e: Dictionary) -> String:
+	var args: Dictionary = e.args.merged({"name": c.name})
+	for a in args:
+		if args[a] is String and args[a].begins_with("@"):
+			args[a] = OmgLoc.t(args[a].substr(1))
+	return OmgLoc.t("life.past." + e.what, args)
+
+
 func _event(c: OmgCreature, what: String) -> void:
 	Omg.events.send("prank", {"id": c.id, "what": what, "pos": c.pos})
 
@@ -592,6 +602,8 @@ static func thought(c: OmgCreature) -> Array:
 	var key := "life.think."
 	if c.phase in ["held", "fall"]:
 		return [key + ("height" if s.scared == "height" else "held"), {}]
+	if c.spent > 0.0:
+		return [key + "spent", {}]
 	if s.scared != "":
 		return [key + "fear_" + s.scared, {}]
 	if s.sulk > 0.0:
@@ -600,7 +612,7 @@ static func thought(c: OmgCreature) -> Array:
 		return [key + "mourn", {"who": s.grief.get("name", "")}]
 	if c.act == "greet" and s.friends.has("p%d" % int(c.goal.ref)) and s.friends["p%d" % int(c.goal.ref)][0] >= CLOSE:
 		return [key + "friend", {"who": s.friends["p%d" % int(c.goal.ref)][1]}]
-	if c.act in ["romp", "growl"]:
+	if c.act in ["romp", "growl", "nurse", "trail", "coach", "vigil"]:
 		return [key + c.act, {"who": Omg.mod("life").label(int(c.goal.ref))}]
 	if c.act == "treasure":
 		return [key + "treasure_" + s.collects, {}]

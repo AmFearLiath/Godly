@@ -177,15 +177,15 @@ func test_pair_courts_and_lays() -> void:
 	var rng := OmgRng.new(8)
 	var a: OmgCreature = life.create(OmgGenome.wild(rng), mid + Vector3(-30, 0, 20), {"female": true, "age": 2.0})
 	var b: OmgCreature = life.create(OmgGenome.wild(rng), mid + Vector3(-34, 0, 24), {"female": false, "age": 2.0})
-	ok(life._mate(a) != null, "sie finden sich")
+	ok(life.kin.match_(a) != null, "sie finden sich")
 	a.goal = {"ref": b.id}
 	var eggs := []
 	Omg.events.on("egg_laid", func(e: Dictionary) -> void: eggs.append(e))
 	for i in 3:
-		life._court(a)
+		life.kin.court(a)
 	eq(eggs.size(), 1, "nach drei Malen liegt ein Ei")
 	ok(eggs.size() > 0 and eggs[0].mother == a.id and eggs[0].father > 0, "mit Mutter und Vater")
-	life._court(a)
+	life.kin.court(a)
 	eq(eggs.size(), 1, "danach ist erst einmal Ruhe")
 	Omg.end_world()
 

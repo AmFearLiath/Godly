@@ -35,6 +35,8 @@ var fear := 0.0
 var air := 0.0                          ## Höhe über dem Boden, wenn es getragen wird oder fliegt
 var fat := 0.0                          ## sichtbare Leibesfülle -1..1, folgt `build` weich
 var brawn := 0.0                        ## sichtbare Muskeln 0..1
+var grey := 0.0                         ## sichtbares Alter 0..1
+var _coat := Color.WHITE
 var _gene := Vector4(1, 1, 0.5, 0)      ## Fell laut Erbgut, vor Hunger und Pflege
 var kick := 0.35                        ## wie heftig es dabei strampelt
 var ground := Callable()                ## (x, z) -> Höhe
@@ -120,7 +122,7 @@ func dress(genome: OmgGenome) -> void:
 	body.shape(7, g.call("ears"))
 	var v := body
 	v.paint("disc", 0.70)
-	v.paint("coat", Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
+	_tint(Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
 	v.paint("belly", Color.from_hsv(0.10, 0.16, g.call("belly_l")))
 	v.paint("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
 	_gene = Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss"))
@@ -138,6 +140,18 @@ func build(fat_: float, brawn_: float) -> void:
 	fat = lerpf(fat, fat_, k)
 	brawn = lerpf(brawn, brawn_, k)
 	_figure()
+
+
+## Ergraut mit dem Alter, siehe `aged` in coat.gdshaderinc.
+func aged(k: float) -> void:
+	if absf(grey - k) > 0.01 or k == 0.0 and grey > 0.0:
+		grey = k
+		_tint(_coat)
+
+
+func _tint(c: Color) -> void:
+	_coat = c
+	body.paint("coat", Color(c, 1.0 - grey))
 
 
 func _figure() -> void:

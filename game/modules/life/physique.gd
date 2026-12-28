@@ -79,7 +79,7 @@ static func train(c: OmgCreature, act: String, load_ := 1.0) -> String:
 
 ## Tempo: Speck bremst, Entkräftung auch. Wer drahtig ist, läuft am schnellsten, Muskeln helfen ein wenig.
 static func pace(c: OmgCreature) -> float:
-	return (1.0 - 0.24 * maxf(c.fat, 0.0) - 0.3 * maxf(-c.fat - 0.35, 0.0) + 0.3 * clampf(-c.fat, 0.0, 0.25) * float(c.fat > LEAN)) * (1.0 + 0.08 * c.might + 0.07 * c.wind)
+	return (1.0 - 0.24 * maxf(c.fat, 0.0) - 0.3 * maxf(-c.fat - 0.35, 0.0) + 0.3 * clampf(-c.fat, 0.0, 0.25) * float(c.fat > LEAN)) * (1.0 + 0.08 * c.might + 0.07 * c.wind) * (1.0 - 0.16 * OmgKin.frail(c))
 
 
 ## Wirkung auf die Welt: Masse hilft beim Schieben, Entkräftung nimmt die Kraft.

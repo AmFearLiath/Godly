@@ -26,7 +26,7 @@ func of(who: int) -> OmgCreature:
 
 func take(id: int, who: int) -> bool:
 	var c: OmgCreature = life.list.get(id)
-	if c == null or c.phase in ["held", "fall"] or not Omg.mod("touch").hands.has(who) or Omg.mod("touch").held(who) != null:
+	if c == null or c.spent > 0.0 or c.phase in ["held", "fall"] or not Omg.mod("touch").hands.has(who) or Omg.mod("touch").held(who) != null:
 		return false
 	if not c.lead.is_empty() and not c.lead.tied and c.lead.who != who:
 		return false

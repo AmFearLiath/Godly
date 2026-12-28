@@ -54,6 +54,14 @@ vec3 coat_color(vec4 z, vec4 n) {
 	}
 	return mix(c, stripe.rgb, clamp(k, 0.0, 1.0) * (1.0 - z.g * 0.6));
 }
+// Alter (coat.a: 1 jung, 0 alt): Schnauze und Brauen ergrauen zuerst, dann einzelne Haare am ganzen Körper.
+vec3 aged(vec3 c, vec3 p, vec4 n) {
+	float old = 1. - coat.a;
+	if(old < .01) return c;
+	float face = smoothstep(1.35,2.,p.y)*(1.-smoothstep(-1.62+.5*ringel,-.82+.5*ringel,p.z));
+	float k = old*clamp(.2+.72*face+.42*smoothstep(.6,.3,n.r),0.,.93);
+	return mix(c, mix(vec3(dot(c,vec3(.3,.58,.12))),vec3(.56,.57,.6),.66), k);
+}
 // Witterung und Gesinnung; tip: 0 Wurzel, 1 Spitze
 vec3 coat_state(vec3 c, float tip, float y, vec4 n) {
 	c = mix(c, vec3(.32,.147,.05)*(.61+.51*tip),pelage.z*smoothstep(.22,.62,n.b+.39-y*.49)*.84);

@@ -39,7 +39,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine`; spürbare Folgen für Preise, Zuzug, Kraft und fremde Dörfer, erklärt in der Startsequenz und im Fenster „Dein Weg“, Test `ascent` |
 | G-015 | teilweise | 81 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 2550 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 2666 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
@@ -62,14 +62,14 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
 | G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
 | G-050 | umgesetzt | jedes Tier hat Lieblinge, Ängste, Schätze, Freunde, Launen und Erinnerungen und nennt seine Gründe, Test `soul`; zwei Wesen unterscheiden sich messbar; eigene Bewegungen dafür fehlen |
-| G-051 | teilweise | Ei, Kindheit, Wachstum, Vererbung; Alter, Fürsorge, Stammbaum fehlen, Sterblichkeit ist zu entscheiden |
+| G-051 | umgesetzt | Kindheit, Alter mit grauem Fell und langsamerem Gang, Eltern füttern und unterrichten Junge, Partnerwahl nach gegenseitiger Sympathie, Stammbaum als Sternbild im Göttersaal, Weltregel zur Sterblichkeit, Test `kin`; eigene Bewegungen für Fürsorge, Erschöpfung und Abschied fehlen |
 | G-052 | teilweise | acht Gebäude mit je drei Stufen, Bau durch Bewohner, Schaden je Stufe, gütige und schreckliche Gestalt, Test `stages`; Teile vorerst aus vorhandenen Modellen, keine Gestalt je Volk |
 | G-053 | teilweise | Kraft, Ausdauer, Geschick, Leibesfülle, Zauberkunst; Selbstvertrauen und geistige Reife fehlen |
 | G-054 | teilweise | zwei Völker mit Bau, Tracht, Namen, Vorlieben; Feste, Musik, Küche und Aberglaube je Volk fehlen |
 | G-055 | teilweise | Streiche, Begebenheiten, übertriebene Sagen; ein allgemeiner Baukasten für Vorfälle fehlt |
 | G-056 | umgesetzt | Weltchronik mit Wahrheit und Sage, Denkmäler, Feiertage, Lebenslauf jeder Kreatur, Test `chronicle`; Bilder je Ereignis fehlen |
 | G-057 | teilweise | drei Disziplinen in der Arena gegen Dorfgegner, zweite Tiere und das Untier des Rivalen, Test `stages`; keine Turniere zwischen Spielern |
-| G-058 | teilweise | 39 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
+| G-058 | teilweise | 40 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
 | G-059 | umgesetzt | sechs Kapitel mit Vorspann, eigenen Aufgaben, Enden und Epilog, Tests `campaign`, `chapters`; Schwierigkeit und Länge nie von Menschen erprobt |
 | G-049 | umgesetzt | Voreinstellungen, Regeln auch während der Partie, Austausch als kurzer Code |
 
@@ -128,6 +128,8 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Der Fischbestand kann nicht leergefischt werden, und auf zugefrorenem Wasser wird vorerst weiter wie im Sommer geangelt.
 - Ringelschweif unterscheidet sich in Anlagen (neugieriger, verspielter, gelehriger, kleiner, weniger ruhig) und Vorlieben. Wie stark man das beim Spielen merkt, muss ein Spieltest zeigen. Eigene Handlungen, die nur eine Art kann, gibt es nicht.
 - Die andere Art kommt später nur über ein Ei der Ahnen am Genomheiligtum dazu, und erst, wenn das erste Tier einen Partner hat. Beide Arten können keine Mischlinge bekommen.
+- Generationen: Ein Tier lebt je nach Erbgut etwa fünf Jahre zu acht Tagen, das sind rund fünf Stunden Spielzeit. Ob das zu kurz oder zu lang ist, muss ein Spieltest zeigen. Drei Generationen wurden im Test mit fünffachem Wachstum, satten Mägen und warmen Eiern gerechnet, nicht in gewöhnlicher Spielzeit. Graue Haare und langsamer Gang sind da, eine eigene Altersgestalt und Bewegungen für Füttern, Lehren, Humpeln und Abschied sind bei Astra bestellt.
+- Bei „Vergänglich“ wächst am Ort des Abschieds ein gewöhnlicher Blütenbaum, bei bösen Tieren ein toter Baum. Ein eigenes Grabmal gibt es nicht. Hinterlässt ein Tier keine Jungen, bleibt der Gott ohne Kreatur, bis das letzte Ei gewärmt und ausgebrütet ist.
 - Erzeugte Inseln haben höchstens eine Brücke, nahe dem eigenen Dorf.
 - Gassennetz, freie Wege und Bergpfad gibt es nur in neu erzeugten Welten; Treppen auch in alten. Auf der ersten Insel führt eine Landstraße weiter zwischen den Feldern hindurch. Was Spieler von Hand auf einen Weg pflanzen, bleibt dort stehen.
 - Bewohner, Karren und Boten nehmen die Brücke, wenn der Umweg vertretbar ist, sonst waten sie weiter durch den Fluss. Wild watet immer. Eine beschädigte Brücke gilt als gesperrt, bis sie geflickt ist.
