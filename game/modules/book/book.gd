@@ -1,17 +1,19 @@
 class_name OmgBook
 extends OmgModule
-## Das Götterbuch: ein Fenster für alles, was man in Ruhe nachsieht. Vier Seiten: Karte (M), Aufträge (O),
-## Macht (P) und Wesen. Es greift nie selbst in die Welt ein, sondern stellt Handlungen über `Omg.actions`.
+## Der Göttersaal: ein Ort über den Wolken für alles, was man in Ruhe nachsieht. Fünf Stationen: Weltenbecken (M),
+## Schicksalsfenster (O), Himmelstreppe (P), Seelenwaage und Ebenbild. Bühne und Kamera liegen in `hall.gd`, die
+## Schrift jeder Station in `page_*.gd`. Der Saal greift nie selbst in die Welt ein, sondern über `Omg.actions`.
 
 const PAGES := {
 	"map": ["cloud", KEY_M, preload("res://modules/book/page_map.gd")],
 	"tasks": ["star", KEY_O, preload("res://modules/book/page_tasks.gd")],
 	"power": ["faith", KEY_P, preload("res://modules/book/page_power.gd")],
 	"being": ["mood", 0, preload("res://modules/book/page_being.gd")],
+	"creature": ["paw", 0, preload("res://modules/book/page_creature.gd")],
 }
 
 var page := ""                          ## aufgeschlagene Seite, leer = zu
-var _sheet: OmgBookSheet
+var _hall: OmgHall                       ## bleibt bis zum Weltende stehen, der zweite Besuch ist sofort da
 
 
 func setup() -> void:
@@ -26,11 +28,14 @@ func setup() -> void:
 
 
 func world_end() -> void:
-	close()
+	page = ""
+	if _hall != null:
+		_hall.queue_free()
+		_hall = null
 
 
 func is_shown() -> bool:
-	return _sheet != null
+	return page != ""
 
 
 ## Seiten, die es in dieser Welt gibt.
@@ -40,6 +45,7 @@ func pages() -> Array:
 			"tasks": return Omg.mod("quests") != null and Omg.mod("quests").go
 			"power": return Omg.mod("ascent") != null
 			"being": return Omg.mod("alignment") != null
+			"creature": return Omg.mod("life") != null and not Omg.mod("life").list.is_empty()
 		return true)
 
 
@@ -48,22 +54,24 @@ func open(which: String) -> void:
 		return
 	if page == which:
 		return
+	var fresh := page == ""
 	page = which
-	if _sheet == null:
-		_sheet = OmgBookSheet.new()
-		_sheet.book = self
-		add_child(_sheet)
-	_sheet.turn(which)
+	if _hall == null:
+		_hall = OmgHall.new()
+		_hall.book = self
+		add_child(_hall)
+	if fresh:
+		_hall.enter()
+	_hall.turn(which)
 	if which in ["power", "being"]:
 		Omg.events.send("path_opened", {})
 	Omg.events.send("book_opened", {"page": which})
 
 
 func close() -> void:
-	page = ""
-	if _sheet != null:
-		_sheet.fade()
-		_sheet = null
+	if page != "":
+		page = ""
+		_hall.leave()
 
 
 func toggle(which: String) -> void:

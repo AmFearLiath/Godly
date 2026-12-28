@@ -1,7 +1,7 @@
 {
-	"book.name": "Book of the gods",
-	"book.command": "book [map|tasks|power|being]: opens a page, closes the book without one",
-	"book.close": "Close (Esc)",
+	"book.name": "Hall of the Gods",
+	"book.command": "book [map|tasks|power|being|creature]: enters a station of the Hall of the Gods, leaves it without an argument",
+	"book.close": "Back to the island (Esc)",
 	"book.page.map": "Map",
 	"book.page.tasks": "Tasks",
 	"book.page.power": "Power",
@@ -65,5 +65,15 @@
 	"book.effect.terror": "Terror wins strangers",
 	"book.map.more": "{n|one=One more village lies under the clouds.|other=# more villages lie under the clouds.}",
 	"book.map.sea": "Open sea",
-	"book.map.sent": "A scout is on the way and reveals what they see."
+	"book.map.sent": "A scout is on the way and reveals what they see.",
+	"book.page.creature": "Likeness",
+	"book.hall.map": "THE WORLD BASIN",
+	"book.hall.power": "THE STAIRWAY OF HEAVEN",
+	"book.hall.being": "THE SCALES OF THE SOUL",
+	"book.hall.creature": "YOUR LIKENESS",
+	"book.tasks.count": "{n} of {all} fulfilled",
+	"book.tasks.hidden": "Still hidden",
+	"book.tasks.beside": "MEANWHILE",
+	"book.creature.visit": "Fly to it",
+	"book.creature.next": "Next creature"
 }
