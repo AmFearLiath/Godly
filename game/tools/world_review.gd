@@ -497,7 +497,15 @@ func _ready() -> void:
 			for guide in guides.figures.values():
 				guide.visible = false
 		cam.set_process(false)
-		var flocks: Array = Omg.mod("fx")._hens
+		var flocks: Array = Omg.mod("fx")._flocks.filter(func(f): return f is MultiMeshInstance3D)
+		var play: Node3D = Omg.mod("fx")._root.get_node_or_null("MeadowPlay")
+		if play and Omg.args.has("games"):
+			for q in [1,2,3]:
+				print(Omg.tools.run("season "+str(q)))
+				_close(cam,play.position,Vector3(1.,3.,10.),2.1 if q==2 else 1.)
+				await _photo("chase"+str(q),1.07)
+			print(Omg.tools.run("season 1"))
+			cam.jump(town,8.,.1,.35)
 		if not flocks.is_empty():
 			var first: MultiMeshInstance3D = flocks[0]
 			var chicken := first.global_position+first.multimesh.get_instance_transform(0).origin

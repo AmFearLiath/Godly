@@ -331,6 +331,9 @@ func _market(world: Node3D) -> void:
 			_root.add_child(pasture)
 			pasture.populate(t.center)
 			_flocks.append(pasture)
+		var play := preload("res://modules/fx/play.gd").new()
+		world.add_child(play)
+		play.populate(town.towns[0].center)
 
 
 func world_end() -> void:

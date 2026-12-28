@@ -15,6 +15,7 @@ const WISHES := {
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
+var _cross: Array[MultiMeshInstance3D] = []
 var _mist: Array[MultiMesh] = []
 
 
@@ -79,6 +80,12 @@ func _ready() -> void:
 			n.custom_aabb = AABB(Vector3(-1200, -50, -1200), Vector3(2400, 500, 2400))
 			add_child(n)
 			_groups.append(n)
+			if lod<2:
+				var next := _node(who,lod+1)
+				next.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				next.custom_aabb = n.custom_aabb
+				add_child(next)
+				_cross.append(next)
 
 
 static func _node(who: int, lod: int) -> MultiMeshInstance3D:
@@ -163,6 +170,8 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 		var far := reach(lod+1,high)
 		for who in 3:
 			var mm: MultiMesh = _groups[lod * 3 + who].multimesh
+			if lod<2:
+				_blend(people,cam,high,who,lod,far)
 			if far<=near:
 				mm.visible_instance_count = 0
 				continue
@@ -181,3 +190,27 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 					vapour.instance_count = mm.instance_count
 				vapour.buffer = data
 				vapour.visible_instance_count = n
+
+## Nur im letzten Streifen des Rings kommt eine zweite Silhouette hinzu.
+## Der normale Personenpuffer bleibt eindeutig, Schatten werden nicht verdoppelt.
+func _blend(people: Object, cam: Vector3, high: float, who: int, lod: int, far: float) -> void:
+	var other := _cross[lod*3+who]
+	if far<=0.:
+		other.visible = false
+		return
+	var edge: float = RINGS[lod+1]
+	var start := edge-(1.4 if lod==0 else 2.8)
+	var limit := start*start-high*high
+	var band := Vector3(limit,1./(edge*edge-start*start),1.)
+	_groups[lod*3+who].set_instance_shader_parameter("transition",band)
+	var data: PackedFloat32Array = people.render(cam.x,cam.z,sqrt(maxf(0.,limit)),far,who)
+	var n := data.size()/16
+	other.visible = n>0
+	if n==0: return
+	band.z = -1.
+	other.set_instance_shader_parameter("transition",band)
+	var mm := other.multimesh
+	if n>mm.instance_count: mm.instance_count = maxi(4,n*2)
+	data.resize(mm.instance_count*16)
+	mm.buffer = data
+	mm.visible_instance_count = n

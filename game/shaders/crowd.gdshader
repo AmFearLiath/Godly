@@ -18,6 +18,8 @@ instance uniform bool injured = false;
 instance uniform bool ringer = false;
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
+instance uniform vec3 transition=vec3(0.);
+varying flat float mix_lod;
 varying flat int cloth;
 
 varying float local_ao; varying vec3 tone; varying float rough; varying vec3 back; varying vec3 lp;
@@ -53,6 +55,11 @@ int implement(int code, int job, int load){
 	return 0;
 }
 void vertex() {
+	mix_lod=0.;
+	if(transition.z!=0.){
+		vec2 dist=MODEL_MATRIX[3].xz-MAIN_CAM_INV_VIEW_MATRIX[3].xz;
+		mix_lod=transition.z*(1.+clamp((dot(dist,dist)-transition.x)*transition.y,0.,1.));
+	}
 	int job = int(INSTANCE_CUSTOM.w)&15;
 	int code = movement(int(INSTANCE_CUSTOM.x+.001),job);
 	if(scout) code=code==2?30:31;
@@ -69,9 +76,10 @@ void vertex() {
 	if(pb.z==20 && omg_night>.16) gear=20;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
-	float r2=fract(look*41.77);
+	float r2=fract(look*41.77),r3=fract(look*97.13);
 	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && omg_year.z<.24+.44*r2));
 	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1));
+	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
 	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
@@ -105,7 +113,7 @@ void vertex() {
 	if(pb.z==24 && VERTEX.y>.551){
 		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
 	}
-	float r1=fract(look*17.31),r3=fract(look*97.13);
+	float r1=fract(look*17.31);
 	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
@@ -124,7 +132,17 @@ void vertex() {
 				VERTEX.x += (r2-.5)*.11*fringe;
 			}
 		}
-		if (reg==3) VERTEX.y-=(.122*old+.041*r3)*smoothstep(.0,.185,1.576-lp.y);
+		if(reg==1 && figure==0 && job!=1 && r1>.68){
+			float crest=smoothstep(1.7,1.89,lp.y);
+			VERTEX.xz*=1.-.24*crest;
+			VERTEX.y+=.083*crest;
+		}
+		if(reg==1 && figure==1 && r3<=.41 && lp.y>1.75) VERTEX.y-=.042;
+		if (reg==3){
+			float chin=smoothstep(.0,.185,1.576-lp.y);
+			VERTEX.y-=(.122*old+.153*r3-.032)*chin;
+			VERTEX.x*=1.-chin*.53*r3;
+		}
 		if (reg==8 && lp.y<1.611){
 			float laugh = .5+.5*sin(TIME*1.41+look*64.);
 			VERTEX.y += (.018*old+.012*r3-.004)*smoothstep(.0,.08,abs(lp.x));
@@ -251,6 +269,10 @@ void vertex() {
 	}
 }
 void fragment() {
+	if(mix_lod<0. || mix_lod>1.){
+		float order=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711056,.00583715))));
+		if((order<abs(mix_lod)-1.)==(mix_lod>0.)) discard;
+	}
 	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	float rim = pow(1.-clamp(dot(n,VIEW),0.,1.),3.);
 	vec2 uv = UV;
@@ -291,6 +313,11 @@ void fragment() {
 		col *= .88+.25*grain;
 		col = mix(col,vec3(.96,.43,.20),.11*rim);
 	}
+	if(cloth==9){
+		// Augenweiß und kleine Glanzpunkte auch unter der Hutkrempe lesen.
+		EMISSION=col*mix(.113,.061,omg_night);
+		if(col.b>.73) EMISSION+=vec3(.39,.34,.26);
+	}
 	if(cloth==17){
 		// Schmiedehaut mit vereinzelten blanken Scharten, kaum Himmelsreflex.
 		float cut=texture(omg_noise,vec2(lp.y*11.,lp.z*5.+lp.x*7.)).g;
@@ -302,7 +329,7 @@ void fragment() {
 	ALBEDO = col;
 	AO = local_ao;
 	AO_LIGHT_AFFECT = .48;
-	ROUGHNESS = cloth==17?.65:rough;
+	ROUGHNESS = cloth==17?.65:cloth==9?.28:rough;
 	SPECULAR = .27;
 	METALLIC = cloth==17?.22:(cloth==7 || cloth==2) ? .64 : 0.;
 	BACKLIGHT = back;
