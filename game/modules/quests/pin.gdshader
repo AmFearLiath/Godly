@@ -13,7 +13,7 @@ void vertex() {
 	if (ring < .5) {
 		float a = t * 1.6;
 		float dist = length((MODELVIEW_MATRIX*vec4(0.,0.,0.,1.)).xyz);
-		VERTEX *= 1.+.67*smoothstep(56.,131.,dist);
+		VERTEX *= 1.+.135*smoothstep(56.,131.,dist);
 		mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 		VERTEX.xz = turn * VERTEX.xz;
 		NORMAL.xz = turn * NORMAL.xz;

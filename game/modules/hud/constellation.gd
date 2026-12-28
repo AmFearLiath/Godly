@@ -3,6 +3,7 @@ extends Control
 const RANK=preload("res://modules/hud/rank.gd")
 const GOLD:=Color("e4b75b")
 const PALE:=Color("fff3bc")
+var _dial: Node3D
 var _picture: TextureRect
 var _chapter:=0
 var _closed:=false
@@ -31,12 +32,21 @@ func _init(number: int,closed: bool,hue: Color) -> void:
 
 
 func _ready() -> void:
+	var path:=get_canvas_layer_node() as OmgStarPath
+	if path and _chapter<path._isles.size():
+		_dial=preload("res://modules/hud/astrolabe.gd").new()
+		_dial.plant(path._isles[_chapter],_chapter,path._camp.order[_chapter],_closed,_accent)
 	# Englische und deutsche Langtexte, auch mit Rekord und Erbe, haben Vorrang.
 	var v:=get_parent() as VBoxContainer
 	if v:
 		v.minimum_size_changed.connect(_fit)
 		v.resized.connect(_fit)
 		_fit.call_deferred()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_dial):
+		_dial.queue_free()
 
 
 func _fit() -> void:
