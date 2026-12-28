@@ -110,6 +110,9 @@ func start() -> void:
 		ev.on("order_refused",func(e: Dictionary) -> void: _answer(e.id,false,e.why))
 		ev.on("order_done",func(e: Dictionary) -> void: _answer(e.id,true))
 		ev.on("creature_act", func(e: Dictionary) -> void:
+			if e.act in ["ask_meal","eat_cattle"]:
+				var hero: OmgCreature = Omg.mod("life").list.get(e.id)
+				if hero and hero.node: hero.node.acting.satisfied(e.act)
 			if e.act=="chase":
 				play("brummruf",e.pos,.91,-1.5)
 			elif e.act in ["scare", "smash"]:

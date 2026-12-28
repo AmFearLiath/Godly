@@ -75,6 +75,13 @@ var _snow := .0
 var _rain := .0
 var _last_act := ""
 var _meat := false
+var weight: OmgThing
+var press := .0
+var _brace := .0
+var thanks := .0
+var bell := .0
+var _returning := false
+var _to_go := .0
 var _offset := [Vector3.ZERO,Vector3.ZERO]
 const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fire":Vector3(1.,.139,.012),"storm":Vector3(.51,.21,1.)}
 
@@ -167,7 +174,14 @@ func _duet(k: float) -> void:
 func sample(c: OmgCreature) -> void:
 	age = c.age
 	_partner(c)
-	act = c.act if c.phase=="do" else ""
+	weight = c.load_ if c.phase=="carry" and c.act=="heave" and is_instance_valid(c.load_) else null
+	_returning = c.act=="heave" and c.goal.get("home",false)
+	_to_go = .0
+	if weight:
+		# Die Übergabe an die Physik hängt nur vom Abstand in der Ebene ab.
+		var to: Vector3 = c.goal.pos-c.pos
+		_to_go = Vector2(to.x,to.z).length()/maxf(c.size(),.1)
+	act = c.act if c.phase=="do" or weight else ""
 	_left = c.left
 	if act == "feed":
 		var life := Omg.mod("life")
@@ -192,13 +206,18 @@ func sample(c: OmgCreature) -> void:
 		var spec: Dictionary = flora.info.get(data.get("kind",""),{}) if flora else {}
 		var relative := float(data.get("size",1.))/maxf(.1,c.size())
 		radius = float(spec.get("solid",.35))*relative
-		trunk = float(spec.get("tall",.0))*relative>2.25
+		trunk = (weight!=null and spec.has("wood")) or float(spec.get("tall",.0))*relative>2.25
 	tired = smoothstep(.47,1.,c.mind.need.fatigue)
 	_joy = c.mind.mood.joy
 	var sky := Omg.mod("sky")
 	if sky:
 		_snow = 1.-smoothstep(.0,.75,absf(sky.season-3.))
 		_rain = sky.rain
+
+
+func satisfied(which: String) -> void:
+	if which=="ask_meal": thanks = 1.94
+	if which=="eat_cattle": bell = 3.05
 
 
 func catch_game() -> void:
@@ -250,6 +269,10 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	tension = lerpf(tension,_pull,1.-exp(-dt*11.))
 	_action = _action+dt if act==_last_act else 0.
 	_last_act = act
+	thanks = maxf(.0,thanks-dt)
+	bell = maxf(.0,bell-dt)
+	_brace = move_toward(_brace,1. if weight else .0,dt*1.27)
+	press = smoothstep(.0,1.,_brace)*smoothstep(2.42,3.91,_to_go)
 	var tap := smoothstep(.0,.078,_hit)*(1.-smoothstep(.104,.44,_hit))*(.54+.46*_force)
 	var shy := smoothstep(.09,.32,_hit)*(1.-smoothstep(.38,1.54,_hit))
 	var hear := smoothstep(.0,.135,_notice)*(1.-smoothstep(.81,1.62,_notice))
@@ -389,12 +412,40 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 				tongue = .66*leap
 				roll += .22*sin(beat*.38)*rise
 				if act=="play_yard": _offset[1] = Vector3(.0,.56,-.52)*leap
-		"bring_wood","bring_stone","heave":
+		"heave":
+			var shake := .0 if calm else sin(_clock*39.)*press
+			var puff := pow(maxf(.0,sin(_clock*7.7)),3.)*press
+			if _returning:
+				tilt += -.26*press+.47*(1.-press)
+				ear += .49*press
+				shift.y += .127*press+.029*shake
+				grin += .71*rise
+				jaw += .4*puff
+				lid += .27*puff
+				roll += .025*shake
+				nod += .061*puff
+			else:
+				var crouch := rise*(1.-smoothstep(1.23,1.91,_action))
+				shift.y -= .215*crouch
+				wince += .48*crouch
+				tilt += .79*(rise-crouch)
+				for i in 2: _offset[i] = Vector3((i-.5)*.51,.19,-.514)*crouch
+		"bring_wood","bring_stone":
 			var load_up := smoothstep(.1,.76,a)*(1.-smoothstep(.0,.32,.32-_left))
 			tilt += load_up*(.39 if act!="bring_wood" else .57)
 			shift.y -= load_up*(.12 if act!="bring_wood" else .05)
 			jaw -= .32*load_up
-		"feed","gnaw","eat_meat","eat_cattle":
+		"eat_cattle":
+			var gulp := smoothstep(1.45,2.1,_action)
+			var bite := .5+.5*cos(_action*10.)
+			tilt += rise*(-.15+.191*bite+gulp*1.57)
+			shift += Vector3(.0,-.165+.24*gulp,-.39+.65*gulp)*rise
+			jaw += rise*(.31+.46*bite)*(1.-gulp)
+			lid += .81*gulp
+			surprise += smoothstep(2.42,2.72,_action)
+			nod += .23*sin(12.*_action)*gulp
+			ear -= .42*gulp
+		"feed","gnaw","eat_meat":
 			var gnaw := act != "feed" or _meat
 			# Mit den Pfoten abstützen, dann am zähen Ende ziehen und schlucken.
 			var bite := .5+.5*cos(beat*(2.7 if gnaw else 1.4))
@@ -415,7 +466,17 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			lid += .93*gulp
 			ear -= .63*pull
 			for i in 2: _offset[i] += Vector3((i-.5)*.24,.39,-.285)*pull
-		"eat_person","eat_gift","eat_fish","ask_meal":
+		"ask_meal":
+			var rub := _action*5.47
+			grin += .21*rise
+			surprise += 1.29*rise
+			tilt -= .27*rise
+			twist += .16*cos(rub*.51)*rise
+			jaw += .17*rise
+			ear -= .36*rise
+			_offset[1] = Vector3(-.27+.16*cos(rub),1.09+.19*sin(rub),.48)*rise
+			_offset[0] = Vector3(-.12,.52,-.37)*rise
+		"eat_person","eat_gift","eat_fish":
 			# Vorschnellen, schnapp, ein kurzer Schluckauf.
 			var snap := smoothstep(.0,.21,a)*(1.-smoothstep(.24,.54,a))
 			var gulp := smoothstep(.28,.65,a)*(1.-smoothstep(.73,1.04,a))
@@ -428,10 +489,21 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			surprise += .93*hic
 			ear += .72*hic
 			tongue += .42*hic
-		"eat_bush","eat_field","eat_store","eat_tree":
+		"eat_tree":
+			var peel := smoothstep(.33,1.17,_action)
+			var strip := smoothstep(1.22,2.39,_action)
+			var pick := smoothstep(2.57,3.2,_action)
+			jaw += rise*(.25+.32*sin(beat*1.7))*(1.-.83*pick)
+			yaw += -.38*peel+.86*strip-.56*pick
+			twist += .28*sin(beat*.51)*rise
+			tilt += rise*(.85+.53*peel-.24*strip+.34*pick)
+			ear += .33*pick
+			_offset[1] = Vector3(.11-.23*strip,.46+.67*peel,-.64)*rise
+			grin += .77*pick
+		"eat_bush","eat_field","eat_store":
 			var bite := .5+.5*cos(beat*1.32)
 			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
-			var high := .21 if act=="eat_bush" else .17 if act=="eat_tree" else -.165 if act=="eat_field" else 0.
+			var high := .21 if act=="eat_bush" else -.165 if act=="eat_field" else 0.
 			tilt += rise*(high+.48*gulp-.178*bite)
 			nod += rise*.086*sin(beat*1.32)
 			yaw += rise*.132*cos(beat*.48)
@@ -513,6 +585,14 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			ear -= .5*charge
 			_offset[0] = Vector3(.0,.35,-.28)*charge
 			_offset[1] = Vector3(.0,.35,-.28)*charge
+	if thanks>.0:
+		var sniff := smoothstep(.0,.4,thanks)*(1.-smoothstep(1.65,1.94,thanks))
+		grin += sniff
+		tilt -= (.29+.15*sin(thanks*15.))*sniff
+		nod += .12*sniff*cos(thanks*15.)
+		shift.z -= .26*sniff
+		tail += .62*sin(_clock*12.)*sniff
+		ear += .46*sniff
 	var eating := float(Omg.tick-_catch_tick)/Omg.SIM_HZ
 	if eating<2.6:
 		var close := smoothstep(2.04,2.6,eating)

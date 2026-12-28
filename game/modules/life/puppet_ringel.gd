@@ -61,7 +61,7 @@ func _torso(delta: float) -> void:
 
 
 func _head_and_tail(delta: float) -> void:
-	var small := acting.radius>0. and acting.radius<=.43 and not acting.trunk
+	var small := not acting.weight and acting.radius>0. and acting.radius<=.43 and not acting.trunk
 	var jaw := acting.jaw
 	if small: acting.jaw -= (1.-acting.arm)*clampf(acting.radius*1.52,.23,.69)
 	super._head_and_tail(delta)
@@ -102,7 +102,7 @@ func _leg(i: int) -> void:
 	for f in 4:
 		body.turn("finger_"+side+str(f),Quaternion(Vector3.RIGHT,open*(.39+.083*f)-.39*grab))
 	body.turn("thumb_"+side,Quaternion(Vector3.UP,(open*.31-.61*grab)*(1. if i==3 else -1.)))
-	if i==3 and _pinch>.001:
+	if i==3 and _pinch>.001 and not acting.weight:
 		# Zwischen Daumen und Zeigefinger. Die Fingerspitzen zeigen zur Nase.
 		var sk := body.skeleton
 		var b: int = body.bone.leg_r3

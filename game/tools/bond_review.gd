@@ -181,6 +181,10 @@ func _ready() -> void:
 		await _nursery()
 		await menu.quit()
 		return
+	if Omg.args.has("supper"):
+		await _supper()
+		await menu.quit()
+		return
 	if Omg.args.has("figure"):
 		_hand.enabled = false
 		Omg.speed = 0.
@@ -530,3 +534,80 @@ func _study() -> void:
 	await _wait(.0,"turn")
 	_c.load_ = null
 	fruit.queue_free()
+
+
+func _supper() -> void:
+	Omg.speed = .0
+	_hand.enabled = false
+	var ground := Omg.mod("terrain")
+	var best := INF
+	var hub := _here
+	for i in 152:
+		var site: Vector3 = ground.on(hub.x+sin(2.4*i)*i*.732,hub.z+cos(2.4*i)*i*.732)
+		if site.y<5. or not Omg.mod("structures").near(site,17.).is_empty(): continue
+		var slope := .0
+		for x in [-12.,-8.,0.,8.,12.]:
+			for z in [-9.,-4.,3.]:
+				slope = maxf(slope,absf(ground.height(site.x+x,site.z+z)-site.y))
+		if slope<best:
+			best = slope
+			_here = site
+	Omg.mod("discovery").reveal(_here,410.)
+	_c.pos = _here
+	_c.was = _here
+	_c.age = 6.
+	_life.refit(_c)
+	_life._show_at(_c,1.)
+	_c.node.plant_feet()
+	_view(Vector3(4.,3.,-7.),Vector3(0,1.56,-.83))
+	for action in ["ask_meal","eat_tree","eat_cattle"]:
+		_c.goal = {"kind":"self","pos":_here,"ref":0}
+		_c.act = action
+		_c.phase = "do"
+		_c.left = float(OmgMind.acts[action].time)
+		await _wait(1.46,action)
+		if action=="eat_tree": await _wait(1.99,"pick")
+		if action=="eat_cattle":
+			await _wait(1.39)
+			_c.node.acting.satisfied(action)
+			_c.phase = "think"
+			await _wait(.44,"bell")
+	_c.phase = "carry"
+	_c.act = "heave"
+	_c.goal = {"kind":"tree","home":true,"pos":_here+Vector3.RIGHT*18.,"ref":-1}
+	_view(Vector3(4.,3.8,-9.),Vector3(0,2.16,-.58))
+	for spec in [["rock_m",.98],["oak",.79]]:
+		var obj: OmgThing = Omg.mod("things").make("plant",{"kind":spec[0],"size":spec[1],"burn":.0},Transform3D(Basis.IDENTITY,_here))
+		obj.freeze = true
+		_c.load_ = obj
+		for i in 158:
+			await get_tree().process_frame
+			obj.global_position = _c.node.carry
+		await _wait(.24,spec[0])
+		assert(_c.node.acting.press>.99 and _c.node._props._load)
+		var skull: Vector3 = _c.node.body.skeleton.get_bone_global_pose(_c.node.body.bone.head).origin
+		var lift: float = _c.node.to_local(_c.node._props._load.global_position).y-skull.y
+		print("Abstand zum Kopf ",lift)
+		assert(lift>.72)
+		_c.load_ = null
+		obj.queue_free()
+		await _wait(.21)
+	_c.phase = "think"
+	_c.act = ""
+	_c.node.hide()
+	for i in 3:
+		var n: OmgPuppet = OmgPuppetRingel.new() if _c.genome.kind=="ringel" else OmgPuppet.new()
+		n.ground = _c.node.ground
+		add_child(n)
+		n.setup(_c.genome)
+		n.size = 2.
+		n.acting.age = 6.
+		n.global_transform = Transform3D(Basis(Vector3.UP,-.48).scaled(Vector3.ONE*2.),_here+Vector3.RIGHT*(1-i)*10.)
+		n.position.y = n.ground.call(n.position.x,n.position.z)
+		n.plant_feet()
+		n.build([-1.,1.,.0][i],1. if i==2 else .0)
+		n.detail(30.)
+	_cam.node.fov = 46.
+	_cam.node.global_position = _here+Vector3(0,6.,-sqrt(864.))
+	_cam.node.look_at(_here+Vector3.UP*2.7)
+	await _wait(1.73,"trio")

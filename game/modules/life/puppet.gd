@@ -61,6 +61,8 @@ var _pant := .0
 var _landing := 3.
 var _seated := false
 var _flex := .0
+var _props: Node3D
+var _shoulders := false
 var _rocking := false
 var _leg_length := 1.
 var _cub := .0
@@ -198,9 +200,21 @@ func _process(delta: float) -> void:
 	_gait(delta)
 	_torso(delta)
 	_head_and_tail(delta)
+	if _shoulders or acting.press>.0:
+		_shoulders = acting.press>.0
+		var sk := body.skeleton
+		for leg in ["leg_l1","leg_r1"]:
+			var b: int = body.bone[leg]
+			var parent := sk.get_bone_global_pose(sk.get_bone_parent(b)).basis
+			var shrug := Vector3(0,.51,-.059)*acting.press
+			sk.set_bone_pose_position(b,sk.get_bone_rest(b).origin+parent.inverse()*shrug)
 	for i in 4:
 		_leg(i)
 	_face(delta)
+	if not _props and (acting.weight or acting.act=="eat_tree" or acting.bell>.0):
+		_props = preload("res://modules/fx/morsel.gd").new()
+		add_child(_props)
+	if _props: _props.move_props(self,delta)
 
 
 ## Gangart nach Tempo und Beinlänge: Riesen gehen noch, wo Kleine längst galoppieren.
@@ -300,6 +314,7 @@ func _torso(delta: float) -> void:
 	bob += impact
 	if not acting.calm: breathe += _pant*.026*sin(_t*8.6)
 	var proud := brawn*.046*motion+.061*_flex
+	pitch += acting.press*.245
 	pitch += proud-.059*maxf(.0,-fat)*motion
 	# Verzögertes Nachschwingen am Bauch, am Brustbein wieder ausgleichen.
 	var rocking := mass*motion>.001 or absf(impact)>.001
@@ -348,6 +363,11 @@ func _head_and_tail(delta: float) -> void:
 	nod += acting.nod*.34
 	body.turn("neck", Quaternion.from_euler(Vector3(_head.y * 0.55 + nod, _head.x * 0.42, 0)))
 	body.turn("head", Quaternion.from_euler(Vector3(_head.y * 0.45 - nod + acting.nod, _head.x * 0.5, acting.twist + sin(_t * 0.7) * 0.03 + (0.22 * sin(_t * 1.4) if pose == "look" else 0.0))))
+	if acting.press>.0:
+		var sk := body.skeleton
+		var ducks := .91 if _model()=="kreatur" else .38
+		body.turn("neck",sk.get_bone_pose_rotation(body.bone.neck)*Quaternion(Vector3.RIGHT,-ducks*acting.press))
+		body.turn("head",sk.get_bone_pose_rotation(body.bone.head)*Quaternion(Vector3.RIGHT,ducks*.75*acting.press))
 	# Schweif als gedämpfte Feder, bei Freude wedelnd.
 	var goal := Vector2(sin(_t * (4.0 + joy * 8.0)) * (0.10 + maxf(joy, 0.0) * 0.55) - turning * 0.4, _p[4] * 0.55 + joy * 0.2 - fear * 0.6)
 	goal.x += acting.tail
@@ -393,6 +413,7 @@ func _leg(i: int) -> void:
 	var r: Array = _rest[n]
 	var up: Transform3D = sk.get_bone_global_pose(sk.get_bone_parent(body.bone[n + "1"]))
 	var s: Vector3 = up * (r[0] - sk.get_bone_global_rest(sk.get_bone_parent(body.bone[n + "1"])).origin)
+	if i%2==1 and acting.press>.0: s = sk.get_bone_global_pose(body.bone[n+"1"]).origin
 	var foot: Vector3 = global_transform.affine_inverse() * _feet[i][0]
 	if acting.jump>.0:
 		foot += Vector3(0.,.78,.53 if i%2==0 else -.24)*acting.jump
@@ -402,6 +423,10 @@ func _leg(i: int) -> void:
 	if pose == "lie":
 		foot = foot.lerp(Vector3(r[2].x * 1.35, foot.y, r[2].z + (-0.55 if i % 2 else -0.35)), _p[0] * 0.95)
 	var t: Vector3 = foot + Vector3(0, r[2].y, 0.08)
+	if i%2==1 and acting.press>.0:
+		var skull := sk.get_bone_global_pose(body.bone.head).origin
+		var aim := Vector3((1. if i==3 else -1.)*.53,skull.y+1.24,lerpf(skull.z,s.z,.63))
+		t = t.lerp(aim,acting.press)
 	if i==1 and acting.scratch>.0:
 		var ear := sk.get_bone_global_pose(body.bone.ear_l).origin
 		t = t.lerp(ear+Vector3(-.25,-.145,.125),acting.scratch)
@@ -421,7 +446,9 @@ func _leg(i: int) -> void:
 	body.turn(n + "1", parent.inverse() * q1)
 	body.turn(n + "2", q1.inverse() * q2)
 	var lift := clampf((_feet[i][0].y - ground.call(_feet[i][0].x, _feet[i][0].z)) / maxf(size, 0.1), 0.0, 1.0)
-	body.turn(n + "3", q2.inverse() * Quaternion(Vector3.RIGHT, -clampf(lift*1.3+(acting.paw[i/2].y*.66 if i%2==1 else 0.),0.,1.3)))
+	var wrist_tilt := -clampf(lift*1.3+(acting.paw[i/2].y*.66 if i%2==1 else 0.),0.,1.3)
+	if i%2==1: wrist_tilt = lerpf(wrist_tilt,2.38,acting.press)
+	body.turn(n + "3",q2.inverse()*Quaternion(Vector3.RIGHT,wrist_tilt))
 
 
 static func _frame(along: Vector3, side: Vector3) -> Quaternion:
