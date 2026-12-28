@@ -660,6 +660,23 @@ func _quirks() -> void:
 	_view(Vector3(4.,3.,-7.),Vector3(0,1.56,-.83))
 	var actor:=_c.node
 	_life.set_process(false)
+	if Omg.args.has("traits"):
+		_c.phase="do"
+		_c.speed=.0
+		_c.soul.friends["p13"]=[.79,"Test"]
+		_c.goal={"kind":"person","ref":13,"pos":_here-Vector3.BACK*2.}
+		for pair in [["greet","greet_friend"],["stash","hide"],["cower","startle"],["bathe","fuss"],["bathe","bathe"],["rest","refuse"]]:
+			_c.act=pair[0]
+			_c.left=2.24
+			_c.soul.dread.water=.87 if pair[1]=="fuss" else .0
+			actor.acting._again=.0
+			if pair[1]=="refuse":
+				Omg.events.send("order_refused",{"id":_c.id,"kind":"go","why":"stubborn"})
+			actor.acting.sample(_c)
+			await _wait(.82,pair[1])
+			assert(actor.acting.act==pair[1],str(pair))
+		_life.set_process(true)
+		return
 	for action in actor.acting.QUIRKS:
 		actor.acting._again=.0
 		actor.acting.act=action

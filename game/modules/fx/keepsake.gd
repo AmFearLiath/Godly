@@ -3,6 +3,7 @@ extends Node3D
 ## Der dargestellte Fund ist rein optisch und erhält keinen Platz im Inventar.
 const Cut = preload("res://modules/fx/chisel.gd")
 var token: Node3D
+var bun: Node3D
 var heap: Node3D
 var bush: Node3D
 var water: Array[Node3D]=[]
@@ -21,6 +22,11 @@ func _ready() -> void:
 	gem.jewel(Vector3.ZERO,.32)
 	gem.hoop(Vector3.ZERO,Vector2(.23,.36),.033,Color("eda942"))
 	token=gem.mount(self,m)
+	var loaf:=Cut.new()
+	loaf.bead(Vector3.ZERO,Vector3(.34,.225,.257),Color("c97826"),0.,12)
+	for j in 3:
+		loaf.bead(Vector3(.148*(j-1),.192-.033*absf(j-1),.0),Vector3(.038,.037,.181),Color("f6c577"),.16,8)
+	bun=loaf.mount(self,m)
 	var dirt:=Cut.new()
 	var plant:=Cut.new()
 	for i in 7:
@@ -28,6 +34,13 @@ func _ready() -> void:
 		dirt.bead(s*.36,Vector3(.32,.23,.26),Color("804a33").lightened(.1*(i%2)),0.,7)
 		plant.bead(s*.16+Vector3.UP*(.16+.066*(i%3)),Vector3(.22,.31,.23),Color("53843b").lightened(.12*(i%3)),0.,7)
 		if i<4: plant.bead(s*.34+Vector3.UP*.43,Vector3.ONE*.064,Color("fb6749"),.0,6)
+	for i in 37:
+		var theta:=i*2.39996
+		var dir:=Vector3(cos(theta),0,sin(theta))
+		var stem:=dir*(.12+.05*(i%3))+Vector3.UP*(.217+.066*(i%5))
+		plant.leaf(stem,dir*.283+Vector3.UP*(.03+.096*(i%3)),dir.cross(Vector3.UP)*.096,Color("79ab39").darkened((i%5)*.084))
+		if i%4==0:
+			plant.bead(stem+dir*.175+Vector3.UP*.105,Vector3.ONE*.065,Color("ffc057") if i%3==0 else Color("be2c30"),.0,7)
 	heap=dirt.mount(self,m)
 	bush=plant.mount(self,m)
 	var drop:=Cut.new()
@@ -85,6 +98,10 @@ func animate(actor: Node3D,dt: float) -> void:
 			heap.scale.y=.25+1.47*smoothstep(.53,.79,u)
 			token.position.y-=.53*smoothstep(.56,.71,u)
 			token.visible=u<.72
+	bun.visible=heap.visible and token.visible
+	if bun.visible:
+		bun.transform=token.transform
+		token.hide()
 	bush.position=Vector3(.0,.0,-2.43)
 	for j in water.size():
 		var drop: Node3D=water[j]

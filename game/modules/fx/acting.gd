@@ -110,6 +110,7 @@ func _nearest(c: OmgCreature, pack: Dictionary) -> OmgCreature:
 
 func _partner(c: OmgCreature) -> void:
 	_peer = Vector3.INF
+	_parent=false
 	if not _free(c): return
 	var life := Omg.mod("life")
 	if not life or life.list.size()<2: return
@@ -120,6 +121,7 @@ func _partner(c: OmgCreature) -> void:
 	_reach = Vector3(delta.x,0,delta.z).normalized()
 	_lead = c.id<p.id
 	_near = delta.z<-.4 and p.pos.distance_to(c.pos)<(p.made+c.made)*1.98
+	_parent=_near and c.id in [p.mother,p.father] and p.age<.42 and c.act!="sleep"
 	_shared = (float(Omg.tick)/Omg.SIM_HZ+Omg._acc)+mini(c.id,p.id)*2.2
 
 
@@ -184,6 +186,16 @@ func sample(c: OmgCreature) -> void:
 		var to: Vector3 = c.goal.pos-c.pos
 		_to_go = Vector2(to.x,to.z).length()/maxf(c.size(),.1)
 	act = c.act if c.phase=="do" or weight else ""
+	if c.phase=="do":
+		act=OmgMind.acts.get(c.act,{}).get("show",act)
+		if act=="greet" and c.soul.get("friends",{}).get("p%d"%int(c.goal.get("ref",0)),[0.])[0]>=OmgSoul.CLOSE:
+			act="greet_friend"
+		if act=="bathe" and (c.soul.get("scared","")=="water" or c.soul.get("dread",{}).get("water",.0)>.44):
+			act="fuss"
+	if _parent:
+		act="cradle"
+	elif _refuse>.0 and c.speed<.46 and not weight and c.phase not in ["fall","held","carry"]:
+		act="refuse"
 	# Ein wirklicher Schatz bleibt in der Obhut des Spiels. Die Pfoten zeichnen nur das Absetzen nach.
 	var bearing:=c.phase=="carry" and c.act=="treasure" and is_instance_valid(c.load_)
 	if _carrying and not bearing:
@@ -194,6 +206,9 @@ func sample(c: OmgCreature) -> void:
 	if bearing or (_set_down>.0 and act.is_empty()): act="treasure"
 	_left = c.left
 	_target=c.goal.get("pos",Vector3.INF) if act in ["admire","greet_friend","cradle","tease"] else Vector3.INF
+	if _parent:
+		_target=_peer
+		_peer=Vector3.INF
 	if act == "feed":
 		var life := Omg.mod("life")
 		_meat = life.has_method("fare") and life.call("fare",int(c.goal.get("ref",0)),c) == "meat"
@@ -717,6 +732,7 @@ var icon_left := .0
 var _again := .0
 var _previous := ""
 var has_treasure:=false
+var _parent:=false
 var _carrying:=false
 var _set_down:=.0
 var _target := Vector3.INF
@@ -744,7 +760,11 @@ func _story(act_time: float, dt: float) -> void:
 		_previous=act
 		thought(QUIRKS[act])
 	story=clampf(act_time/length,0.,1.)
-	if act=="treasure" and _carrying:
+	if act=="refuse" and _refuse>.0:
+		story=1.-_refuse
+	elif act=="cradle" and _parent:
+		story=fmod(act_time/length,1.)
+	elif act=="treasure" and _carrying:
 		story=.077
 	elif act=="treasure" and _set_down>.0:
 		story=lerpf(.28,1.,1.-_set_down/1.69)

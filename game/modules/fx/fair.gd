@@ -80,6 +80,7 @@ func _prop(parent: Node3D,key: String,fest:=true) -> MeshInstance3D:
 
 func _process(dt: float) -> void:
 	if Omg.speed<=.0: return
+	_calm=Omg.config.get_value("access/reduced_motion")
 	_time+=dt
 	if _time>_end:
 		queue_free()
@@ -89,7 +90,10 @@ func _process(dt: float) -> void:
 		Omg.mod("fx").play("myth_"+BANDS[int(_mist)][i],_rows[i].who.global_position,1.,-9.)
 		_sound_at+=2.
 	var cam:=get_viewport().get_camera_3d()
-	if not _calm and cam and cam.global_position.distance_squared_to(global_position)<180.*180.: pose(_time)
+	var near:=cam and cam.global_position.distance_squared_to(global_position)<180.*180.
+	if near!=visible:
+		visible=near
+	if near and not _calm: pose(_time)
 
 
 func pose(t: float) -> void:

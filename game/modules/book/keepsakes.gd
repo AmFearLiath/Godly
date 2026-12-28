@@ -2,13 +2,12 @@ extends Node3D
 ## Dieselben Pflanzen und Steine wie im Dorf. Nur das Netz kommt in die Nische.
 func exhibit(c: OmgCreature) -> void:
 	var bag: Array=[]
-	if "soul" in c:
-		var things:=Omg.mod("things")
-		if things:
-			for id in c.get("soul").get("hoard",[]):
-				var t: OmgThing=things.by_id(id)
-				if t and t.kind=="plant":
-					bag.append(t.data.kind)
+	var things:=Omg.mod("things")
+	if things:
+		for id in c.soul.get("hoard",[]):
+			var t: OmgThing=things.by_id(id)
+			if t and t.kind=="plant":
+				bag.append(t.data.kind)
 	arrange(bag)
 
 
