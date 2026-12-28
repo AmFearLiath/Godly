@@ -123,6 +123,14 @@ func _ready() -> void:
 					if i % 60 == 0:
 						await get_tree().process_frame
 				continue
+			"panel":
+				# panel:<seite> öffnet oder schließt das Entwicklerfenster auf dieser Seite, z. B. panel:mishaps
+				var tool := Omg.mod("devtools")
+				tool.toggle()
+				if p.size() > 1:
+					tool.tabs.current_tab = Omg.tools.panels.keys().find(p[1])
+				await get_tree().create_timer(0.8).timeout
+				continue
 			"cmd":
 				print(Omg.tools.run(p[1].replace("_", " ")))
 				await get_tree().create_timer(1.0).timeout
@@ -406,6 +414,14 @@ func _ready() -> void:
 				var spot: Vector3 = c.ground(t)
 				Omg.mod("camera").fly(spot, float(p[2]) if p.size() > 2 else 26.0, 0.4)
 				await get_tree().create_timer(1.5).timeout
+				continue
+			"mishap":
+				# mishap:<irrtum> [tat] [dorf][:abstand[:sekunden]] löst ein Missverständnis aus und schaut hin; mishap:true, clear oder taken beendet es
+				print(Omg.tools.run("mishap " + p[1]))
+				var m := Omg.mod("mishaps")
+				if not m.now.is_empty():
+					m.show_now(float(p[2]) if p.size() > 2 else 24.0, 0.4)
+				await get_tree().create_timer(float(p[3]) if p.size() > 3 else 1.5).timeout
 				continue
 			"tale":
 				# tale:<name>[:schritt] beginnt eine Begebenheit und öffnet ihr Fenster
@@ -1030,6 +1046,9 @@ func _find(what: String) -> Vector3:
 		return town.town(int(what.substr(4))).center
 	if what == "ueberfall":
 		return Omg.mod("structures").list[Omg.mod("faith").foe.raid.house].at.origin
+	if what == "beiname":
+		# wer durch einen Vorfall zuletzt einen Beinamen bekommen hat
+		return town.person(Omg.mod("mishaps").fame.keys()[-1]).pos + Vector3.UP
 	if what == "kundschafter":
 		var m := Omg.mod("discovery")
 		var w: Vector2 = m.spot(m.scouts[0], m.scouts[0].at)

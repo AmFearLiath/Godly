@@ -38,6 +38,8 @@ func _server() -> void:
 		Omg.sim_step()
 	# Ein eigenes Wunder steckt schon in der Welt, das zweite kommt im laufenden Spiel dazu.
 	Omg.actions.request("miracle_make", {"slot": 1, "def": {"name": "Netzsegen", "radius": 12.0, "effects": [{"do": "heal", "power": 0.4}]}})
+	# Ein Vorfall ist im Gang, während die Mitspieler dazukommen.
+	ok(Omg.mod("mishaps").force("queue"), "ein Vorfall läuft")
 	ok(net.host(int(Omg.args.port), "geheim"), "Server offen")
 	var most := 0
 	var t0 := Time.get_ticks_msec()
@@ -91,6 +93,7 @@ func _client() -> void:
 	var home: Vector3 = town.towns[0].center
 	var me: int = Omg.actions.me
 	ok(town.people.count() > 100, "Bewohner in der Welt: %d" % town.people.count())
+	ok(Omg.mod("mishaps").past.has("twists:queue"), "laufender Vorfall kam mit der Welt: %s" % Omg.mod("mishaps").describe())
 	ok(Omg.mod("miracles").info.has("own1") and Omg.loc.text("miracles.kind.own1") == "Netzsegen", "eigenes Wunder des Gastgebers kam mit der Welt")
 	var most := 0
 	if nr == 1:

@@ -217,12 +217,13 @@ func _call(t: Dictionary) -> void:
 		var w := _way(what)
 		if sky.SEASONS.find(w.season) != quarter() or sky.hour < w.hour or sky.hour > w.hour + 1.5 or _done(t.id, what):
 			continue
-		if town.people.summary(t.id)[0] >= FOLK and _peaceful(t):
+		if town.people.summary(t.id)[0] >= FOLK and peaceful(t):
 			begin(t, what)
 			return
 
 
-func _peaceful(t: Dictionary) -> bool:
+## Lässt die Lage Unfug zu? Kein Hunger, kein Überfall, kein anderes Fest, keine ersten Aufgaben.
+func peaceful(t: Dictionary) -> bool:
 	var year := Omg.mod("year")
 	if year != null and (year.famine.has(t.id) or year.frost.has(t.id)):
 		return false

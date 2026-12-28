@@ -40,13 +40,14 @@ Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusamm
 
 ## Stand
 
-Schritte 1 bis 6 sind umgesetzt und geprüft, bei Schritt 6 fehlen noch Astras Bilder und Klänge. Alles Weitere steht aus.
+Schritte 1 bis 7 sind umgesetzt und geprüft, bei 6 und 7 fehlen noch Astras Bilder und Klänge. Alles Weitere steht aus.
 
 - **Wesen:** fertig (`life/soul.gd`, Test `soul`). Dreizehn Gesten je Art und Gedankenzeichen stammen aus Astras Runde 10.
 - **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Jede Stufe hat eigene Bauteile in drei Gestalten (Runde 10), Pfleger füttern, bürsten und fliehen. Rätsel sind noch schlicht.
 - **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). 33 Tuschebilder und ein Fries begleiten sie. Musik, Tanz und Schutzzeichen unterscheiden sich je Volk im Bild. Denkmäler aus Astras einzelnen Sockeln und Statuen fehlen noch.
 - **Generationen:** Lebensalter, Fürsorge, Partnerwahl, Erschöpfung, Abschied, Nachfolge und Stammbaum (Test `kin`). Familiengesten, Kinder- und Altersgestalt, Abschied und Gedenkbäume kamen mit Astras Runde 11.
 - **Völker:** neues Modul `customs`, Inhalt je Volk in `settlement/folks.json` (Test `customs`). Siehe [Sitten der Völker](#sitten-der-völker).
+- **Situationskomik:** neues Modul `mishaps`, Inhalt in `mishaps/mishaps.json` (Tests `mishaps`, `mishaps_hour`). Siehe [Kleine Vorfälle](#kleine-vorfälle).
 
 ### Sitten der Völker
 
@@ -62,6 +63,25 @@ Schritte 1 bis 6 sind umgesetzt und geprüft, bei Schritt 6 fehlen noch Astras B
 - **Feste:** einmal im Jahr zur festen Stunde. Ein erfüllter Wunsch bringt Laune, Liebe, Kraft und in fremden Dörfern Glauben; Nebel zur Lichternacht ist der kürzeste Weg zum Nebelvolk, erschreckt aber das Talvolk. Hat das Wetter von selbst mitgespielt, zählt der Wunsch halb.
 - **Vermischung:** Stammen 15 von 100 Leuten eines Dorfs aus dem anderen Volk, übernimmt es dessen Sitten für immer und darf dessen Bau errichten.
 - **Offen:** alle Zahlen sind geschätzt und brauchen einen Spieltest. Bis Astras Runde 12 fertig ist, stehen Maibaum und Fernrohr an der Stelle der neuen Bauten, und es tanzt die vorhandene Festgruppe.
+
+### Kleine Vorfälle
+
+Jemand tut etwas, dabei bleibt ein Ding liegen, ein anderer sieht es und versteht es falsch. Niemand spielt einen fertigen Sketch: Das Spiel setzt jeden Vorfall neu zusammen.
+
+| Baustein | Anzahl | Beispiele |
+|---|---|---|
+| Tat | 38 | im Stehen eingeschlafen, gegen ein Fass gelaufen, nach einem Fest liegen geblieben |
+| Ding | 28 | Eimer, Horn, Heuballen, Amboss; alle lassen sich greifen |
+| Zeuge | 15 Arten | fromm, ängstlich, mürrisch, Kind; bestimmt, welcher Irrtum naheliegt |
+| Irrtum | 33 | Orakel, Steuer, Ausstand, Großvater ist zurück, Wahl eines Heuballens |
+
+- **Anlass:** Ereignisse der Welt gehen vor (Feste, Streit, Wölfe, Wunder, ein Griff der Hand, Streiche der Kreatur). Kommt keiner, genügt der Alltag.
+- **Ablauf:** Bis zu zwölf Leute kommen dazu, stehen im Kreis, stehen Schlange oder rennen im Kreis. Ein Band am unteren Rand erzählt, was war und was sie glauben, sobald die Kamera nah genug ist.
+- **Der Gott entscheidet:** Ein Zeichen in der Nähe (Wunder, Gabe, Wurf), und der Irrtum gilt. Nimmt er das Ding weg, glauben sie etwas Drittes. Tut er nichts, klärt es sich nach anderthalb Minuten auf.
+- **Folgen:** klein und je Irrtum verschieden: etwas Laune, Glaube, Vorräte, Mut, Wetter, sogar eine Hochzeit. Bestätigte Irrtümer hält das Dorf für wahr; sie stehen auf den Karten der Gebäude, in der Chronik und als Beiname auf der Karte des Bewohners.
+- **Keine Wiederholung:** Tat, Irrtum und Ding ruhen nach jedem Einsatz eine Spielstunde. Passt nichts Unverbrauchtes, bleibt es still. Der Test spielt 36000 echte Takte.
+- **Ort:** nur auf entdecktem Land und nah am Dorf. Weltregel „Missverständnisse“ schaltet sie ab.
+- **Offen:** Häufigkeit (rund neun Vorfälle je Spielstunde, also alle fünf bis acht Minuten) und Folgen sind geschätzt. Ob die Texte beim zehnten Mal noch lustig sind, muss ein Mensch sagen. Bitten an Astra für die nächste Runde: [Vormerkung](presentation/vormerkung-astra-13.md).
 
 ## Reihenfolge
 

@@ -92,5 +92,13 @@
 	"advisors.say.omen_bad.1.1": "Sie haben ein böses Zeichen gesehen! Tu schnell etwas Nettes.",
 	"advisors.say.omen_bad.1.2": "Oder warte ab und mach es wahr.",
 	"advisors.say.omen_bad.2.1": "Ich liebe Aberglauben. Er arbeitet, während ich schlafe.",
-	"advisors.say.omen_bad.3.1": "Eine kleine gute Tat, und die Angst ist fort. Socken wirken nicht. Sag es ihnen nicht."
+	"advisors.say.omen_bad.3.1": "Eine kleine gute Tat, und die Angst ist fort. Socken wirken nicht. Sag es ihnen nicht.",
+	"advisors.say.mishap_true.1.1": "Du hättest es richtigstellen können. Jetzt steht es im Buch.",
+	"advisors.say.mishap_true.1.2": "Ein Fingerzeig, und sie glauben alles. Ich nehme es zurück: Du kannst etwas.",
+	"advisors.say.mishap_true.2.1": "So entstehen Religionen. Oder Rezepte. Der Unterschied ist die Backzeit.",
+	"advisors.say.mishap_true.3.1": "Vielleicht haben sie ja recht? Nein. Aber es klingt so überzeugt.",
+	"advisors.say.mishap_true.3.2": "Wahr ist, was alle nachmachen. Steht bei mir an der Tür.",
+	"advisors.say.mishap_taken.1.1": "Du kannst ihnen nicht einfach den Gesprächsstoff wegnehmen!",
+	"advisors.say.mishap_taken.1.2": "Doch. Und jetzt reden sie doppelt so viel.",
+	"advisors.say.mishap_taken.2.1": "Schönes Stück. Was willst du damit? Ich frage für einen Freund."
 }

@@ -89,6 +89,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 | campaign | sechs Kapitel in `chapters.json`, `params(kapitel)`, `is_open(kapitel)`, Signal `passed`; Ereignis `chapter_done` |
 | chronicle | `note(art, werte, ort, dorf, tier)`, `book(tier, nur_sagen)`, `truth(e)`, `told(e)`, `holidays(dorf)`; Ereignisse `chronicle`, `saga`, `holiday`; Regeln in `chronicle.json` |
 | customs | `ways(dorf, "dishes"/"signs"/"feasts")`, `mood(dorf)`, `dread(dorf)`, `begin(dorf, fest)`, `describe(dorf)`; Ereignisse `custom`, `omen`, `custom_learned`; Regeln je Volk in `settlement/folks.json` |
+| mishaps | `now` (laufender Vorfall), `mood(dorf)`, `nickname(person)`, `tell(args)`, `show_now()`, `force(irrtum, tat, dorf, ding)`; Ereignis `mishap` mit `step` `start`, `true`, `clear` oder `taken`; Bausteine in `mishaps.json` |
 | year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
 | alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |
@@ -129,6 +130,7 @@ Der Eintrag gehört in `modules/chronicle/chronicle.json`, dazu die Texte `chron
 - Ort: `town` (Feld mit der Dorfnummer oder `"pos"`), `building`, `person`, `home` (eigenes Hauptdorf), `any` (auch fremde Dörfer), `pet` (Feld mit der Kreatur), `private` (nur im Lebenslauf der Kreatur).
 - `args`: Werte für den Text. `{feld}` übernimmt ein Feld, `@schlüssel.{feld}` wird erst beim Lesen übersetzt, `town:feld`, `person:feld` `beast:feld` und `building:feld` liefern Namen. `{town}`, `{folk}`, `{name}` und `{count}` gibt es immer. Ganze Zahlen wachsen beim Weitererzählen.
 - Wiederholung: `merge` (Tage, in denen Gleiches nur gezählt wird), `once`, `first` (nur das erste Mal je Wert), `add` (Feld, das sich summiert).
+- `by`: Name eines Moduls, das den Eintrag selbst formuliert. Es liefert mit `tell(args)` die Werte `title` und `story`, mit `known(args)` die Auskunft, ob es einen alten Eintrag noch versteht; sonst entfällt er beim Laden.
 - `theme` wählt das Denkmal: `good`, `dark`, `beast`. Weltregel `holidays` schaltet Feiertage ab.
 
 ## Kapitel der Kampagne
@@ -160,6 +162,24 @@ Der Eintrag gehört in `modules/tales/tales.json`, dazu die Texte `tales.<name>.
 - Auslöser `on` statt Zufall: `{"find": "wreck", "use": "rescue", "after": 150}`; `cast.who` ist dann `given`.
 - Wirkungen: `food`, `wood`, `stone`, `power`, `love`, `belief`, `push`, `deed`, `harm`, `heal`, `brave`, `join`, `leave`, `away`, `weather`, `fire`, `trees`, `calm_raids`, `bond`, `might`; dazu `beast` (nur mit Kreatur wählbar), `tone`, `next` und `in` (Sekunden).
 - Bild, falls vorhanden: `assets/ui/tales/<name>.png`, 1024 × 384. Probe im Werkzeugfenster: `tale lost_ring`. Der Test `tales` spielt jede Antwort durch.
+
+## Eigener Vorfall ohne Code
+
+Ein Vorfall besteht aus Tat, Ding, Zeuge und Irrtum. Jeder neue Baustein verbindet sich mit allen vorhandenen, die passen.
+
+```
+"deeds":  {"sneeze": {"who": {"age": [16, 200]}, "trace": ["noise", "inside"], "thing": ["hollow"], "pose": 13}}
+"twists": {"oracle": {"sign": "star", "trace": ["there", "words", "noise"], "witness": ["pious", "curious"], "crowd": 10,
+                      "true": {"belief": 0.05, "mood": 0.04}, "clear": {}}}
+```
+
+Der Eintrag gehört in `modules/mishaps/mishaps.json`, dazu die Texte `mishaps.deed.<tat>`, `mishaps.twist.<irrtum>.title`, `.start` (was der Zeuge glaubt), `.true`, `.clear`, `.lore` (was das Dorf danach für wahr hält) und, mit `fame`, `.fame` (Beiname). Der Test `mishaps` meldet Bausteine, die zu nichts passen.
+
+- **Tat:** `on` und `if` binden sie an ein Ereignis, `cast` nennt die Felder für die Beteiligten; ohne `on` gehört sie zum Alltag. `who` begrenzt Alter und Beruf, `when` die Lage (`dark`, `day`, `fog`, `snow`, `warm`, `dry`, `wind`, `rival`), `thing` die Merkmale des Dings, `trace` das, was davon zu sehen ist.
+- **Irrtum:** mindestens eine `trace` muss zur Tat passen, `thing` und `not` prüfen das Ding, `witness` die Art des Zeugen. `form` ist `ring`, `line` (Schlange) oder `round` (alle laufen im Kreis).
+- **Wirkungen** für `true` und `clear`: `food`, `wood`, `stone`, `goods`, `power`, `love`, `belief`, `mood`, `push`, `heal`, `brave`, `weather`, `marry`.
+- **Ding:** `model`, `size`, `turn` (Grad, um Flaches aufzustellen), `mass`, `tags`.
+- Probe in der Konsole: `mishap oracle sneeze`, dann `mishap true`, `clear` oder `taken`. Ein `-` steht für „egal“. Fotowerkzeug: `mishap:oracle sneeze:20`.
 
 ## Eigener Hinweis in der Welt
 

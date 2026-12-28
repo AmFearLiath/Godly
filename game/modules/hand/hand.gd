@@ -276,6 +276,8 @@ func label(t: Dictionary) -> String:
 				return Omg.mod("wild").title(o.data.beast)
 			if o.kind == "goods":
 				return Omg.loc.text("settlement.stock.%d" % int(o.data.res))
+			if o.kind == "prop":
+				return Omg.mod("mishaps").noun(o.data.thing)
 			return Omg.loc.text("things.kind." + o.kind)
 		"stock": return Omg.loc.text("settlement.stock.%d" % (int(t.id) % 4))
 		"creature": return Omg.mod("life").label(t.id)

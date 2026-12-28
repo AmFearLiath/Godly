@@ -83,5 +83,13 @@
 	"devtools.customs.signs": "Zeichen",
 	"devtools.customs.cook": "Kochen",
 	"devtools.customs.build": "Eigener Bau",
-	"devtools.customs.learn": "Sitten übernehmen"
+	"devtools.customs.learn": "Sitten übernehmen",
+	"devtools.mishaps": "Missverständnisse",
+	"devtools.mishaps.twist": "Irrtum",
+	"devtools.mishaps.deed": "Tat",
+	"devtools.mishaps.any": "egal",
+	"devtools.mishaps.start": "Auslösen",
+	"devtools.mishaps.true": "Bestätigen",
+	"devtools.mishaps.taken": "Ding nehmen",
+	"devtools.mishaps.clear": "Aufklären"
 }

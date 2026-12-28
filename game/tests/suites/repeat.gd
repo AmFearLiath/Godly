@@ -35,6 +35,8 @@ func test_restore_and_continue() -> void:
 			finds.gang.set_out(f, town.towns[0])
 			f.gang.at = finds.gang.length(f) - 52.0
 	Omg.mod("tales").begin("fence")
+	# Eine Schlange vor irgendetwas, zu der noch Leute kommen.
+	ok(Omg.mod("mishaps").force("queue"), "ein Vorfall läuft")
 	# Wölfe auf dem Weg ins Dorf.
 	for h in Omg.mod("wild").herds.values():
 		if h.kind == "wolf":
@@ -45,8 +47,7 @@ func test_restore_and_continue() -> void:
 	Omg.mod("life").leash.tie(pet.id, 1, pet.pos)
 	for i in 5:
 		Omg.sim_step()
-	for t in Omg.mod("things").list.duplicate():
-		Omg.mod("things").remove(t)
+	_sweep()
 	town.people.forget_ways()
 	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
 	var before: Dictionary = bytes_to_var(var_to_bytes(_states()))
@@ -73,6 +74,15 @@ func _run() -> void:
 	for i in 200:
 		if i == 60:
 			Omg.mod("tales").pick("fence", "start", "wrestle")
+		if i == 120:
+			Omg.mod("miracles").cast("food", Omg.mod("mishaps").now.pos, true)
 		Omg.sim_step()
-		for t in Omg.mod("things").list.duplicate():
+		_sweep()
+	eq(Omg.mod("mishaps").now.step, "true", "das Zeichen hat gewirkt")
+
+
+## Lose Dinge folgen der Physik und sind nicht wiederholbar. Nur das eine, um das die Leute stehen, bleibt.
+func _sweep() -> void:
+	for t in Omg.mod("things").list.duplicate():
+		if t.id != Omg.mod("mishaps").now.id:
 			Omg.mod("things").remove(t)

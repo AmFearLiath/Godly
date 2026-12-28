@@ -86,6 +86,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-80 | Dasselbe Ereignis deuten die Völker gegensätzlich | Wetter wird zur Entscheidung: Nebel gewinnt das eine Dorf und erschreckt das andere | Vorlieben und Zeichen dürfen sich nicht widersprechen |
 | E-81 | Ein Fest verlangt einen Wunsch, den der Gott mit vorhandenen Mitteln erfüllt; von selbst erfüllt zählt er halb | keine neue Bedienung, und der Spieler merkt, dass er gemeint ist | während der ersten Aufgaben feiert das eigene Dorf nicht |
 | E-82 | Module lesen Kataloge über `use_content` aus der Inhaltsschicht | Entwürfe aus dem Studio wirken sofort, eine Quelle für Spiel und Editor | wer Kataloge direkt aus Dateien liest, umgeht das Studio |
+| E-83 | Komik entsteht aus Bausteinen (Tat, Ding, Zeuge, Irrtum), nicht aus fertigen Szenen | 38 Taten und 33 Irrtümer ergeben Hunderte Paare, jeder neue Baustein passt zu vielen alten | Sätze müssen mit jedem Ding und jeder Person stimmen, auch grammatisch |
+| E-84 | Jede Tat, jeder Irrtum und jedes Ding ruht nach dem Einsatz eine Spielstunde; passt nichts, bleibt es still | ein Witz, der sich wiederholt, ist keiner | sehr kleine Kataloge ergäben lange Pausen |
+| E-85 | Der Gott klärt Missverständnisse nicht mit einer Schaltfläche, sondern mit dem, was er ohnehin tut: ein Zeichen geben, das Ding nehmen oder nichts | keine neue Bedienung, und Untätigkeit ist auch eine Antwort | ein zufälliges Wunder in der Nähe zählt mit |
 
 ## Widersprüche in den Vorgaben
 

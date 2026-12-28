@@ -807,6 +807,8 @@ func _show_target() -> void:
 				_line(OmgLoc.t("hud.flying"))
 			elif is_instance_valid(t.ref) and t.ref.kind == "goods":
 				_line(OmgLoc.t("hud.amount", {"n": int(t.ref.data.amount)}))
+			elif is_instance_valid(t.ref) and t.ref.kind == "prop":
+				_line(Omg.mod("mishaps").hint(t.ref.id))
 			elif is_instance_valid(t.ref) and t.ref.kind == "beast":
 				_line(OmgLoc.t("wild.dead.hint", {"n": int(Omg.mod("wild").meat(t.ref.data))}) if t.ref.data.dead else OmgLoc.t("wild.held"))
 		"stock":
@@ -914,6 +916,8 @@ func _person(p: Dictionary) -> void:
 	_line(OmgLoc.t("hud.trait", {"what": OmgLoc.t("settlement.trait.%d" % best)}))
 	if p.partner > 0:
 		_line(OmgLoc.t("hud.partner", {"name": Omg.mod("settlement").full_name(p.partner)}))
+	if Omg.mod("mishaps") != null and Omg.mod("mishaps").fame.has(p.id):
+		_line(Omg.mod("mishaps").nickname(p.id))
 
 
 func _creature(c: OmgCreature) -> void:

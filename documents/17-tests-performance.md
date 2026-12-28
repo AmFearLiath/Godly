@@ -23,7 +23,7 @@
 | species | Neigungen beider Arten, gewählte Art in der Welt, Paarung nur unter sich, Ei der Ahnen, Speichern, Entscheidungen unabhängig vom Zittern der Physik | 5 | 42 |
 | divine | Glaube, Wunder, Verbindungen, Zauberkunst der Kreatur, Gesinnung | 13 | 42 |
 | shared | Rechte, Plausibilität, zwei Hände, Streicheln und Schlagen | 4 | 66 |
-| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten und Wölfen auf dem Weg ins Dorf | 1 | 88 |
+| repeat | Weiterspielen, Berichtigen und Laden ergeben dieselbe Welt, auch mitten in Überfall und Begebenheit, mit angebundenem Tier, beiden Kreaturenarten, Wölfen auf dem Weg ins Dorf und einer Schlange, die ein Zeichen bekommt | 1 | 96 |
 | faith | Glaube je Dorf, gegnerischer Gott, Überfall | 5 | 15 |
 | quests | Aufgaben, Entscheidungen, Bauplätze, Eier | 11 | 61 |
 | land | Landformung, Kosten, Rückgängig, Wege und Bauten | 5 | 33 |
@@ -56,8 +56,10 @@
 | kin | Lebensalter, Unsterblich, Erschöpfung und Heim, Abschied, Nachfolge, letztes Ei, Fürsorge, Partnerwahl, drei Generationen, Chronik, Stammbaum, Speichern, ältere Stände, Weltregel, lange Stammbäume | 13 | 179 |
 | chronicle | Weltchronik: Regeln und Texte vollständig, Rettung wird drei Jahre lang gefeiert, Denkmäler, Gedenktage, Lebensläufe, Speichern, ältere Stände | 10 | 1286 |
 | customs | Küche, Zeichen, Feste mit Wunsch, eigener Bau, übernommene Sitten, Weltregel, Speichern | 11 | 59 |
+| mishaps | kleine Vorfälle: jeder Baustein verwendbar, Zuschauer kommen, stehen Schlange oder laufen im Kreis, Zeichen, weggenommenes Ding, Aufklärung, Folgen, Beiname, Chronik, Weltregel, Speichern | 11 | 165 |
+| mishaps_hour | 36000 echte Takte: rund neun Vorfälle, keine Tat, kein Irrtum und kein Ding zweimal | 1 | 29 |
 
-**Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.
+**Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich, ein laufender Vorfall kommt mit der Welt an und bleibt überall derselbe. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.
 
 **Nie geprüft:** Internetverbindung, mehr als zwei Mitspieler, Linux, andere Grafikkarten, stundenlanger Betrieb, Ton, Spieler mit Einschränkungen, Spielspaß.
 
@@ -83,6 +85,8 @@ Gemessen mit Wolken über unbekanntem Land, also im ungünstigsten Fall; ohne si
 Mit Generationen und Astras Runde 10 am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 91, Dorf aus 28 m 79, Lichtung 98, ausgewachsene Kreatur aus 16 m 75, Gewitter 90 Bilder je Sekunde, 555 bis 559 MB Grafikspeicher. Der volle Testlauf umfasste 40 Reihen mit 308 Tests und 4566 Prüfungen.
 
 Mit Völkerkultur am 28. Dezember: 42 Reihen, 332 Tests, 5430 Prüfungen, 0 Fehler. `hunt` und `diet` brauchen auf einem ausgelasteten Rechner mehr als die üblichen 180 s und wurden deshalb einzeln mit `T=400` wiederholt. Das Modul `customs` kostet bei 200 Bewohnern rund 16 µs je Takt. Bildraten wurden nicht neu gemessen, weil nebenher andere Rechenläufe liefen.
+
+Mit kleinen Vorfällen am 28. Dezember: 44 Reihen, 344 Tests, 5690 Prüfungen, 0 Fehler. Das Modul `mishaps` kostet im Mittel 7 µs je Takt. Der Takt, in dem ein Vorfall entsteht, dauert auf einem nebenher belasteten Rechner bis zu 10 ms, das ist alle fünf bis acht Minuten einmal. Vorher waren es bis zu 35 ms, weil Modelle erst dann geladen und alle Plätze der Schlange einzeln geprüft wurden. Bildraten wurden nicht neu gemessen, weil nebenher andere Rechenläufe liefen.
 
 **Verbindungsabbruch beim Beitreten, behoben:** Stockte ein Mitspieler beim Aufbau der Welt länger als die Geduld von ENet, trennte der Server ihn wortlos, und er spielte allein weiter. Die Frist beträgt jetzt mindestens 20 Sekunden (`PATIENCE` in `net.gd`). Gegenprobe mit neun Sekunden Stocken: vorher beide Teilnehmer verloren, jetzt 30 Prüfungen ohne Fehler. `netztest.sh` meldet Fehler nun auch als Endcode.
 

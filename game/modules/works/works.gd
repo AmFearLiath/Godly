@@ -244,6 +244,8 @@ func _count() -> void:
 				now[t.id][6] += cheer[t.id][1]
 		if Omg.mod("customs") != null:
 			now[t.id][6] += snappedf(Omg.mod("customs").mood(t.id), 0.002)
+		if Omg.mod("mishaps") != null:
+			now[t.id][6] += Omg.mod("mishaps").mood(t.id)
 		if Omg.mod("wild") != null:
 			now[t.id][11] = Omg.mod("wild").hunters.warm(t.id)
 		if gifts.get(t.id) != now[t.id]:
@@ -450,6 +452,8 @@ func about(id: int) -> Array[String]:
 		out = Omg.mod("chronicle").about(id)
 	if b != null and Omg.mod("customs") != null:
 		out.append_array(Omg.mod("customs").about(id))
+	if b != null and Omg.mod("mishaps") != null:
+		out.append_array(Omg.mod("mishaps").about(id))
 	if b == null or not info.has(b.kind) or not info[b.kind].has("stages"):
 		return out
 	var most: int = _build.stages(b.kind)

@@ -247,6 +247,10 @@ func words(e: Dictionary, level := 0) -> Dictionary:
 		elif v is int:
 			v = v * BLOAT[clampi(level, 0, 3)]
 		out[a] = v
+	# Was sich nur im Zusammenhang sagen lässt, formuliert das Modul, das `by` nennt.
+	var by: String = rules[e.kind].get("by", "")
+	if by != "":
+		out.merge(Omg.mod(by).tell(e.args), true)
 	out.count = e.count
 	return out
 
@@ -428,7 +432,7 @@ func save_state() -> Dictionary:
 
 func load_state(s: Dictionary) -> void:
 	list = s.get("list", []).duplicate(true)
-	list = list.filter(func(e: Dictionary) -> bool: return rules.has(e.kind))
+	list = list.filter(func(e: Dictionary) -> bool: return rules.has(e.kind) and (not rules[e.kind].has("by") or Omg.mod(rules[e.kind].by) != null and Omg.mod(rules[e.kind].by).known(e.args)))
 	parties = s.get("parties", {}).duplicate()
 	_no = int(s.get("no", 0))
 	changed.emit()

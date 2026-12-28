@@ -11,7 +11,7 @@ var _out: RichTextLabel
 
 func setup() -> void:
 	var t := Omg.tools
-	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"], ["yards", "life"], ["chronicle", "story"], ["customs", "story"]]:
+	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"], ["yards", "life"], ["chronicle", "story"], ["customs", "story"], ["mishaps", "story"]]:
 		t.add_panel(p[0], "devtools." + p[0], "devtools.group." + p[1], Callable(self, "_build_" + p[0]))
 	t.add_command("help", "devtools.help", func(_a: Array) -> String:
 		var names: Array = t.commands.keys()
@@ -586,6 +586,39 @@ func _build_customs() -> Control:
 		var out := ""
 		for t: Dictionary in town.towns:
 			out += "%s\n%s\n%+.3f  %.2f  %s\n\n" % [t.name, c.describe(t.id), c.mood(t.id), c.dread(t.id), ", ".join(PackedStringArray(c.kitchen.past.get(t.id, [])))]
+		state.text = out, 0.5)
+	return _scroll(v)
+
+
+## Missverständnisse: Irrtum, Tat und Dorf wählen, auslösen und den Ausgang bestimmen.
+func _build_mishaps() -> Control:
+	var v := _box()
+	var m := Omg.mod("mishaps")
+	if m == null:
+		return v
+	var town := Omg.mod("settlement")
+	var at := {"town": 0, "twist": "", "deed": ""}
+	v.add_child(_pick(town.towns.map(func(t: Dictionary) -> String: return str(t.id)), func(k: String) -> String: return town.town(int(k)).name, func(k: String) -> void: at.town = int(k)))
+	for part: String in ["twist", "deed"]:
+		v.add_child(_pair("devtools.mishaps." + part, _pick([""] + m.info[part + "s"].keys(), func(k: String) -> String: return k if k != "" else OmgLoc.t("devtools.mishaps.any"), func(k: String) -> void: at[part] = k)))
+	var more := HFlowContainer.new()
+	more.add_child(OmgStyle.button("devtools.mishaps.start", func() -> void:
+		if m.force(at.twist, at.deed, at.town):
+			m.show_now()))
+	for k: String in ["true", "taken", "clear"]:
+		more.add_child(OmgStyle.button("devtools.mishaps." + k, func() -> void: Omg.tools.run("mishap " + k)))
+	v.add_child(more)
+	var state := _text()
+	state.custom_minimum_size.y = 300
+	v.add_child(state)
+	_watch(state, func() -> void:
+		var out: String = m.describe() + "\n\n"
+		for t: Dictionary in town.towns:
+			out += "%s  %+.3f\n" % [t.name, m.mood(t.id)]
+			for a: Dictionary in m.lore.get(t.id, []):
+				out += "· %s\n" % m.line(a, "lore")
+		for id: int in m.fame:
+			out += "%s: %s\n" % [town.full_name(id), m.line(m.fame[id], "fame")]
 		state.text = out, 0.5)
 	return _scroll(v)
 

@@ -1,0 +1,223 @@
+{
+	"mishaps": {
+		"file": "mishaps.json",
+		"version": 1,
+		"shape": "parts",
+		"main": "twists",
+		"parts": {
+			"deeds": {
+				"shape": "map",
+				"must": true,
+				"texts": {"must": ["mishaps.deed.{id}"], "own_prefix": "mishaps.deed."},
+				"entry": {
+					"on": {"type": "text", "non_empty": true},
+					"if": {
+						"type": "map",
+						"of": {
+							"type": "either",
+							"of": [
+								{"type": "bool"},
+								{"type": "int"},
+								{"type": "float"},
+								{"type": "text"},
+								{"type": "list", "of": {"type": "either", "of": [{"type": "bool"}, {"type": "int"}, {"type": "float"}, {"type": "text"}]}}
+							]
+						}
+					},
+					"cast": {
+						"type": "row",
+						"fields": {
+							"who": {"type": "text", "non_empty": true},
+							"other": {"type": "text", "non_empty": true},
+							"beast": {"type": "text", "non_empty": true},
+							"town": {"type": "text", "non_empty": true}
+						}
+					},
+					"who": {
+						"type": "row",
+						"fields": {
+							"age": {"type": "tuple", "of": [{"type": "int", "min": 0}, {"type": "int", "min": 0}]},
+							"job": {"type": "list", "unique": true, "of": {"type": "int", "min": 0, "max": 10}},
+							"any": {"type": "bool", "std": false}
+						}
+					},
+					"when": {"type": "picks", "of": ["dark", "day", "fog", "snow", "warm", "dry", "wind", "rival"]},
+					"thing": {"type": "list", "unique": true, "of": {"type": "text", "non_empty": true}},
+					"trace": {
+						"type": "list",
+						"must": true,
+						"min": 1,
+						"unique": true,
+						"of": {"type": "pick", "of": ["there", "pose", "still", "run", "carry", "words", "noise", "inside", "two"]}
+					},
+					"pose": {"type": "int", "min": 0, "max": 31, "std": 0}
+				}
+			},
+			"witnesses": {
+				"shape": "map",
+				"must": true,
+				"texts": {"must": ["mishaps.witness.{id}"], "own_prefix": "mishaps.witness."},
+				"entry": {
+					"trait": {"type": "tuple", "of": [{"type": "int", "min": 0, "max": 5}, {"type": "float", "min": -1, "max": 1}, {"type": "float", "min": -1, "max": 1}]},
+					"age": {"type": "tuple", "of": [{"type": "int", "min": 0}, {"type": "int", "min": 0}]},
+					"job": {"type": "list", "unique": true, "of": {"type": "int", "min": 0, "max": 10}}
+				}
+			},
+			"things": {
+				"shape": "map",
+				"must": true,
+				"texts": {"must": ["mishaps.thing.{id}", "mishaps.thing.{id}.g"], "own_prefix": "mishaps.thing."},
+				"entry": {
+					"model": {"type": "text", "must": true, "non_empty": true},
+					"size": {"type": "float", "min": 0.1, "max": 5, "std": 1},
+					"turn": {"type": "float", "min": -180, "max": 180, "std": 0},
+					"mass": {"type": "float", "must": true, "min": 0.5, "unit": "kg"},
+					"tags": {"type": "list", "unique": true, "of": {"type": "text", "non_empty": true}, "must": true, "min": 1}
+				}
+			},
+			"twists": {
+				"shape": "map",
+				"must": true,
+				"texts": {
+					"must": [
+						"mishaps.twist.{id}.title",
+						"mishaps.twist.{id}.start",
+						"mishaps.twist.{id}.true",
+						"mishaps.twist.{id}.clear",
+						"mishaps.twist.{id}.lore",
+						"mishaps.twist.{id}.fame"
+					],
+					"own_prefix": "mishaps.twist."
+				},
+				"entry": {
+					"sign": {
+						"type": "pick",
+						"must": true,
+						"of": [
+							"heal",
+							"rain",
+							"food",
+							"forest",
+							"fireball",
+							"lightning",
+							"people",
+							"wood",
+							"stone",
+							"star",
+							"leaf",
+							"build",
+							"land",
+							"hut",
+							"house",
+							"manor",
+							"workshop",
+							"field",
+							"well",
+							"brazier",
+							"statue",
+							"mood",
+							"guard",
+							"sun",
+							"paw",
+							"douse",
+							"faith",
+							"blast",
+							"storm",
+							"wolf",
+							"deer",
+							"sword",
+							"watch",
+							"horns",
+							"cloud",
+							"fog",
+							"thunder",
+							"snow",
+							"book",
+							"moon",
+							"grab",
+							"throw",
+							"plus",
+							"cross"
+						]
+					},
+					"trace": {
+						"type": "list",
+						"must": true,
+						"min": 1,
+						"unique": true,
+						"of": {"type": "pick", "of": ["there", "pose", "still", "run", "carry", "words", "noise", "inside", "two"]}
+					},
+					"thing": {"type": "list", "unique": true, "of": {"type": "text", "non_empty": true}},
+					"not": {"type": "list", "unique": true, "of": {"type": "text", "non_empty": true}},
+					"when": {"type": "picks", "of": ["dark", "day", "fog", "snow", "warm", "dry", "wind", "rival"]},
+					"witness": {"type": "list", "must": true, "min": 1, "unique": true, "of": {"type": "ref", "to": "mishaps/mishaps.witnesses"}},
+					"human": {"type": "bool", "std": false},
+					"single": {"type": "bool", "std": false},
+					"strangers": {"type": "bool", "std": false},
+					"fame": {"type": "pick", "of": ["seer", "who"], "std": "seer"},
+					"form": {"type": "pick", "of": ["ring", "line", "round"], "std": "ring"},
+					"crowd": {"type": "int", "must": true, "min": 3, "max": 24},
+					"pose": {"type": "int", "min": 0, "max": 31, "std": 0},
+					"true": {
+						"type": "row",
+						"fields": {
+							"food": {"type": "float"},
+							"wood": {"type": "float"},
+							"stone": {"type": "float"},
+							"goods": {"type": "float"},
+							"power": {"type": "float"},
+							"love": {"type": "float", "min": -1, "max": 1},
+							"belief": {"type": "float", "min": -1, "max": 1},
+							"mood": {"type": "float", "min": -0.3, "max": 0.3},
+							"push": {"type": "float", "min": 0, "max": 1},
+							"heal": {"type": "float", "min": 0, "max": 1},
+							"brave": {"type": "float", "min": 0, "max": 1},
+							"weather": {"type": "pick", "of": ["clear", "cloudy", "rain", "storm", "fog"]},
+							"marry": {"type": "bool", "std": false}
+						},
+						"must": true
+					},
+					"clear": {
+						"type": "row",
+						"fields": {
+							"food": {"type": "float"},
+							"wood": {"type": "float"},
+							"stone": {"type": "float"},
+							"goods": {"type": "float"},
+							"power": {"type": "float"},
+							"love": {"type": "float", "min": -1, "max": 1},
+							"belief": {"type": "float", "min": -1, "max": 1},
+							"mood": {"type": "float", "min": -0.3, "max": 0.3},
+							"push": {"type": "float", "min": 0, "max": 1},
+							"heal": {"type": "float", "min": 0, "max": 1},
+							"brave": {"type": "float", "min": 0, "max": 1},
+							"weather": {"type": "pick", "of": ["clear", "cloudy", "rain", "storm", "fog"]},
+							"marry": {"type": "bool", "std": false}
+						},
+						"must": true
+					}
+				}
+			},
+			"taken": {
+				"shape": "map",
+				"must": true,
+				"texts": {"must": ["mishaps.taken.{id}"], "own_prefix": "mishaps.taken."},
+				"entry": {
+					"food": {"type": "float"},
+					"wood": {"type": "float"},
+					"stone": {"type": "float"},
+					"goods": {"type": "float"},
+					"power": {"type": "float"},
+					"love": {"type": "float", "min": -1, "max": 1},
+					"belief": {"type": "float", "min": -1, "max": 1},
+					"mood": {"type": "float", "min": -0.3, "max": 0.3},
+					"push": {"type": "float", "min": 0, "max": 1},
+					"heal": {"type": "float", "min": 0, "max": 1},
+					"brave": {"type": "float", "min": 0, "max": 1},
+					"weather": {"type": "pick", "of": ["clear", "cloudy", "rain", "storm", "fog"]},
+					"marry": {"type": "bool", "std": false}
+				}
+			}
+		}
+	}
+}

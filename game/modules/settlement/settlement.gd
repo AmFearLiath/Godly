@@ -64,6 +64,8 @@ func setup() -> void:
 	Omg.events.define("person_died", {"id": TYPE_INT, "cause": TYPE_INT})
 	Omg.events.define("gift", {"what": TYPE_STRING, "amount": TYPE_FLOAT, "pos": TYPE_VECTOR3})
 	Omg.events.define("wedding", {"a": TYPE_INT, "b": TYPE_INT})
+	Omg.events.define("friends", {"a": TYPE_INT, "b": TYPE_INT})
+	Omg.events.define("quarrel", {"a": TYPE_INT, "b": TYPE_INT})
 	Omg.events.define("legend", {"event": TYPE_INT, "kind": TYPE_INT, "knowers": TYPE_INT})
 	Omg.events.define("assault", {"who": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("deed", {"kind": TYPE_STRING, "pos": TYPE_VECTOR3, "seen": TYPE_INT, "valence": TYPE_FLOAT, "god": TYPE_INT})
@@ -1110,6 +1112,10 @@ func _event(kind: int, a: int, b: int, c: int) -> void:
 			Omg.events.send("person_died", {"id": a, "cause": c & 255})
 		3:
 			Omg.events.send("wedding", {"a": a, "b": b})
+		4:
+			Omg.events.send("friends", {"a": a, "b": b})
+		5:
+			Omg.events.send("quarrel", {"a": a, "b": b})
 		11:
 			var p := person(a)
 			if not p.is_empty():

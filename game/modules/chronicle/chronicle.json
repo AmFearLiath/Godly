@@ -78,5 +78,6 @@
 		"args": {"what": "@customs.feast.{what}"}
 	},
 	"custom_missed": {"on": "custom", "if": {"step": "missed"}, "weight": 1, "tone": -1, "sign": "mood", "merge": 2, "args": {"what": "@customs.feast.{what}"}},
-	"learned": {"on": "custom_learned", "weight": 4, "tone": 1, "sign": "people", "theme": "good", "args": {"what": "@settlement.folk.{folk}"}}
+	"learned": {"on": "custom_learned", "weight": 4, "tone": 1, "sign": "people", "theme": "good", "args": {"what": "@settlement.folk.{folk}"}},
+	"mishap": {"on": "mishap", "if": {"step": ["true", "taken"]}, "weight": 2, "tone": 0, "sign": "mood", "take": "args", "by": "mishaps"}
 }

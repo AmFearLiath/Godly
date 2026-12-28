@@ -93,6 +93,7 @@
 			"add": {"type": "text", "non_empty": true},
 			"text": {"type": "text", "non_empty": true},
 			"take": {"type": "text", "non_empty": true},
+			"by": {"type": "text", "non_empty": true},
 			"args": {"type": "map", "of": {"type": "text", "non_empty": true}}
 		}
 	}

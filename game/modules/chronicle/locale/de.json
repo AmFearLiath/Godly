@@ -200,5 +200,7 @@
 	"chronicle.learned.told.1": "Man erzählt, die Sitten seien nachts über den Zaun geklettert und morgens beim Frühstück gesessen.",
 	"chronicle.learned.told.2": "Man erzählt, es habe drei Tage gedauert, bis jemand merkte, dass man nun zwei Sorten Feiertage hat. Seitdem merkt es jeder.",
 	"chronicle.learned.told.3": "Man erzählt, {town} habe das alles erfunden, und die anderen hätten es sich abgeschaut.",
-	"chronicle.learned.day": "Tag des zweiten Kuchens"
+	"chronicle.learned.day": "Tag des zweiten Kuchens",
+	"chronicle.mishap.title": "{title}",
+	"chronicle.mishap.true": "{story}"
 }

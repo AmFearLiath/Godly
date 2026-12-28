@@ -66,5 +66,10 @@
 	"custom_silence.1": [["good", "think"], ["bad", "cross"]],
 	"omen_bad.1": [["good", "shock"], ["bad", "laugh"]],
 	"omen_bad.2": [["bad", "think"]],
-	"omen_bad.3": [["good", "talk"]]
+	"omen_bad.3": [["good", "talk"]],
+	"mishap_true.1": [["good", "facepalm"], ["bad", "laugh"]],
+	"mishap_true.2": [["bad", "cheer"]],
+	"mishap_true.3": [["good", "think"], ["bad", "shrug"]],
+	"mishap_taken.1": [["good", "scold"], ["bad", "laugh"]],
+	"mishap_taken.2": [["bad", "think"]]
 }

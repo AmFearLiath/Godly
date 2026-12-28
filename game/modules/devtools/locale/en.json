@@ -83,5 +83,13 @@
 	"devtools.customs.signs": "Signs",
 	"devtools.customs.cook": "Cook",
 	"devtools.customs.build": "Own building",
-	"devtools.customs.learn": "Adopt customs"
+	"devtools.customs.learn": "Adopt customs",
+	"devtools.mishaps": "Misunderstandings",
+	"devtools.mishaps.twist": "Mistake",
+	"devtools.mishaps.deed": "Deed",
+	"devtools.mishaps.any": "any",
+	"devtools.mishaps.start": "Trigger",
+	"devtools.mishaps.true": "Confirm",
+	"devtools.mishaps.taken": "Take the thing",
+	"devtools.mishaps.clear": "Clear up"
 }

@@ -200,5 +200,7 @@
 	"chronicle.learned.told.1": "They say the customs climbed over the fence at night and were sitting at breakfast in the morning.",
 	"chronicle.learned.told.2": "They say it took three days until somebody noticed there were two kinds of holidays now. Everybody has noticed since.",
 	"chronicle.learned.told.3": "They say {town} invented it all and the others copied it.",
-	"chronicle.learned.day": "Day of the second cake"
+	"chronicle.learned.day": "Day of the second cake",
+	"chronicle.mishap.title": "{title}",
+	"chronicle.mishap.true": "{story}"
 }

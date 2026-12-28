@@ -37,9 +37,9 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-012 | teilweise | drei Dörfer, Bauplätze, 43 Stätten und Werkstätten, Selbstausbau, Händlerkarren zwischen Dörfern; keine Verwaltung |
 | G-013 | teilweise | sechs Wunder mit Weltwirkung, verstärkt durch Stätten, sieben Verbindungen aus zwei Wundern, dazu bis zu drei eigene Wunder je Welt aus 16 Bausteinen, Tests `divine`, `forge`; Wetter für die ganze Insel, Test `weather` |
 | G-014 | umgesetzt | sechs Achsen, Test `divine`; spürbare Folgen für Preise, Zuzug, Kraft und fremde Dörfer, erklärt in der Startsequenz und im Fenster „Dein Weg“, Test `ascent` |
-| G-015 | teilweise | 105 Beraterzeilen, Intro, Situationskomik; mehr Inhalt nötig |
+| G-015 | teilweise | 113 Beraterzeilen, Intro, kleine Vorfälle aus 38 Taten, 28 Dingen und 33 Irrtümern; ob es lustig ist, hat noch kein Mensch beurteilt |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 2821 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 3180 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
@@ -66,7 +66,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-052 | teilweise | acht Gebäude mit je drei Stufen, Bau durch Bewohner, Schaden je Stufe, gütige und schreckliche Gestalt, Test `stages`; eigene Bausätze aus 258 Bauteilen (Runde 10), Pfleger am Versorgungshof und Bad; keine Gestalt je Volk |
 | G-053 | teilweise | Kraft, Ausdauer, Geschick, Leibesfülle, Zauberkunst; Selbstvertrauen und geistige Reife fehlen |
 | G-054 | teilweise | zwei Völker mit Bau, Tracht, Namen, Vorlieben; Feste, Musik, Küche und Aberglaube je Volk fehlen |
-| G-055 | teilweise | Streiche, Begebenheiten, übertriebene Sagen; ein allgemeiner Baukasten für Vorfälle fehlt |
+| G-055 | umgesetzt | Streiche, Begebenheiten, übertriebene Sagen; Baukasten für kleine Vorfälle aus Tat, Ding, Zeuge und Irrtum, in einer Stunde Spiel wiederholt sich nichts, Tests `mishaps` und `mishaps_hour`; eigene Bewegungen, Bilder und Klänge fehlen |
 | G-056 | umgesetzt | Weltchronik mit Wahrheit und Sage, Denkmäler, Feiertage, Lebenslauf jeder Kreatur, Test `chronicle`; 33 Tuschebilder und ein Fries im Göttersaal, für die fünf Ereignisse der Generationen fehlen die Bilder noch |
 | G-057 | teilweise | drei Disziplinen in der Arena gegen Dorfgegner, zweite Tiere und das Untier des Rivalen, Test `stages`; keine Turniere zwischen Spielern |
 | G-058 | teilweise | 40 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
@@ -96,6 +96,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Kampagne: Jede Aufgabe ist im Test lösbar, aber kein Mensch hat ein Kapitel zu Ende gespielt. Länge, Tempo und Schwierigkeit sind geschätzt.
 - Kreaturengebäude: Bei sehr großen Tieren oder am Hang können sich Bürste des Pflegers und Pfote verfehlen.
 - Klang: 28 neue Geräusche für Tiere, Höfe und Saal sind künstlich erzeugt (keine Stimmen). Wie sie zusammen über Lautsprecher wirken, hat noch niemand beurteilt.
+- Kleine Vorfälle: Häufigkeit und Folgen sind geschätzt. Zuschauer nutzen vorhandene Bewegungen, Klänge fehlen. Zwischen eng stehenden Häusern bleibt auch der beste Blickwinkel manchmal verdeckt.
 - Denkmäler entstehen weiter aus drei Gesamtmodellen; Astras frei kombinierbare Sockel, Statuen und Kränze sind da, aber noch nicht mit der Chronik verbunden.
 - Wettkämpfe laufen als kurzer Auftritt mit Meldung ab, Gegner aus den Dörfern sind nicht zu sehen.
 - Zum Fest kommen vom ganzen Dorf nur einige Leute, im Test zwölf von neunzig; eigene Tänze und Schmuck fehlen.

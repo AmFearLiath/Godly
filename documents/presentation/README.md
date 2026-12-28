@@ -1,6 +1,6 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-**Aktuell:** [Auftrag Runde 12 · Zwei Völker, die man mit geschlossenen Augen erkennt](auftrag-astra.md)
+**Aktuell:** [Auftrag Runde 12 · Zwei Völker, die man mit geschlossenen Augen erkennt](auftrag-astra.md) · [Vormerkung für Runde 13 · Kleine Vorfälle](vormerkung-astra-13.md)
 
 [Runde 11 · Familien, Abschied und das Sternbild der Ahnen](astra.md) · [Auftrag](auftrag-astra-11.md) · [Porträts und Tuschezeichnungen](bildauftrag-11.md)
 

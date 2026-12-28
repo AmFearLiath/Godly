@@ -1,6 +1,6 @@
 extends OmgTest
 ## Inhaltsschicht (V-02) und Beschreibung/Prüfung (V-03):
-## alle 28 Kataloge, Format-Beweis, jeder Mangel-Code, Entwurf, Schreiben, Sicherung und Startzeit.
+## alle Kataloge, Format-Beweis, jeder Mangel-Code, Entwurf, Schreiben, Sicherung und Startzeit.
 
 const EXPECTED_CATALOGUES := [
 	"advisors/lines",
@@ -19,6 +19,7 @@ const EXPECTED_CATALOGUES := [
 	"miracles/blocks",
 	"miracles/miracles",
 	"miracles/pairs",
+	"mishaps/mishaps",
 	"plans/plans",
 	"quests/quests",
 	"settlement/folks",
@@ -107,14 +108,14 @@ func _has_fault(faults: Array, level: String, code: String) -> bool:
 	return faults.any(func(f: Dictionary) -> bool: return f.level == level and f.code == code)
 
 
-# ---------------------------------------------------------------- Alle 28 Kataloge & Prüfung
+# ---------------------------------------------------------------- Alle Kataloge & Prüfung
 
 func test_all_catalogues_listed_and_readable() -> void:
 	eq(Omg.content.problems, [], "keine Lesefehler beim Scannen")
 	var items := Omg.content.list()
 	var ids: Array = items.map(func(e: Dictionary) -> String: return str(e.id))
-	eq(ids.size(), 28, "genau 28 Kataloge gelistet")
-	eq(ids, EXPECTED_CATALOGUES, "alle 28 erwarteten Kennungen vorhanden")
+	eq(ids.size(), EXPECTED_CATALOGUES.size(), "genau so viele Kataloge wie erwartet")
+	eq(ids, EXPECTED_CATALOGUES, "alle erwarteten Kennungen vorhanden")
 	for e in items:
 		ok(e.has_all(["id", "module", "file", "shape", "version", "count", "digest", "draft"]), "Felder von list() vollständig: " + str(e.id))
 		ok(e.count > 0, "%s hat Einträge (%d)" % [e.id, e.count])
@@ -130,7 +131,7 @@ func test_all_catalogues_listed_and_readable() -> void:
 	var stub := FakeKernel.new()
 	stub._dir = Omg.data_dir()
 	isolated.setup(stub)
-	eq(isolated.ids().size(), 28, "unabhängig von geladenen Modulen alle 28 Kataloge")
+	eq(isolated.ids().size(), EXPECTED_CATALOGUES.size(), "unabhängig von geladenen Modulen alle Kataloge")
 	ok(isolated.text("shell.choice.brumm", "de") != "", "Text aus nicht geladenem Client-Modul lesbar")
 	stub.free()
 	note("%d Kataloge geprüft" % items.size())
@@ -151,7 +152,7 @@ func test_real_content_has_zero_errors() -> void:
 			else:
 				hints.append(msg)
 	ok(errors.is_empty(), "null Fehler der Stufe error auf echten Inhalten: %s" % ", ".join(errors.slice(0, 12)))
-	note("0 Fehler, %d Warnungen, %d Hinweise auf 28 echten Katalogen%s" % [warns.size(), hints.size(), (" (" + "; ".join(hints.slice(0, 6)) + ")" if not hints.is_empty() else "")])
+	note("0 Fehler, %d Warnungen, %d Hinweise auf %d echten Katalogen%s" % [warns.size(), hints.size(), EXPECTED_CATALOGUES.size(), (" (" + "; ".join(hints.slice(0, 6)) + ")" if not hints.is_empty() else "")])
 
 
 # ---------------------------------------------------------------- Format-Beweis aus V-02
@@ -458,7 +459,7 @@ func test_startup_overhead_under_50ms() -> void:
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		best = minf(best, ms)
 		worst = maxf(worst, ms)
-		eq(c.ids().size(), 28, "Scan %d findet alle 28 Kataloge" % (i + 1))
+		eq(c.ids().size(), EXPECTED_CATALOGUES.size(), "Scan %d findet alle Kataloge" % (i + 1))
 	ok(best < 50.0, "Startzeit der Inhaltsschicht unter 50 ms (best %.2f ms, worst %.2f ms)" % [best, worst])
 	note("setup() Dauer: %.2f ms (max %.2f ms)" % [best, worst])
 
