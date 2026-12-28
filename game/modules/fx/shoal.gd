@@ -2,6 +2,7 @@ extends Node3D
 ## Je fertigem Hafen ein Schwarm. Der Sprung wird nur auf der Grafikkarte berechnet.
 var _fish: MultiMesh
 var _schools := {}
+var _boats := {}
 
 
 func _ready() -> void:
@@ -10,23 +11,24 @@ func _ready() -> void:
 	for id in build.list:
 		var b: Object = build.list[id]
 		if b.kind=="harbour" and b.done: _launch(id,b.at)
-	Omg.events.on("building_done",_dock)
+	build.raised.connect(_raised)
+	build.finished.connect(_raised)
 	Omg.config.changed.connect(_change)
 	_change("access/reduced_motion",Omg.config.get_value("access/reduced_motion"))
 
 
-func _exit_tree() -> void:
-	Omg.events.off("building_done",_dock)
-
-
-func _dock(e: Dictionary) -> void:
-	if e.kind!="harbour": return
-	var b: Object = Omg.mod("structures").list.get(e.id)
-	if b: _launch(e.id,b.at)
+func _raised(id: int) -> void:
+	var b: Object = Omg.mod("structures").list.get(id)
+	if b and b.kind=="harbour" and b.done: _launch(id,b.at)
 
 
 func _launch(id: int, frame: Transform3D) -> void:
-	if _schools.has(id): return
+	if _schools.has(id) or _boats.has(id): return
+	if id>0:
+		var boat := preload("res://modules/fx/skiff.gd").new()
+		add_child(boat)
+		_boats[id] = boat
+		boat.launch(id,frame)
 	var ground := Omg.mod("terrain")
 	for k in [12.,16.,20.,24.]:
 		var at := frame*Vector3(0,0,k)
@@ -48,8 +50,13 @@ func _change(key: String,value: Variant) -> void:
 
 
 func _process(_dt: float) -> void:
-	if _schools.is_empty() or Engine.get_process_frames()%60!=0: return
+	if Engine.get_process_frames()%60!=0: return
 	var build := Omg.mod("structures")
+	for id in _boats.keys():
+		var berth: Object = build.list.get(id)
+		if berth and berth.done: continue
+		_boats[id].queue_free()
+		_boats.erase(id)
 	for id in _schools.keys():
 		var b: Object = build.list.get(id)
 		if b and b.done:

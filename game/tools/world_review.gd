@@ -16,6 +16,58 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("tide"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		var port := Omg.mod("settlement")
+		var t: Dictionary = port.towns[0]
+		var id := 0
+		for r in range(40,420,6):
+			for k in 24:
+				var at: Vector3 = ground.on(t.center.x+cos(k*TAU/24.)*r,t.center.z+sin(k*TAU/24.)*r)
+				if at.y<1. or at.y>4.: continue
+				for i in 8:
+					if Omg.mod("works").at_shore(at,i*TAU/8.):
+						id = port._raise(at,i*TAU/8.,"harbour","wood",t.id)
+						break
+				if id: break
+			if id: break
+		assert(id)
+		var b: Object = Omg.mod("structures").list[id]
+		Omg.mod("discovery").reveal(b.at.origin,260.)
+		cam.set_process(false)
+		sky.hour = 6.
+		var at: Vector3 = b.at*Vector3(0,0,13.)
+		_close(cam,at,b.at.basis*Vector3(-8.,7.,12.),.51)
+		await _photo("dock",3.3)
+		var boat := get_tree().get_first_node_in_group("skiffs")
+		if not boat:
+			push_error("Kein Boot am neuen Hafen")
+			await menu.quit()
+			return
+		print("Fahrt ",boat._base," Tiefe ",boat._dist)
+		sky.hour = 10.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_close(cam,boat._boat.global_position,b.at.basis*Vector3(5.,3.,7.),1.)
+		await _photo("boat",1.3)
+		sky.set_weather("storm",true)
+		boat._time=fposmod(1.09-id*3.91,36.)
+		_close(cam,boat._boat.global_position,b.at.basis*Vector3(8.,6.,15.),1.4)
+		await _photo("gale",.866)
+		sky.set_weather("clear",true)
+		sky.hour = 19.8
+		_close(cam,at,b.at.basis*Vector3(-9.,4.,10.),.31)
+		await _photo("harbour",1.51)
+		sky.hour = 13.
+		print(Omg.tools.run("season 3"))
+		_close(cam,at,b.at.basis*Vector3(4.,10.,11.),.21)
+		await _photo("holes",1.39)
+		await menu.quit()
+		return
 	if Omg.args.has("fair"):
 		var build := Omg.mod("structures")
 		var here: Object

@@ -12,7 +12,7 @@ void vertex() {
 	// Stehende Gewässer liegen als eigener Fächer über dem Meeresspiegel.
 	pool=abs(MODEL_MATRIX[3].y)>.001 && !river ? 1.:0.;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; fall = river ? COLOR.r : 0.0; boil = river ? COLOR.g : 0.0;
-	if (!river) { vec2 q = abs(wp.xz); float d = max(q.x, q.y) > omg_map.x - 6.0 ? 1.0 : clamp(-height_at(wp.xz) / 8.0, 0.0, 1.0); float w = sin(wp.x * 0.11 + TIME * 0.9) * 0.16 + sin(wp.z * 0.17 - TIME * 1.1 + wp.x * 0.05) * 0.13 + sin((wp.x + wp.z) * 0.31 + TIME * 1.7) * 0.05; w*=1.-.68*omg_year.z; VERTEX.y += w * d; wp.y += w * d; }
+	if (!river) { vec2 q = abs(wp.xz); float d = max(q.x, q.y) > omg_map.x - 6.0 ? 1.0 : clamp(-height_at(wp.xz) / 8.0, 0.0, 1.0); float w = sin(wp.x * 0.11 + TIME * 0.9) * 0.16 + sin(wp.z * 0.17 - TIME * 1.1 + wp.x * 0.05) * 0.13 + sin((wp.x + wp.z) * 0.31 + TIME * 1.7) * 0.05; w*=(1.-.85*omg_year.z)*(1.+1.92*smoothstep(1.27,2.3,omg_wind)*(1.-pool)); VERTEX.y += w * d; wp.y += w * d; }
 	else { float b = textureLod(omg_noise, vec2(UV.x * 0.3, UV.y * 0.03 - TIME * 0.35), 0.0).r - 0.5; VERTEX += NORMAL * b * fall * 1.1; }
 }
 void fragment() {
@@ -32,6 +32,11 @@ void fragment() {
 	vec3 absb = exp(-dz2 * vec3(0.42, 0.13, 0.10)); float body = 1.0 - exp(-dz2 * 0.22); vec3 wc = mix(shallow, deep, 1.0 - exp(-dep * 0.20)); wc = mix(wc, wc * vec3(1.0, 1.12, 1.05) + vec3(0.0, 0.03, 0.02), sp.x); wc = mix(wc, vec3(0.13, 0.045, 0.030), sp.y * 0.72); absb = mix(absb, exp(-dz2 * vec3(0.25, 0.5, 0.6)), sp.y);
 	float foam = smoothstep(0.75, 0.0, dep + (n1b - 0.5) * 0.7 + sin(TIME * 1.1 + dep * 6.0 + n2b * 5.0) * 0.12) * smoothstep(0.35, 0.62, n2b + n1b * 0.4); foam *= .32 + .38*smoothstep(.33,.67,n1b);
 	foam += smoothstep(0.10, 0.0, dep) * 0.38;
+	if(!river && pool<.5 && omg_wind>1.3){
+		float gust=smoothstep(1.3,2.3,omg_wind)*(1.-omg_year.z);
+		float shoal=1.-smoothstep(.15,2.3,dep+sin(TIME*3.+n2b*8.)*.86);
+		foam+=gust*(.84*shoal*smoothstep(.22,.62,n1b)+smoothstep(.39,.68,wp.y+.37*n2b)*.62);
+	}
 	if (river) { foam = foam * 0.55 + smoothstep(0.42, 0.72, n1b * 0.6 + n2b * 0.55 + fall * 0.55) * (0.10 + fall) + smoothstep(0.72, 1.0, abs(UV.x) + (n1b - 0.5) * 0.5) * 0.25; foam = mix(foam, 0.12 + 0.88 * strand, fall) + boil * (1.0 - fall) * smoothstep(0.30, 0.62, n1b * 0.5 + n2b * 0.6) * 0.95; wc = mix(wc, vec3(0.10, 0.34, 0.40), fall); body = max(body, fall * 0.75); }
 	float ice=.0;
 	float rime=.0;
