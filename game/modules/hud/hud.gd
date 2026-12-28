@@ -45,9 +45,51 @@ var _stay := 0
 var _pointer: Control
 var _last_type := ""
 var _last_tone := 0.
+var triumph: OmgTriumph                 ## feierliche Meldung in der Bildmitte
+
+
+func setup() -> void:
+	Omg.config.define("game/triumph", true, {"group": "game", "label": "hud.option.triumph"})
+	Omg.tools.add_command("triumph", "hud.command.triumph", func(a: Array) -> String:
+		if triumph != null:
+			triumph.proclaim(OmgLoc.t("hud.triumph.quest"), OmgLoc.t("hud.triumph.sample"), OmgLoc.t("hud.triumph.quest.bad" if "bad" in a else "hud.triumph.quest.good"), "bad" in a)
+		return "ok")
+
+
+## Was gefeiert wird: erfüllte Aufträge, zu Ende erzählte Geschichten, abgewehrte Überfälle,
+## überstandene Not und Dörfer, die zum Spieler finden.
+func _hail() -> void:
+	var own := func(id: int) -> Dictionary:
+		var t: Dictionary = Omg.mod("settlement").town(id) if Omg.mod("settlement") != null else {}
+		return t if t.get("god", -1) == 0 else {}
+	var cheer := func(what: String, title: String, args := {}, dark := false) -> void:
+		if triumph != null:
+			triumph.proclaim(OmgLoc.t("hud.triumph." + what), title, OmgLoc.t("hud.triumph.%s.%s" % [what, "bad" if dark else "good"], args), dark)
+	Omg.events.on("quest_done", func(e: Dictionary) -> void:
+		# Ein Kapitelende hat sein eigenes Fenster.
+		if _end == null:
+			cheer.call("quest", OmgLoc.t("quests.%s.title" % e.id), {}, e.end == "bad"))
+	Omg.events.on("tale_told", func(e: Dictionary) -> void:
+		var u: Dictionary = Omg.mod("tales").info[e.id].steps[e.step][e.choice]
+		if not u.has("next"):
+			cheer.call("tale", OmgLoc.t("tales.%s.title" % e.id), {}, u.get("tone", "good") == "bad"))
+	for what: String in ["raid_over", "wolves_over", "gang_over"]:
+		Omg.events.on(what, func(e: Dictionary) -> void:
+			var t: Dictionary = own.call(e.town)
+			if e.beaten and not t.is_empty():
+				cheer.call("defence", OmgLoc.t("hud.triumph." + what), {"town": t.name}))
+	Omg.events.on("hardship", func(e: Dictionary) -> void:
+		var t: Dictionary = own.call(e.town)
+		if e.over and not t.is_empty():
+			cheer.call("relief", OmgLoc.t("hud.triumph.over." + e.what), {"town": t.name}))
+	Omg.events.on("converted", func(e: Dictionary) -> void:
+		var t: Dictionary = own.call(e.town)
+		if not t.is_empty():
+			cheer.call("faith", t.name))
 
 
 func start() -> void:
+	_hail()
 	if Omg.mod("miracles") != null:
 		Omg.events.on("miracles_changed", func(_e: Dictionary) -> void:
 			if is_instance_valid(_spells):
@@ -128,6 +170,8 @@ func world_begin(_p: Dictionary) -> void:
 	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side.add_child(_notes)
 	_build_band()
+	triumph = OmgTriumph.new()
+	root.add_child(triumph)
 	if Omg.mod("hand"):
 		_pointer = preload("res://modules/hud/pointer.gd").new()
 		root.add_child(_pointer)
@@ -151,6 +195,7 @@ func world_end() -> void:
 	_stats.clear()
 	_band_left = 0.0
 	_end = null
+	triumph = null
 	_atlas = null
 	_land_button = null
 	layer.queue_free()
@@ -417,6 +462,7 @@ func _shout(key: String) -> void:
 func _chapter(number: int) -> void:
 	if root == null or _end != null:
 		return
+	triumph.hush()
 	_end = PanelContainer.new()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -726,6 +772,7 @@ func _creature(c: OmgCreature) -> void:
 	if c == null:
 		return
 	_line(OmgLoc.t("life.act." + c.act) if c.act != "" else OmgLoc.t("hud.thinking"))
+	_line(OmgLoc.t("life.body." + OmgPhysique.word(c)))
 	_meter("life.why.mood.bond", c.mind.mood.bond)
 	_meter("life.why.need.hunger", c.mind.need.hunger, "bad")
 	_meter("life.why.need.fatigue", c.mind.need.fatigue, "bad")

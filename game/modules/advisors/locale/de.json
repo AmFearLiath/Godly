@@ -49,5 +49,11 @@
 	"advisors.say.idle.2.1": "Lass dir Zeit. Ich zähle so lange Schafe. Wir haben keine Schafe. Null.",
 	"advisors.say.hungry.1.1": "Das Lager wird leer. Ein Speisungswunder würde jetzt sehr helfen.",
 	"advisors.say.hungry.1.2": "Bei aller Liebe zum Chaos: Hungrige Leute beten schlecht. Tu was.",
-	"advisors.say.fire.1.1": "Es brennt! Regen! Schnell, die Zwei!"
+	"advisors.say.fire.1.1": "Es brennt! Regen! Schnell, die Zwei!",
+	"advisors.say.body_fat.1.1": "Unser Liebling rollt jetzt mehr, als er läuft. Vielleicht ein Spaziergang?",
+	"advisors.say.body_fat.1.2": "Endlich ein Tier mit Gewicht in der Politik. Noch einen Hirsch?",
+	"advisors.say.body_thin.1.1": "Man sieht ja schon die Rippen! Bitte, gib ihm etwas zu fressen.",
+	"advisors.say.body_thin.1.2": "Hunger macht böse. Ich sage das als Lob.",
+	"advisors.say.body_strong.1.1": "Schau dir diese Schultern an! Das kommt vom Bäumeschleppen.",
+	"advisors.say.body_strong.1.2": "Mit solchen Armen fallen Häuser fast von selbst um. Nur so ein Gedanke."
 }

@@ -45,6 +45,7 @@ var _specs: Array = []
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
 var _tide := -1                          ## Wasserstand, den die Wegsuche kennt (terrain.tide)
+var _heads := false                     ## Führen Wege an beide Brückenköpfe?
 var _worn: Dictionary = {}               ## Bauten, deren Stufen neu zu vermessen sind
 
 
@@ -693,6 +694,97 @@ func _bridge() -> void:
 	for end in [a - u * 2.2, b + u * 2.2]:
 		_ground.flatten(end, 2.0, level - 0.08, 6.0)
 	_treads()
+	_approach()
+
+
+## Führt an beiden Ufern einen Weg gerade auf die Planken. Neue Inseln bringen ihn vom Generator mit;
+## die feste Insel, ältere Welten und alte Spielstände bekommen ihn hier.
+func _approach() -> void:
+	var e: Array = _ground.info.get("bridge", [54.4, 202.6, 78.0, 207.2])
+	_heads = true
+	if e.size() < 4:
+		return
+	var ends := [Vector2(e[0], e[1]), Vector2(e[2], e[3])]
+	var mid: Vector2 = (ends[0] + ends[1]) * 0.5
+	for k in 2:
+		var head: Vector2 = ends[k]
+		var out := (head - mid).normalized()
+		if [2.0, 5.0, 8.0, 11.0].all(func(d: float) -> bool: return _ground.ground_at("splat", head.x + out.x * d, head.y + out.y * d).g > 0.35):
+			continue
+		var line := _join(head, out, mid)
+		_unpaint(head, out, line)
+		for i in line.size():
+			var q := line[i]
+			# Ein Pfad ins Grüne läuft zum Ende hin aus.
+			var full := 0.85 if line[-1] != Vector2.INF else 0.85 * smoothstep(line.size() - 1.0, line.size() * 0.5, i)
+			if q == Vector2.INF or _ground.is_wet(q.x, q.y):
+				continue
+			_ground.paint("splat", 1, Vector3(q.x, 0, q.y), 2.3, full, 0.6)
+			_ground.paint("cover", 0, Vector3(q.x, 0, q.y), 2.0, 0.0, 0.6)
+			people.mark_road(q.x, q.y, 1.0, 1)
+			for id in _flora.around(_ground.on(q.x, q.y), 1.8):
+				_flora.take(id)
+
+
+## Linie vom Brückenkopf zum nächsten Weg am selben Ufer. Gibt es dort keinen, geht es geradeaus
+## ins Land; dann steht als letzter Punkt INF.
+func _join(head: Vector2, out: Vector2, mid: Vector2) -> PackedVector2Array:
+	var goal := Vector2.INF
+	var low := 1e9
+	for path in _ground.info.paths:
+		for p in path:
+			var q := Vector2(p[0], p[1])
+			var d := (q - head - out * 18.0).length()
+			if (q - head).dot(out) > 11.0 and d < low:
+				low = d
+				goal = q
+	var knots := PackedVector2Array([head - out, head + out * 4.0, head + out * 9.0])
+	if low < 28.0:
+		knots.append(goal)
+	else:
+		var way := PackedFloat32Array()
+		if goal != Vector2.INF:
+			way = people.route(head.x + out.x * 9.0, head.y + out.y * 9.0, goal.x, goal.y)
+		var there := way.size() > 3
+		for i in range(0, way.size(), 2):
+			there = there and Vector2(way[i], way[i + 1]).distance_to(mid) > 12.0
+		if there:
+			for i in range(4, way.size() - 4, 6):
+				knots.append(Vector2(way[i], way[i + 1]))
+			knots.append(goal)
+		else:
+			knots.append(head + out * 30.0)
+			goal = Vector2.INF
+	# Ecken dreimal abschneiden ergibt einen weichen Bogen.
+	for turn in 3:
+		var soft := PackedVector2Array([knots[0]])
+		for i in knots.size() - 1:
+			soft.append(knots[i].lerp(knots[i + 1], 0.25))
+			soft.append(knots[i].lerp(knots[i + 1], 0.75))
+		soft.append(knots[-1])
+		knots = soft
+	var line := PackedVector2Array([knots[0]])
+	for i in knots.size() - 1:
+		var n := maxi(ceili(knots[i].distance_to(knots[i + 1]) / 1.2), 1)
+		for j in n:
+			line.append(knots[i].lerp(knots[i + 1], (j + 1.0) / n))
+	if goal == Vector2.INF:
+		line.append(goal)
+	return line
+
+
+## Ein alter Weg, der schräg neben den Planken ins Wasser lief, wächst zu, wo der neue ihn ersetzt.
+func _unpaint(head: Vector2, out: Vector2, line: PackedVector2Array) -> void:
+	var side: Vector2 = head + out * 6.0 + out.orthogonal() * 11.0
+	var green: float = maxf(_ground.ground_at("cover", side.x, side.y).r, 0.5)
+	for path in _ground.info.paths:
+		for p in path:
+			var q := Vector2(p[0], p[1])
+			var along := (q - head).dot(out)
+			if along < -12.5 or along > 14.0 or q.distance_to(head) > 16.0:
+				continue
+			_ground.paint("splat", 1, Vector3(q.x, 0, q.y), 4.0, 0.0, 0.4)
+			_ground.paint("cover", 0, Vector3(q.x, 0, q.y), 3.0, green, 0.5)
 
 
 # ---------------------------------------------------------------- Laufend
@@ -1000,7 +1092,7 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD)}
+	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads}
 
 
 func load_state(s: Dictionary) -> void:
@@ -1022,6 +1114,10 @@ func load_state(s: Dictionary) -> void:
 	_rng.state = s.rng
 	for b in _build.list.values():
 		_solid(b)
+	# Ein Stand von früher bekommt seine Brückenzufahrten einmal nachgereicht.
+	_heads = s.get("heads", false)
+	if not _heads:
+		_approach()
 
 
 ## Hinweise in der Welt: Brände in eigenen Dörfern, je Dorf einer am stärksten Feuer, siehe OmgAlerts.

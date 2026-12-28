@@ -36,13 +36,22 @@ func _init(home: OmgModule) -> void:
 ## Begehbar und frei: trocken, nicht zu steil, kein Haus.
 func open(p: Vector2) -> bool:
 	var c: int = w._town.people.passable(p.x, p.y)
-	return c > 0 and c < 58
+	return c > 0 and c < 58 and not w._ground.is_wet(p.x, p.y)
+
+
+## Bleibt die gerade Strecke trocken und frei? Brücken zählen als Wasser, Wild meidet die Planken.
+func clear(a: Vector2, b: Vector2) -> bool:
+	var n := ceili(a.distance_to(b) / 2.5)
+	for i in range(1, n + 1):
+		if not open(a.lerp(b, float(i) / n)):
+			return false
+	return true
 
 
 ## Wiese abseits von Weg und Dorf.
 func meadow(p: Vector2, away := 70.0) -> bool:
 	var c: int = w._town.people.passable(p.x, p.y)
-	if c < 9 or c > 24:
+	if c < 9 or c > 24 or w._ground.is_wet(p.x, p.y):
 		return false
 	return not w._town.towns.any(func(t: Dictionary) -> bool: return Vector2(t.center.x, t.center.z).distance_to(p) < away)
 
@@ -127,32 +136,45 @@ func run_from(b: Dictionary, from: Vector2, speed: float) -> void:
 	var dir := (p - from).normalized().rotated((int(b.id) % 5 - 2) * 0.13)
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT.rotated(b.yaw)
+	var wet: bool = w._ground.is_wet(p.x, p.y)
 	for turn: float in [0.0, 0.5, -0.5, 1.1, -1.1, 1.8, -1.8]:
 		var step := dir.rotated(turn) * speed * 1.05
-		if open(p + step) and open(p + step * 0.33) and open(p + step * 0.67):
+		if open(p + step) and (wet or clear(p, p + step)):
+			_go(b, p + step, speed, true, IDLE)
+			return
+	# In die Enge getrieben springt es doch ins Wasser und schwimmt hinüber.
+	for turn: float in [0.0, 0.7, -0.7, 1.5, -1.5]:
+		var step := dir.rotated(turn) * speed * 1.05
+		if w._town.people.passable(p.x + step.x, p.y + step.y) > 0:
 			_go(b, p + step, speed, true, IDLE)
 			return
 	_go(b, p, 1.0, false, IDLE)
 
 
-## Mitte des Rudels; liegt sie in einem Teich oder Haus, der Platz eines seiner Tiere.
+## Mitte des Rudels; liegt sie im Wasser oder in einem Haus, der Platz eines seiner Tiere.
 func _foot(h: Dictionary) -> Vector2:
-	if w._town.people.passable(h.mid.x, h.mid.y) > 0 or h.ids.is_empty():
+	if open(h.mid) or h.ids.is_empty():
 		return h.mid
 	return w.pos(w.beasts[h.ids[0]])
 
 
-## Plant einen Weg, falsch wenn keiner hinführt.
-func _route(h: Dictionary, to: Vector2) -> bool:
+## Plant einen Weg, falsch wenn keiner hinführt. `dry` lehnt auch jeden ab, der durchs Wasser geht.
+func _route(h: Dictionary, to: Vector2, dry := false) -> bool:
 	var from := _foot(h)
 	var pts: PackedFloat32Array = w._town.people.trail(from.x, from.y, to.x, to.y)
 	if pts.size() < 4:
 		return false
-	var way := PackedVector2Array()
-	for i in range(0, pts.size(), 2):
-		# Das Wegraster ist eckig; jeder dritte Punkt genügt und macht den Gang ruhig.
-		if i % 6 == 0 or i >= pts.size() - 2:
-			way.append(Vector2(pts[i], pts[i + 1]))
+	var way := PackedVector2Array([Vector2(pts[0], pts[1])])
+	var kept := 0
+	for i in range(2, pts.size(), 2):
+		var p := Vector2(pts[i], pts[i + 1])
+		if dry and i > 6 and w._ground.is_wet(p.x, p.y):
+			return false
+		# Das Wegraster ist eckig; jeder dritte Punkt genügt und macht den Gang ruhig. Am Ufer bleiben
+		# mehr Punkte stehen, damit die Abkürzung nicht durch die Flussbiegung führt.
+		if i >= pts.size() - 2 or i - kept >= 6 or i - kept >= 2 and not clear(way[-1], Vector2(pts[i + 2], pts[i + 3])):
+			way.append(p)
+			kept = i
 	h.way = way
 	h.at = 0.0
 	return true
@@ -168,6 +190,11 @@ func wander(h: Dictionary, to: Vector2) -> void:
 func _march(h: Dictionary, all: Array, pace: float, tight := 1.0) -> bool:
 	h.at += pace
 	var end := OmgWay.length(h.way)
+	# Führt kein trockener Weg ans Ziel, geht es zügig durch die Furt.
+	var ford := OmgWay.spot(h.way, minf(h.at, end))
+	if w._ground.is_wet(ford.x, ford.y):
+		pace = maxf(pace, 3.6)
+		h.at += pace * 0.5
 	for b in all:
 		var on: float = clampf(h.at + b.off.y * tight, 0.0, end)
 		var spot := OmgWay.spot(h.way, on)
@@ -175,7 +202,14 @@ func _march(h: Dictionary, all: Array, pace: float, tight := 1.0) -> bool:
 		var to: Vector2 = spot + dir.orthogonal() * b.off.x * tight
 		if not open(to):
 			to = spot
-		var d: float = to.distance_to(w.pos(b))
+		var here: Vector2 = w.pos(b)
+		if not clear(here, to) and open(here):
+			# Nachzügler schneiden die Flussbiegung nicht ab, sie bleiben auf dem Weg.
+			for back: float in [3.0, 6.0, 10.0, 15.0]:
+				if clear(here, OmgWay.spot(h.way, maxf(on - back, 0.0))):
+					to = OmgWay.spot(h.way, maxf(on - back, 0.0))
+					break
+		var d: float = to.distance_to(here)
 		if d > 0.4:
 			_go(b, to, clampf(d, pace * 0.6, pace * 1.7), pace > 4.0, IDLE)
 	return h.at > end + 9.0 * tight
@@ -290,9 +324,15 @@ func _graze(h: Dictionary, all: Array) -> void:
 			continue
 		var p: Vector2 = w.pos(b)
 		var lost := p.distance_to(h.mid)
+		if w._ground.is_wet(p.x, p.y):
+			# Niemand äst im Fluss.
+			var land := ashore(p)
+			if land != Vector2.INF:
+				_go(b, land, 3.2, false, IDLE)
+			continue
 		if lost > 13.0 or w.rng.chance(0.15):
 			var to: Vector2 = (h.mid if lost > 9.0 else p) + Vector2.from_angle(w.rng.f() * TAU) * w.rng.between(1.6, 5.5)
-			if open(to):
+			if clear(p, to):
 				_go(b, to, 1.2 if lost < 13.0 else 2.4, false, EAT if w.rng.chance(0.75) else IDLE)
 		elif w.rng.chance(0.1):
 			b.act = EAT if w.rng.chance(0.7) else IDLE
@@ -312,7 +352,7 @@ func _choose(h: Dictionary) -> void:
 	var cold: float = sky.along(sky.COLD) if sky != null else 0.0
 	if (hour > 18.5 or hour < 7.0) and w.rng.chance(0.08 + 0.45 * cold):
 		var f := _field(h.mid)
-		if f != Vector2.INF and _route(h, f):
+		if f != Vector2.INF and _route(h, f, true):
 			h.mood = "move"
 			return
 	# Je Entscheidung höchstens eine Wegsuche; führt keiner hin, wird bald neu überlegt.
@@ -320,7 +360,7 @@ func _choose(h: Dictionary) -> void:
 		var p: Vector2 = h.home + Vector2.from_angle(w.rng.f() * TAU) * w.rng.between(10.0, 95.0)
 		if p.distance_to(h.mid) > 22.0 and meadow(p):
 			h.until = Omg.tick + 50
-			if _route(h, p):
+			if _route(h, p, true):
 				h.mood = "move"
 			return
 	h.home = h.mid
@@ -463,7 +503,7 @@ func _set_out(h: Dictionary, hour: float, cold: float) -> void:
 	for i in 20:
 		var p: Vector2 = h.home + Vector2.from_angle(w.rng.f() * TAU) * w.rng.between(40.0, 200.0)
 		if open(p) and _nearest(p) > 80.0:
-			if _route(h, p):
+			if _route(h, p, true):
 				h.mood = "prowl"
 			return
 
@@ -563,7 +603,7 @@ func _chase(h: Dictionary, all: Array) -> void:
 		h.hunger = maxf(h.hunger - FILL[kind] * lerpf(0.4, 1.0, clampf(prey.age / w.GROWN, 0.0, 1.0)) * minf(4.0 / all.size(), 1.2), 0.0)
 		h.meal = [at, w._keep(prey), prey.yaw]
 		w.drop(prey.id)
-		Omg.events.send("kill", {"kind": kind, "by": "wolf", "pos": w._ground.on(at.x, at.y)})
+		Omg.events.send("kill", {"kind": kind, "by": "wolf", "who": 0, "pos": w._ground.on(at.x, at.y)})
 		h.mood = "feed"
 		h.until = Omg.tick + 450
 

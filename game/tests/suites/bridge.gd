@@ -67,7 +67,8 @@ func test_people_take_the_bridge() -> void:
 			var r := _send(way[0], way[1], 75.0)
 			var text := "%s: %d drüben, %.2f m tief im Wasser, bis zu %d zugleich auf den Planken" % [map.get("seed", "feste Karte"), r[0], r[1], r[2]]
 			print(text)
-			ok(r[0] >= 6, "sie kommen an, " + text)
+			# Wer morgens gerade Hunger hat oder arbeitet, folgt dem Ruf nicht.
+			ok(r[0] >= 4, "sie kommen an, " + text)
 			ok(r[1] < 0.35, "niemand watet neben der Brücke, " + text)
 			ok(r[2] >= 2, "sie gehen oben, " + text)
 		Omg.end_world()
@@ -90,7 +91,50 @@ func test_carts_and_wild() -> void:
 				if _ground.water(at.x, at.y) - _ground.height(at.x, at.y) > 0.4 and _town.people.height(at.x, at.y) < _ground.water(at.x, at.y):
 					wet[k] += 1
 	eq(wet[0], 0, "der Karren bleibt trocken")
-	ok(wet[1] > 0, "Wild watet durch den Fluss und nimmt nicht die Brücke")
+	ok(wet[1] > 0, "gibt es drüben ein Ziel und keinen trockenen Weg, watet Wild und nimmt nicht die Brücke")
+	# Zwei Orte am selben Ufer, der Fluss biegt sich dazwischen: Hier bleibt auch Wild trocken.
+	var here := _a - u * 30.0 + u.orthogonal() * 60.0
+	var there := _a - u * 30.0 - u.orthogonal() * 60.0
+	var pts: PackedFloat32Array = _town.people.trail(here.x, here.y, there.x, there.y)
+	var damp := 0
+	for i in range(0, pts.size(), 2):
+		damp += int(_ground.is_wet(pts[i], pts[i + 1]))
+	ok(pts.size() > 6 and damp == 0, "am eigenen Ufer führt der Wildwechsel nicht durchs Wasser: %d Punkte, %d nass" % [pts.size() / 2, damp])
+
+
+## Weg an beiden Brückenköpfen, gerade auf die Planken zu.
+func _roads() -> Array:
+	var u := (_b - _a).normalized()
+	var out: Array = []
+	for e: Array in [[_a, -u], [_b, u]]:
+		for d: float in [2.0, 5.0, 8.0, 11.0]:
+			var p: Vector2 = e[0] + e[1] * d
+			out.append(_ground.ground_at("splat", p.x, p.y).g)
+	return out
+
+
+func test_roads_lead_onto_the_bridge() -> void:
+	_begin()
+	ok(_roads().min() > 0.35, "feste Insel: an beiden Ufern führt ein Weg auf die Planken, schwächste Stelle %.2f" % _roads().min())
+	# Ein Stand von früher kennt die Zufahrten noch nicht und bekommt sie beim Laden.
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	snap.modules.settlement.data.erase("heads")
+	var bare := Image.create_from_data(_ground.n, _ground.n, false, Image.FORMAT_RGBA8, snap.modules.terrain.data.splat)
+	for k in 2:
+		var at: Vector2 = [_a, _b][k]
+		for j in range(-14, 15):
+			for i in range(-14, 15):
+				var c: Vector2i = _ground._index(at.x + i * _ground.cell, at.y + j * _ground.cell)
+				var ink := bare.get_pixelv(c)
+				ink.g = 0.0
+				bare.set_pixelv(c, ink)
+	snap.modules.terrain.data.splat = bare.get_data()
+	Omg.saves.restore(snap)
+	ok(_roads().min() > 0.35, "alter Spielstand: schwächste Stelle %.2f" % _roads().min())
+	# Startwert 78 hatte in der ersten Generatorfassung gar keinen Weg zur Brücke, 82 einen schrägen.
+	for s: String in ["78", "82"]:
+		_begin({"map": "random", "seed": s})
+		ok(_ground.info.bridge.size() == 4 and _roads().min() > 0.3, "Insel %s: schwächste Stelle %.2f" % [s, _roads().min()])
 
 
 func test_broken_bridge() -> void:

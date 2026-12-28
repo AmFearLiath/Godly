@@ -15,7 +15,10 @@
 #include <thread>
 
 namespace {
-const int GEN_VERSION = 1;
+// Jede Änderung, die eine Landschaft anders ausfallen lässt, bekommt eine neue Nummer. Welten aus
+// Spielständen nennen ihre Nummer und werden damit genau wie damals gebaut.
+// 1: erste Fassung. 2: Ein Weg führt an beiden Enden gerade auf die Brücke, Furten nur noch im Notfall.
+const int GEN_VERSION = 2;
 enum Set { POINTS, SHAPE, LAND, RELIEF, VOLCANO, RIVER, CLIMATE, FOREST, RICH, TOWNS, APART, SETTINGS };
 enum Shape { ISLAND, CRESCENT, ISLES, BROAD };
 enum Climate { MILD, WARM, COOL, DRY };
@@ -49,7 +52,7 @@ struct World {
 	int N = 1025; float H = 768; u64 seed = 1; float set[SETTINGS] = {1025, 0, .5f, .5f, 1, 1, 0, .5f, .5f, 3, .5f}; u32 salt = 0;
 	Map h, inland, rd; std::vector<i32> ri; std::vector<Point> river; std::vector<Place> spots; std::vector<std::vector<Point>> paths; std::vector<Point> bridge; float lake[5] = {0, 0, 0, 0, 0}; bool has_lake = false;
 	Ring volcano = {0, 0, 0}; Ring peak = {0, 0, 0}; Map road, forest, sand, ash, grass, dry; std::vector<float> plants; std::vector<float> report; float snow = 122; float gx[16], gz[16];
-	int tries = 0;
+	int tries = 0; int version = GEN_VERSION;
 
 	World() { for (int i = 0; i < 16; i++) { gx[i] = (float)cs(i * PI / 8 + .1); gz[i] = (float)sn(i * PI / 8 + .1); } }
 	float X(int i) const { return i * CELL - H; }
@@ -191,15 +194,43 @@ struct World {
 		while (!q.empty()) { Q e = q.top(); q.pop(); int k = e.second; if (k == t) break; int x = k % M, z = k / M; double here = d[k]; if (e.first - 1e-9 > here + .35 * std::sqrt((double)((x - tx) * (x - tx) + (z - tz) * (z - tz)))) continue; for (int c = 0; c < 8; c++) { static const int DX[8] = {1, 0, -1, 0, 1, 1, -1, -1}, DZ[8] = {0, 1, 0, -1, 1, -1, 1, -1}; int X_ = x + DX[c], Z_ = z + DZ[c]; if (X_ < 1 || Z_ < 1 || X_ >= M - 1 || Z_ >= M - 1) continue; int m = Z_ * M + X_; if (cost[m] <= 0) continue; double l = c < 4 ? 1 : 1.4142135623730951, sl = std::fabs(low[m] - low[k]) / (l * cg), nd = here + l * (cost[m] + sl * sl * 60); if (nd < d[m] - 1e-12) { d[m] = nd; from[m] = k; q.push({nd + .35 * std::sqrt((double)((X_ - tx) * (X_ - tx) + (Z_ - tz) * (Z_ - tz))), m}); } } }
 		std::vector<Point> p; if (from[t] < 0 && s != t) return p; for (int k = t; k >= 0; k = from[k]) p.push_back({GX(k % M), GX(k / M), 0, 0}); std::reverse(p.begin(), p.end()); std::vector<Point> o; o.push_back({x0, z0, 0, 0}); for (size_t i = 5; i + 4 < p.size(); i += 5) o.push_back(p[i]); o.push_back({x1, z1, 0, 0}); return o;
 	}
+	// Lage zur Brücke: `al` längs ab der Mitte, drüben positiv, `ac` quer dazu.
+	void at_bridge(float x, float z, float &al, float &ac) const { float ux = (bridge[1].x - bridge[0].x) / 24, uz = (bridge[1].z - bridge[0].z) / 24, dx = x - (bridge[0].x + bridge[1].x) / 2, dz = z - (bridge[0].z + bridge[1].z) / 2; al = dx * ux + dz * uz; ac = dz * ux - dx * uz; }
+	// Zwischen den Brückenköpfen zählt für den Wegverlauf die Höhe der Planken, nicht die des Flussbetts;
+	// sonst sänke das Ufer zum Wasser hin ab.
+	void deck(const std::vector<Point> &p, std::vector<float> &y) const {
+		float ux = (bridge[1].x - bridge[0].x) / 24, uz = (bridge[1].z - bridge[0].z) / 24, low_ = river[ri[cell((bridge[0].x + bridge[1].x) / 2, (bridge[0].z + bridge[1].z) / 2)]].y + 1.1f;
+		float a = std::max(get(h, bridge[0].x - ux * 2, bridge[0].z - uz * 2), low_), b = std::max(get(h, bridge[1].x + ux * 2, bridge[1].z + uz * 2), low_);
+		for (size_t i = 0; i < p.size(); i++) { float al, ac; at_bridge(p[i].x, p[i].z, al, ac); if (std::fabs(ac) < 5 && std::fabs(al) < 15) y[i] = std::max(al < -12 || al > 12 ? y[i] : 0.0f, mix(a, b, cl((al + 12) / 24))); }
+	}
+	// Führt ein Weg über die Brücke, läuft er an beiden Ufern ein Stück gerade auf die Planken zu.
+	bool over(std::vector<Point> &p, const std::vector<float> &cost) const {
+		int first = -1; bool there = false; for (size_t i = 0; i + 1 < p.size() && first < 0; i++) for (int k = 0; k < 8; k++) { float al, ac, bl, bc, t = k / 8.0f; at_bridge(mix(p[i].x, p[i + 1].x, t), mix(p[i].z, p[i + 1].z, t), al, ac); at_bridge(p[i + 1].x, p[i + 1].z, bl, bc); if (std::fabs(al) < 7 && std::fabs(ac) < 9) { first = (int)i; at_bridge(p[0].x, p[0].z, bl, bc); there = bl < 0; break; } }
+		if (first < 0) return false;
+		const Point &a = bridge[there ? 0 : 1], &b = bridge[there ? 1 : 0]; float ux = (b.x - a.x) / 24, uz = (b.z - a.z) / 24; std::vector<Point> in = route(p[0].x, p[0].z, a.x - ux * 13, a.z - uz * 13, cost), out = route(b.x + ux * 13, b.z + uz * 13, p.back().x, p.back().z, cost); if (in.size() < 2 || out.size() < 2) return false;
+		// Punkte dicht an der Einmündung weglassen, sonst schlägt der Bogen einen Haken.
+		auto thin = [&](std::vector<Point> &q, bool end) { const Point m = end ? q.back() : q.front(); std::vector<Point> o; for (size_t i = 0; i < q.size(); i++) { float dx = q[i].x - m.x, dz = q[i].z - m.z; if (i == (end ? q.size() - 1 : 0) || i == (end ? 0 : q.size() - 1) || dx * dx + dz * dz > 14 * 14) o.push_back(q[i]); } q = o; }; thin(in, true); thin(out, false);
+		p = in; for (float t : {-6.0f, 0.0f, 8.0f, 16.0f, 24.0f, 30.0f}) p.push_back({a.x + ux * t, a.z + uz * t, 0, 0}); p.insert(p.end(), out.begin(), out.end()); return true;
+	}
+	// Braucht kein Ziel die Brücke, führt sie zum nächsten Ort drüben oder zu einem ebenen Fleck am anderen Ufer.
+	std::vector<Point> beyond(const std::vector<float> &cost) const {
+		const Point &a = bridge[0], &b = bridge[1]; float ux = (b.x - a.x) / 24, uz = (b.z - a.z) / 24, sx = b.x + ux * 13, sz = b.z + uz * 13, best = 1e8f, gx_ = 0, gz_ = 0;
+		for (auto &q : spots) { if (q.r <= 0 || q.kind == CRATER || q.kind == VILLAGE) continue; float al, ac, d = std::sqrt((q.x - sx) * (q.x - sx) + (q.z - sz) * (q.z - sz)); at_bridge(q.x, q.z, al, ac); if (al < 30 || d > 300 || d > best) continue; std::vector<Point> p = route(sx, sz, q.x, q.z, cost); bool dry_ = p.size() > 1; for (auto &e : p) dry_ &= wet(e.x, e.z) > 2; if (dry_) { best = d; gx_ = q.x; gz_ = q.z; } }
+		if (best > 1e7f) for (int i = -3; i <= 3; i++) for (float d : {34.0f, 46.0f, 58.0f}) { double t = i * .35; float x = sx + (ux * (float)cs(t) - uz * (float)sn(t)) * d, z = sz + (uz * (float)cs(t) + ux * (float)sn(t)) * d, lo, hi; if (std::fabs(x) > H - 90 || std::fabs(z) > H - 90) continue; span(x, z, 9, lo, hi); float s = (hi - lo) + std::fabs(get(h, x, z) - get(h, sx, sz)) * .2f + std::abs(i) * .3f; if (lo < 1.5f || wet(x, z) < 14 || s > best) continue; best = s; gx_ = x; gz_ = z; }
+		std::vector<Point> p; if (best > 1e7f) return p; p = route(spots[0].x, spots[0].z, a.x, a.z, cost); std::vector<Point> q = route(b.x, b.z, gx_, gz_, cost); if (p.size() < 2 || q.size() < 2) return {}; p.insert(p.end(), q.begin(), q.end()); return p;
+	}
 	void ways() {
-		paths.clear(); road.assign((size_t)N * N, 0); bridges(); coarse(); std::vector<float> cost((size_t)M * M, 1); for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { size_t k = (size_t)j * M + i; float x = GX(i), z = GX(j), w = wet(x, z); cost[k] = low[k] < .5f ? 0.0f : w < 3 ? 45.0f : w < 9 ? 3.0f : 1.0f; }
+		paths.clear(); road.assign((size_t)N * N, 0); bridges(); coarse(); std::vector<float> cost((size_t)M * M, 1); for (int j = 0; j < M; j++) for (int i = 0; i < M; i++) { size_t k = (size_t)j * M + i; float x = GX(i), z = GX(j), w = wet(x, z); cost[k] = low[k] < .5f ? 0.0f : w < 3 ? (version > 1 ? 400.0f : 45.0f) : w < 9 ? 3.0f : 1.0f; }
 		if (bridge.size() == 2) for (int i = 0; i <= 20; i++) { float t = (i / 20.0f) * 1.3f - .15f; int c = gc(mix(bridge[0].x, bridge[1].x, t), mix(bridge[0].z, bridge[1].z, t)); for (int o : {0, 1, M}) if (cost[c + o] > 1) cost[c + o] = 1; }
 		const Place *v = &spots[0]; std::vector<std::pair<const Place *, const Place *>> legs; auto leg = [&](int a, int b) { const Place *p = spot(a), *q = spot(b); if (p && q && q->r > 0) legs.push_back({p, q}); }; leg(VILLAGE, FIELDS); leg(FIELDS, HARBOUR); leg(VILLAGE, TEMPLE); leg(VILLAGE, QUARRY); leg(VILLAGE, CLEARING); leg(VILLAGE, NEST); leg(VILLAGE, RUIN); leg(VILLAGE, HAMLET); leg(VILLAGE, OUTPOST); leg(VILLAGE, HIDEOUT); (void)v; Map D; std::vector<i32> ix;
+		bool heads = version > 1 && bridge.size() == 2, crossed = false; Place far_ = {-1, 0, 0, 0}; if (heads) legs.push_back({&spots[0], &far_});
 		for (auto &e : legs) {
-			std::vector<Point> p = route(e.first->x, e.first->z, e.second->x, e.second->z, cost); if (p.size() < 2) continue; p = spline(p);
-			for (size_t i = 1; i + 1 < p.size(); i++) { float x = p[i].x, z = p[i].z; p[i].x += val(x, z, .03f, 161) * 4; p[i].z += val(x, z, .03f, 162) * 4; }
-			if (bridge.size() == 2) { float mx = (bridge[0].x + bridge[1].x) / 2, mz = (bridge[0].z + bridge[1].z) / 2, ux = (bridge[1].x - bridge[0].x) / 24, uz = (bridge[1].z - bridge[0].z) / 24; for (auto &q : p) { float dx = q.x - mx, dz = q.z - mz, l = std::sqrt(dx * dx + dz * dz), al = dx * ux + dz * uz, k = st(26, 13, l); q.x = mix(q.x, mx + ux * al, k); q.z = mix(q.z, mz + uz * al, k); } }
-			int n = (int)p.size(); std::vector<float> y(n), s(n); for (int i = 0; i < n; i++) y[i] = get(h, p[i].x, p[i].z); for (int i = 0; i < n; i++) { float a = 0, w = 0; for (int o = -14; o <= 14; o++) { int m = std::min(std::max(i + o, 0), n - 1); float g_ = ex(-o * o / 98.0); a += y[m] * g_; w += g_; } s[i] = a / w; }
+			std::vector<Point> p; if (e.second == &far_) { if (crossed) continue; p = beyond(cost); } else p = route(e.first->x, e.first->z, e.second->x, e.second->z, cost); if (p.size() < 2) continue;
+			if (heads) crossed |= over(p, cost);
+			p = spline(p);
+			for (size_t i = 1; i + 1 < p.size(); i++) { float x = p[i].x, z = p[i].z, k = 4; if (heads) { float al, ac; at_bridge(x, z, al, ac); k *= st(22, 40, std::sqrt(al * al + ac * ac)); } p[i].x += val(x, z, .03f, 161) * k; p[i].z += val(x, z, .03f, 162) * k; }
+			if (bridge.size() == 2 && !heads) { float mx = (bridge[0].x + bridge[1].x) / 2, mz = (bridge[0].z + bridge[1].z) / 2, ux = (bridge[1].x - bridge[0].x) / 24, uz = (bridge[1].z - bridge[0].z) / 24; for (auto &q : p) { float dx = q.x - mx, dz = q.z - mz, l = std::sqrt(dx * dx + dz * dz), al = dx * ux + dz * uz, k = st(26, 13, l); q.x = mix(q.x, mx + ux * al, k); q.z = mix(q.z, mz + uz * al, k); } }
+			int n = (int)p.size(); std::vector<float> y(n), s(n); for (int i = 0; i < n; i++) y[i] = get(h, p[i].x, p[i].z); if (heads) deck(p, y); for (int i = 0; i < n; i++) { float a = 0, w = 0; for (int o = -14; o <= 14; o++) { int m = std::min(std::max(i + o, 0), n - 1); float g_ = ex(-o * o / 98.0); a += y[m] * g_; w += g_; } s[i] = a / w; }
 			near(p, 13, D, ix); par(N, [&](int a, int b) { for (int j = a; j < b; j++) for (int i = 0; i < N; i++) { size_t m = (size_t)j * N + i; if (D[m] > 1e8f) continue; float x = X(i), z = X(j), wt = wet(x, z), dryk = st(.5f, 3, wt), k = st(5.2f, 1.6f, D[m]) * dryk * .8f; h[m] = mix(h[m], std::max(s[ix[m]], .8f), k); road[m] = std::max(road[m], st(3.2f, 1.1f, D[m] + val(x, z, .12f, 143) * .8f) * dryk); } });
 			for (auto &q : p) { int c = gc(q.x, q.z); if (cost[c] == 1) cost[c] = .55f; } paths.push_back(p);
 		}
@@ -252,6 +283,8 @@ using namespace gd;
 const Method METHODS[] = {
 	{"version", INT, 0, {}, FN { RET_I(GEN_VERSION); }},
 	// Startwert, Einstellungen in der Reihenfolge von Set; liefert die Zahl der Versuche, 0 = keine brauchbare Welt
+	// Eine ältere Fassung baut die Welt genau so, wie sie damals entstand.
+	{"set_version", NIL, 1, {INT}, FN { P.version = std::min(std::max(ARG_I(0), 1), GEN_VERSION); }},
 	{"build", INT, 2, {INT, PFA}, FN { P.seed = (u64)ARG_L(0); i64 n = std::min<i64>(size(a[1], PFA), SETTINGS); const float *f = n ? floats((void *)a[1]) : nullptr; for (i64 i = 0; i < n; i++) P.set[i] = f[i]; RET_I(P.build()); }},
 	{"points", INT, 0, {}, FN { RET_I(P.N); }},
 	{"snow", FLT, 0, {}, FN { RET_F(P.snow); }},

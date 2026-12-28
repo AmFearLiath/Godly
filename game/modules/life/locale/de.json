@@ -169,5 +169,17 @@
 	"life.orders.tie": "Hier anbinden  ·  Umschalt + K",
 	"life.act.hunt": "Wild jagen",
 	"life.order.hunt": "Jage dieses Tier",
-	"life.why.wolves": "Wölfe am Dorf"
+	"life.why.wolves": "Wölfe am Dorf",
+	"life.body.fit": "Gut in Form",
+	"life.body.fat": "Kugelrund gefressen",
+	"life.body.plump": "Etwas rundlich",
+	"life.body.lean": "Recht schmal",
+	"life.body.thin": "Dürr, es fehlt an Futter",
+	"life.body.strong": "Muskulös",
+	"life.body.strong_fat": "Muskeln unter viel Speck",
+	"life.body.strong_thin": "Sehnig und ausgehungert",
+	"life.body.now.fat": "{name} ist kugelrund geworden. Weniger Leckerbissen und mehr Bewegung würden helfen.",
+	"life.body.now.thin": "{name} ist nur noch Haut und Knochen. Gib Futter, bevor die Kräfte schwinden.",
+	"life.body.now.strong": "Das viele Schleppen hat sich gelohnt: {name} hat Muskeln bekommen.",
+	"life.why.treat": "ein Leckerbissen von dir"
 }

@@ -154,11 +154,13 @@ func _fight(f: Dictionary, g: Dictionary) -> void:
 	if side[2] <= 0.0:
 		# Niemand steht mehr im Weg.
 		over(f, false)
+		Omg.events.send("gang_over", {"id": f.id, "town": t.id, "beaten": false})
 		if t.god == 0:
 			finds._say("finds.overrun", {"town": t.name}, "bad")
 	elif s.nerve <= 0.0 or s.left <= 0:
 		f.lost = f.get("lost", 0) + 1
 		scatter(f, "", {})
+		Omg.events.send("gang_over", {"id": f.id, "town": t.id, "beaten": true})
 		if t.god == 0:
 			finds._say("finds.beaten", {"town": t.name}, "good")
 

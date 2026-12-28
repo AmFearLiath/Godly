@@ -169,5 +169,17 @@
 	"life.orders.tie": "Tie up here  ·  Shift + K",
 	"life.act.hunt": "Hunt game",
 	"life.order.hunt": "Hunt this animal",
-	"life.why.wolves": "Wolves near the village"
+	"life.why.wolves": "Wolves near the village",
+	"life.body.fit": "In good shape",
+	"life.body.fat": "Stuffed round as a ball",
+	"life.body.plump": "A little plump",
+	"life.body.lean": "Rather slim",
+	"life.body.thin": "Scrawny, not enough food",
+	"life.body.strong": "Muscular",
+	"life.body.strong_fat": "Muscles under plenty of padding",
+	"life.body.strong_thin": "Sinewy and starving",
+	"life.body.now.fat": "{name} has become round as a ball. Fewer treats and more exercise would help.",
+	"life.body.now.thin": "{name} is all skin and bones. Bring food before its strength fails.",
+	"life.body.now.strong": "All that hauling paid off: {name} has grown muscles.",
+	"life.why.treat": "a treat from you"
 }

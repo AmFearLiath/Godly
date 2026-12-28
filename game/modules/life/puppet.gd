@@ -32,6 +32,9 @@ var joy := 0.0
 var anger := 0.0
 var fear := 0.0
 var air := 0.0                          ## Höhe über dem Boden, wenn es getragen wird oder fliegt
+var fat := 0.0                          ## sichtbare Leibesfülle -1..1, folgt `build` weich
+var brawn := 0.0                        ## sichtbare Muskeln 0..1
+var _gene := Vector4(1, 1, 0.5, 0)      ## Fell laut Erbgut, vor Hunger und Pflege
 var kick := 0.35                        ## wie heftig es dabei strampelt
 var ground := Callable()                ## (x, z) -> Höhe
 var carry := Vector3.ZERO               ## Griff an der Schnauze oder unter dem Vorderlauf
@@ -47,6 +50,7 @@ var _tail_v := Vector2.ZERO
 var _blink := 2.0
 var _bend := 0.0
 var _lod := -1
+var _set := false
 var _slope := Vector2.ZERO
 var _tempo := 1.0                       ## große Körper bewegen sich träger
 var _gaze := Vector2.ZERO
@@ -83,8 +87,31 @@ func dress(genome: OmgGenome) -> void:
 	v.paint("coat", Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
 	v.paint("belly", Color.from_hsv(0.10, 0.16, g.call("belly_l")))
 	v.paint("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
-	v.paint("gene", Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss")))
+	_gene = Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss"))
+	_figure()
 	v.paint("iris", Color.from_hsv(g.call("iris_h"), 0.85, 0.8))
+
+
+## Leibesfülle und Muskeln. Der Körper folgt weich, damit keine Mahlzeit einen Sprung macht.
+func build(fat_: float, brawn_: float) -> void:
+	if absf(fat - fat_) + absf(brawn - brawn_) < 0.002:
+		return
+	# Der erste Aufruf nach dem Erscheinen gilt sofort.
+	var k := 0.02 if _set else 1.0
+	_set = true
+	fat = lerpf(fat, fat_, k)
+	brawn = lerpf(brawn, brawn_, k)
+	_figure()
+
+
+func _figure() -> void:
+	body.shape(8, maxf(fat, 0.0))
+	body.shape(9, maxf(-fat, 0.0))
+	# Speck liegt über den Muskeln, an Haut und Knochen bleiben sie sehnig stehen.
+	body.shape(10, brawn * (1.0 - 0.45 * maxf(fat, 0.0)) * (1.0 - 0.4 * maxf(-fat, 0.0)))
+	# Hunger macht das Fell dünn und stumpf, gutes Futter und Übung glänzen.
+	var poor := maxf(-fat, 0.0)
+	body.paint("gene", Vector4(_gene.x * (1.0 - 0.22 * poor), _gene.y * (1.0 - 0.28 * poor), _gene.z, clampf(_gene.w * (1.0 - 0.7 * poor) + 0.25 * brawn, 0.0, 1.0)))
 
 
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
@@ -212,6 +239,8 @@ func _torso(delta: float) -> void:
 	var hind := _p[1]-.06*Omg.look.weights.x
 	var pitch := (hind - front) / 1.75 + sin(beat + 1.2) * 0.13 * run
 	var roll := sin(beat) * 0.035 * smoothstep(0.2, 2.0, rel) + (sin(_t * 4.5) * 0.16 if pose == "dance" and not acting.calm else 0.0)
+	# Runde watscheln, Dürre lassen den Kopf hängen (siehe Kopf).
+	roll += sin(beat) * 0.075 * maxf(fat, 0.0) * smoothstep(0.1, 1.2, rel)
 	roll += acting.roll
 	_bend = lerpf(_bend, clampf(turning * 0.35, -0.5, 0.5), 1.0 - exp(-delta * 5.0))
 	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + acting.shift + Vector3(0, -hind * 0.92 + bob + breathe, 0))
@@ -231,6 +260,7 @@ func _head_and_tail(delta: float) -> void:
 		var l := global_transform.affine_inverse() * gaze - Vector3(0, 2.1, -1.2)
 		yaw = clampf(atan2(-l.x, -l.z), -1.25, 1.25)
 		tilt = clampf(tilt * 0.55 + atan2(l.y, Vector2(l.x, l.z).length()) * 0.75, -1.1, 0.95)
+	tilt -= 0.16 * maxf(-fat, 0.0) * float(pose == "stand")
 	if pose == "eat" and acting.act!="drink":
 		tilt += sin(_t * 7.0) * 0.06
 	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone"]:

@@ -92,6 +92,39 @@ func test_a_year_without_a_god() -> void:
 				ok(false, "Tier %d gehört zu keinem Rudel" % b.id)
 
 
+## Wild meidet das Wasser. Nur auf der Flucht oder ohne anderen Weg geht es hindurch, stehen bleibt es darin nie.
+func test_herds_stay_out_of_the_river() -> void:
+	for more: Dictionary in [{}, Omg.mod("worlds").params({"map": "random", "seed": "79"}, {"people": 60, "story": false, "creature": false})]:
+		_begin(10.0, more)
+		var ground := Omg.mod("terrain")
+		var n := [0, 0, 0]
+		for i in 720:
+			_pass(2.0)
+			for b in _w.beasts.values():
+				var p: Vector2 = _w.pos(b)
+				n[0] += 1
+				if ground.is_wet(p.x, p.y):
+					n[1] += 1
+					n[2] += int(Omg.tick >= b.t1)
+		ok(n[0] > 10000 and n[1] < n[0] * 0.005 and n[2] == 0, "%d von %d Blicken zeigen ein Tier im Wasser, %d davon stehend" % [n[1], n[0], n[2]])
+	# Steht doch eines darin, etwa aus einem alten Spielstand, sucht es das Ufer.
+	var h := _pack("deer")
+	var at := Vector2.INF
+	for r in Omg.mod("terrain").info.river:
+		var q := Vector2(r[0], r[1])
+		if at == Vector2.INF and Omg.mod("terrain").is_wet(q.x, q.y) and _w.acts.ashore(q) != Vector2.INF and r[2] > 1.0:
+			at = q
+	for b in _w.members(h):
+		b.a = at
+		b.b = at
+		b.t1 = 0
+	h.mid = at
+	h.mood = "graze"
+	h.until = Omg.tick + 600
+	_pass(25.0)
+	eq(_w.members(h).filter(func(b: Dictionary) -> bool: return Omg.mod("terrain").is_wet(_w.pos(b).x, _w.pos(b).y)).size(), 0, "nach 25 s steht niemand mehr im Fluss")
+
+
 func test_deer_run_from_people_and_thunder() -> void:
 	_begin()
 	var h := _pack("deer")

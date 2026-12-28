@@ -36,7 +36,7 @@ var _view: Node3D
 
 func setup() -> void:
 	Omg.events.define("howl", {"herd": TYPE_INT, "pos": TYPE_VECTOR3})
-	Omg.events.define("kill", {"kind": TYPE_STRING, "by": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("kill", {"kind": TYPE_STRING, "by": TYPE_STRING, "who": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("spear", {"from": TYPE_VECTOR3, "to": TYPE_VECTOR3, "hit": TYPE_BOOL})
 	Omg.events.define("wolves_near", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("wolves_over", {"id": TYPE_INT, "town": TYPE_INT, "beaten": TYPE_BOOL})
@@ -296,7 +296,7 @@ func pack_at(id: int) -> Vector3:
 
 
 ## Eine Kreatur springt zu. Übung und Kraft helfen; danebengegangen flieht das Rudel.
-func pounce(id: int, skill: float, from: Vector3) -> bool:
+func pounce(id: int, skill: float, from: Vector3, who := 0) -> bool:
 	var b: Dictionary = beasts.get(id, {})
 	if b.is_empty():
 		return false
@@ -306,7 +306,7 @@ func pounce(id: int, skill: float, from: Vector3) -> bool:
 	if not rng.chance(clampf(skill, 0.1, 0.97)):
 		return false
 	drop(id)
-	Omg.events.send("kill", {"kind": model(b), "by": "creature", "pos": at})
+	Omg.events.send("kill", {"kind": model(b), "by": "creature", "who": who, "pos": at})
 	return true
 
 
@@ -394,7 +394,7 @@ func _on_hit(t: OmgThing, _other: RID, at: Vector3, energy: float) -> void:
 func _die(t: OmgThing, by: String) -> void:
 	t.data.dead = true
 	t.data.until = Omg.tick + ROT
-	Omg.events.send("kill", {"kind": model(t.data.beast), "by": by, "pos": t.global_position})
+	Omg.events.send("kill", {"kind": model(t.data.beast), "by": by, "who": 0, "pos": t.global_position})
 	# Ein Reh zu Tode zu werfen spricht sich herum; einem Wolf weint niemand nach.
 	if by == "hand" and not t.data.beast.wolf:
 		_town.deed("wrath", t.global_position, 50.0, -0.35, 0.4, 0.3)
@@ -418,7 +418,7 @@ func fell(id: int, by: String) -> void:
 	var b: Dictionary = beasts[id]
 	var at := place(id)
 	drop(id)
-	Omg.events.send("kill", {"kind": model(b), "by": by, "pos": at})
+	Omg.events.send("kill", {"kind": model(b), "by": by, "who": 0, "pos": at})
 	lay(_keep(b), at, b.yaw)
 
 

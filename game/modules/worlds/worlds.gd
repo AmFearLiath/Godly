@@ -161,8 +161,10 @@ func _build(gen: Dictionary) -> Dictionary:
 ## Rechnet eine Welt aus. Läuft auch abseits des Hauptfadens.
 func _make(gen: Dictionary) -> Dictionary:
 	var g: Object = ClassDB.instantiate("OmgWorldgen")
-	if int(gen.v) != int(g.version()):
+	if int(gen.v) > int(g.version()):
 		push_warning("Welt stammt von Generatorfassung %d, vorhanden ist %d." % [int(gen.v), int(g.version())])
+	# Ältere Spielstände bekommen ihre Landschaft von damals zurück.
+	g.set_version(int(gen.v))
 	var set_ := PackedFloat32Array()
 	for k in ORDER:
 		set_.append(float(gen[k]))

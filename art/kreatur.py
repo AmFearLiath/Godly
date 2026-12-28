@@ -155,7 +155,24 @@ def shapes(v):
     t = step(-1.72, -2.1, z) * hd; S["broad"] = np.stack([x * t * .32 + sx * g((.24, 2.1, -1.5), (.2, .25, .3)) * .07, O[:, 0], O[:, 0]], 1)                 # breite Schnauze und Backen
     b = step(-1.3, -.7, z) * step(1.75, 1.35, z) * step(.55, .95, y); S["heavy"] = np.stack([x * b * .24, -(1.5 - y) * b * .14 * step(1.6, 1.2, y), O[:, 0]], 1)     # massiger Rumpf
     e = step(2.56, 2.80, y) * step(-1.62, -1.5, z) * step(.14, .22, ax) * hd; S["ears"] = np.stack([sx * e * .05, e * (y - 2.56) * .34, O[:, 0]], 1)
-    return S
+    figure(v, S, hd); return S
+
+
+def figure(v, S, hd):
+    """Leibesform: `fat` kugelrund, `thin` Haut und Knochen, `brawn` muskulös. Füße und Augen bleiben, wo sie sind."""
+    x, y, z = v.T; ax = np.abs(x); sx = np.sign(x); o = 0 * x; w = V(1, 0, 0); st = lambda *a: np.stack(a, 1)
+    g = lambda c, r: np.exp(-(((np.stack([ax, y, z], 1) - V(*c)) / V(*r)) ** 2).sum(1))
+    trunk = step(-1.25, -.65, z) * step(1.72, 1.20, z) * step(.50, .92, y) * (1 - hd); belly = np.exp(-(((z - .28) / .85) ** 2)) * trunk; neck = np.exp(-(((z + 1.05) / .30) ** 2)) * step(1.35, 1.7, y) * step(2.45, 2.2, y)
+    # Glieder: Abstand zur Knochenachse, damit Schenkel und Arme rundum dicker oder dünner werden
+    def limb(a, b, r):
+        k = np.stack([np.where(x >= 0, 1.0, -1.0), 1 + o, 1 + o], 1); A, B = V(*a) * k, V(*b) * k; ab = B - A; t = clamp(((v - A) * ab).sum(1) / (ab * ab).sum(1)); d = v - (A + ab * t[:, None]); l = np.sqrt((d * d).sum(1)); return d * np.exp(-(l / r) ** 6)[:, None] * step(.06, .22, ax)[:, None], t
+    (ua, tu), (fa, tf), (th, tt), (sk, ts) = limb(SH, EL, .54), limb(EL, WR, .42), limb(HP, KN, .56), limb(KN, HK, .42); up_, low_ = step(1.75, 1.45, y)[:, None], step(.22, .42, y)[:, None]
+    swell = np.exp(-(((y - 1.42) / .44) ** 2))  # am breitesten in halber Höhe, unten läuft der Bauch rund zu
+    round_ = st(x * (1.02 * belly + .36 * trunk) * swell, -(1.62 - y) * step(1.70, 1.2, y) * belly * step(.80, .15, ax) * .92 + step(1.6, 2.0, y) * belly * .16, z * 0 + (z - .28) * trunk * step(1.0, 1.6, np.abs(z - .28)) * .10)
+    S["fat"] = round_ + st(sx * (g((.30, 2.04, -1.50), (.17, .20, .28)) * .20 + neck * .24), -g((0, 1.80, -1.42), (.30, .20, .34)) * .19, o) + th * up_ * .34 + ua * up_ * .22 + (fa + sk) * low_ * .16
+    S["thin"] = st(-x * (.52 * belly + .30 * trunk + .30 * neck), (1.50 - y) * step(1.55, 1.1, y) * np.exp(-(((z - .55) / .50) ** 2)) * trunk * step(.60, .30, ax) * .86, o) - st(sx * g((.30, 2.06, -1.46), (.14, .18, .24)) * .065, o, o) - (ua + th) * up_ * .36 - (fa + sk) * low_ * .36 + st(o, g((.30, 1.72, .98), (.14, .14, .20)) * .06 + g((.22, 1.92, -.52), (.14, .14, .18)) * .06, o)
+    chest_ = np.exp(-(((z + .55) / .48) ** 2)) * trunk; knob = lambda t, m, r: np.exp(-(((t - m) / r) ** 2))[:, None]
+    S["brawn"] = st(x * (.62 * chest_ * step(1.0, 1.35, y) - .20 * belly) + sx * neck * .20, g((0, 1.98, -.62), (.45, .18, .36)) * .24, -g((.24, 1.32, -1.02), (.22, .26, .22)) * .14) + ua * up_ * (.24 + .72 * knob(tu, .35, .30)) + fa * low_ * (.12 + .60 * knob(tf, .28, .24)) + th * up_ * (.18 + .60 * knob(tt, .40, .28)) + sk * low_ * (.10 + .52 * knob(ts, .30, .24))
 
 
 def strands(v, n, comb, q, T, col, bi, bw, S, dense, cover=5.4):

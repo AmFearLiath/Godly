@@ -130,6 +130,8 @@ struct Population {
 		else { if ((in < b.len * .5f) != up) return false; to = std::fabs(s) <= b.half ? 1.5f : -1.2f; if (!up) to = b.len - to; }
 		dx = b.x + b.ux * to - b.uz * lane - q.x; dz = b.z + b.uz * to + b.ux * lane - q.z; return true;
 	}
+	// Tiefste Stelle einer Rasterzelle.
+	float pool(float X, float Z) const { float e = gs * .25f, w = depth(X, Z); for (int c = 0; c < 4; c++) w = std::max(w, depth(X + (c & 1 ? e : -e), Z + (c & 2 ? e : -e))); return w; }
 	void grid_cost(int x0, int z0, int x1, int z1) {
 		x0 = std::max(x0, 0); z0 = std::max(z0, 0); x1 = std::min(x1, gn - 1); z1 = std::min(z1, gn - 1);
 		for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
@@ -137,7 +139,7 @@ struct Population {
 			float s = std::max(std::fabs(height(X + e, Z) - height(X - e, Z)), std::fabs(height(X, Z + e) - height(X, Z - e))) / gs; int k = z * gn + x;
 			if (!deck_of.empty() && deck_of[k]) { cost[k] = 4; continue; }
 			if (m < .25f || s > 1.05f || x == 0 || z == 0 || x == gn - 1 || z == gn - 1) { cost[k] = 0; continue; }
-			float w = depth(X, Z); for (int c = 0; c < 4; c++) w = std::max(w, depth(X + (c & 1 ? e : -e) * .5f, Z + (c & 2 ? e : -e) * .5f));
+			float w = pool(X, Z);
 			if (w > .15f) { cost[k] = (u8)std::min(250, 60 + (int)(s * s * 60 + w * 70)); continue; }
 			int v = 10 + (int)(s * s * 60) + (block[k] ? 60 : 0); if (road[k]) v = v * 5 / 10; cost[k] = (u8)std::min(250, std::max(3, v));
 		}
@@ -172,13 +174,13 @@ struct Population {
 		flood(fields[f], q->x, q->z); field_age[f] = 0; computed++;
 	}
 	// Richtungsfeld zum Ziel: Eimer-Dijkstra, Kosten sind kleine Ganzzahlen.
-	// Wild watet durch Flüsse und meidet Brücken.
+	// Wild meidet Wasser und Brücken; nur wo es keinen anderen Weg gibt, geht es durch die Furt.
 	void flood(std::vector<u8> &o, float tx, float tz, bool wild = false) {
 		static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 		o.assign((size_t)gn * gn, 255); std::vector<i32> dist((size_t)gn * gn, 1 << 30); const int B = 512; bucket.resize(B); for (auto &b : bucket) b.clear();
 		int s0 = cell(tx, tz); dist[s0] = 0; o[s0] = 254; bucket[0].push_back(s0); int left = 1;
 		for (int d = 0; left > 0; d++) { auto &b = bucket[d % B]; for (size_t i = 0; i < b.size(); i++) { int k = b[i]; left--; if (dist[k] != d) continue; int x = k % gn, z = k / gn;
-			for (int e = 0; e < 8; e++) { int X = x + DX[e], Z = z + DZ[e]; if (X < 0 || Z < 0 || X >= gn || Z >= gn) continue; int m = Z * gn + X; int w = cost[m]; if (!w) continue; if (wild) w = !deck_of.empty() && deck_of[m] ? 80 : std::min(w, 80);
+			for (int e = 0; e < 8; e++) { int X = x + DX[e], Z = z + DZ[e]; if (X < 0 || Z < 0 || X >= gn || Z >= gn) continue; int m = Z * gn + X; int w = cost[m]; if (!w) continue; if (wild) { if (!deck_of.empty() && deck_of[m]) w = 250; else if (w >= 58) w = pool(go + (X + .5f) * gs, go + (Z + .5f) * gs) > .15f ? 250 : std::min(w, 80); }
 				if ((e & 1) && (!cost[z * gn + X] || !cost[Z * gn + x])) continue; int nd = d + ((e & 1) ? w * 14 / 10 : w); if (nd < dist[m]) { dist[m] = nd; o[m] = (u8)((e + 4) & 7); bucket[nd % B].push_back(m); left++; } } } b.clear(); }
 	}
 	// Weg zwischen zwei Orten für Karren und Boten: x, z, x, z, ...; leer, wenn keiner hinführt. Brücken betritt und verlässt er an ihren Köpfen.

@@ -11,6 +11,7 @@ const ADULT := 1.0
 
 const DAY := 480.0
 const SIGHT := 110.0
+const MOST_DETOURS := 5                 ## so viele Umwege versucht ein Tier für ein Ziel
 ## Bauten der Kreatur: Wirkung, Tat, Zielart, Abstand vor der Mitte
 const PLACES := [["den", "sleep", "den", 0.5], ["feed", "feed", "trough", 3.4], ["train", "train", "yard", 1.6], ["toys", "play_yard", "toys", 1.0], ["show", "show", "arena", 0.0], ["nurture", "cure", "bath", 0.6], ["teach", "study", "desk", 5.0], ["spell", "practice", "ring", 0.0]]
 ## Lehrstoff der Kreaturenschule: [Taten, Richtung, Wirkung auf den Charakter]
@@ -53,6 +54,7 @@ func setup() -> void:
 	Omg.events.define("creature_reward", {"id": TYPE_INT, "amount": TYPE_FLOAT, "act": TYPE_STRING})
 	Omg.events.define("egg_laid", {"thing": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
 	Omg.events.define("hatched", {"id": TYPE_INT, "mother": TYPE_INT, "father": TYPE_INT})
+	Omg.events.define("creature_body", {"id": TYPE_INT, "what": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("order_done", {"id": TYPE_INT, "kind": TYPE_STRING, "tone": TYPE_STRING})
 	Omg.events.define("order_refused", {"id": TYPE_INT, "kind": TYPE_STRING, "why": TYPE_STRING})
 	Omg.events.define("leash", {"id": TYPE_INT, "state": TYPE_STRING})
@@ -442,6 +444,9 @@ func _options(c: OmgCreature) -> Array:
 				var food: bool = t.kind == "beast" or t.kind == "plant" and _flora.info[t.data.kind].has("food")
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.global_position, t.id)
+					if food:
+						# Was der Gott ihm hinlegt, schmeckt auch ohne Hunger. So lässt es sich mästen.
+						out[-1].push = ["treat", 0.12 + 0.22 * c.mind.mood.bond]
 					break
 	var works := Omg.mod("works")
 	if works != null:
@@ -553,7 +558,8 @@ func _step(c: OmgCreature, dt: float) -> void:
 		_fit(c)
 	var asleep := c.phase == "do" and c.act == "sleep"
 	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6 + _sky.along(_sky.COLD) * 0.5) if _sky != null else 0.0
-	c.mind.tick(dt, asleep, cold)
+	c.mind.tick(dt, asleep, cold * OmgPhysique.chill(c))
+	_body(c, OmgPhysique.tick(c, dt))
 	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
 	c.attend = maxf(c.attend - dt, 0.0)
 	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
@@ -605,6 +611,7 @@ func _begin(c: OmgCreature, o: Dictionary) -> void:
 	c.goal = o
 	c.phase = "go"
 	c.stuck = 0.0
+	c.tries = 0
 	c.best = 1e9
 	c.way = []
 	c.mind.began(o.act, o.kind)
@@ -692,7 +699,7 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		pace = leash.pace(c, d) if c.goal.has("lead") else 6.5 * gait
 	elif d > 26.0 * gait:
 		pace = 3.6 * gait
-	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4)
+	pace *= clampf(1.0 - absf(turn) * 0.7, 0.12, 1.0) * (0.6 + c.health * 0.4) * OmgPhysique.pace(c)
 	c.speed = move_toward(c.speed, pace, dt * 4.5 * gait)
 	c.pos += Vector3(-sin(c.yaw), 0, -cos(c.yaw)) * c.speed * dt
 	if d < c.best - 0.5:
@@ -701,6 +708,11 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 	else:
 		c.stuck += dt
 		if c.stuck > 2.0 and c.way.is_empty():
+			c.tries += 1
+			if c.tries > MOST_DETOURS:
+				# Kein Umweg führt hin. Früher lief es hier endlos im Kreis und verhungerte dabei.
+				c.mind.feel("stress", 0.05)
+				return _end(c)
 			c.way = _detour(c, size)
 			c.stuck = maxf(c.stuck - 1.0, 0.0) if not c.way.is_empty() else c.stuck
 		if c.stuck > 9.0:
@@ -809,7 +821,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 		"court":
 			_court(c)
 		"hunt":
-			ok = Omg.mod("wild").pounce(int(c.goal.ref), prowess(c), c.pos)
+			ok = Omg.mod("wild").pounce(int(c.goal.ref), prowess(c), c.pos, c.id)
 			if not ok:
 				c.mind.feel("anger", 0.05)
 		"eat_field", "eat_store":
@@ -821,8 +833,6 @@ func _effect(c: OmgCreature, size: float) -> void:
 			ok = b != null and _town.people.stock(b.town)[0] > 4.0
 			if ok:
 				_town.people.add_stock(b.town, 0, -7.0 * c.heft())
-		"train":
-			c.might = minf(c.might + 0.04 * (1.0 - c.might), 1.0)
 		"cure":
 			c.health = minf(c.health + 0.35, 1.0)
 			c.mind.mood.stress = maxf(c.mind.mood.stress - 0.35, 0.0)
@@ -880,13 +890,27 @@ func _effect(c: OmgCreature, size: float) -> void:
 				c.stuck = 0.0
 				return
 	if ok:
+		var hunger: float = c.mind.need.hunger
 		c.mind.finished(c.act, c.goal.kind, c.pos)
+		if a.needs.has("hunger"):
+			_body(c, OmgPhysique.meal(c, -float(a.needs.hunger), hunger - float(c.mind.need.hunger)))
+		_body(c, OmgPhysique.train(c, c.act))
 		orders.finished(c)
 		if a.has("deed") and _town != null:
 			_town.deed(a.deed[0], at, 45.0, a.deed[1], a.deed[2], a.deed[3])
 		did.emit(c, c.act)
 		Omg.events.send("creature_act", {"id": c.id, "act": c.act, "pos": c.pos})
 	_end(c)
+
+
+## Der Körper hat sich sichtbar verändert: rund, dürr oder muskulös.
+func _body(c: OmgCreature, what: String) -> void:
+	if what == "":
+		return
+	Omg.events.send("creature_body", {"id": c.id, "what": what, "pos": c.pos})
+	Omg.events.send("notice", {"key": "life.body.now." + what, "args": {"name": c.name}, "tone": {"thin": "bad", "strong": "good"}.get(what, "")})
+	if Omg.mod("advisors") != null:
+		Omg.mod("advisors").remark("body_" + what)
 
 
 ## Wie oft ein Sprung auf Wild gelingt: Kraft, Mut und vor allem Übung.
@@ -956,6 +980,7 @@ func _process(_delta: float) -> void:
 		n.joy = lerpf(n.joy, h, 0.05)
 		n.anger = c.mind.mood.anger
 		n.fear = c.mind.mood.fear
+		n.build(c.fat, c.might)
 		n.pose = str(OmgMind.acts[c.act].pose) if c.phase == "do" else ("cower" if c.mind.mood.fear > 0.75 else "stand")
 		var hand := Omg.mod("hand")
 		if c.phase == "do" and c.goal.kind != "self":
@@ -970,7 +995,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "craft", "lead", "held", "air", "air_was", "fly", "patience", "from"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "held", "air", "air_was", "fly", "patience", "from"]
 
 
 func sync_extra() -> bool:

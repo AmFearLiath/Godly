@@ -307,6 +307,83 @@ func test_finds_a_way_around_houses() -> void:
 	Omg.end_world()
 
 
+## Ein Ziel, zu dem kein Weg führt, gibt es auf. Vorher lief es im Kreis, bis es verhungerte.
+func test_gives_up_on_places_it_cannot_reach() -> void:
+	Omg.begin_world({"seed": 9, "people": 20, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var build := Omg.mod("structures")
+	var c: OmgCreature = life.list.values()[0]
+	var at := Omg.mod("terrain").place("clearing") as Vector3
+	for i in 10:
+		var a := TAU * i / 10.0
+		build.raise("house", Omg.mod("terrain").on(at.x + cos(a) * 15.0, at.z + sin(a) * 15.0), -a, {"style": "stone", "town": 0})
+	c.pos = Omg.mod("terrain").on(at.x, at.z + 40.0)
+	life._begin(c, {"act": "patrol", "kind": "place", "pos": at, "ref": 0, "dist": 40.0})
+	var took := 0
+	while took < 150 and c.act == "patrol" and c.phase == "go":
+		simulate(1.0)
+		took += 1
+	ok(took < 150, "es sucht nicht endlos: nach %d s vorbei" % took)
+	Omg.end_world()
+
+
+func test_body_follows_how_it_is_kept() -> void:
+	Omg.begin_world({"seed": 9, "people": 20, "hour": 10.0, "rival": false})
+	var life := Omg.mod("life")
+	var things := Omg.mod("things")
+	var c: OmgCreature = life.list.values()[0]
+	var told := []
+	Omg.events.on("creature_body", func(e: Dictionary) -> void: told.append(e.what))
+	eq(OmgPhysique.word(c), "fit", "am Anfang gesund")
+	var pace := OmgPhysique.pace(c)
+	var heft := c.heft()
+	# Satt und trotzdem immer weiter gefüttert.
+	for i in 12:
+		c.mind.need.hunger = 0.05
+		c.act = "eat_gift"
+		c.goal = {"act": "eat_gift", "kind": "gift", "pos": c.pos, "ref": _treat(c, things)}
+		life._effect(c, c.size())
+	ok(c.fat > OmgPhysique.ROUND, "gemästet wird es rund: %.2f" % c.fat)
+	ok(OmgPhysique.pace(c) < pace * 0.92, "und langsamer")
+	ok(OmgPhysique.chill(c) < 0.8, "aber es friert kaum")
+	var round_ := c.fat
+	var snap: Dictionary = Omg.saves.snapshot()
+	c.fat = 0.0
+	Omg.saves.restore(snap)
+	c = life.list.values()[0]
+	near(c.fat, round_, 0.001, "der Spielstand kennt den Bauch")
+	for d: Dictionary in snap.modules.life.data.list:
+		d.erase("fat")
+	Omg.saves.restore(snap)
+	c = life.list.values()[0]
+	eq(c.fat, 0.0, "ein älterer Spielstand lädt mit gesundem Körper")
+	c.fat = 0.6
+	# Leerer Bauch über zwei Tage, das Tier liegt fest, damit es sich nichts sucht.
+	for i in 960:
+		c.mind.need.hunger = 0.97
+		OmgPhysique.tick(c, 1.0)
+	ok(c.fat < OmgPhysique.LEAN, "ohne Futter wird es dürr: %.2f" % c.fat)
+	ok(c.heft() < heft * 0.9, "und schwächer")
+	for i in 960:
+		c.mind.need.hunger = 0.1
+		OmgPhysique.tick(c, 1.0)
+	near(c.fat, 0.0, 0.05, "mit Futter erholt es sich")
+	for i in 16:
+		life._body(c, OmgPhysique.train(c, ["bring_wood", "bring_stone", "play", "train"][i % 4]))
+	ok(c.might > OmgPhysique.STRONG, "vom Schleppen bekommt es Muskeln: %.2f" % c.might)
+	ok(c.heft() > heft * 1.12, "und packt mehr")
+	ok("fat" in told and "strong" in told, "und der Gott erfährt davon: %s" % str(told))
+	Omg.end_world()
+
+
+func _treat(c: OmgCreature, things: Object) -> int:
+	var flora := Omg.mod("flora")
+	var bush: PackedInt32Array = flora.around(c.pos, 400.0, "food")
+	var t: OmgThing = flora.uproot(bush[0])
+	t.held = false
+	return t.id
+
+
 func test_every_order_finds_a_target() -> void:
 	Omg.begin_world({"seed": 9, "people": 60, "hour": 10.0, "rival": false})
 	var life := Omg.mod("life")

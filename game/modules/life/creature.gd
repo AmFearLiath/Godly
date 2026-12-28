@@ -20,6 +20,7 @@ var act := ""                           ## laufende Handlung
 var goal: Dictionary = {}
 var phase := "think"                    ## think, go, do, carry
 var left := 0.0
+var tries := 0                          ## Umwege für das laufende Ziel; zu viele heißen: unerreichbar
 var stuck := 0.0
 var attend := 0.0                       ## so lange hält es still und genießt die Hand
 var best := 1e9
@@ -31,7 +32,8 @@ var shell: AnimatableBody3D
 var shape: CapsuleShape3D
 var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
-var might := 0.0                        ## geübte Kraft 0..1, wächst auf dem Trainingsplatz
+var might := 0.0                        ## Muskeln 0..1, wachsen beim Schleppen und auf dem Trainingsplatz, siehe OmgPhysique
+var fat := 0.0                          ## Leibesfülle: -1 dürr, 0 gesund, 1 kugelrund
 var craft: Dictionary = OmgMagic.empty()   ## Zauberkunst je Kraft 0..1, siehe OmgMagic
 var held := 0                           ## Spieler, der es trägt; 0 heißt niemand, siehe OmgLift
 var air := 0.0                          ## Höhe über dem Boden
@@ -60,7 +62,7 @@ func gait() -> float:
 
 ## Wirkung auf die Welt (Fressen, Helfen, Zerstören), schwächer steigend als die Größe.
 func heft() -> float:
-	return size() * 0.74 * (1.0 + 0.45 * might)
+	return size() * 0.74 * (1.0 + 0.45 * might) * OmgPhysique.weight(self)
 
 
 ## Umhüllende Kugeln in der Welt, z. B. für die Kamera: [[Ort, Radius], ...]
@@ -71,7 +73,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "craft": craft, "lead": lead}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -86,6 +88,7 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.wooed = d.get("wooed", 0)
 	c.orders = d.get("orders", [])
 	c.might = d.get("might", 0.0)
+	c.fat = clampf(float(d.get("fat", 0.0)), -1.0, 1.0)
 	c.lead = d.get("lead", {})
 	c.craft.merge(d.get("craft", {}), true)
 	c.was = c.pos

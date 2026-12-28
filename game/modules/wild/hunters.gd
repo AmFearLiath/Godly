@@ -311,7 +311,7 @@ func _strike(band: Dictionary, h: Dictionary) -> void:
 	_judge(band, b, h)
 	w.acts.bolt(h, band.at, 8.0)
 	w.drop(id)
-	Omg.events.send("kill", {"kind": w.model(b), "by": "hunter", "pos": w._ground.on(at.x, at.y)})
+	Omg.events.send("kill", {"kind": w.model(b), "by": "hunter", "who": 0, "pos": w._ground.on(at.x, at.y)})
 	_post(band, "fetch", at, 0.0, 2.0)
 	band.aim = 0
 	band.until = band.bag[3]

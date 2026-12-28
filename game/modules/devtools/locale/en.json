@@ -58,5 +58,7 @@
 	"devtools.lang.missing": "Missing in {lang}: {key}",
 	"devtools.lang.holes": "Placeholders differ: {key}",
 	"devtools.lang.runtime": "Missed at runtime: {key}",
-	"devtools.lang.same": "Identical in all languages (check): {n}"
+	"devtools.lang.same": "Identical in all languages (check): {n}",
+	"devtools.body.fat": "Fatness (-1 thin, 1 round)",
+	"devtools.body.might": "Muscles"
 }

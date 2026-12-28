@@ -373,6 +373,14 @@ func _build_creature() -> Control:
 			life.refit(c)
 			years.text = "%.1f  (%.1f)" % [x, c.size()]))
 		genes.add_child(years)
+		for e: Array in [["fat", -1.0], ["might", 0.0]]:
+			genes.add_child(OmgStyle.label("devtools.body." + e[0], "Small"))
+			var shown := OmgStyle.label("", "Small")
+			shown.text = "%.2f" % c.get(e[0])
+			genes.add_child(_slider(e[1], 1.0, c.get(e[0]), func(x: float) -> void:
+				c.set(e[0], x)
+				shown.text = "%.2f" % x))
+			genes.add_child(shown)
 		for g in OmgGenome.order:
 			var t: Dictionary = OmgGenome.table[g]
 			var i: int = OmgGenome.order.find(g)

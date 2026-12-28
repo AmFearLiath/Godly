@@ -38,6 +38,7 @@ func setup() -> void:
 	Omg.events.define("find_used", {"id": TYPE_INT, "kind": TYPE_STRING, "use": TYPE_STRING, "pos": TYPE_VECTOR3, "folk": TYPE_INT})
 	Omg.events.define("gang_fight", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("gang_near", {"id": TYPE_INT, "town": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("gang_over", {"id": TYPE_INT, "town": TYPE_INT, "beaten": TYPE_BOOL})
 	gang = OmgGang.new(self)
 	add_child(gang)
 	Omg.actions.define("find_use", func(e: Dictionary, _who: int) -> bool: return use(e.id, e.use), {"right": "miracle", "rate": 2.0, "check":

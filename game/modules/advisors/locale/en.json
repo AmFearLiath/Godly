@@ -49,5 +49,11 @@
 	"advisors.say.idle.2.1": "Take your time. I'll count sheep. We have no sheep. Zero.",
 	"advisors.say.hungry.1.1": "The storehouse is running low. A bounty miracle would really help now.",
 	"advisors.say.hungry.1.2": "Much as I love chaos, hungry people pray badly. Do something.",
-	"advisors.say.fire.1.1": "Fire! Rain! Quick, number two!"
+	"advisors.say.fire.1.1": "Fire! Rain! Quick, number two!",
+	"advisors.say.body_fat.1.1": "Our darling rolls more than it walks these days. A little stroll, perhaps?",
+	"advisors.say.body_fat.1.2": "At last, an animal with political weight. Another deer?",
+	"advisors.say.body_thin.1.1": "You can count its ribs! Please, give it something to eat.",
+	"advisors.say.body_thin.1.2": "Hunger makes one mean. I say that as praise.",
+	"advisors.say.body_strong.1.1": "Look at those shoulders! That comes from hauling trees.",
+	"advisors.say.body_strong.1.2": "With arms like that, houses practically fall over on their own. Just a thought."
 }

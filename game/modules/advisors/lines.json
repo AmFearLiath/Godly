@@ -295,6 +295,36 @@
 			"cheer"
 		]
 	],
+	"body_fat.1": [
+		[
+			"good",
+			"talk"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
+	"body_thin.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"talk"
+		]
+	],
+	"body_strong.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"talk"
+		]
+	],
 	"wolves.1": [
 		[
 			"good",
