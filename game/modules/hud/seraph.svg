@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="510" viewBox="0 0 320 204">
+<defs>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff5bb"/><stop offset=".22" stop-color="#ffcc5d"/><stop offset=".4" stop-color="#a44d14"/><stop offset=".55" stop-color="#ffc243"/><stop offset=".69" stop-color="#fff8b1"/><stop offset=".9" stop-color="#b9681c"/><stop offset="1" stop-color="#402036"/></linearGradient>
+<linearGradient id="ivory" x1=".8" y1="0" x2=".29" y2="1"><stop stop-color="#fffcee"/><stop offset=".38" stop-color="#fffdf3"/><stop offset=".62" stop-color="#bde6ff"/><stop offset=".83" stop-color="#678abe"/><stop offset="1" stop-color="#1b3364"/></linearGradient>
+<linearGradient id="blue" x2=".79" y2=".51"><stop stop-color="#284188"/><stop offset=".42" stop-color="#2570a7"/><stop offset=".86" stop-color="#7fe1f8"/><stop offset="1" stop-color="#eafff2"/></linearGradient>
+</defs>
+<g stroke-linejoin="round">
+<path d="M22 155 C76 168 90 208 156 178 Q152 205 127 215 Q90 216 23 181Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 160 Q99 162 154 180 Q120 226 23 179" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 170 Q96 163 139 197 Q101 166 45 173" fill="#ffefb9"/>
+<path d="M22 148 C86 161 109 187 175 157 Q171 184 146 194 Q109 197 23 174Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 153 Q118 155 173 159 Q139 205 23 172" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 163 Q115 156 158 176 Q120 159 45 166" fill="#ffefb9"/>
+<path d="M22 141 C95 154 128 166 194 136 Q190 163 165 173 Q128 178 23 167Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 146 Q137 148 192 138 Q158 184 23 165" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 156 Q134 149 177 155 Q139 152 45 159" fill="#ffefb9"/>
+<path d="M22 134 C104 147 147 145 213 115 Q209 142 184 152 Q147 159 23 160Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 139 Q156 141 211 117 Q177 163 23 158" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 149 Q153 142 196 134 Q158 145 45 152" fill="#ffefb9"/>
+<path d="M22 127 C114 140 166 124 232 94 Q228 121 203 131 Q166 140 23 153Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 132 Q175 134 230 96 Q196 142 23 151" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 142 Q172 135 215 113 Q177 138 45 145" fill="#ffefb9"/>
+<path d="M22 120 C123 133 185 103 251 73 Q247 100 222 110 Q185 121 23 146Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 125 Q194 127 249 75 Q215 121 23 144" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 135 Q191 128 234 92 Q196 131 45 138" fill="#ffefb9"/>
+<path d="M22 113 C132 126 204 82 270 52 Q266 79 241 89 Q204 102 23 139Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 118 Q213 120 268 54 Q234 100 23 137" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 128 Q210 121 253 71 Q215 124 45 131" fill="#ffefb9"/>
+<path d="M22 106 C142 119 223 61 289 31 Q285 58 260 68 Q223 83 23 132Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 111 Q232 113 287 33 Q253 79 23 130" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 121 Q229 114 272 50 Q234 117 45 124" fill="#ffefb9"/>
+<path d="M22 99 C151 112 242 40 308 10 Q304 37 279 47 Q242 64 23 125Z" fill="url(#ivory)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 104 Q251 106 306 12 Q272 58 23 123" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 114 Q248 107 291 29 Q253 110 45 117" fill="#ffefb9"/>
+<path d="M22 141 C56 154 64.5 181 114 151 Q110 178 85 188 Q64.5 193 23 167Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 146 Q57 148 112 153 Q78 199 23 165" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 156 Q54 149 97 170 Q59 152 45 159" fill="#ffefb9"/>
+<path d="M22 134 C62 147 77.5 163 127 133 Q123 160 98 170 Q77.5 177 23 160Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 139 Q70 141 125 135 Q91 181 23 158" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 149 Q67 142 110 152 Q72 145 45 152" fill="#ffefb9"/>
+<path d="M22 127 C69 140 90.5 145 140 115 Q136 142 111 152 Q90.5 161 23 153Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 132 Q83 134 138 117 Q104 163 23 151" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 142 Q80 135 123 134 Q85 138 45 145" fill="#ffefb9"/>
+<path d="M22 120 C75 133 103.5 127 153 97 Q149 124 124 134 Q103.5 145 23 146Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 125 Q96 127 151 99 Q117 145 23 144" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 135 Q93 128 136 116 Q98 131 45 138" fill="#ffefb9"/>
+<path d="M22 113 C81 126 116.5 109 166 79 Q162 106 137 116 Q116.5 129 23 139Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 118 Q109 120 164 81 Q130 127 23 137" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 128 Q106 121 149 98 Q111 124 45 131" fill="#ffefb9"/>
+<path d="M22 106 C88 119 129.5 91 179 61 Q175 88 150 98 Q129.5 113 23 132Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 111 Q122 113 177 63 Q143 109 23 130" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 121 Q119 114 162 80 Q124 117 45 124" fill="#ffefb9"/>
+<path d="M22 99 C94 112 142.5 73 192 43 Q188 70 163 80 Q142.5 97 23 125Z" fill="url(#blue)" stroke="#382038" stroke-width="2.5"/>
+<path d="M23 104 Q135 106 190 45 Q156 91 23 123" fill="none" stroke="url(#gold)" stroke-width="1.7"/>
+<path d="M45 114 Q132 107 175 62 Q137 110 45 117" fill="#ffefb9"/>
+<path d="M29 96 Q82 91 135 58 Q166 38 181 35 Q143 60 136 89 Q120 133 65 130 Q102 109 88 100Z" fill="url(#gold)" stroke="#823627" stroke-width="2"/>
+<path d="M43 99 Q97 90 147 57 Q116 80 114 101 Q97 91 43 114Z" fill="#ffffbf"/>
+<path d="M45 115 Q84 63 107 86 C131 110 75 136 84 100 Q90 91 99 100 Q88 98 92 110 C121 110 98 65 56 119Z" fill="url(#gold)" stroke="#69431a" stroke-width="1.2"/>
+</g></svg>

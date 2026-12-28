@@ -16,6 +16,32 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("triumph"):
+		cam.jump(town,48.,.45,.38)
+		sky.hour = 10.
+		var virtue := Omg.mod("alignment")
+		for tone in [0.,1.,-1.]:
+			virtue.set_look(tone,true)
+			if tone==0.: print(Omg.tools.run("season 3"))
+			else: print(Omg.tools.run("season 1"))
+			magic.open_forge()
+			await _photo("panel"+str(int(tone)),.64)
+			magic.close_forge()
+			if tone==0.: continue
+			sky.hour = 10. if tone>0. else 21.
+			print(Omg.tools.run("triumph "+("good" if tone>0. else "bad")))
+			await _photo("crown"+str(int(tone)),1.44)
+			await get_tree().create_timer(3.12).timeout
+		virtue.set_look(.0,true)
+		Omg.config.set_value("access/reduced_motion",true)
+		sky.hour = 10.
+		for label in ["defence","faith","tale"]:
+			hud.triumph.proclaim(OmgLoc.t("hud.triumph."+label),OmgLoc.t("hud.triumph.wolves_over" if label=="defence" else "hud.triumph.sample"),OmgLoc.t("hud.triumph."+label+".good",{"town":"Morgenthal"}))
+		for label in ["defence","faith","tale"]:
+			await _photo(label,1.2)
+			await get_tree().create_timer(3.).timeout
+		await menu.quit()
+		return
 	if Omg.args.has("view"):
 		hud.shown = false
 		sky.hour = 15.7
