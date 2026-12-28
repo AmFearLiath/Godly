@@ -96,6 +96,28 @@ func _ready() -> void:
 			shots+=1
 		await menu.quit()
 		return
+	if Omg.args.has("kitten"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		sky.hour = 10.
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,1040.)
+		cam.set_process(false)
+		var flock: Node = Omg.mod("fx")._flocks[0]
+		var bird: Vector3 = town+flock.multimesh.get_instance_transform(0).origin
+		var kitty: Vector3 = flock._cat.global_position
+		var p := bird.lerp(kitty,.347)
+		var across := (bird-kitty).cross(Vector3.UP).normalized()
+		_close(cam,ground.on(p.x,p.z),across*2.7+Vector3.UP*.917,.233)
+		await _photo("cat",1.56)
+		flock.startle(bird-across*2.)
+		await _photo("fly",.31)
+		_close(cam,ground.on(p.x,p.z),-across*2.83+Vector3.UP*1.04,.245)
+		await _photo("pounce",1.65)
+		await menu.quit()
+		return
 	if Omg.args.has("calls"):
 		var build := Omg.mod("structures")
 		cam.jump(town,85.,.4)

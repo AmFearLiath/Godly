@@ -11,6 +11,7 @@ void vertex(){
 	float startled = clamp((scare-.22*phase)*1.48,0.,1.);
 	float hop = 4.*startled*(1.-startled)*(1.-smoothstep(8.,23.,distance(p.xz,source.xz)));
 	float stride = sin(t*1.14)*(1.-still);
+	float scratch=(1.-still)*(1.-hop)*smoothstep(.72,.93,sin(2.4*t));
 	float step_ = (1.-still)*sin(t*11.)*abs(cos(t*1.14));
 	int joint = int(COLOR.a*8.);
 	if(joint==1){
@@ -28,11 +29,17 @@ void vertex(){
 		VERTEX.xy = shoulder+turn*(VERTEX.xy-shoulder);
 		NORMAL.xy = turn*NORMAL.xy;
 	} else if(joint==3){
+		if(VERTEX.x>.0){
+			VERTEX.z+=.133*scratch*cos(t*24.);
+			VERTEX.y+=.084*scratch*max(.0,sin(t*24.));
+		}
 		VERTEX.z += step_*.072*sign(VERTEX.x);
 		VERTEX.y += max(0.,step_*sign(VERTEX.x))*.075;
 	}
 	VERTEX.y += hop*(.89+phase*.49)+abs(step_)*.034;
 	VERTEX.z += stride*.84;
+	vec2 away=p.xz-source.xz;
+	if(hop>.0) VERTEX.xz+=(inverse(mat3(MODEL_MATRIX))*vec3(away.x,0.,away.y)).xz*(hop*1.41/max(length(away),.1));
 	vec2 here = (MODEL_MATRIX*vec4(VERTEX,1.)).xz;
 	VERTEX.y += (height_at(here)-p.y)/length(MODEL_MATRIX[1].xyz);
 	plumage = COLOR.rgb;
