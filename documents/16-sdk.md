@@ -24,6 +24,7 @@ game/modules/regenbogen/
 | `world_begin(params)`, `world_ready()` | neue oder geladene Welt | Zustand anlegen |
 | `sim_tick(dt)` | zehnmal je Sekunde | Spielregeln |
 | `save_state()`, `load_state(s)` | Speichern, Laden, Netz | vollständiger Zustand |
+| `dismiss()` | Esc im Spiel | oberstes eigenes Fenster schließen und `true` liefern; erst wenn keines offen ist, kommt die Pause |
 | `world_end()` | Welt wird verlassen | aufräumen |
 
 ## Kern
@@ -44,6 +45,8 @@ game/modules/regenbogen/
 | Wunder | Ereignisse `miracle`, `combo {kind, pos, radius}`; `Omg.mod("miracles").cast(art, ort, umsonst, gott, stärke)` |
 | Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)`, er führt über Brücken; für Wild `trail` mit denselben Angaben, es meidet Wasser und watet nur, wenn es keinen trockenen Weg gibt. Standhöhe samt Stufen und Planken: `people.height(x, z)`. Jeder Bau der Art `bridge` meldet sich selbst als Weg an, solange alle Planken liegen |
 | Zufall | `OmgRng.new(startwert)`; in der Simulation nie `randf()` |
+| Tafeln | `hud/ornament.gd`: `skin()` als Theme, `inlay(tafel)`; Stile `Card`, `Bubble`, `Goal`, `Sheet`; freie Bänder mit `OmgBand.make(…)` und `OmgBand.strip(…)` |
+| Göttersaal | `Omg.mod("book").open(station)`, `.close()`, `.is_shown()`; Stationen in `PAGES` (`book.gd`) und `STAND` (`hall.gd`); Bauteile aus `models/hall` über `_part(name, …)` |
 | Spielstände | `Omg.saves.save(platz)`, `.load_slot(platz)`, `.snapshot()`, `.restore(stand)` |
 
 ## Regeln für netzfähige Module

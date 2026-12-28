@@ -56,7 +56,7 @@
 	"shell.load.auto": "Autosave",
 	"shell.load.quick": "Quicksave",
 	"shell.load.manual": "Save {n}",
-	"shell.credits.text": "Idea, vision and direction: AmFearLiath\n\nCode, models, animation and writing were created with Claude by Anthropic.\nPresentation, menu and 3D seal with OpenAI Codex. Landscape with OpenAI ImageGen.\n\nEngine: Godot (MIT licence)\nPhysics: Jolt (MIT licence)\nTypeface: Inter (SIL Open Font License)\nSounds and surfaces: original work, partly based on public domain recordings (CC0)",
+	"shell.credits.text": "Idea, vision and direction: AmFearLiath\n\nCode, models, animation and writing were created with Claude by Anthropic.\nPresentation, menu and 3D seal with OpenAI Codex. Landscape with OpenAI ImageGen.\n\nEngine: Godot (MIT licence)\nPhysics: Jolt (MIT licence)\nFonts: Inter by Rasmus Andersson, Crimson Text by Sebastian Kosch (SIL Open Font License)\nSounds and surfaces: original work, partly based on public domain recordings (CC0)",
 	"shell.group.game": "Game",
 	"shell.group.graphics": "Graphics",
 	"shell.group.audio": "Audio",

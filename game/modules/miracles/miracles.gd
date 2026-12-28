@@ -274,11 +274,17 @@ func world_end() -> void:
 	close_forge()
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if _window != null and e.is_action_pressed("ui_cancel"):
+func dismiss() -> bool:
+	if _window != null:
 		close_forge()
-		get_viewport().set_input_as_handled()
-		return
+		return true
+	if kind != "":
+		disarm()
+		return true
+	return false
+
+
+func _unhandled_input(e: InputEvent) -> void:
 	var hand := Omg.mod("hand")
 	if hand == null or not hand.enabled or Omg.world.is_empty():
 		return

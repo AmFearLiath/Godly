@@ -487,6 +487,16 @@ func _build_air(row: HBoxContainer, tile: Callable) -> void:
 	root.add_child(_air_row)
 
 
+func dismiss() -> bool:
+	if air_open():
+		open_air(false)
+		return true
+	if plans_open() and (Omg.mod("plans") == null or Omg.mod("plans").kind == ""):
+		open_plans(false)
+		return true
+	return false
+
+
 func air_open() -> bool:
 	return _air_row != null and Art.showing(_air_row)
 

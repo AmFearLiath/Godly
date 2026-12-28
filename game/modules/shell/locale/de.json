@@ -56,7 +56,7 @@
 	"shell.load.auto": "Automatisch gespeichert",
 	"shell.load.quick": "Schnellspeicher",
 	"shell.load.manual": "Spielstand {n}",
-	"shell.credits.text": "Idee, Vision und Leitung: AmFearLiath\n\nProgramm, Modelle, Animation und Texte entstanden mit Claude von Anthropic.\nDarstellung, Menü und 3D-Siegel mit OpenAI Codex. Landschaft mit OpenAI ImageGen.\n\nEngine: Godot (MIT-Lizenz)\nPhysik: Jolt (MIT-Lizenz)\nSchrift: Inter (SIL Open Font License)\nKlänge und Oberflächen: eigene Arbeiten, teils auf Grundlage gemeinfreier Aufnahmen (CC0)",
+	"shell.credits.text": "Idee, Vision und Leitung: AmFearLiath\n\nProgramm, Modelle, Animation und Texte entstanden mit Claude von Anthropic.\nDarstellung, Menü und 3D-Siegel mit OpenAI Codex. Landschaft mit OpenAI ImageGen.\n\nEngine: Godot (MIT-Lizenz)\nPhysik: Jolt (MIT-Lizenz)\nSchriften: Inter von Rasmus Andersson, Crimson Text von Sebastian Kosch (SIL Open Font License)\nKlänge und Oberflächen: eigene Arbeiten, teils auf Grundlage gemeinfreier Aufnahmen (CC0)",
 	"shell.group.game": "Spiel",
 	"shell.group.graphics": "Bild",
 	"shell.group.audio": "Ton",

@@ -392,10 +392,10 @@ func close() -> void:
 		_window = null
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if _window != null and e.is_action_pressed("ui_cancel"):
-		close()
-		get_viewport().set_input_as_handled()
+func dismiss() -> bool:
+	var was := _window != null
+	close()
+	return was
 
 
 func _notice(key: String, args: Dictionary, tone: String) -> void:

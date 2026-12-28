@@ -11,7 +11,7 @@ const HIGH := 1.0                       ## Wasserspiegel im Weltenbecken
 const BOWL := 2.52
 ## Station: Kamera und Blickziel relativ zur Feldmitte, Versatz nach links (Anteil des Bildes), Schatten l/r/o/u
 const STAND := {
-	"map": [Vector3(0, 7.55, 5.15), Vector3(0, 0.9, 0.12), 0.27, Vector4(0, 0.46, 0.0, 0.17)],
+	"map": [Vector3(0, 7.55, 5.15), Vector3(0, 0.9, 0.12), 0.27, Vector4(0, 0.44, 0.0, 0.20)],
 	"tasks": [Vector3(0, 3.0, 8.0), Vector3(0, 2.75, -1.6), 0.24, Vector4(0, 0.60, 0.0, 0.17)],
 	"power": [Vector3(0, 3.5, 9.6), Vector3(0, 2.35, -0.6), 0.0, Vector4(0.42, 0.0, 0.0, 0.36)],
 	"being": [Vector3(0, 4.7, 11.2), Vector3(0, 2.4, 0), 0.0, Vector4(0.36, 0.36, 0.12, 0.17)],

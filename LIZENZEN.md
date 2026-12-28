@@ -7,6 +7,8 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Godot Engine 4.8 | godotengine.org, Text unten | MIT |
 | Jolt Physics | in Godot enthalten, Jorrit Rouwe | MIT |
 | Schrift Inter (`game/assets/fonts`) | The Inter Project Authors, Text unten | SIL OFL 1.1 |
+| Schrift Crimson Text (`game/assets/fonts/CrimsonText.ttf`) | Copyright (c) 2010, Sebastian Kosch, mit Reserved Font Name „Crimson Text“; unveränderte Datei, Lizenztext unten bei Inter | SIL OFL 1.1 |
+| Göttersaal: Terrasse, Becken, Fenster, Treppe, Waage und Podest | Eigene Modelle aus art/saal.py, eigene Shader in game/modules/book/hall. Keine fremden Vorlagen. | eigen |
 | Grundbewegungen der Bewohner (`game/assets/crowd/clips.json`, `bones.res`) | Mesh2Motion, umgerechnet | CC0 |
 | Hirsch, Reh, Wolf, Kuh, Schaf, Hund und Katze mit Bewegungen | Für dieses Spiel mit KI-Unterstützung modelliert und animiert. Eigene Geometrie, Farben und Gelenkbahnen aus art/fauna.py, Bewegungstexturen aus tools/fauna_bake.gd und Bildproben aus Godot. Keine fremden Modelle oder Animationsdaten. | eigen |
 | Zwölf Kopfbilder der Begebenheiten in game/assets/ui/tales | KI-generierte Illustrationen mit OpenAI ImageGen zu den zwölf Dorfgeschichten dieses Projekts. Jeweils von 2048 × 768 auf 1024 × 384 verkleinert. Keine externen Bildvorlagen. | eigen |
@@ -86,9 +88,10 @@ Nicht enthalten und nie benutzt: Inhalte aus Black & White, Creatures oder ander
 
 Werkzeuge ohne Auslieferung: Blender 4.2 (GPL), Python mit NumPy, SciPy und Pillow, Microsoft Visual C++, Zig 0.17.1 (MIT) für die Linux-Bibliothek.
 
-## Schrift Inter
+## Schriften Inter und Crimson Text
 
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright (c) 2010, Sebastian Kosch (sebastian@aldusleaf.org), with Reserved Font Name "Crimson Text".
 
 ```
 -----------------------------------------------------------

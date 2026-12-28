@@ -10,7 +10,7 @@ var _medal: OmgKit.Medal
 var _title: Label
 var _text: Label
 var _line: HBoxContainer
-var _bar: OmgKit.Gauge
+var _bar: OmgKit.Ray
 var _count: Label
 var _duel: Array = []
 var _tip: Label
@@ -26,12 +26,14 @@ func _ready() -> void:
 	_card.theme_type_variation = "Goal"
 	Art.inlay(_card)
 	_card.focus_mode = Control.FOCUS_NONE
-	_card.custom_minimum_size.x = 372
+	_card.custom_minimum_size.x = 420
 	_card.pressed.connect(_go)
 	add_child(_card)
 	var h := OmgKit.box(false, 14)
 	h.name = "H"
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	h.offset_left = 26
+	h.offset_right = -30
 	_card.add_child(h)
 	_medal = OmgKit.medal("star", 54)
 	_medal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -44,13 +46,13 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 17)
 	_line = OmgKit.box(false, 10)
 	v.add_child(_line)
-	_bar = OmgKit.bar(_line, OmgKit.GOLD, 14.0)
+	_bar = OmgKit.ray(_line, OmgKit.GOLD, 18.0)
 	_count = OmgKit.text(_line, "", "Strong", {}, false)
 	for i in 2:
 		var row := OmgKit.box(false, 8)
 		v.add_child(row)
 		row.add_child(OmgKit.medal("sun" if i == 0 else "horns", 24, OmgKit.GOLD if i == 0 else OmgKit.EMBER))
-		_duel.append([row, OmgKit.bar(row, OmgKit.GOLD if i == 0 else OmgKit.EMBER, 12.0)])
+		_duel.append([row, OmgKit.ray(row, OmgKit.GOLD if i == 0 else OmgKit.EMBER, 18.0)])
 	_tip = OmgKit.text(v, "", "Small")
 	_tip.modulate.a = 0.8
 	h.minimum_size_changed.connect(func() -> void: _card.custom_minimum_size.y = h.get_combined_minimum_size().y + 28)

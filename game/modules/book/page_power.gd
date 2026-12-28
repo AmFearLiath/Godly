@@ -109,7 +109,7 @@ func _refresh() -> void:
 	if m != null:
 		facts.append("+%.1f %s" % [m.flow() * 60.0, OmgLoc.t("book.power.flow")])
 		facts.append("%d %s" % [roundi(m.limit()), OmgLoc.t("book.power.max")])
-	facts.append("%d %s" % [own.size(), OmgLoc.t("book.power.towns")])
+	facts.append("%d %s" % [own.size(), OmgLoc.t("book.power.towns_one" if own.size() == 1 else "book.power.towns")])
 	_facts.text = "   ·   ".join(facts)
 	if _bar != null:
 		var last := _up.rank + 1 >= _up.ranks.size()

@@ -132,6 +132,13 @@ func _touch(phase: String, at: Vector3) -> void:
 	drop()
 
 
+func dismiss() -> bool:
+	var was := kind != ""
+	if was:
+		drop()
+	return was
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if kind == "":
 		return
