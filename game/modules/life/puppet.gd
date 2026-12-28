@@ -57,6 +57,11 @@ var _tempo := 1.0                       ## große Körper bewegen sich träger
 var _gaze := Vector2.ZERO
 var _dart := Vector2.ZERO               ## kleine Blicksprünge
 var _dart_in := 0.0
+var _pant := .0
+var _landing := 3.
+var _seated := false
+var _flex := .0
+var _rocking := false
 var _expression := RandomNumberGenerator.new()
 
 
@@ -112,7 +117,8 @@ func _figure() -> void:
 	body.shape(10, brawn * (1.0 - 0.45 * maxf(fat, 0.0)) * (1.0 - 0.4 * maxf(-fat, 0.0)))
 	# Hunger macht das Fell dünn und stumpf, gutes Futter und Übung glänzen.
 	var poor := maxf(-fat, 0.0)
-	body.paint("gene", Vector4(_gene.x * (1.0 - 0.22 * poor), _gene.y * (1.0 - 0.28 * poor), _gene.z, clampf(_gene.w * (1.0 - 0.7 * poor) + 0.25 * brawn, 0.0, 1.0)))
+	body.paint("lean",poor)
+	body.paint("gene", Vector4(_gene.x*(1.-.39*poor),_gene.y*(1.-.46*poor),_gene.z,clampf(_gene.w*(1.-.87*poor)+.39*brawn,0.,1.)))
 
 
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
@@ -135,7 +141,7 @@ func plant_feet() -> void:
 
 func _home(i: int, ahead: float) -> Vector3:
 	var r: Vector3 = _rest[LEGS[i]][2]
-	var p := global_transform * (Vector3(r.x, 0, r.z - 0.08))
+	var p := global_transform * (Vector3(r.x*(1.+.21*maxf(fat,0.)+.12*brawn), 0, r.z - 0.08))
 	p -= global_basis.z.normalized() * ahead
 	p.y = ground.call(p.x, p.z)
 	return p
@@ -153,6 +159,15 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
 		_p[i] = lerpf(_p[i], want[i], k)
+	# Die Kraftprobe passt in eine Denkpause vor dem nächsten Alltagsgestus.
+	if pose=="sit" and not _seated: _landing = .0
+	_seated = pose=="sit"
+	_landing = minf(3.,_landing+delta*_tempo)
+	var cycle: float = acting._idle_time
+	var relaxed: bool = acting.posing and pose=="stand" and air<.01
+	var proud := smoothstep(.44,.9,brawn)*smoothstep(.15,.83,cycle)*(1.-smoothstep(1.84,2.52,cycle))
+	_flex = move_toward(_flex,proud if relaxed and not acting.calm else .0,delta*4.)
+	_pant = move_toward(_pant,smoothstep(3.,5.,_rel())*maxf(fat,.0),delta*(1.9 if _rel()>3. else .27))
 	_gait(delta)
 	_torso(delta)
 	_head_and_tail(delta)
@@ -182,11 +197,13 @@ func _gait(delta: float) -> void:
 	var run := smoothstep(5.0, 8.0, rel)
 	var trot := smoothstep(1.8, 3.2, rel)
 	var stride := lerpf(1.35, 3.6, clampf(rel / 9.0, 0.0, 1.0))
+	stride *= 1.-.169*maxf(fat,0.)-.132*maxf(-fat,.0)+.065*brawn
 	var move := absf(speed) > 0.05 * size or absf(turning) > 0.25
 	var rate := maxf(speed / maxf(size, 0.1) / stride, absf(turning) * 0.45)
 	if move:
 		_phase = fposmod(_phase + delta * rate, 1.0)
 	var duty := lerpf(lerpf(0.66, 0.5, trot), 0.36, run)
+	duty = minf(.81,duty+.079*absf(fat)*(1.-run))
 	var walk := [0.0, 0.25, 0.5, 0.75]
 	var pair := [0.0, 0.5, 0.5, 0.0]
 	var jump := [0.0, 0.42, 0.10, 0.54]
@@ -226,7 +243,7 @@ func _gait(delta: float) -> void:
 				f[1] = f[0]
 			f[3] = -1.0
 			var u := (ph - duty) / (1.0 - duty)
-			f[0] = f[1].lerp(home, smoothstep(0.0, 1.0, u)) + Vector3.UP * sin(u * PI) * lerpf(0.24, 0.5, run) * size
+			f[0] = f[1].lerp(home, smoothstep(0.0, 1.0, u)) + Vector3.UP * sin(u * PI) * lerpf(0.24, 0.5, run) * size * (1.+.118*brawn-.36*maxf(.0,-fat))
 
 
 func _torso(delta: float) -> void:
@@ -243,7 +260,26 @@ func _torso(delta: float) -> void:
 	var pitch := (hind - front) / 1.75 + sin(beat + 1.2) * 0.13 * run
 	var roll := sin(beat) * 0.035 * smoothstep(0.2, 2.0, rel) + (sin(_t * 4.5) * 0.16 if pose == "dance" and not acting.calm else 0.0)
 	# Runde watscheln, Dürre lassen den Kopf hängen (siehe Kopf).
-	roll += sin(beat) * 0.075 * maxf(fat, 0.0) * smoothstep(0.1, 1.2, rel)
+	var mass := maxf(fat,.0)
+	var motion := .0 if acting.calm else smoothstep(.1,1.2,rel)
+	roll += sin(beat)*.108*mass*motion
+	var impact := .0
+	if _seated and not acting.calm and _landing<1.32:
+		var dt := maxf(.0,_landing-.19)
+		impact = -.184*mass*sin(dt*12.7)*exp(-4.*dt)
+	bob += impact
+	if not acting.calm: breathe += _pant*.026*sin(_t*8.6)
+	var proud := brawn*.046*motion+.061*_flex
+	pitch += proud-.059*maxf(.0,-fat)*motion
+	# Verzögertes Nachschwingen am Bauch, am Brustbein wieder ausgleichen.
+	var rocking := mass*motion>.001 or absf(impact)>.001
+	if rocking or _rocking:
+		var offset := Vector3(.093*sin(beat-.64),-.107*sin(beat*2.-.94),.045*cos(beat*2.))*mass*motion
+		offset.y += .61*impact
+		for n in ["spine","chest"]:
+			var j: int = body.bone[n]
+			sk.set_bone_pose_position(j,sk.get_bone_rest(j).origin+offset*(1. if n=="spine" else -1.))
+		_rocking = rocking
 	roll += acting.roll
 	_bend = lerpf(_bend, clampf(turning * 0.35, -0.5, 0.5), 1.0 - exp(-delta * 5.0))
 	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + acting.shift + Vector3(0, -hind * 0.92 + bob + breathe, 0))
@@ -263,7 +299,12 @@ func _head_and_tail(delta: float) -> void:
 		var l := global_transform.affine_inverse() * gaze - Vector3(0, 2.1, -1.2)
 		yaw = clampf(atan2(-l.x, -l.z), -1.25, 1.25)
 		tilt = clampf(tilt * 0.55 + atan2(l.y, Vector2(l.x, l.z).length()) * 0.75, -1.1, 0.95)
-	tilt -= 0.16 * maxf(-fat, 0.0) * float(pose == "stand")
+	if pose=="stand" and not gaze.is_finite() and air<.01:
+		tilt += .098*brawn-.292*maxf(-fat,.0)
+		if not acting.calm: tilt += .039*_pant*sin(_t*8.6-.42)
+	if _flex>.0:
+		yaw = lerpf(yaw,lerpf(-.79,.67,smoothstep(1.21,1.79,acting._idle_time)),_flex)
+		tilt = lerpf(tilt,-.36+.44*smoothstep(1.22,1.68,acting._idle_time),_flex)
 	if pose == "eat" and acting.act!="drink":
 		tilt += sin(_t * 7.0) * 0.06
 	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone"]:
@@ -291,6 +332,7 @@ func _head_and_tail(delta: float) -> void:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
 		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
+	if not acting.calm: jaw += _pant*(.215+.108*sin(_t*8.6))
 	jaw = lerpf(clampf(jaw+acting.jaw,.0,1.01),.026,acting.quiet)
 	body.turn("jaw", Quaternion(Vector3.RIGHT, -jaw * 0.62))
 	var bite := body.skeleton.get_bone_global_pose(body.bone.head)*Vector3(0,-.12-.094*float(acting.radius>.0),-.95)
@@ -326,6 +368,7 @@ func _leg(i: int) -> void:
 		foot += Vector3(0.,.78,.53 if i%2==0 else -.24)*acting.jump
 	if i%2==1:
 		foot += acting.paw[i/2]
+		if i==3: foot += Vector3(.535,1.14,-.348)*_flex
 	if pose == "lie":
 		foot = foot.lerp(Vector3(r[2].x * 1.35, foot.y, r[2].z + (-0.55 if i % 2 else -0.35)), _p[0] * 0.95)
 	var t: Vector3 = foot + Vector3(0, r[2].y, 0.08)
@@ -363,9 +406,10 @@ func _face(delta: float) -> void:
 		_blink = _expression.randf_range(1.6, 5.5)
 	var lid := maxf(_p[6], 1.0 - absf(_blink + 0.07) / 0.07 if _blink < 0.0 else 0.0)
 	var v := body
-	lid = maxf(lid,acting.lid)-.18*acting.surprise
+	lid = maxf(lid,acting.lid)-.18*acting.surprise+.167*maxf(.0,-fat)
+	if _flex>.0: _gaze.x = lerpf(_gaze.x,.26,_flex)
 	v.shape(0, clampf(lid - fear * 0.2, -0.2, 1.0))
-	v.shape(1, clampf(maxf(acting.grin,joy*1.2)*(1.-acting.wince)*(1.-.33*acting.quiet), 0.0, 1.1))
+	v.shape(1, clampf(maxf(acting.grin+.65*_flex,joy*1.2)*(1.-acting.wince)*(1.-.33*acting.quiet), 0.0, 1.1))
 	v.shape(2, clampf(acting.wince-joy * 0.8 + fear * 0.7, 0.0, 1.1))
 	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0)*(1.-acting.quiet), 0.0, 1.1))
 	v.paint("pupil", clampf(.36+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))

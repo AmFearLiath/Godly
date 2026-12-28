@@ -56,6 +56,7 @@ var jump := .0
 var _creep := .0
 var _approach := false
 var _resting := false
+var posing := false
 var _idle_time := .0
 var _idle_index := 0
 var _breath := .0
@@ -213,7 +214,9 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	if _breath>.0 and radius==.0 and act=="" and not _approach:
 		jaw += .52*_breath
 		tongue += (.84+.12*sin(beat*1.72))*_breath
+	posing = false
 	if _resting and act in ["","rest"] and _pet<.1 and hear<.1 and _air<.1 and _refuse<.1 and _hit>1. and tension<.1 and radius==0. and Omg.tick-_catch_tick>3*Omg.SIM_HZ:
+		posing = _idle_index==0
 		_idle_time += dt
 		_habit(_idle_time)
 		if _idle_time>5.4:

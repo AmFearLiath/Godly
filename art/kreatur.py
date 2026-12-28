@@ -159,20 +159,61 @@ def shapes(v):
 
 
 def figure(v, S, hd):
-    """Leibesform: `fat` kugelrund, `thin` Haut und Knochen, `brawn` muskulös. Füße und Augen bleiben, wo sie sind."""
-    x, y, z = v.T; ax = np.abs(x); sx = np.sign(x); o = 0 * x; w = V(1, 0, 0); st = lambda *a: np.stack(a, 1)
-    g = lambda c, r: np.exp(-(((np.stack([ax, y, z], 1) - V(*c)) / V(*r)) ** 2).sum(1))
-    trunk = step(-1.25, -.65, z) * step(1.72, 1.20, z) * step(.50, .92, y) * (1 - hd); belly = np.exp(-(((z - .28) / .85) ** 2)) * trunk; neck = np.exp(-(((z + 1.05) / .30) ** 2)) * step(1.35, 1.7, y) * step(2.45, 2.2, y)
-    # Glieder: Abstand zur Knochenachse, damit Schenkel und Arme rundum dicker oder dünner werden
-    def limb(a, b, r):
-        k = np.stack([np.where(x >= 0, 1.0, -1.0), 1 + o, 1 + o], 1); A, B = V(*a) * k, V(*b) * k; ab = B - A; t = clamp(((v - A) * ab).sum(1) / (ab * ab).sum(1)); d = v - (A + ab * t[:, None]); l = np.sqrt((d * d).sum(1)); return d * np.exp(-(l / r) ** 6)[:, None] * step(.06, .22, ax)[:, None], t
-    (ua, tu), (fa, tf), (th, tt), (sk, ts) = limb(SH, EL, .54), limb(EL, WR, .42), limb(HP, KN, .56), limb(KN, HK, .42); up_, low_ = step(1.75, 1.45, y)[:, None], step(.22, .42, y)[:, None]
-    swell = np.exp(-(((y - 1.42) / .44) ** 2))  # am breitesten in halber Höhe, unten läuft der Bauch rund zu
-    round_ = st(x * (1.02 * belly + .36 * trunk) * swell, -(1.62 - y) * step(1.70, 1.2, y) * belly * step(.80, .15, ax) * .92 + step(1.6, 2.0, y) * belly * .16, z * 0 + (z - .28) * trunk * step(1.0, 1.6, np.abs(z - .28)) * .10)
-    S["fat"] = round_ + st(sx * (g((.30, 2.04, -1.50), (.17, .20, .28)) * .20 + neck * .24), -g((0, 1.80, -1.42), (.30, .20, .34)) * .19, o) + th * up_ * .34 + ua * up_ * .22 + (fa + sk) * low_ * .16
-    S["thin"] = st(-x * (.52 * belly + .30 * trunk + .30 * neck), (1.50 - y) * step(1.55, 1.1, y) * np.exp(-(((z - .55) / .50) ** 2)) * trunk * step(.60, .30, ax) * .86, o) - st(sx * g((.30, 2.06, -1.46), (.14, .18, .24)) * .065, o, o) - (ua + th) * up_ * .36 - (fa + sk) * low_ * .36 + st(o, g((.30, 1.72, .98), (.14, .14, .20)) * .06 + g((.22, 1.92, -.52), (.14, .14, .18)) * .06, o)
-    chest_ = np.exp(-(((z + .55) / .48) ** 2)) * trunk; knob = lambda t, m, r: np.exp(-(((t - m) / r) ** 2))[:, None]
-    S["brawn"] = st(x * (.62 * chest_ * step(1.0, 1.35, y) - .20 * belly) + sx * neck * .20, g((0, 1.98, -.62), (.45, .18, .36)) * .24, -g((.24, 1.32, -1.02), (.22, .26, .22)) * .14) + ua * up_ * (.24 + .72 * knob(tu, .35, .30)) + fa * low_ * (.12 + .60 * knob(tf, .28, .24)) + th * up_ * (.18 + .60 * knob(tt, .40, .28)) + sk * low_ * (.10 + .52 * knob(ts, .30, .24))
+    """Drei unabhängige Formregler. Auflagen der Pfoten, Augen und Gebiss bleiben fest."""
+    x,y,z = v.T
+    ax,sx = np.abs(x),np.sign(x)
+    xyz = lambda a,b,c: np.stack([a,b,c],1)
+    g = lambda c,r: np.exp(-(((xyz(ax,y,z)-V(*c))/V(*r))**2).sum(1))
+    w = lambda t,center,r: np.exp(-((t-center)/r)**2)
+    trunk = step(-1.37,-.66,z)*step(1.63,1.15,z)*step(.42,.91,y)*(1-hd)
+    waist = trunk*w(z,.32,.72)
+    chin = g((.09,1.875,-1.55),(.24,.17,.22))
+    cheek = g((.36,2.1,-1.58),(.155,.166,.28))
+    neck = g((.39,1.89,-1.044),(.29,.32,.4))*step(.02,.24,ax)
+    # Radiale Ausdehnung um die Knochenachse. Zum Gelenk hin auslaufen lassen,
+    # damit zwei aneinandergrenzende Muskeln nicht den Ellenbogen aufblasen.
+    def limb(a,b,r):
+        delta = xyz(ax,y,z)-a
+        t = clamp((delta*(b-a)).sum(1)/np.dot(b-a,b-a))
+        axis = delta-(b-a)*t[:,None]
+        axis[:,0] *= sx
+        mask = np.exp(-(length(axis)/r)**6)*step(.29,.54,y)*step(.05,.29,ax)*step(1.95,1.51,y)
+        return axis*mask[:,None],t
+    arm,ta = limb(SH,EL,.51)
+    fore,tf = limb(EL,WR,.39)
+    thigh,tt = limb(HP,KN,.53)
+    shin,ts = limb(KN,HK,.39)
+    # Das meiste Gewicht sitzt zwischen den Beinen, nicht auf den Schulterblättern.
+    barrel = w(z,.31,.825)*step(-1.05,-.51,z)*step(1.57,1.2,z)
+    swell = barrel*w(y,1.255,.605)*step(.35,.91,y)
+    apron = barrel*step(.48,.83,y)*step(1.44,.81,y)*step(.82,.31,ax)
+    flank = g((.53,1.25,.78),(.24,.49,.5))
+    jowl = g((.21,1.965,-1.41),(.2,.144,.259))
+    S["fat"] = xyz(x*(.89*swell+.145*trunk)+sx*(.168*cheek+.142*neck+.078*jowl+.097*flank),
+        -.547*apron+.10*waist*step(1.52,2.,y)-.14*chin-.071*jowl-.062*flank,
+        (z-.31)*.118*swell-.042*cheek-.051*chin)
+    S["fat"] += arm*.164+thigh*.331+(fore+shin)*.142
+    # Eingezogener Bauch und vier gebogene Rippenbögen mit weichen Zwischenräumen.
+    ribs = w(y,1.522,.32)*w(z,-.016,.356)*step(.24,.50,ax)*trunk
+    ridge = np.cos((z-.16*(y-1.42)+.183*(y-1.42)**2)*32.)
+    hip = g((.342,1.792,.978),(.142,.179,.20))
+    blade = g((.33,1.948,-.56),(.15,.16,.28))
+    hollow = g((.345,2.125,-1.526),(.155,.139,.21))
+    S["thin"] = xyz(-x*(.337*trunk+.263*waist)+sx*(.045*ribs*ridge+.119*hip+.092*blade-.096*hollow-.061*neck),
+        .356*waist*step(1.55,.855,y)*step(.68,.27,ax)+.099*hip+.094*blade-.038*cheek,
+        .03*hollow+.035*waist)
+    S["thin"] -= (arm+thigh)*.271+(fore+shin)*.223
+    # V-förmiger Rücken, geteilte Brust, kräftiger Trapezmuskel und Schenkel.
+    pec = g((.309,1.345,-.941),(.236,.279,.263))
+    delt = g((.708,1.558,-.566),(.289,.305,.32))
+    trap = g((.205,2.114,-.64),(.33,.216,.44))
+    haunch = g((.467,1.353,1.169),(.23,.395,.403))
+    S["brawn"] = xyz(sx*(.258*delt+.224*neck+.07*haunch+.05*pec)-x*.161*waist,
+        .235*trap+.055*delt+.055*haunch+.102*waist*step(1.38,.85,y),
+        -.156*pec-.046*trap+.088*haunch)
+    for seg,t,mid,r,volume in [(arm,ta,.41,.32,.746),(fore,tf,.35,.29,.534),
+                                (thigh,tt,.39,.33,.51),(shin,ts,.37,.31,.25)]:
+        S["brawn"] += seg*(.061+volume*w(t,mid,r))[:,None]
 
 
 def strands(v, n, comb, q, T, col, bi, bw, S, dense, cover=5.4):

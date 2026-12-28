@@ -93,6 +93,23 @@ func _ready() -> void:
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
+	if Omg.args.has("figure"):
+		_hand.enabled = false
+		Omg.speed = 0.
+		_view(Vector3(5.15,2.48,-4.76),Vector3(.0,1.53,-.09))
+		for pair in [Vector2.ZERO,Vector2(1.,.0),Vector2(-1.,.0),Vector2(.0,1.),Vector2(.8,1.)]:
+			_c.fat = pair.x
+			_c.might = pair.y
+			_c.node._set = false
+			_c.node.build(pair.x,pair.y)
+			_c.node.plant_feet()
+			var a = _c.node.acting
+			a._idle_time = .57 if pair==Vector2(0,1) else .0
+			a._idle_index = 0
+			await _wait(.66,"build"+str(roundi(pair.x*10))+"_"+str(roundi(pair.y*10)))
+			if pair==Vector2(0,1): print("Kraftprobe ",_c.node._flex)
+		await menu.quit()
+		return
 	if Omg.args.has("faces"):
 		_hand.enabled = false
 		Omg.speed = 0.

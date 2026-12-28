@@ -13,6 +13,7 @@ instance uniform vec4 state : instance_index(4) = vec4(0.0, 0.0, 0.0, 0.0);     
 // Aktiv nur an der Kreatur. Die beiden Berater teilen dieselbe Materialkette.
 instance uniform vec4 spell : instance_index(9) = vec4(0.);
 instance uniform vec2 breeze : instance_index(10) = vec2(0.);
+instance uniform float lean : instance_index(13) = 0.;
 float brushed(vec3 p){
 	if(breeze.x<.0) return breeze.x*smoothstep(1.7,2.1,p.y)*(1.-smoothstep(.0,.6,abs(p.z+.7)));
 	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6)));

@@ -61,6 +61,11 @@ void fragment() {
 		fur=mix(fur,cavity,zone.x);
 		skin=mix(skin,cavity,zone.x);
 	}
+	if(lean>.0){
+		float ribs=sin((rp.z-.16*(rp.y-1.42))*32.);
+		float chest=smoothstep(.25,.51,abs(rp.x))*(1.-smoothstep(.22,.6,abs(rp.z)))*(1.-smoothstep(.18,.48,abs(rp.y-1.48)));
+		fur*=1.-lean*chest*(.12+.19*ribs);
+	}
 	// Seitliche Schnurrhaarkissen des Vierbeiners, in den Ruhekoordinaten.
 	if(rp.z< -1.97 && rp.y>1.9 && zone.y>=-.5 && -VERTEX.z<11.){
 		vec2 pad=vec2(abs(rp.x),rp.y-2.114);
