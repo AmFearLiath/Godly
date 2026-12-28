@@ -77,6 +77,8 @@ Gemessen mit Wolken über unbekanntem Land, also im ungünstigsten Fall; ohne si
 
 **Neuester Stand, 28. Dezember 2026, auf „hoch“**, mit Astras Runde 8, Nebelvolk und Verhandlungen, ein Lauf ohne andere Programme: Dorf aus 85 m 89, Dorf aus 28 m 77, Lichtung 93, ausgewachsene Kreatur aus 16 m 72, Gewitter 96 Bilder je Sekunde, 549 MB Grafikspeicher. Das langsamste Bild lag zwischen 14 und 26 ms.
 
+Mit Generationen und Astras Runde 10 am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 91, Dorf aus 28 m 79, Lichtung 98, ausgewachsene Kreatur aus 16 m 75, Gewitter 90 Bilder je Sekunde, 555 bis 559 MB Grafikspeicher. Der volle Testlauf umfasste 40 Reihen mit 308 Tests und 4566 Prüfungen.
+
 Mit Göttersaal, Kampagne, Wesen, Gebäudestufen und Chronik am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 83, Dorf aus 28 m 75, Lichtung 99, ausgewachsene Kreatur aus 16 m 75, Gewitter 86 Bilder je Sekunde, 547 bis 551 MB Grafikspeicher. Das Buch der Erinnerung lief mit 136 Bildern je Sekunde, gemessen in einem kleinen Fenster (1100 × 700).
 
 Nach Wundern: Der Marktplatz pflasterte sich bei jedem Treffer neu, das kostete beim zweiten Feuerball rund 100 ms. Seit die Steine nur einmal gerechnet werden, liegen die meisten Wunder bei 13 bis 17 ms im längsten Bild. In zwei Läufen gab es zusammen vier einzelne Bilder mit 36 bis 64 ms; sie entstehen beim Zeichnen, die Ursache ist offen.

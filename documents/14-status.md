@@ -61,13 +61,13 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
 | G-047 | teilweise | Modelle, Effekte, Kreatur und Musik eigen; Bewegungen der Bewohner und ein Teil der Geräusche sind CC0 |
 | G-048 | umgesetzt | Inseln aus Zahl oder Text, Vorschau, feste Generatorversion, Prüfung auf bewohnbaren Start, Test `worlds` |
-| G-050 | umgesetzt | jedes Tier hat Lieblinge, Ängste, Schätze, Freunde, Launen und Erinnerungen und nennt seine Gründe, Test `soul`; zwei Wesen unterscheiden sich messbar; eigene Bewegungen dafür fehlen |
+| G-050 | umgesetzt | jedes Tier hat Lieblinge, Ängste, Schätze, Freunde, Launen und Erinnerungen und nennt seine Gründe, Test `soul`; zwei Wesen unterscheiden sich messbar; dreizehn eigene Gesten je Art und Gedankenzeichen über dem Kopf |
 | G-051 | umgesetzt | Kindheit, Alter mit grauem Fell und langsamerem Gang, Eltern füttern und unterrichten Junge, Partnerwahl nach gegenseitiger Sympathie, Stammbaum als Sternbild im Göttersaal, Weltregel zur Sterblichkeit, Test `kin`; eigene Bewegungen für Fürsorge, Erschöpfung und Abschied fehlen |
-| G-052 | teilweise | acht Gebäude mit je drei Stufen, Bau durch Bewohner, Schaden je Stufe, gütige und schreckliche Gestalt, Test `stages`; Teile vorerst aus vorhandenen Modellen, keine Gestalt je Volk |
+| G-052 | teilweise | acht Gebäude mit je drei Stufen, Bau durch Bewohner, Schaden je Stufe, gütige und schreckliche Gestalt, Test `stages`; eigene Bausätze aus 258 Bauteilen (Runde 10), Pfleger am Versorgungshof und Bad; keine Gestalt je Volk |
 | G-053 | teilweise | Kraft, Ausdauer, Geschick, Leibesfülle, Zauberkunst; Selbstvertrauen und geistige Reife fehlen |
 | G-054 | teilweise | zwei Völker mit Bau, Tracht, Namen, Vorlieben; Feste, Musik, Küche und Aberglaube je Volk fehlen |
 | G-055 | teilweise | Streiche, Begebenheiten, übertriebene Sagen; ein allgemeiner Baukasten für Vorfälle fehlt |
-| G-056 | umgesetzt | Weltchronik mit Wahrheit und Sage, Denkmäler, Feiertage, Lebenslauf jeder Kreatur, Test `chronicle`; Bilder je Ereignis fehlen |
+| G-056 | umgesetzt | Weltchronik mit Wahrheit und Sage, Denkmäler, Feiertage, Lebenslauf jeder Kreatur, Test `chronicle`; 33 Tuschebilder und ein Fries im Göttersaal, für die fünf Ereignisse der Generationen fehlen die Bilder noch |
 | G-057 | teilweise | drei Disziplinen in der Arena gegen Dorfgegner, zweite Tiere und das Untier des Rivalen, Test `stages`; keine Turniere zwischen Spielern |
 | G-058 | teilweise | 40 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
 | G-059 | umgesetzt | sechs Kapitel mit Vorspann, eigenen Aufgaben, Enden und Epilog, Tests `campaign`, `chapters`; Schwierigkeit und Länge nie von Menschen erprobt |
@@ -93,7 +93,9 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 ## Bekannte Schwächen
 
 - Kampagne: Jede Aufgabe ist im Test lösbar, aber kein Mensch hat ein Kapitel zu Ende gespielt. Länge, Tempo und Schwierigkeit sind geschätzt.
-- Kreaturengebäude: Die Stufen 2 und 3 bestehen aus vorhandenen Modellen und wirken teils zusammengestellt. Astras Bausätze ersetzen sie ohne Code.
+- Kreaturengebäude: Bei sehr großen Tieren oder am Hang können sich Bürste des Pflegers und Pfote verfehlen.
+- Klang: 28 neue Geräusche für Tiere, Höfe und Saal sind künstlich erzeugt (keine Stimmen). Wie sie zusammen über Lautsprecher wirken, hat noch niemand beurteilt.
+- Denkmäler entstehen weiter aus drei Gesamtmodellen; Astras frei kombinierbare Sockel, Statuen und Kränze sind da, aber noch nicht mit der Chronik verbunden.
 - Wettkämpfe laufen als kurzer Auftritt mit Meldung ab, Gegner aus den Dörfern sind nicht zu sehen.
 - Zum Fest kommen vom ganzen Dorf nur einige Leute, im Test zwölf von neunzig; eigene Tänze und Schmuck fehlen.
 - Die Chronik kennt 33 Arten von Ereignissen mit je einer Sage in drei Größen. Wer viele Jahre spielt, liest manche zweimal.

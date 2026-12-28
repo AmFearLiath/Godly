@@ -2,7 +2,7 @@
 
 Runde 10 vom 28. Dezember 2026 auf `feature/kreaturenhaeuser`. Ausgangspunkt war `origin/entwicklung`. Der Zweig enthält auch Claudes Göttersaal, die neuen Bänder, die Kampagne, die Eigenheiten der Tiere und den Ausbau der Höfe bis `d561288`. Später kam das Buch der Erinnerung aus `7a198b6` dazu.
 
-[Auftrag](auftrag-astra.md) · [Runde 9](astra-9.md) · [Bildaufträge](bildauftrag-10.md) · [Herkunft](../../LIZENZEN.md)
+[Auftrag](auftrag-astra-10.md) · [Runde 9](astra-9.md) · [Bildaufträge](bildauftrag-10.md) · [Herkunft](../../LIZENZEN.md)
 
 [![Das aufgedeckte Weltenbecken](saal10-basin.jpg)](saal10-basin.jpg)
 

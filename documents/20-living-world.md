@@ -42,9 +42,9 @@ Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusamm
 
 Schritte 1 bis 4 sind umgesetzt und geprüft, alles Weitere steht aus.
 
-- **Wesen:** fertig (`life/soul.gd`, Test `soul`). Neue Haltungen für Streiche, Schmollen und Schätze warten auf Astra, bis dahin spielt die Grundbewegung.
-- **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Die Teile stammen vorerst aus vorhandenen Modellen, `works/stages.json` wartet auf Astras Bausätze. Pfleger mit eigener Tracht und Partnersuche fehlen, Rätsel sind noch schlicht.
-- **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). Es fehlen eigene Bilder je Ereignis und Bräuche, die von Volk zu Volk verschieden sind; sie gehören zu Schritt 6.
+- **Wesen:** fertig (`life/soul.gd`, Test `soul`). Dreizehn Gesten je Art und Gedankenzeichen stammen aus Astras Runde 10.
+- **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Jede Stufe hat eigene Bauteile in drei Gestalten (Runde 10), Pfleger füttern, bürsten und fliehen. Rätsel sind noch schlicht.
+- **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). 33 Tuschebilder und ein Fries begleiten sie. Musik, Tanz und Schutzzeichen unterscheiden sich je Volk im Bild; Bräuche mit Wirkung im Spiel gehören zu Schritt 6, ebenso Denkmäler aus Astras einzelnen Sockeln und Statuen.
 - **Generationen:** Lebensalter, Fürsorge, Partnerwahl, Erschöpfung, Abschied, Nachfolge und Stammbaum (Test `kin`). Bewegungen dafür und ein eigenes Grabmal warten auf Astra.
 
 ## Reihenfolge

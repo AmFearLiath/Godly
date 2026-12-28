@@ -674,7 +674,7 @@ func _process(delta: float) -> void:
 	if _lift > 0.0:
 		var up := smoothstep(0.0, 1.0, _lift)
 		want.basis = want.basis.rotated(want.basis.x, 0.84 * up)
-		s = s.lerp(Vector4(0.44, 0.0, 1.0, 0.17), up)
+		s = s.lerp(Vector4(0.52, 0.0, 0.62, 0.20), up)
 	if _go < 1.0:
 		_go = minf(_go + delta / 0.24, 1.0)
 		if _go >= 1.0: _fields(false)
@@ -693,6 +693,7 @@ func _process(delta: float) -> void:
 	var had: Vector4 = mat.get_shader_parameter("sides") if mat.get_shader_parameter("sides") != null else Vector4.ZERO
 	mat.set_shader_parameter("sides", s if _calm else had.lerp(s, 1.0 - exp(-delta * 5.0)))
 	mat.set_shader_parameter("veil", _veil)
+	mat.set_shader_parameter("round_", smoothstep(0.0, 1.0, _lift))
 	mat.set_shader_parameter("clock", _clock)
 	if where == "being" or _go < 1.0: _weigh(delta)
 	gallery.update(_clock)
