@@ -32,7 +32,9 @@ DIR=atelier/tests sh tools/test.sh                     # Reihen des Studios
 
 Alle vier Prüfungen laufen am 28.12.2026 fehlerfrei: 39 Reihen des Spiels, 1 Reihe des Studios (`start`). Volle Testläufe dauern einige Minuten; während der Arbeit genügen die betroffenen Reihen, vor der Übergabe laufen alle.
 
-**Deine erste Antwort** ist keine Zeile Code, sondern `gemini.md`: Was hast du verstanden, was ist unklar, was siehst du anders? Hindert dich nichts, beginne danach sofort mit Paket A1.
+Du hast diesen Auftrag am 28.12.2026 vorab gelesen und fünf Lücken gemeldet (Kennung von `appearance.json`, Ladezeitpunkt der Inhaltsschicht, Feldtypen der Aufgaben, Reihenfolge von A1 und A2, Einstellungen ohne `shell`). Alle sind in Auftrag und Verträgen eingearbeitet.
+
+**Beginne mit Paket A1.** Neue Unklarheiten kommen in `gemini.md`; arbeite an allem weiter, was davon nicht abhängt.
 
 ## Was du unbedingt wissen musst
 
@@ -92,7 +94,7 @@ Alle unter `game/modules/`. Die Textschlüssel sind aus den Sprachdateien abgele
 | Gesinnung | `alignment/deeds.json` (`axes`, `weights`, `effects`, `deeds`) | 26 Taten | `alignment.deed.{id}` |
 | Ränge | `ascent/ascent.json` | 6 | `ascent.rank.#`, `.gives.#`, `.goal.#`, `.rise.#.1/.2` |
 | Glaube, Land, Pläne, Pflanzen | `faith/faith.json`, `land/land.json`, `plans/plans.json`, `flora/kinds.json` | –, 10, 8, 20 | `land.tool.{id}`, `land.tip.{id}`, `flora.kind.{id}` |
-| Erscheinung | `game/framework/appearance.json` | 3 | |
+| Erscheinung (als einzige unter `game/framework/`) | `appearance.json`, Kennung `framework/appearance` | 3 | |
 
 Dazu 2550 Texte je Sprache.
 
@@ -104,20 +106,21 @@ Der Reihe nach, höchstens zwei zugleich. Nach jedem Paket: Commit, `tafel.md`, 
 
 Vertrag V-02 vollständig, aus V-03 das Format der Beschreibungen, Lesen und Prüfen.
 
-- Neu: `framework/content.gd`, `framework/schema.gd`, `game/tests/suites/content.gd`. In `framework/kernel.gd` darfst du dafür genau zwei Zeilen ergänzen: die Variable `content` und ihr `setup` nach `loc.setup(self)`. Mehr nicht.
+- Neu: `framework/content.gd`, `framework/schema.gd`, `game/tests/suites/content.gd`. In `framework/kernel.gd` darfst du dafür genau die zwei Zeilen aus V-02 ergänzen. Mehr nicht.
 - `content.json` zuerst für `quests`, `works`, `worlds`, `miracles`, `life`, `settlement`, danach die übrigen. Felder aus dem Code ablesen, der sie benutzt.
 - **Fertig, wenn:** alle 28 Kataloge gelistet und lesbar sind; die Prüfung auf allen echten Inhalten null Mängel der Stufe `error` meldet; jeder Mangel aus V-03 einen eigenen Test hat; `format` den Beweis aus V-02 für alle Dateien besteht; eine absichtlich kaputte Datei eine Meldung mit Zeile ergibt und nichts abstürzt; der Start des Spiels höchstens 50 ms länger dauert.
 - Findet die Prüfung echte Fehler in den Inhalten, ändere sie nicht, sondern trage sie in `gemini.md` ein.
 
 ### A2 · Fenster des Studios
 
-`game/atelier/bench/`, Modul `atelier`, Szene `bench.tscn`, dazu `atelier.cmd` im Hauptverzeichnis nach dem Muster von `titel.cmd`, mit `OMG_DATA=%~dp0proben\atelier-daten`.
+`game/atelier/bench/`, Modul `atelier`, Szene `bench.tscn`, dazu `atelier.cmd` im Hauptverzeichnis nach dem Muster von `titel.cmd`, mit `OMG_DATA=%~dp0proben\atelier-daten`. Der Ordner entsteht im jeweiligen Arbeitsbaum und wird nicht eingecheckt. Wie `titel.cmd` startet es die Fassung ohne Konsole; `_console.exe` ist für Prüfungen da.
 
 - Aufbau: oben ein Band mit Name, Suche, Sprache und Speichern; links Bereiche und Bibliothek; Mitte der Editor; rechts Eigenschaften; unten Mängel und Verlauf. Alle Ränder verschiebbar und einklappbar, die Anordnung bleibt gespeichert.
 - **Anmeldung der Editoren** über das Modul, damit neue ohne Änderung am Fenster dazukommen: `Omg.mod("atelier").add_editor({id, title, sign, order, catalogues, open: Callable})`. Ein Bereich erscheint erst, wenn es seinen Editor gibt. Keine Vorschau auf Kommendes, keine toten Knöpfe.
 - Rückgängig und Wiederholen über alle Editoren hinweg (`Strg+Z`, `Strg+Y`), zusammengehörige Änderungen als ein Schritt. Verlauf mit Zeit und Beschreibung, Rückkehr zu jedem Punkt.
 - Schnellsuche (`Strg+K`) über alle Einträge und Befehle, Speichern `Strg+S`, Vor und Zurück wie im Browser, Tastenübersicht.
 - Ungespeichertes ist sichtbar markiert. Beim Schließen wird gefragt. Nach einem Absturz sind Entwürfe wieder da.
+- `shell` ist im Studio nicht geladen, dort steht aber die Einstellung `access/text`. Fehlt sie in `Omg.config.entries`, meldet das Studio sie mit denselben Grenzen (0,85 bis 1,4) selbst an und setzt `content_scale_factor` wie `shell.gd _apply()`. `access/reduced_motion` kommt aus `camera`, das Modul bleibt geladen.
 - **Fertig, wenn:** Start in unter 5 Sekunden, bedienbar bei 1280 × 720 und 2560 × 1440, nur mit Tastatur bedienbar, Sprachwechsel im Betrieb, Test für Rückgängig mit 200 gemischten Schritten.
 
 ### A3 · Gemeinsame Bausteine

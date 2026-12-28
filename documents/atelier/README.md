@@ -16,7 +16,7 @@ Für Astra gelten weiter [ihr Auftrag](../presentation/auftrag-astra.md) und [ih
 | Bereich | Besitzer |
 |---|---|
 | `game/atelier/**`, `atelier.cmd`, `tools/atelier*.sh`, `documents/atelier/gemini.md`, `documents/atelier/handbuch/` | **Gemini** |
-| `game/modules/*/content.json` (Beschreibung der Inhalte, neu) | **Gemini**, geprüft von Claude |
+| `game/modules/*/content.json`, `game/framework/content.json` (Beschreibung der Inhalte, neu) | **Gemini**, geprüft von Claude |
 | `game/framework/content.gd`, `game/framework/schema.gd`, `game/tests/suites/content.gd` (neu) | **Gemini** nach Vertrag V-02 und V-03, danach Claude |
 | übriges `game/framework/`, `native/`, `game/tests/`, `tools/`, `game/main.gd`, `game/project.godot`, `CLAUDE.md` | **Claude** |
 | Module `works`, `structures`, `settlement`, `life`, `quests`, `campaign`, `tales`, `chronicle`, `miracles`, `faith`, `alignment`, `ascent`, `worlds`, `terrain`, `flora`, `sky`, `year`, `land`, `finds`, `wild`, `journeys`, `discovery`, `plans`, `things`, `touch`, `net`, `alerts`, `advisors`, `devtools`, `camera`, `shell/shell.gd` | **Claude** |

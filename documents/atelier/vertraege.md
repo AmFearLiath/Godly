@@ -24,9 +24,11 @@ Ein Vertrag legt Schnittstelle und Datenformat fest, bevor jemand baut. Änderun
 
 ## V-02 · Inhaltsschicht
 
-Neue Datei `game/framework/content.gd`, Klasse `OmgContent`, erreichbar als `Omg.content`. Die eine Zeile in `kernel.gd` fügt Claude auf Antrag ein oder gibt sie im Paket frei (im Startauftrag freigegeben).
+Neue Datei `game/framework/content.gd`, Klasse `OmgContent`, erreichbar als `Omg.content`. In `kernel.gd` kommen dafür zwei Zeilen hinzu, im Startauftrag freigegeben: `var content := OmgContent.new()` und `content.setup(self)` direkt nach `loc.setup(self)`.
 
-Eine Kennung ist `<modul>/<katalog>`, zum Beispiel `works/works`, `quests/quests`, `life/genes`.
+Eine Kennung ist `<modul>/<katalog>`, zum Beispiel `works/works`, `quests/quests`, `life/genes`. Die Erscheinungen des Kerns heißen `framework/appearance`, ihre Beschreibung liegt in `game/framework/content.json`.
+
+**Unabhängig von geladenen Modulen:** Die Schicht sucht ihre Kataloge selbst in `res://framework` und in den Ordnern aus `OmgModules.folders(args)`, nicht über laufende Module. Beim `setup` liest sie nur die Beschreibungen, Inhalte erst beim ersten Zugriff. So steht sie schon in jedem `setup()` bereit, und Inhalte von Modulen, die mit `without=` fehlen, lassen sich trotzdem bearbeiten. Dasselbe gilt für Texte: Sie kommen aus `<ordner>/locale/<sprache>.json`, nicht aus `Omg.loc.tables`, denn dort fehlen nicht geladene Module, und die Tabellen kennen das Modul eines Schlüssels nicht. Nach dem Setzen eines Textes bekommt `Omg.loc` den neuen Stand, damit die Vorschau ihn zeigt.
 
 | Aufruf | Wirkung |
 |---|---|
@@ -75,10 +77,11 @@ Je Modul eine neue Datei `game/modules/<name>/content.json`. Sie steht neben den
 		"entry": {
 			"sign": {"type": "text", "must": true},
 			"needs": {"type": "refs", "to": "quests/quests"},
-			"after": {"type": "float", "min": 0, "unit": "s"},
+			"after": {"type": "int", "min": 0, "unit": "s"},
 			"start": {"type": "pick", "of": "@quests.starts"},
 			"intro": {"type": "list", "of": {"type": "tuple", "of": [{"type": "pick", "of": ["good", "bad"]}, {"type": "text"}]}},
-			"steps": {"type": "list", "must": true, "of": {"type": "row", "fields": {"event": {"type": "text"}, "n": {"type": "int", "min": 1}, "mark": {"type": "text"}}}}
+			"steps": {"type": "list", "must": true, "of": {"type": "row", "fields": {"event": {"type": "text"}, "n": {"type": "int", "min": 1},
+				"mark": {"type": "tag", "of": "@quests.marks"}, "check": {"type": "call", "of": {"found": [], "grip": [{"type": "int"}], "stock": [{"type": "text"}]}}}}}
 		}
 	}
 }
@@ -100,11 +103,22 @@ Das Beispiel zeigt die Form und ist nicht vollständig. Felder, Grenzen und Wert
 | `ref`, `refs` | Verweis auf einen Eintrag | `to`: `works/works.kinds` |
 | `file` | Datei unter `res://assets` | `kind`: `model`, `image`, `sound` |
 | `list`, `map`, `row`, `tuple` | geschachtelt; `tuple` ist eine Liste fester Länge wie `["good", "point"]` | `of`, `fields` |
+| `call` | Liste, deren erster Wert bestimmt, was folgt: `["found"]`, `["grip", 1]`, `["stock", "food"]` (`check`, `show`, `reach` in Aufgaben) | `of`: Wort → Liste der weiteren Felder |
+| `tag` | Wort mit wahlweisem Zusatz: `nest`, `store:0`, `center:3` (`mark` in Aufgaben) | `of` prüft den Teil vor dem Doppelpunkt |
+| `either` | eine von mehreren Formen, etwa ein Wert oder eine Liste davon (`where` in Aufgaben) | `of`: Liste von Feldern |
 | `any` | noch nicht beschrieben, nur als Rohtext bearbeitbar | |
 
 Jedes Feld kann `must`, `std` und `since` (Fassung) haben. Feldnamen und Hilfen zeigt das Studio über Textschlüssel `atelier.field.<modul>.<katalog>.<feld>` und `….tip`; sie liegen im Studio, nicht im Spiel.
 
-**Mangel:** `{level: "error"|"warn"|"hint", code, id, path, args}`. `path` ist eine Liste wie `["steps", 2, "check"]`, damit ein Klick zum Feld springt. Text dazu unter `atelier.fault.<code>`. Mindestens: `missing`, `unknown_field`, `type`, `range`, `not_in_list`, `dead_ref`, `missing_text`, `placeholder`, `missing_file`, `duplicate`, `changed_on_disk`.
+**Mangel:** `{level: "error"|"warn"|"hint", code, id, path, args}`. `path` ist eine Liste wie `["steps", 2, "check"]`, damit ein Klick zum Feld springt. Text dazu unter `atelier.fault.<code>`.
+
+| Stufe | Codes | Folge |
+|---|---|---|
+| `error` | `broken_json`, `missing`, `type`, `not_in_list`, `dead_ref`, `missing_text` (Pflichttexte), `placeholder`, `duplicate`, `changed_on_disk` | Speichern gesperrt |
+| `warn` | `range`, `missing_file`, `missing_text` (wahlweise Texte), `too_long` | Speichern erlaubt, bleibt sichtbar |
+| `hint` | `unknown_field`, `not_described`, `maybe_unused` | nur Hinweis; unbekannte Felder bleiben erhalten |
+
+Meldet eine Prüfung bei echten, im Spiel funktionierenden Inhalten einen Fehler, ist zuerst die Beschreibung verdächtig, nicht der Inhalt.
 
 Regeln über mehrere Kataloge hinweg (Kapitel lösbar, Bauwerk erreichbar) schreibt jeder Editor als eigene Prüfung und meldet sie im selben Format.
 

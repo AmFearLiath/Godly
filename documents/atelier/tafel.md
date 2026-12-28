@@ -11,7 +11,7 @@ Höchstens zwei Pakete von Gemini zugleich in Arbeit. Gemini ändert nur die Spa
 | A0 Anschluss im Framework (V-01), Test für gleiche Welten | Claude | | **übernommen** |
 | A1 Inhaltsschicht (V-02, V-03) | Gemini | A0 | offen |
 | A1b Dateien ins gemeinsame Format, Module auf `Omg.content` umstellen, `content_changed` | Claude | A1 | gesperrt |
-| A2 Fenster des Studios | Gemini | A0 | offen |
+| A2 Fenster des Studios | Gemini | A1 | gesperrt |
 | A3 Gemeinsame Bausteine | Gemini | A1, A2 | gesperrt |
 | A4 Sprachen | Gemini | A1b, A3 | gesperrt |
 | A5 Bibliothek | Gemini | A3 | gesperrt |
