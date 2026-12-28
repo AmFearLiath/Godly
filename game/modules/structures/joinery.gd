@@ -106,7 +106,12 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 				var dust: ShaderMaterial = base.duplicate()
 				dust.set_shader_parameter("cap_snow",true)
 				_winter[base] = dust
-			mesh.surface_set_material(i,_winter[base])
+			if type=="decor_step":
+				var slab: ShaderMaterial = _winter[base].duplicate()
+				slab.set_shader_parameter("tread",true)
+				mesh.surface_set_material(i,slab)
+			else:
+				mesh.surface_set_material(i,_winter[base])
 	if type=="decor_antlers":
 		# Vor den vorspringenden Türbalken hängen, ohne die vom Bauplan
 		# benutzten Maße und Nachbarschaften des Wandstücks zu verändern.

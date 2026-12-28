@@ -296,9 +296,16 @@ func _ready() -> void:
 		cam.set_process(false)
 		var settlement := Omg.mod("settlement")
 		var steps: Array = []
+		var longest := Transform3D.IDENTITY
 		for way in settlement.all_ways():
 			var run := OmgStairs.plan(way[0],way[1],ground.height,settlement.steppable)
 			if run.steps.size()>steps.size(): steps = run.steps
+			for xf: Transform3D in run.steps:
+				if xf.basis.z.length()>longest.basis.z.length(): longest = xf
+		print("Streckung ",longest.basis.z.length())
+		Omg.mod("discovery").reveal(longest.origin,122.)
+		_close(cam,longest.origin,longest.basis.z.normalized()*2.9+Vector3.UP*2.7+longest.basis.x*1.1,.22)
+		await _photo("tread",1.1)
 		print("Stufen ",settlement.stairs.count()," Längster Weg ",steps.size()," Maße ",Omg.mod("structures").box("decor_step"))
 		assert(steps.size()>5)
 		var climb: Node = Omg.mod("fx")._root.get_node("Climb")
