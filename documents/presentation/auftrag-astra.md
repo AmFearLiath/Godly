@@ -18,7 +18,10 @@ Der Projektgründer hat eine große Erweiterung beschrieben: Die Kreatur wird da
 - **Bänder statt Kästen:** Alle Tafeln im Spiel sind jetzt dunkle, seitlich auslaufende Bänder mit zwei goldenen Fäden (`hud/band.gd`, Oberfläche `patina.gdshader`). Überschriften stehen in der Antiqua Crimson Text.
 - **Immer nur eine Aufgabe.** Eine Lichtsäule zeigt das Ziel, schwebende Zeiger die Fundstellen (`quests/signs.gd`, `pin.gdshader`).
 - **Die Bruthöhle** steht als Modell am Nest (`decor/cave.glb`, `life/lair.gd`).
-- **Solo-Kampagne** ist in Arbeit, siehe Punkt 6.
+- **Solo-Kampagne** ist spielbar, siehe Punkt 6.
+- **Wesen der Kreatur** ist fertig: Sie hat Lieblinge, Ängste, Schätze, Freunde und schlechte Laune. Dreizehn neue Taten in `life/acts.json` nennen unter `show` die Haltung, die sie gern hätten. Sobald deine Puppe eine davon kennt, wird sie ohne weiteren Code gespielt.
+- **Die acht Kreaturengebäude** lassen sich in drei Stufen bauen. `works/stages.json` gibt es schon, gefüllt mit vorhandenen Modellen als Zwischenstand. Sie wartet auf deine Bausätze, siehe Punkt 2.
+- **Das Buch der Erinnerung** ist die sechste Station im Saal (`page_chronicle.gd`, Modelle `buch`, `lesepult`, `feder`), siehe Punkt 4.
 
 ## 1 · Der Göttersaal
 
@@ -101,7 +104,10 @@ Dazu **Gedankenblasen**: kleine gemalte Zeichen über dem Kopf statt Text, ruhig
 
 ## 4 · Die lebenden Chroniken
 
-Die Chronik bekommt eine sechste Station im Saal (baue ich in dieser Runde): eine **Halle der Erinnerung** mit einem Fries, der mit der Geschichte der Welt wächst.
+Die Chronik hat jetzt eine sechste Station im Saal: ein **großes aufgeschlagenes Buch** auf einem Pult, in das eine Feder schreibt. Links stehen die Ereignisse nach Jahren, rechts das gewählte in beiden Fassungen. Papier und Ränder zeichnet `hall/leaf.gdshader`, im Bösen glimmen sie. Ringsum ist noch wenig: Hier soll eine **Halle der Erinnerung** entstehen, mit einem Fries, der mit der Geschichte der Welt wächst.
+
+- **Seitenbilder:** Über jeder Geschichte steht ein gezeichnetes Siegel mit dem Zeichen des Ereignisses. Schöner wäre eine Tuschezeichnung je Art, 560 × 220, freigestellt, Tinte `#33200f`: `assets/ui/chronicle/<art>.png`. Die Arten stehen in `chronicle/chronicle.json`, die wichtigsten sind `rescue_hunger`, `raid_won`, `wrath`, `hatched`, `champion`, `won_over`, `rival_beaten`, `risen`.
+- **Buch, Pult, Feder** aus `art/saal.py` gern schöner. Die Lage der Seiten (Neigung 38 Grad, 5,24 × 3,44 m, Mitte auf 2,35 m) bitte behalten, darauf liegt die Schrift.
 
 - **14 Reliefs** für den Fries, je 1,2 × 0,8 m, Tiefe höchstens 12 cm: Wunder, Unwetter, Bau, Rettung, Zerstörung, Geburt, Hochzeit, Wettkampf, Götterstreit, Bekehrung, Fest, Fund, Zufall, Schandtat. Namen `fries_<wort>.glb`. Ruhig mit Witz: Bei „Zufall“ stolpert jemand über ein Huhn.
 - **Rahmen und Tafel** für eine Legende, dazu ein leeres Feld, das auf die nächste wartet.
@@ -109,7 +115,7 @@ Die Chronik bekommt eine sechste Station im Saal (baue ich in dieser Runde): ein
 
 ## 5 · Denkmäler, Feste und Aberglaube
 
-Dörfer setzen dem, was sie erlebt haben, Denkmäler. Dafür brauche ich einen kleinen Baukasten.
+Dörfer setzen dem, was sie erlebt haben, Denkmäler und feiern den Jahrestag. Drei schlichte stehen schon im Spiel: `memorial` (offene Hand mit Sonne), `memorial_dark` (gespaltener Fels in Ketten), `memorial_beast` (sitzendes Götterwesen), Quelle `art/staetten.py`. Sie dürfen ersetzt werden. Darüber hinaus brauche ich einen kleinen Baukasten.
 
 - **Sockel** in drei Größen (`plinth_1` bis `plinth_3`) je Volk, dazu Kranz, Kerzen, Opferschale, Fähnchen, Schrifttafel. Oben drauf stelle ich, was die Geschichte verlangt: einen Kürbis, einen Stein, einen Fisch, die Kreatur.
 - **Kreaturenstatue** je Art in drei Posen: heldenhaft, schlafend, peinlich.

@@ -38,6 +38,14 @@ Die Schlüssel bestehender Bauten bleiben, damit alte Spielstände laden. Zusamm
 
 **Wo es steht:** `works.json` nennt Bedarf und Wirkung je Stufe, `stages.json` die Teile und ihre Plätze. Ein Teil namens `x` erscheint bei gütigen Göttern als `x_light`, bei schrecklichen als `x_dark`, sofern es das Modell gibt.
 
+## Stand
+
+Schritte 1 bis 4 sind umgesetzt und geprüft, alles Weitere steht aus.
+
+- **Wesen:** fertig (`life/soul.gd`, Test `soul`). Neue Haltungen für Streiche, Schmollen und Schätze warten auf Astra, bis dahin spielt die Grundbewegung.
+- **Gebäude:** alle acht mit drei Stufen, Bestellung, Bau durch Bewohner, Schaden je Stufe, Wettkämpfen und Ruhmeshalle (Tests `stages`, `works`). Die Teile stammen vorerst aus vorhandenen Modellen, `works/stages.json` wartet auf Astras Bausätze. Pfleger mit eigener Tracht und Partnersuche fehlen, Rätsel sind noch schlicht.
+- **Chroniken:** Weltgeschichte, Sagen, Denkmäler, Feiertage und Lebensläufe (Test `chronicle`), dazu das Buch der Erinnerung als sechste Station im Göttersaal (Taste I). Es fehlen eigene Bilder je Ereignis und Bräuche, die von Volk zu Volk verschieden sind; sie gehören zu Schritt 6.
+
 ## Reihenfolge
 
 | Schritt | Inhalt | Fertig, wenn |
