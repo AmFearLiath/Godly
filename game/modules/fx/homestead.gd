@@ -166,6 +166,10 @@ func _plant(fields: Array, sky: OmgModule, eye: Vector3) -> void:
 		if not f.has("ripe"):
 			var season: float = sky.season+.04*(int(f.site)%4)
 			mature = smoothstep(.1,1.56,season)*(1.-smoothstep(2.31,2.54,season)) if sky.calendar_visible() else .29+.21*((floori(sky.hour/6.)+int(f.site))%4)
+		var cut := clampf(float(f.get("cut",.0)),.0,1.)
+		if cut!=float(field.get_meta("cut",-1.)):
+			field.set_meta("cut",cut)
+			field.set_instance_shader_parameter("cut",cut)
 		var last := float(field.get_meta("last",-1.))
 		if absf(mature-last)<.0001: continue
 		field.set_meta("last",mature)

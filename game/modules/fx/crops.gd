@@ -31,7 +31,7 @@ func bed(kind: String, far: bool, material: ShaderMaterial) -> MultiMesh:
 			var pos := Vector3(u.x*19.68+r*.114,.0,u.y*15.61+.083*cos(i*21+j*8))
 			var idx := i*count.y+j
 			bed_.set_instance_transform(idx,Transform3D(Basis(Vector3.UP,r*TAU),pos))
-			bed_.set_instance_custom_data(idx,Color(r,float(code),.0,.0))
+			bed_.set_instance_custom_data(idx,Color(r,float(code),u.x+.5,.0))
 	_cache[key] = bed_
 	return bed_
 

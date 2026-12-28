@@ -4,6 +4,7 @@ render_mode cull_disabled, diffuse_burley, specular_disabled, shadows_disabled;
 uniform bool calm;
 uniform vec4 water = vec4(0.);
 instance uniform float ripe = .0;
+instance uniform float cut = .0;
 varying vec3 straw;
 varying float height;
 varying float skin;
@@ -23,7 +24,8 @@ void vertex(){
 		float d = distance(center,water.xy)/water.z;
 		wake = smoothstep(.0,.11,water.w-.17*d)*(1.-smoothstep(.47,1.,water.w))*(1.-smoothstep(.76,1.,d));
 	}
-	float k = clamp(ripe*(.91+.18*rnd),0.,1.);
+	// Jeder Schnitt geht reihenweise durch das Beet, unabhängig von der Detailstufe.
+	float k = cut>INSTANCE_CUSTOM.b ? 0. : clamp(ripe*(.91+.18*rnd),0.,1.);
 	float grow = (.84+.28*rnd)*(1.-.72*omg_year.z)*crop;
 	if(!calm) grow *= 1.+.23*wake;
 	height = VERTEX.y;

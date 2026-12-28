@@ -156,11 +156,15 @@ func _ready() -> void:
 		for i in fields.size():
 			var f: Dictionary = fields[i]
 			f.kind = ["wheat","cabbage","pumpkin"][i%3]
+			f.cut = .0
 			f.ripe = 1. if i<3 else [.02,.38,.72][i%3]
 			if i<3: center += f.at/3.
 			print(f.kind," ",f.at," Reife ",f.ripe)
 		_close(cam,center,Vector3(.0,59.,62.),.2)
 		await _photo("acres",1.77)
+		for i in 3: fields[i].cut = .48
+		await _photo("reap",.95)
+		for i in 3: fields[i].cut = .0
 		for i in 3:
 			var f: Dictionary = fields[i]
 			_close(cam,f.at,Vector3(3.2,3.8,5.3),.2)
@@ -1057,7 +1061,7 @@ func _farm(cam: OmgModule, sky: OmgModule, crowd: OmgModule) -> void:
 			yards = child
 	await get_tree().create_timer(.7).timeout
 	for step in 4:
-		yards._fields[f.site].set_instance_shader_parameter("phase",step)
+		yards._fields[f.site].set_instance_shader_parameter("ripe",[.2,.5,.8,1.][step])
 		yards._last = 1.
 		await _photo("farm"+str(step),.33)
 	var pos: Vector3 = ground.on(field.x-7.,field.z-2.)
