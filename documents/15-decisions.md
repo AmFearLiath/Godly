@@ -70,6 +70,13 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-64 | Zerstörung legt nur die beschädigte Stufe still | Schaden ist spürbar, aber nie der Verlust des ganzen Hauses | Wirkungen fragen immer `grade`, nie die bestellte Stufe |
 | E-65 | Die Chronik hört nur auf Ereignisse und greift nirgends in fremde Module ein; was aufgeschrieben wird, steht in `chronicle.json` | jedes neue Ereignis kann ohne Code Geschichte werden | Feste sind kein Ereignis „Tat“, sonst schriebe sich das Fest selbst ins Buch |
 | E-66 | Das Buch zeigt immer beide Fassungen: was geschah und was man erzählt. Mit jedem Fest wächst die Sage, die Wahrheit bleibt | der Witz entsteht aus dem Abstand, und niemand verliert den Überblick | Zahlen in Sagen werden vervielfacht (7, 40, 300) |
+| E-67 | Studio und Labor heißen „Der achte Tag“ und „Die Glaskugel“, im Code neutral `atelier` und `atelier_lab` | Der Projektgründer hat die Namenswahl überlassen; Witz des Spiels, auf Deutsch und Englisch verständlich | Marken sind ungeprüft, ein neuer Name ändert nur Sprachdateien |
+| E-68 | Das Studio liegt im selben Godot-Projekt (`game/atelier`) und lädt nur mit dem Startparameter `atelier` | eine Engine, eine Simulation, keine doppelte Pflege; später an Spieler abgebbar | der Kern kennt einen zweiten Modulordner; beim Export muss er ausgeschlossen werden können |
+| E-69 | Alle Inhalte laufen künftig über eine Schicht im Framework (`Omg.content`) mit Beschreibung, Prüfung und Entwürfen | rund 35 Stellen lesen ihre Dateien heute einzeln; Vorschau, Rückgängig und Pakete brauchen eine gemeinsame Quelle | alle Module werden einmal umgestellt, alle Datendateien einmal neu gesetzt |
+| E-70 | Die Glaskugel rechnet mit echten Takten in eigenen Prozessen, nie mit gröberer Schrittweite | sonst misst sie ein anderes Spiel | hundert Jahre mit 200 Bewohnern dauern knapp zwei Stunden |
+| E-71 | Fremde Pakete enthalten nur Daten, keine Skripte, Shader oder Godot-Dateien | Szenen und Ressourcen können Code mitbringen | wer Code schreibt, nutzt weiter `mods/` auf eigene Verantwortung |
+| E-72 | Drei Agenten mit festen Bereichen: Claude Technik und Abnahme, Astra Gestaltung, Gemini Studio | Entlastung ohne Überschneidung | Anträge und Verträge kosten Zeit, bevor gebaut wird; Regeln in `atelier/README.md` |
+| E-73 | Bauten zählen ihre Nummern und ihre Zeit in jeder Welt neu | dieselbe Welt ergab beim zweiten Start im selben Prozess andere Nummern, Vergleiche waren wertlos | |
 
 ## Widersprüche in den Vorgaben
 

@@ -81,5 +81,9 @@ Diese Anforderungen präzisieren G-002, G-014, G-017, G-020 und G-026. Universel
 | G-057 | MUSS | Wettbewerbe und Turniere der Kreaturen, auch ohne Kampfregel und im Mehrspielermodus |
 | G-058 | MUSS | Automatische Tests bei jedem Push, Langzeitläufe, Netz mit Verzögerung, Linux |
 | G-059 | MUSS | Spielbare Solo-Kampagne |
+| G-060 | MUSS | Eigenes Studio mit Editoren für Welten, Bauten, Kreaturen, Völker, Kampagne, Wunder, Begebenheiten, Chronik, Sprachen und Balance, das echte Inhalte lädt, prüft und speichert |
+| G-061 | MUSS | Simulationslabor auf der echten Simulation, wiederholbar, mit Auswertung und Vergleich |
+| G-062 | MUSS | Zentrale Verwaltung aller Inhalte mit Suche, Verwendung, Fassung und Herkunft |
+| G-063 | SOLL | Vorbereitung auf Erweiterungen durch Spieler: Paketformat, Prüfung, Rechte; keine öffentliche Plattform ohne Freigabe |
 
-Details und vorläufige Designvorschläge: [Kapitel 14](14-gameplay-expansion.md), zu G-050 bis G-058 [Kapitel 20](20-living-world.md).
+Details und vorläufige Designvorschläge: [Kapitel 14](14-gameplay-expansion.md), zu G-050 bis G-058 [Kapitel 20](20-living-world.md), zu G-060 bis G-063 [Kapitel 21](21-atelier.md).

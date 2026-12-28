@@ -32,7 +32,8 @@ func boot(kernel: Node) -> void:
 	# Fremde Erweiterungen liegen im Datenordner und sind abschaltbar.
 	if kernel.config.get_value("core/mods_enabled", true):
 		found.append_array(scan(kernel.data_dir().path_join("mods")))
-	var off: Array = kernel.config.get_value("core/modules_off", [])
+	# `without=hud,shell` lässt Module nur für diesen Start weg, etwa im Studio.
+	var off: Array = kernel.config.get_value("core/modules_off", []) + Array(str(kernel.args.get("without", "")).split(",", false))
 	var only := str(kernel.args.get("modules", ""))
 	var list: Array[Dictionary] = []
 	for m in found:

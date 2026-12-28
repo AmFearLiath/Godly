@@ -72,6 +72,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-058 | teilweise | 39 Testreihen, Netztest mit Verzögerung; keine Prüfung bei jedem Push, kein Langzeitlauf, Linux nie ausgeführt |
 | G-059 | umgesetzt | sechs Kapitel mit Vorspann, eigenen Aufgaben, Enden und Epilog, Tests `campaign`, `chapters`; Schwierigkeit und Länge nie von Menschen erprobt |
 | G-049 | umgesetzt | Voreinstellungen, Regeln auch während der Partie, Austausch als kurzer Code |
+| G-060 bis G-063 | begonnen | Konzept, Verträge und Auftrag stehen, der Anschluss im Framework ist da (Test `start`); Editoren, Labor und Bibliothek baut Gemini, siehe [Kapitel 21](21-atelier.md) |
 
 ## Qualitätsbewertung
 

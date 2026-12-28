@@ -59,6 +59,8 @@ Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei
 | [18 – Entwicklungsplan](documents/18-plan.md) | Nächste Aufgaben, offene Entscheidungen, Risiken |
 | [19 – Gestaltungsregeln](documents/19-art-bible.md) | Zielbild und Abstand dazu |
 | [20 – Kreaturen, Völker und Chroniken](documents/20-living-world.md) | Bestand und Plan der großen Erweiterung |
+| [21 – Der achte Tag](documents/21-atelier.md) | Studio, Simulationslabor, Editoren, Bauweise und Phasen |
+| [Zusammenarbeit am Studio](documents/atelier/README.md) | Zuständigkeiten, Verträge, Geminis Auftrag, Tafel, Übergabe |
 | [Präsentation](documents/presentation/README.md) | Titel, Intro, Menü, Dorf und Bewohner: Gestaltung, Werkstatt, Bilder |
 | [Lizenzen](LIZENZEN.md) | Herkunft aller fremden Bestandteile |
 
