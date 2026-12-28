@@ -74,6 +74,7 @@ var _air := .0
 var _snow := .0
 var _rain := .0
 var _last_act := ""
+var _meat := false
 var _offset := [Vector3.ZERO,Vector3.ZERO]
 const COLORS := {"water":Vector3(.034,.49,1.),"nature":Vector3(.14,.81,.068),"fire":Vector3(1.,.139,.012),"storm":Vector3(.51,.21,1.)}
 
@@ -168,6 +169,9 @@ func sample(c: OmgCreature) -> void:
 	_partner(c)
 	act = c.act if c.phase=="do" else ""
 	_left = c.left
+	if act == "feed":
+		var life := Omg.mod("life")
+		_meat = life.has_method("fare") and life.call("fare",int(c.goal.get("ref",0)),c) == "meat"
 	_approach = c.act=="hunt" and c.phase=="go"
 	_resting = (c.phase=="think" or (c.phase=="do" and c.act=="rest")) and c.speed<.18
 	_breath = smoothstep(2.7,6.,c.speed/maxf(.3,c.size()))
@@ -390,19 +394,28 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			tilt += load_up*(.39 if act=="bring_stone" else .57)
 			shift.y -= load_up*(.12 if act=="bring_stone" else .05)
 			jaw -= .32*load_up
-		"feed","gnaw","eat_meat":
+		"feed","gnaw","eat_meat","eat_cattle":
+			var gnaw := act != "feed" or _meat
 			# Mit den Pfoten abstützen, dann am zähen Ende ziehen und schlucken.
-			var bite := .5+.5*cos(beat*2.7)
+			var bite := .5+.5*cos(beat*(2.7 if gnaw else 1.4))
 			var pull := smoothstep(.47,1.2,a)*(1.-smoothstep(2.52,3.16,a))
 			var gulp := smoothstep(2.81,3.15,a)*(1.-smoothstep(3.34,3.95,a))
 			tilt += rise*(-.18+.328*pull+.744*gulp)
 			shift += Vector3(.087*sin(beat)*pull,-.13+.117*pull,-.18+.304*pull)*rise
-			twist += .21*pull*sin(beat*1.41)
+			if gnaw:
+				twist += .21*pull*sin(beat*1.41)
+				tilt += .1*bite*pull
+			else:
+				# Die Nase folgt dem Obst im Trog. Der letzte Krümel geht nur mit Anlauf.
+				shift.z -= .34*pull
+				shift.y -= (.106+.091*bite)*pull
+				tilt -= .38*pull
+				twist += .11*pull*sin(beat*.41)
 			jaw += (.253+.43*bite)*rise*(1.-gulp)
 			lid += .93*gulp
 			ear -= .63*pull
 			for i in 2: _offset[i] += Vector3((i-.5)*.24,.39,-.285)*pull
-		"eat_person","eat_gift":
+		"eat_person","eat_gift","eat_fish","ask_meal":
 			# Vorschnellen, schnapp, ein kurzer Schluckauf.
 			var snap := smoothstep(.0,.21,a)*(1.-smoothstep(.24,.54,a))
 			var gulp := smoothstep(.28,.65,a)*(1.-smoothstep(.73,1.04,a))
