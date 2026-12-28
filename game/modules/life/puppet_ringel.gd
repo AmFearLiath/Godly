@@ -7,6 +7,7 @@ var _upright := .0
 var _pinch := .0
 var _bow := .0
 var _sleep := .0
+var _lean := .0
 
 
 func _model() -> String:
@@ -52,11 +53,12 @@ func _torso(delta: float) -> void:
 	# Der Nacken steht höher als bei Brumm. Zum Trinken knickt das Tier zusätzlich
 	# in der Hüfte ein, beim Schlafen liegt die Wange zwischen den Händen.
 	var low := pose=="eat" and acting.act not in ["eat_bush","eat_person","eat_tree"]
-	_bow = lerpf(_bow,float(low),1.-exp(-delta*6.*_tempo))
-	_sleep = lerpf(_sleep,float(stance=="lie"),1.-exp(-delta*5.*_tempo))
-	var shift := Vector3(sway,-.274*_upright-.18*_bow-.092*_sleep,.08*_upright)
+	_bow = lerpf(_bow,(1.17 if stance=="vigil" else float(low)),1.-exp(-delta*6.*_tempo))
+	_sleep = lerpf(_sleep,float(stance in ["lie","weary","farewell"]),1.-exp(-delta*5.*_tempo))
+	_lean = lerpf(_lean,float(stance=="vigil"),1.-exp(-delta*3.4*_tempo))
+	var shift := Vector3(sway,-.274*_upright-.18*_bow-.191*_sleep-.219*_lean,.08*_upright-.359*_lean)
 	sk.set_bone_pose_position(hip,sk.get_bone_pose_position(hip)+shift)
-	body.turn("hip",sk.get_bone_pose_rotation(hip)*Quaternion(Vector3.RIGHT,.46*_upright-.445*_bow-.423*_sleep))
+	body.turn("hip",sk.get_bone_pose_rotation(hip)*Quaternion(Vector3.RIGHT,.46*_upright-.445*_bow-.535*_sleep))
 	var chest: int = body.bone.chest
 	body.turn("chest",sk.get_bone_pose_rotation(chest)*Quaternion(Vector3.FORWARD,sway))
 
@@ -75,10 +77,10 @@ func _head_and_tail(delta: float) -> void:
 	var wag := .0 if acting.calm else clampf(_tail.x,-.74,.74)
 	var lift := clampf(_tail.y,-.46,.45)
 	var lean := -.083*_upright-.128*lift+.394*_sleep
-	body.turn("tail1",sk.get_bone_pose_rotation(body.bone.hip).inverse()*Quaternion.from_euler(Vector3(lean,.068+.286*_upright+.29*wag,0)))
+	body.turn("tail1",sk.get_bone_pose_rotation(body.bone.hip).inverse()*Quaternion.from_euler(Vector3(lean,.068+.286*_upright+.29*wag-.53*curl*resting_side,0)))
 	for j in range(2,8):
 		var wave := .0 if acting.calm else .026*sin(_t*3.1-.64*j)
-		var turn := Quaternion(Vector3.UP,wag*.094+wave)
+		var turn := Quaternion(Vector3.UP,wag*.094+wave-.246*curl*resting_side)
 		if j==3: turn *= Quaternion(Vector3.RIGHT,-lean*.78)
 		body.turn("tail%d"%j,turn)
 	if not small and acting.arm<.001:
@@ -127,7 +129,8 @@ func _face(delta: float) -> void:
 	# Die Augen sitzen vor der Maske. Beim Blinzeln gleiten sie unter die Lider.
 	var shut := smoothstep(.47,.96,body.view.get_blend_shape_value(0))
 	var squash := Vector3(.92-.53*shut,.582-.54*shut,.92-.82*shut)
-	body.paint("pupil",.59+.09*acting.surprise)
+	squash*=1.+_cub*.17*(1.-shut)
+	body.paint("pupil",.59+.08*_cub+.09*acting.surprise)
 	body.shape(0,maxf(.19+.067*acting.grin,body.view.get_blend_shape_value(0)))
 	for eye in ["eye_l","eye_r"]:
 		var glance := .21*sin(_t*1.76)*(.0 if acting.calm else .48)+-.28*_pinch

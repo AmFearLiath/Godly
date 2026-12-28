@@ -32,7 +32,13 @@ const POSES := {
 	"fuss": [.26,.54,.11,.08,-.32,-.61,.12],
 	"greet_friend": [.54,.72,-.38,.22,.82,.39,.0],
 	"mourn": [.1,.74,-.61,.0,-.8,-.81,.32],
-	"cradle": [.63,.86,-.57,.14,.27,.25,.08],
+	"cradle": [.21,.66,-.16,.09,.22,.21,.08],
+	"teach": [-.13,.53,.12,.17,.48,.12,.0],
+	"trail": [.01,.0,.2,.17,.65,.27,.0],
+	"vigil": [.23,.78,-.31,.0,-.39,-.34,.21],
+	"weary": [.89,.85,-.59,.05,-.35,-.18,.44],
+	"limp": [.14,.11,-.25,.04,-.35,-.29,.17],
+	"farewell": [.81,.84,-.51,.0,-.36,-.29,.75],
 	"startle": [.62,.39,-.31,.1,-.74,-.87,.13],
 }
 
@@ -84,8 +90,15 @@ var _follow := Vector2.ZERO
 var _lag := Vector2.ZERO
 var _rocking := false
 var _leg_length := 1.
+const STORY_PROPS := ["hide","startle","treasure","admire","bathe","sulk","refuse","fuss","greet_friend"]
+var curl := 0.0
+var resting_side := -1.0
 var _cub := .0
 var _head_size := Vector3.ONE
+var _elder: Node3D
+var _eyes_large:=false
+var _heard := ""
+var _covered := false
 var _growth_at := -1.
 var _expression := RandomNumberGenerator.new()
 
@@ -112,12 +125,14 @@ func _grow() -> void:
 	var age: float = minf(acting.age,3.8)
 	if absf(age-_growth_at)<.001: return
 	_growth_at = age
-	_cub = 1.-smoothstep(.24,1.76,age)
+	_cub = 1.-smoothstep(.21,1.13,age)
 	var teen := smoothstep(1.31,2.1,age)*(1.-smoothstep(2.15,3.8,age))
 	var sk := body.skeleton
-	sk.set_bone_pose_scale(body.bone.head,_head_size*(1.+.185*_cub-.074*teen))
+	sk.set_bone_pose_scale(body.bone.head,_head_size*Vector3(1.+.211*_cub,1.+.203*_cub,1.+(.16 if _model()=="ringel" else -.09)*_cub)*(1.-.074*teen))
 	_leg_length = 1.-.18*_cub+.123*teen
+	_figure()
 	for leg in LEGS:
+		sk.set_bone_pose_scale(body.bone[leg+"3"],Vector3(1.+.32*_cub,1.+.21*_cub,1.+.32*_cub))
 		for part in ["2","3"]:
 			var b: int = body.bone[leg+part]
 			sk.set_bone_pose_position(b,sk.get_bone_rest(b).origin*_leg_length)
@@ -177,7 +192,7 @@ func _figure() -> void:
 	# Hunger macht das Fell dünn und stumpf, gutes Futter und Übung glänzen.
 	var poor := maxf(-fat, 0.0)
 	body.paint("lean",poor)
-	body.paint("gene", Vector4(_gene.x*(1.-.39*poor),_gene.y*(1.-.46*poor),_gene.z,clampf(_gene.w*(1.-.87*poor)+.39*brawn,0.,1.)))
+	body.paint("gene", Vector4(_gene.x*(1.-.39*poor)*(1.+.18*_cub),_gene.y*(1.-.46*poor)*(1.+.19*_cub),_gene.z,clampf(_gene.w*(1.-.87*poor)+.39*brawn,0.,1.)))
 
 
 ## Zahl der Fellschalen nach Abstand in Körperlängen.
@@ -209,12 +224,23 @@ func _home(i: int, ahead: float) -> Vector3:
 func _process(delta: float) -> void:
 	if body == null or not is_visible_in_tree():
 		return
+	# Unter dem Götterbuch bleibt der Griffpunkt für getragene Dinge aktiv.
+	# Unsichtbare Fellnetze brauchen weder Blendshapes noch GPU-Skinning.
+	var covered := get_viewport().disable_3d
+	if covered != _covered:
+		_covered = covered
+		body.visible = not covered
 	_grow()
 	delta = minf(delta, 0.05)
 	# Froude-Regel: vierfache Größe, halbes Tempo aller Schwingungen.
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
 	_t += delta * lerpf(1.0, _tempo, 0.7)
 	acting.advance(delta,smoothstep(.04,.75,air/maxf(.1,size)),_tempo)
+	if _heard != acting.act:
+		_heard = acting.act
+		if _heard == "weary" or (_heard == "trail" and _cub > .19):
+			var fx := Omg.mod("fx")
+			if fx: fx.young_or_tired("myth_sigh" if _heard == "weary" else "myth_cubcry",global_position)
 	var want: Array = POSES.get(acting.stance(pose),POSES.stand)
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
@@ -241,17 +267,18 @@ func _process(delta: float) -> void:
 			sk.set_bone_pose_position(b,sk.get_bone_rest(b).origin+parent.inverse()*shrug)
 	for i in 4:
 		_leg(i)
-	_face(delta)
+	if not covered: _face(delta)
 	if not _props and (acting.weight or acting.act=="eat_tree" or acting.bell>.0):
 		_props = preload("res://modules/fx/morsel.gd").new()
 		add_child(_props)
 	if _props: _props.move_props(self,delta)
-	if not _story and (acting._previous!="" or acting.icon_left>.0):
+	var props := acting._previous in STORY_PROPS or acting.nursing or acting.icon_left>.0
+	if not _story and props:
 		_story=preload("res://modules/fx/keepsake.gd").new()
 		add_child(_story)
 	if _story:
 		_story.animate(self,delta)
-		if acting._previous=="" and acting.icon_left<=.0 and absf(wrapf(_story.twist,-PI,PI))<.002:
+		if not props and absf(wrapf(_story.twist,-PI,PI))<.002:
 			body.rotation.y=.0
 			_story.queue_free()
 			_story=null
@@ -315,7 +342,7 @@ func _gait(delta: float) -> void:
 			if f[2]:
 				f[2] = false
 				f[0].y = ground.call(f[0].x, f[0].z)
-				if Tracks.active and Tracks.active.visible:
+				if Tracks.active and Tracks.active.visible and not (i==3 and acting.act=="limp"):
 					Tracks.active.press(f[0],global_rotation.y,Tracks.BRUMM,.74*size)
 			if f[0].distance_to(home) > 2.2 * size:
 				f[0] = home
@@ -339,6 +366,9 @@ func _torso(delta: float) -> void:
 	var breathe := sin(_t * (1.3 if pose == "lie" else 2.2 + fear * 3.0)) * 0.012
 	var front := _p[0]+.14*acting.wince-.054*acting.grin+.117*Omg.look.weights.z
 	var hind := _p[1]-.06*Omg.look.weights.x
+	var age_bend:=grey*(1.-smoothstep(.19,.83,front))
+	front+=.14*age_bend
+	hind+=.04*age_bend
 	var pitch := (hind - front) / 1.75 + sin(beat + 1.2) * 0.13 * run
 	var roll := sin(beat) * 0.035 * smoothstep(0.2, 2.0, rel) + (sin(_t * 4.5) * 0.16 if pose == "dance" and not acting.calm else 0.0)
 	# Runde watscheln, Dürre lassen den Kopf hängen (siehe Kopf).
@@ -365,17 +395,21 @@ func _torso(delta: float) -> void:
 			var j: int = body.bone[n]
 			sk.set_bone_pose_position(j,sk.get_bone_rest(j).origin+offset*(1. if n=="spine" else -1.))
 		_rocking = rocking
+	if acting.act=="limp":
+		bob+=.075*sin(beat-.4)
+		roll+=.071*cos(beat)
+	if acting.act in ["weary","farewell"]: breathe+=.035*sin(TAU*acting.story-.91)
 	roll += acting.roll
 	_bend = lerpf(_bend, clampf(turning * 0.35, -0.5, 0.5), 1.0 - exp(-delta * 5.0))
-	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + acting.shift + Vector3(0, -hind * 0.92 + bob + breathe, 0))
-	body.turn("hip", Quaternion.from_euler(Vector3(pitch, -_bend * 0.35, roll)))
-	body.turn("spine", Quaternion.from_euler(Vector3(-sin(beat + 2.0) * 0.18 * run, _bend * 0.5, -roll * 0.6)))
-	body.turn("chest", Quaternion.from_euler(Vector3(-pitch * 0.25 + breathe * 2.0, _bend * 0.5, -roll * 0.6)))
+	sk.set_bone_pose_position(body.bone.hip, body.rest("hip") + acting.shift + Vector3(0, -hind * 0.92 + bob + breathe-.225*curl, 0))
+	body.turn("hip", Quaternion.from_euler(Vector3(pitch, -_bend * 0.35-.22*curl*resting_side, roll-.146*curl*resting_side)))
+	body.turn("spine", Quaternion.from_euler(Vector3(.118*age_bend-sin(beat + 2.0) * 0.18 * run, _bend * 0.5+.68*curl*resting_side, -roll * 0.6+.13*curl*resting_side)))
+	body.turn("chest", Quaternion.from_euler(Vector3(-.197*age_bend-pitch * 0.25 + breathe * 2.0, _bend * 0.5+.46*curl*resting_side, -roll * 0.6)))
 
 
 func _head_and_tail(delta: float) -> void:
 	var yaw := 0.0
-	var tilt: float = _p[2]
+	var tilt: float = _p[2]-.086*grey
 	var gaze := acting.focus if acting.focus.is_finite() else look_at_
 	if air>.06*size:
 		tilt = -.27 if kick<.5 else -.49
@@ -384,6 +418,10 @@ func _head_and_tail(delta: float) -> void:
 		var l := global_transform.affine_inverse() * gaze - Vector3(0, 2.1, -1.2)
 		yaw = clampf(atan2(-l.x, -l.z), -1.25, 1.25)
 		tilt = clampf(tilt * 0.55 + atan2(l.y, Vector2(l.x, l.z).length()) * 0.75, -1.1, 0.95)
+	if acting.nursing and _model()=="kreatur":
+		# Platz vor der Brust lassen, auch wenn das Junge direkt an der Pfote steht.
+		tilt = maxf(tilt,-.713)
+		yaw = clampf(yaw,-.56,.56)
 	if pose=="stand" and not gaze.is_finite() and air<.01:
 		tilt += .098*brawn-.292*maxf(-fat,.0)
 		if not acting.calm: tilt += .039*_pant*sin(_t*8.6-.42)
@@ -396,8 +434,8 @@ func _head_and_tail(delta: float) -> void:
 		tilt += maxf(sin(_t * 4.0), 0.0) * 1.1
 	if pose == "nuzzle" and not acting.calm:
 		yaw += sin(_t * 3.0) * 0.25
-	yaw = lerpf(yaw,0.,acting.compressed)+acting.yaw
-	tilt = clampf(lerpf(tilt,.0,acting.compressed)+acting.tilt,-1.23,.99)
+	yaw = lerpf(yaw,0.,acting.compressed)+acting.yaw+.94*curl*resting_side
+	tilt = clampf(lerpf(tilt,.0,acting.compressed)+acting.tilt-.18*curl,-1.23,.99)
 	# Ohren und Mähne folgen dem Kopf mit einem eigenen Federweg.
 	var shake := Vector2(yaw,tilt)-_head
 	if acting.calm:
@@ -418,7 +456,7 @@ func _head_and_tail(delta: float) -> void:
 		body.turn("head",sk.get_bone_pose_rotation(body.bone.head)*Quaternion(Vector3.RIGHT,ducks*.75*acting.press))
 	# Schweif als gedämpfte Feder, bei Freude wedelnd.
 	var goal := Vector2(sin(_t * (4.0 + joy * 8.0)) * (0.10 + maxf(joy, 0.0) * 0.55) - turning * 0.4, _p[4] * 0.55 + joy * 0.2 - fear * 0.6)
-	goal.x += acting.tail
+	goal.x += acting.tail-.94*curl*resting_side
 	goal.y -= acting.wince*.51
 	_tail_v += ((goal - _tail) * 60.0 - _tail_v * 8.0) * delta
 	_tail += _tail_v * delta
@@ -430,6 +468,9 @@ func _head_and_tail(delta: float) -> void:
 	var ear: float = acting.ear + _lag.y*1.07 + _p[5] - fear * 0.7 - anger * 0.6
 	for s in [["ear_r", 1.0], ["ear_l", -1.0]]:
 		var flick := maxf(sin(_t * 0.9 + s[1] * 2.0) - 0.96, 0.0) * 9.0
+		if acting.act in ["weary","farewell"]:
+			flick=.0
+			if s[0]=="ear_l" and not acting.calm: flick=-.522*sin(PI*smoothstep(.29,.64,acting.story))
 		body.turn(s[0], Quaternion.from_euler(Vector3(minf(ear, 0.0) * -0.8 - maxf(ear, 0.0) * 0.25, _head.x * 0.2-_lag.x, -s[1] * (minf(ear, 0.0) * -0.5 - maxf(ear,0.)*.29 + flick))))
 	var jaw: float = _p[3] * (0.5 + 0.5 * sin(_t * 9.0) if pose == "eat" else 1.0) + (0.06 + 0.05 * sin(_t * 6.0) if _rel() > 3.0 else 0.0)
 	if not acting.calm: jaw += _pant*(.215+.108*sin(_t*8.6))
@@ -470,9 +511,20 @@ func _leg(i: int) -> void:
 	if i%2==1:
 		foot += acting.paw[i/2]
 		if i==3: foot += Vector3(.535,1.14,-.348)*_flex
-	if pose == "lie":
+	if i==3 and acting.act=="limp":
+		foot=foot.lerp(Vector3(r[2].x,.35+.048*cos(TAU*_phase),r[2].z+.31),.89)
+	if pose == "lie" or acting.act in ["weary","farewell"]:
 		foot = foot.lerp(Vector3(r[2].x * 1.35, foot.y, r[2].z + (-0.55 if i % 2 else -0.35)), _p[0] * 0.95)
+	if curl > 0.0:
+		foot = foot.lerp(Vector3(s.x * .91,foot.y,s.z + (.09 if i%2 else -.38)),curl)
 	var t: Vector3 = foot + Vector3(0, r[2].y, 0.08)
+	if acting.nursing and acting._target.is_finite() and i%2==1:
+		var u: float=acting.story
+		var feed:=smoothstep(.08,.38,u)*(1.-smoothstep(.47,.68,u))
+		var wipe:=smoothstep(.61,.73,u)*(1.-smoothstep(.79,.94,u))
+		var mouth:=to_local(acting._target)
+		var aim:=mouth+Vector3(.033,-.18,.04) if i==3 else mouth+Vector3(lerpf(-.22,.19,smoothstep(.67,.89,u)),.01,.02)
+		t=t.lerp(aim,feed if i==3 else wipe)
 	if i%2==1 and acting.press>.0:
 		var skull := sk.get_bone_global_pose(body.bone.head).origin
 		var aim := Vector3((1. if i==3 else -1.)*.53,skull.y+1.24,lerpf(skull.z,s.z,.63))
@@ -515,16 +567,31 @@ func _face(delta: float) -> void:
 	var v := body
 	lid = maxf(lid,acting.lid)-.18*acting.surprise+.167*maxf(.0,-fat)
 	if _flex>.0: _gaze.x = lerpf(_gaze.x,.26,_flex)
+	lid+=.135*grey-.062*_cub+.41*curl
 	v.shape(0, clampf(lid - fear * 0.2, -0.2, 1.0))
 	v.shape(1, clampf(maxf(acting.grin+.65*_flex,joy*1.2)*(1.-acting.wince)*(1.-.33*acting.quiet), 0.0, 1.1))
 	v.shape(2, clampf(acting.wince-joy * 0.8 + fear * 0.7, 0.0, 1.1))
 	v.shape(3, clampf(maxf(acting.fierce+anger * 1.3, 0.8 if pose in ["roar", "swipe"] else 0.0)*(1.-acting.quiet), 0.0, 1.1))
-	v.paint("pupil", clampf(.36+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))
+	if _cub>0. or _eyes_large:
+		var ratio:=_cub*(1.-smoothstep(.26,.86,lid))
+		for eye in ["eye_l","eye_r"]:
+			v.skeleton.set_bone_pose_scale(v.bone[eye],Vector3.ONE*(1.+ratio*.194))
+		_eyes_large=_cub>.0
+	v.paint("pupil", clampf(.36+.127*_cub+.24*acting.surprise+.08*acting.grin + fear * 0.3 + joy * 0.1, 0.2, 0.75))
 
-	v.paint("pelage",Vector4(_lag.x,_lag.y,acting.dust,1.))
+	v.paint("pelage",Vector4(_lag.x,_lag.y,acting.dust,1.+_cub))
 	v.paint("state",Vector4(acting.grin+acting.glow.w,acting.wet,acting.ash,acting.ice))
 	v.paint("spell",acting.glow)
 	v.paint("breeze",Vector2(acting.compressed-acting.hackles,.0 if acting.calm else smoothstep(.2,2.,air/maxf(.1,size))))
+	if grey > .045 and _lod >= 2:
+		if _elder == null:
+			_elder = preload("res://modules/fx/elder.gd").new()
+			v.add_child(_elder)
+			_elder.fit(_model()=="ringel")
+		_elder.visible = true
+		_elder.follow(v,grey,_lag.y)
+	elif _elder != null:
+		_elder.visible = false
 	var head := v.skeleton.get_bone_global_pose(v.bone.head).basis
 	var tongue := v.skeleton.get_bone_global_pose(v.bone.jaw).basis
 	v.paint("crown",Vector4(head.y.x,head.y.y,head.y.z,1.))

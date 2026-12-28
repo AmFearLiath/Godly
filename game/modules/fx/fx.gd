@@ -19,6 +19,8 @@ const BURSTS := {
 	"smoke": [24, 3.8, 4.0, 3.0, Color(0.16, 0.14, 0.13, 0.75), Color(0.3, 0.28, 0.27, 0.0), -2.2, false, 60.0, 2.0],
 }
 
+var heritage: Dictionary = {}  ## Fellzeichnung und Hornlänge der in dieser Welt Verstorbenen
+var _grove: Node3D
 var _root: Node3D
 var _feasts: Dictionary={}
 var _next_lair:=.0
@@ -34,6 +36,7 @@ var _voices: Array[AudioStreamPlayer3D] = []
 var _flat: Array[AudioStreamPlayer] = []
 var _music: Array[AudioStreamPlayer] = []
 var _track := ""
+var _motif: AudioStreamPlayer
 var _loops: Dictionary = {}
 var _fires: Array = []
 var _plinths := {}
@@ -84,6 +87,9 @@ func start() -> void:
 			for flock in _flocks:
 				flock.update_motion())
 	var ev := Omg.events
+	if Omg.mod("life"):
+		ev.on("creature_died",_depart)
+		ev.on("creature_paired",_pair)
 	ev.on("land_shaped",_shaped)
 	ev.on("work_used",_used)
 	ev.on("work_grow",func(e: Dictionary) -> void:
@@ -160,6 +166,40 @@ func start() -> void:
 			elif c != null and _ready_for("purr", 0.9):
 				play("growl", c.pos, 1.7)
 				burst("heal", c.pos + Vector3.UP * 2.6 * c.made, 0.5))
+
+
+func _depart(e: Dictionary) -> void:
+	if not _grove: return
+	var life := Omg.mod("life")
+	var c: OmgCreature = life.list.get(e.id)
+	if not c: return
+	heritage[e.id] = Vector2(c.genome.get_("pattern"),c.genome.get_("horn"))
+	_grove.depart(c,life.book[e.id])
+	_theme("myth_kinfarewell",e.pos)
+
+
+func _pair(e: Dictionary) -> void:
+	_theme("myth_pair",e.pos)
+
+
+## Kurze Motive laufen über den Musikregler und behalten ihre Tonhöhe.
+func _theme(key: String,pos: Vector3) -> void:
+	if not _grove or not _names.has(key): return
+	var eye := get_viewport().get_camera_3d()
+	if eye and eye.global_position.distance_to(pos) > 160.0: return
+	if not _motif:
+		_motif = AudioStreamPlayer.new()
+		_motif.bus = "Music"
+		_root.add_child(_motif)
+	if _motif.playing and (key == "myth_pair" or _motif.stream == _sound(key)): return
+	_motif.stream = _sample(key)
+	_motif.volume_db = -6.5
+	_motif.play()
+
+
+func young_or_tired(key: String,pos: Vector3) -> void:
+	if _grove and _ready_for(key,7.0):
+		play(key,pos,1.0,-7.0)
 
 
 func _answer(id: int, done: bool, why := "") -> void:
@@ -263,6 +303,9 @@ func world_begin(_p: Dictionary) -> void:
 		preload("res://modules/fx/downpour.gd").prepare()
 		_seals = OmgSeals.new()
 		_root.add_child(_seals)
+		if Omg.mod("life"):
+			_grove = preload("res://modules/fx/grove.gd").new()
+			_root.add_child(_grove)
 		_walkers=preload("res://modules/fx/wayfarers.gd").new()
 		_root.add_child(_walkers)
 		_root.add_child(preload("res://modules/fx/homestead.gd").new(_material(false,false)))
@@ -472,6 +515,9 @@ func cave_dust(lair: Node3D) -> MultiMeshInstance3D:
 
 
 func world_end() -> void:
+	_motif = null
+	_grove = null
+	heritage.clear()
 	_feasts.clear()
 	_next_lair=.0
 	_dust=null
@@ -644,6 +690,7 @@ func _particles(kind: String) -> GPUParticles3D:
 func burst(kind: String, at: Vector3, scale := 1.0, tint := Color.WHITE) -> void:
 	if _root == null or not is_instance_valid(_root):
 		return
+	if kind == "magic" and _grove and _grove.replaces_flash(at): return
 	var pool: Array = _cache.get_or_add(kind, [])
 	var p: GPUParticles3D
 	if not pool.is_empty() and (pool.size()>=5 or not pool[0].emitting):
@@ -734,7 +781,7 @@ func _on_broke(_id: int, at: Vector3, material: String, count: int) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	for i in 2:
-		var goal := -3.0 if i == 0 and _track != "" else -60.0
+		var goal := (-11.0 if _motif and _motif.playing else -3.0) if i == 0 and _track != "" else -60.0
 		_music[i].volume_db = move_toward(_music[i].volume_db, goal, delta * (18.0 if i == 0 else 14.0))
 		if _music[i].playing and _music[i].volume_db <= -59.0:
 			_music[i].stop()
