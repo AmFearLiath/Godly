@@ -4,4 +4,4 @@ Studio und Simulationslabor. Module wie in `game/modules`, geladen nur mit dem S
 
 Konzept: `documents/21-atelier.md` · Regeln, Verträge, Auftrag: `documents/atelier/`
 
-Tests: `DIR=atelier/tests sh tools/test.sh`
+Tests: `sh tools/atelier_test.sh`

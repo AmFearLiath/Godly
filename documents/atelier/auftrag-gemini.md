@@ -19,7 +19,7 @@ Willkommen im Team. Du baust das Studio, mit dem **Oh My Gods!** seine Inhalte b
 | Dein Ordner | `F:\Projects\OhMyGods!\proben\atelier` (eigener Arbeitsbaum, nur hier arbeiten) |
 | Dein Zweig | `feature/atelier` |
 | Engine | Godot 4.8, `F:\Projects\_engine\Godot_v4.8-stable_win64_console.exe`; Skripte finden sie selbst |
-| Konsole | Git Bash (`sh`). Pfade in Anführungszeichen, der Ordner enthält ein `!` |
+| Konsole | PowerShell in einer Sandbox; die Skripte laufen mit `sh`. Pfade in Anführungszeichen, der Ordner enthält ein `!` |
 | Sprache | Doku, Kommentare, Commits Deutsch; Bezeichner Englisch |
 
 ```
@@ -27,8 +27,10 @@ git fetch origin && git merge origin/entwicklung      # vor jedem Paket
 sh tools/godot.sh --headless --import                  # nach neuen Klassen (class_name) oder Dateien
 sh tools/pruefen.sh                                    # Schreibfehler in allen Skripten, nach jeder Änderung
 sh tools/test.sh core texts                            # Reihen des Spiels, ohne Namen alle
-DIR=atelier/tests sh tools/test.sh                     # Reihen des Studios
+sh tools/atelier_test.sh                             # Reihen des Studios
 ```
+
+**Konsole und Rechte:** Startet dich Claude über die Kommandozeile, läuft deine Konsole abgeschottet: Schreiben geht nur in deinem Ordner. Git und `sh tools/…` brauchen Zugriff außerhalb. Fordere dafür die Ausführung außerhalb der Sandbox an, das ist freigegeben. Bedingung: ein Befehl je Aufruf, ohne Pipe, Umleitung, Verkettung oder Variable davor. Was abgelehnt wird, umgehst du nicht, sondern trägst es in `gemini.md` ein.
 
 Alle vier Prüfungen laufen am 28.12.2026 fehlerfrei: 39 Reihen des Spiels, 1 Reihe des Studios (`start`). Volle Testläufe dauern einige Minuten; während der Arbeit genügen die betroffenen Reihen, vor der Übergabe laufen alle.
 

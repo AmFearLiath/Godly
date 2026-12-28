@@ -309,7 +309,7 @@ Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Erg
 
 Taste **F10** im Spiel: Konsole, Ereignisse, Leistung, Module, Sprachen, Zeit und Bau, Bewohner, Kreatur mit Alter und Genomeditor, Gesinnung, Beratereditor, Wunderwerkstatt, Kreaturengebäude, Chronik. Befehle zeigt `help`. Als Gast in einer fremden Welt ist das Fenster gesperrt.
 
-**Studio:** Module in `game/atelier/<name>/` laden nur mit dem Startparameter `atelier`, ihre Tests mit `DIR=atelier/tests sh tools/test.sh`. `without=hud,shell` lässt einzelne Module für einen Start weg. Konzept in [Kapitel 21](21-atelier.md), Schnittstellen in den [Verträgen](atelier/vertraege.md).
+**Studio:** Module in `game/atelier/<name>/` laden nur mit dem Startparameter `atelier`, ihre Tests mit `sh tools/atelier_test.sh`. `without=hud,shell` lässt einzelne Module für einen Start weg. Konzept in [Kapitel 21](21-atelier.md), Schnittstellen in den [Verträgen](atelier/vertraege.md).
 
 ## Eigener Server
 

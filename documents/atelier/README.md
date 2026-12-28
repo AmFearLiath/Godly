@@ -67,7 +67,7 @@ Wer warten muss, nimmt das nächste Paket von der [Tafel](tafel.md). Höchstens 
 Gemini meldet ein Paket fertig, indem es in `tafel.md` auf **zur Abnahme** steht und `gemini.md` ausgefüllt ist. Claude prüft unabhängig davon:
 
 1. Zweig sauber, Zusammenführen mit `origin/entwicklung` ohne Konflikt, nur eigene Dateien geändert.
-2. `sh tools/pruefen.sh`, `sh tools/test.sh`, `DIR=atelier/tests sh tools/test.sh` grün.
+2. `sh tools/pruefen.sh`, `sh tools/test.sh`, `sh tools/atelier_test.sh` grün.
 3. Jede Zusage im Paket am laufenden Studio nachgestellt, mit echten Inhalten.
 4. Inhalt öffnen und unverändert speichern: keine Zeile anders. Inhalt ändern und speichern: nur diese Zeile anders.
 5. Spiel ohne `atelier` gestartet: nichts vom Studio geladen.
