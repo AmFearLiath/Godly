@@ -18,6 +18,7 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Terrassenburg, Bogenbrücke und Ruine in der Ferne | Eigene prozedurale Modelle mit KI-Unterstützung aus horizon.gd und ridges.gdshader, Bildproben direkt aus Godot | eigen |
 | Einzeln ausfallende Schindeln und Regen auf Ziegeldächern | Vorhandene Dachmodelle, mit KI-Unterstützung nach zusammenhängenden Ziegeln gruppiert und in joinery.gd, cladding.gdshaderinc und shingles.gdshader animiert | eigen |
 | Grollmar, seine Hand und die Banner | Eigene, mit KI-Unterstützung programmierte Modelle und Animationen in fx/chisel.gd, fx/blackhand.gd und hud/grollmar.gd. Eigene Bannerzeichen im Shader, Mast aus art/staetten.py. Bildproben aus Godot. | eigen |
+| Lindenplatz, Brunnenstufen, Trog und drei Füllungen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern. Quellen art/staetten.py und fx/square.gd. | eigen |
 | Geschlossene Tierkörper von Kuh, Schaf, Hund und Katze | Eigene KI-unterstützte Gestaltung in art/fauna.py. Aufbereitung mit NumPy und scikit-image, nur zur Erzeugung nötig. | eigen |
 | Eier, Flaum, Schalenbruch und Begegnungen der Jungtiere | Eigene KI-unterstützte Gestaltung in GDScript und Shadern. | eigen |
 | Nebelvolk, mist_*.glb, Trachten und Geweiheulen | Eigene KI-unterstützte Gestaltung in Blender, GDScript und Shadern nach Studie B. Quelle art/nebel.py und Fachwerk-Bausatz. | eigen |

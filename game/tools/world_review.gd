@@ -16,6 +16,50 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("fair"):
+		var build := Omg.mod("structures")
+		var here: Object
+		for b: Object in build.list.values():
+			if b.kind=="plaza" and (not here or b.at.origin.distance_to(town)<here.at.origin.distance_to(town)): here=b
+		if not here:
+			var id: int = Omg.mod("settlement")._raise(town,0.,"plaza","stone",0)
+			here = build.list[id]
+		print("Markt ",here.at.origin)
+		var center: Vector3 = here.at.origin
+		Omg.mod("discovery").reveal(center,393.)
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		cam.set_process(false)
+		sky.hour = 14.
+		_close(cam,center,Vector3(4.,15.,20.),.45)
+		await _photo("market",3.3)
+		_close(cam,center,Vector3(4.,3.8,7.6),1.25)
+		await _photo("overflow",.62)
+		_close(cam,center,Vector3(18.,26.,32.).normalized()*45.,.0)
+		for tone in [1.,-1.]:
+			Omg.mod("alignment").set_look(tone,true)
+			await _photo("kind" if tone>0 else "evil",1.33)
+		sky.season = 3.
+		_close(cam,center,Vector3(-4.,11.,17.),.65)
+		await _photo("winter",1.11)
+		sky.season = 1.
+		Omg.mod("alignment").set_look(.0,true)
+		var base := MeshInstance3D.new()
+		add_child(base)
+		base.mesh = build.mesh("decor_manger")
+		print("Krippe ",base.mesh.get_aabb())
+		base.position = center+Vector3(0,.1,5.87)
+		_close(cam,base.position,Vector3(2.42,2.1,3.54),.59)
+		var filling := MeshInstance3D.new()
+		base.add_child(filling)
+		for k in ["empty","fruit","honey","meat"]:
+			if k!="empty": filling.mesh = build.mesh("decor_manger_"+k)
+			await _photo(k,.64)
+		await menu.quit()
+		return
 	if Omg.args.has("mist"):
 		await preload("res://tools/mist_review.gd").new().run(self)
 		await menu.quit()

@@ -152,6 +152,11 @@ void fragment(){
 		light = vec3(.34,.72,.92)*(.06+smoothstep(.68,.92,flicker)*.34+fresnel*fresnel*.42);
 		uv += vec2(.0,-t*.29);
 		rough = .19;
+		if(layer==9){
+			base=mix(vec3(.032,.077,.083),vec3(.135,.214,.203),flicker);
+			light*=.23+.13*spray;
+			rough=.46;
+		}
 		depth = .33;
 	} else {
 		// Die bernsteinfarbenen Scheiben leuchten am Abend ohne zusätzliche Lichtquellen.

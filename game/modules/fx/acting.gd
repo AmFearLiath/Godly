@@ -390,7 +390,32 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 			tilt += load_up*(.39 if act=="bring_stone" else .57)
 			shift.y -= load_up*(.12 if act=="bring_stone" else .05)
 			jaw -= .32*load_up
-		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person":
+		"feed","gnaw","eat_meat":
+			# Mit den Pfoten abstützen, dann am zähen Ende ziehen und schlucken.
+			var bite := .5+.5*cos(beat*2.7)
+			var pull := smoothstep(.47,1.2,a)*(1.-smoothstep(2.52,3.16,a))
+			var gulp := smoothstep(2.81,3.15,a)*(1.-smoothstep(3.34,3.95,a))
+			tilt += rise*(-.18+.328*pull+.744*gulp)
+			shift += Vector3(.087*sin(beat)*pull,-.13+.117*pull,-.18+.304*pull)*rise
+			twist += .21*pull*sin(beat*1.41)
+			jaw += (.253+.43*bite)*rise*(1.-gulp)
+			lid += .93*gulp
+			ear -= .63*pull
+			for i in 2: _offset[i] += Vector3((i-.5)*.24,.39,-.285)*pull
+		"eat_person","eat_gift":
+			# Vorschnellen, schnapp, ein kurzer Schluckauf.
+			var snap := smoothstep(.0,.21,a)*(1.-smoothstep(.24,.54,a))
+			var gulp := smoothstep(.28,.65,a)*(1.-smoothstep(.73,1.04,a))
+			var hic := smoothstep(.96,1.06,a)*(1.-smoothstep(1.1,1.36,a))
+			shift.z -= .325*snap
+			shift.y += .14*hic-.165*snap
+			tilt += .714*gulp-.26*snap+.26*hic
+			jaw += .86*snap+.56*hic
+			lid += .83*gulp
+			surprise += .93*hic
+			ear += .72*hic
+			tongue += .42*hic
+		"eat_bush","eat_field","eat_store":
 			var bite := .5+.5*cos(beat*1.32)
 			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
 			var high := .21 if act=="eat_bush" else -.165 if act=="eat_field" else 0.

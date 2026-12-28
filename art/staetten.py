@@ -408,6 +408,76 @@ def beastfount(s):
     for p in around(8, 2.62, .98, .5): s.ball(p, .13, "brass", 7, 5)
 
 
+    # Sitzkante aus zwei versetzten Kränzen, Wasserspeier und kleine Überläufe.
+    s.lathe((0,0,0),[(3.22,.01),(3.25,.172),(2.94,.214),(2.84,.388),(2.47,.45)],"cut",36)
+    for k in range(34):
+        a=k*math.tau/34
+        p=Vector((math.cos(a),math.sin(a),0))
+        s.box(p*2.886+Vector((0,0,.411)),(.777,.518,.144),"cut",T(a),.035,.013,shade=light(r),seed=k)
+        if k%4==0:
+            for j in range(8):
+                leaf=p*3.097+Vector((r.uniform(-.116,.116),r.uniform(-.116,.116),r.uniform(.12,.275)))
+                s.ball(leaf,r.uniform(.055,.122),"cloth",7,4,(.146,.318,.061),.62)
+            s.ball(leaf+Vector((0,0,.093)),.075,"cloth",7,4,CREAM,.7)
+    for a in [0,math.pi]:
+        s.line([(2.443*math.cos(a),0,.746),(2.723*math.cos(a),0,.711),(2.941*math.cos(a),0,.476)],.057,"crystal",8,.083)
+
+
+@model
+def manger(s):
+    for side in (-1,1):
+        for k in range(3):
+            s.box((0,side*(.565+k*.067),.31+.174*k),(3.43,.101,.19),"wood",X(-side*.299),.023,seed=k)
+        s.box((side*1.52,0,.403),(.202,1.43,.603),"wood",bevel=.043)
+        for t in (-1,1):
+            s.box((side*1.491,t*.537,.16),(.51,.49,.319),"cut",bevel=.048,rough=.016)
+            s.box((side*1.491,t*.657,.53),(.175,.166,.519),"wood",X(-t*.237),.026)
+            s.ball((side*1.491,t*.746,.625),.052,"brass",8,5)
+        s.box((0,side*.713,.736),(3.50,.172,.102),"wood",bevel=.024)
+    for i in range(5): s.box((0,.24*(i-2),.218),(3.07,.241,.124),"wood",bevel=.021)
+
+
+@model
+def manger_fruit(s):
+    r=rng(43)
+    for i in range(47):
+        x,y=r.uniform(-1.26,1.26),r.uniform(-.397,.397)
+        p=Vector((x,y,.438+.26*(i//23)))
+        s.ball(p,r.uniform(.133,.195),"cloth",10,6,[RED,GREEN,OCHRE][i%3])
+        s.rod(p,p+Vector((.039,0,.217)),.018,"wood",sides=5)
+    for x in [-.869,.618]:
+        for i in range(10):
+            a=i*math.tau/10
+            s.ball((x+.139*math.sin(a),.13+.139*math.cos(a),.875),.188,"cloth",10,6,(.962,.259,.017),1.27)
+        s.rod((x, .13,1.),(x+.057,.129,1.186),.048,"wood",sides=7)
+    for i in range(3):
+        s.lathe((-.229,-.37+.153*i,.796),[(0,-.091),(.233,-.07),(.289,.0),(.199,.09),(0,.121)],"cloth",12,(.711,.315,.088),squash=.59)
+
+
+@model
+def manger_honey(s):
+    for i in range(4):
+        for h in range(2+(i%2)):
+            s.lathe((-.963+.638*i,0,.316+h*.181),[(.229,0),(.321,.039),(.306,.156),(.226,.188),(0,.187)],"cloth",14,(.657,.243,.038))
+            s.lathe((-.963+.638*i,0,.46+h*.181),[(.303,0),(.303,.042),(0,.043)],"cloth",14,OCHRE)
+    for j in range(3):
+        for i in range(5):
+            x=-.407+i*.19+(j%2)*.095
+            s.lathe((x,-.143+j*.163,.85),[(.113,0),(.113,.084),(.084,.092),(.076,.062),(0,.058)],"cloth",6,(1,.56,.026))
+
+
+@model
+def manger_meat(s):
+    for i in range(6):
+        x=-.896+.859*(i%3)
+        p=Vector((x,-.29+.553*(i//3),.544+.058*(i%3)))
+        s.ball(p,.346,"cloth",14,8,(.514,.088,.034),.86)
+        tip=p+Vector((.256*(-1 if i%2 else 1),.093,.439))
+        s.rod(p,tip,.084,"marble",sides=9)
+        for dx in [-.058,.058]: s.ball(tip+Vector((dx,0,0)),.101,"marble",9,6)
+        for j in range(3): s.ball(p+Vector((.121*(j-1),-.118,.228)),.073,"cloth",8,5,(.917,.431,.091),.83)
+
+
 @model
 def lantern(s):
     s.box((0, 0, .1), (.36, .36, .2), "cut", bevel=.05, rough=.02); s.rod((0, 0, .15), (0, 0, 2.7), .06, "metal", "metal", 7, .045); s.line([(0, 0, 2.6), (.12, 0, 2.86), (.38, 0, 2.94), (.55, 0, 2.82)], .035, "metal", 5); s.lathe((.55, 0, 2.3), [(.1, 0), (.17, .06), (.17, .1)], "metal", 6); s.lathe((.55, 0, 2.38), [(.13, 0), (.17, .26)], "ember", 6); s.lathe((.55, 0, 2.64), [(.24, 0), (.1, .14), (0, .2)], "metal", 6)
