@@ -65,5 +65,18 @@
 	"paired": {"on": "creature_paired", "home": true, "weight": 4, "tone": 1, "sign": "faith", "args": {"a": "beast:a", "b": "beast:b"}},
 	"elder": {"on": "creature_stage", "if": {"stage": "elder"}, "home": true, "weight": 4, "tone": 1, "sign": "paw", "pet": "id"},
 	"collapse": {"on": "creature_spent", "home": true, "weight": 4, "tone": -1, "sign": "paw", "theme": "beast", "pet": "id", "merge": 8},
-	"lineage": {"on": "generation", "home": true, "weight": 5, "tone": 1, "sign": "paw", "theme": "beast", "pet": "id", "args": {"n": "{n}"}}
+	"lineage": {"on": "generation", "home": true, "weight": 5, "tone": 1, "sign": "paw", "theme": "beast", "pet": "id", "args": {"n": "{n}"}},
+	"omen": {"on": "omen", "if": {"tone": -1, "step": "true"}, "weight": 2, "tone": -1, "sign": "mood", "merge": 8, "args": {"sign": "@customs.sign.{sign}.name"}},
+	"custom": {
+		"on": "custom",
+		"if": {"step": "granted"},
+		"weight": 3,
+		"tone": 1,
+		"sign": "mood",
+		"theme": "good",
+		"merge": 2,
+		"args": {"what": "@customs.feast.{what}"}
+	},
+	"custom_missed": {"on": "custom", "if": {"step": "missed"}, "weight": 1, "tone": -1, "sign": "mood", "merge": 2, "args": {"what": "@customs.feast.{what}"}},
+	"learned": {"on": "custom_learned", "weight": 4, "tone": 1, "sign": "people", "theme": "good", "args": {"what": "@settlement.folk.{folk}"}}
 }

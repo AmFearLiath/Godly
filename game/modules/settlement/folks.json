@@ -1,5 +1,32 @@
 {
-	"vale": {"id": 0, "style": "timber", "rough": "wood", "temple": "stone", "likes": {}, "feel": {}},
+	"vale": {
+		"id": 0,
+		"style": "timber",
+		"rough": "wood",
+		"temple": "stone",
+		"likes": {},
+		"feel": {},
+		"own": "dancelinden",
+		"charm": "knock",
+		"dishes": {
+			"porridge": {},
+			"bread": {"from": ["bakery"], "fond": true},
+			"cabbageroll": {"from": ["cabbage"]},
+			"pumpkinsoup": {"from": ["pumpkin"]},
+			"fishpie": {"from": ["harbour"]},
+			"stew": {"from": ["lodge"]}
+		},
+		"signs": {
+			"swallows": {"on": "sun", "tone": 1},
+			"rainbow": {"on": "rainbow", "tone": 1},
+			"bride": {"on": "wedding", "tone": 1},
+			"greyday": {"on": "fog", "tone": -1},
+			"rumble": {"on": "storm", "tone": -1},
+			"wolfsong": {"on": "howl", "tone": -1},
+			"finger": {"on": "lightning", "tone": -1}
+		},
+		"feasts": {"maydance": {"season": "spring", "hour": 13, "wish": "sun"}, "harvest": {"season": "autumn", "hour": 14, "wish": "food"}}
+	},
 	"mist": {
 		"id": 1,
 		"style": "mist",
@@ -18,6 +45,25 @@
 			"throw": 0.7
 		},
 		"feel": {"weather_fog": 0.3, "weather_rain": 0.2, "weather_clear": -0.08, "weather_storm": -0.2},
+		"own": "owlwatch",
+		"charm": "sock",
+		"dishes": {
+			"mistsoup": {"fond": true},
+			"turnip": {"from": ["cabbage"]},
+			"honeyoats": {"from": ["wheat"]},
+			"mushroompie": {"from": ["spring", "autumn"]},
+			"smokedfish": {"from": ["harbour"]},
+			"venison": {"from": ["lodge"]}
+		},
+		"signs": {
+			"visitors": {"on": "fog", "tone": 1},
+			"wolfgreeting": {"on": "howl", "tone": 1},
+			"stare": {"on": "sun", "tone": -1},
+			"colours": {"on": "rainbow", "tone": -1},
+			"drywedding": {"on": "wedding", "tone": -1},
+			"cough": {"on": "storm", "tone": -1}
+		},
+		"feasts": {"lanterns": {"season": "autumn", "hour": 20.5, "wish": "fog"}, "owlmoot": {"season": "winter", "hour": 21, "wish": "silence"}},
 		"m": [
 			"Uhlrik",
 			"Kauzbert",

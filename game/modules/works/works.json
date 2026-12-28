@@ -13,6 +13,8 @@
 		"weaver",
 		"watchtower",
 		"festival",
+		"dancelinden",
+		"owlwatch",
 		"library",
 		"hall"
 	],
@@ -531,6 +533,74 @@
 			"gifts": {"cheer": 0.04},
 			"does": "feast",
 			"with": [["maypole", 0, 0, 0, 0], ["garland", 0, 0, 5.4, 0], ["garland", 0, 0, -5.4, 0], ["campfire", 5.6, 0, 2.4, 0], ["booth", -6.6, 0, 0, 90]]
+		},
+		"dancelinden": {
+			"group": "life",
+			"form": "yard",
+			"w": 5,
+			"d": 5,
+			"work": 46,
+			"role": "square",
+			"cap": 26,
+			"yard": [0, 5.4],
+			"open": true,
+			"solid": 1.4,
+			"needs": {"people": 45, "folk": "vale"},
+			"gifts": {"cheer": 0.05, "social": 0.2},
+			"does": "dance",
+			"with": [
+				["folk_linden_tree", 0, 0, 0, 0],
+				["folk_linden_floor", 0, 0, 0, 0],
+				["folk_linden_floor", 0, 0, 0, 90],
+				["folk_linden_floor", 0, 0, 0, 180],
+				["folk_linden_floor", 0, 0, 0, 270],
+				["folk_linden_stair", 0, 0, 4, 0],
+				["folk_linden_lights", 0, 0, 0, 0],
+				["bench", -5.6, 0, 3, 120],
+				["bench", 5.6, 0, 3, -120]
+			],
+			"until": [
+				["maypole", 0, 0, 0, 0],
+				["garland", 0, 0, 3.6, 0],
+				["garland", 0, 0, -3.6, 0],
+				["garland", 3.6, 0, 0, 90],
+				["garland", -3.6, 0, 0, 90],
+				["bench", -5.6, 0, 3, 120],
+				["bench", 5.6, 0, 3, -120],
+				["lantern", -3.8, 0, 3.8, 0],
+				["lantern", 3.8, 0, 3.8, 180]
+			]
+		},
+		"owlwatch": {
+			"group": "life",
+			"form": "yard",
+			"w": 3,
+			"d": 3,
+			"work": 52,
+			"style": "mist",
+			"role": "temple",
+			"cap": 8,
+			"yard": [0, 3.8],
+			"solid": 2.4,
+			"needs": {"people": 45, "folk": "mist"},
+			"gifts": {"pray": 0.05, "calm": 0.4},
+			"does": "owl",
+			"guard": 0.12,
+			"with": [
+				["folk_owlwatch_base", 0, 0, 0, 0],
+				["folk_owlwatch_tower", 0, 3.2, 0, 0],
+				["folk_owlwatch_perch", 0, 9.2, 0, 0],
+				["folk_owlwatch_owl", 0, 10.4, 0, 0],
+				["folk_owlwatch_head", 0, 11.9, 0, 0]
+			],
+			"until": [
+				["plinth_3_mist", 0, 0, 0, 0],
+				["telescope", 0, 1.6, 0, 0],
+				["pennant_mist", -1.9, 0, 1.9, 0],
+				["pennant_mist", 1.9, 0, 1.9, 180],
+				["lantern", -2.4, 0, 0, 0],
+				["lantern", 2.4, 0, 0, 180]
+			]
 		},
 		"watchtower": {
 			"group": "guard",

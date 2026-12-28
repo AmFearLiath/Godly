@@ -59,5 +59,12 @@
 	"spent.1": [["good", "shock"]],
 	"spent.2": [["bad", "shrug"]],
 	"farewell.1": [["good", "think"]],
-	"farewell.2": [["bad", "cross"]]
+	"farewell.2": [["bad", "cross"]],
+	"custom_sun.1": [["good", "cheer"], ["bad", "shrug"]],
+	"custom_food.1": [["good", "point"], ["bad", "laugh"]],
+	"custom_fog.1": [["good", "think"], ["bad", "talk"]],
+	"custom_silence.1": [["good", "think"], ["bad", "cross"]],
+	"omen_bad.1": [["good", "shock"], ["bad", "laugh"]],
+	"omen_bad.2": [["bad", "think"]],
+	"omen_bad.3": [["good", "talk"]]
 }

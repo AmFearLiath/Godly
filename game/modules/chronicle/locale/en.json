@@ -188,5 +188,17 @@
 	"chronicle.lineage.told.1": "They say all the ancestors turned up when {name} hatched and offered advice.",
 	"chronicle.lineage.told.2": "They say {name} has the great-grandfather's chin, the grandmother's ears and the neighbour's soup.",
 	"chronicle.lineage.told.3": "They say the family tree of {name} now needs a gardener.",
-	"chronicle.lineage.day": "Ancestors' day"
+	"chronicle.lineage.day": "Ancestors' day",
+	"chronicle.omen.title": "The bad sign",
+	"chronicle.omen.true": "{town} read {sign} as a bad sign and was right. More signs have been read since.",
+	"chronicle.custom.title": "{what} in {town}",
+	"chronicle.custom.true": "{town} celebrated, made a wish, and the god listened.",
+	"chronicle.custom_missed.title": "{what} without a god",
+	"chronicle.custom_missed.true": "{town} celebrated and made a wish. The heavens were probably busy.",
+	"chronicle.learned.title": "{town} learns new customs",
+	"chronicle.learned.true": "Now that enough newcomers live in {town}, they also celebrate what the {what} celebrate.",
+	"chronicle.learned.told.1": "They say the customs climbed over the fence at night and were sitting at breakfast in the morning.",
+	"chronicle.learned.told.2": "They say it took three days until somebody noticed there were two kinds of holidays now. Everybody has noticed since.",
+	"chronicle.learned.told.3": "They say {town} invented it all and the others copied it.",
+	"chronicle.learned.day": "Day of the second cake"
 }

@@ -34,6 +34,7 @@
 	"self_build": {"group": "rules", "std": true, "rule": true},
 	"migration": {"group": "rules", "std": true, "rule": true},
 	"holidays": {"group": "rules", "std": true, "rule": true},
+	"customs": {"group": "rules", "std": true, "rule": true},
 	"births": {"group": "rules", "from": 0, "to": 4, "std": 1, "rule": true},
 	"hunger": {"group": "rules", "from": 0.25, "to": 2.5, "std": 1, "rule": true},
 	"damage": {"group": "rules", "from": 0, "to": 3, "std": 1, "rule": true},

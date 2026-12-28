@@ -69,7 +69,11 @@ func _learn() -> void:
 		if data.kinds.has(k):
 			data.kinds[k].parts = parts[k]
 	for k in data.kinds:
-		define(k, data.kinds[k])
+		var kind: Dictionary = data.kinds[k]
+		# Solange die eigenen Modelle fehlen, steht dort Vorhandenes.
+		if kind.has("until") and kind.with.any(func(e: Array) -> bool: return not str(e[0]).begins_with("@") and not ResourceLoader.exists("res://assets/models/decor/%s.glb" % e[0])):
+			kind.with = kind.until
+		define(k, kind)
 
 
 ## Nimmt ein Gebäude in den Baukasten auf; auch für Mods.
@@ -127,6 +131,8 @@ func lacks(n: Dictionary, town: int) -> Array:
 	for k in n.get("has", []):
 		if not has(town, k):
 			return ["works.need.has", {"kind": OmgLoc.t("structures.kind." + k)}]
+	if n.has("folk") and not n.folk in (Omg.mod("customs").folks(town) if Omg.mod("customs") != null else [_town.town(town).get("folk", "vale")]):
+		return ["works.need.folk", {"folk": OmgLoc.t("settlement.folk." + n.folk)}]
 	if n.has("towns") and _town.towns.filter(func(t: Dictionary) -> bool: return t.god == 0).size() < n.towns:
 		return ["works.need.towns", {"n": int(n.towns)}]
 	return []
@@ -236,6 +242,8 @@ func _count() -> void:
 				cheer.erase(t.id)
 			else:
 				now[t.id][6] += cheer[t.id][1]
+		if Omg.mod("customs") != null:
+			now[t.id][6] += snappedf(Omg.mod("customs").mood(t.id), 0.002)
 		if Omg.mod("wild") != null:
 			now[t.id][11] = Omg.mod("wild").hunters.warm(t.id)
 		if gifts.get(t.id) != now[t.id]:
@@ -412,7 +420,7 @@ func _on_raid(e: Dictionary) -> void:
 # ---------------------------------------------------------------- Benutzen mit der Hand
 
 const USES := {
-	"offer": ["offer", "force"], "feast": ["feast"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"], "tourney": ["tourney"], "fame": ["grand"],
+	"offer": ["offer", "force"], "feast": ["feast"], "dance": ["dance"], "owl": ["owl"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"], "tourney": ["tourney"], "fame": ["grand"],
 	"genome": ["read", "egg", "bless_kind", "bless_strong", "bless_wild", "bless_magic"],
 }
 const LOCAL := ["read"]                 ## zeigt nur etwas an und greift nicht in die Welt ein
@@ -440,6 +448,8 @@ func about(id: int) -> Array[String]:
 	var b: Object = _build.list.get(id)
 	if b != null and Omg.mod("chronicle") != null:
 		out = Omg.mod("chronicle").about(id)
+	if b != null and Omg.mod("customs") != null:
+		out.append_array(Omg.mod("customs").about(id))
 	if b == null or not info.has(b.kind) or not info[b.kind].has("stages"):
 		return out
 	var most: int = _build.stages(b.kind)
@@ -507,6 +517,15 @@ func use(id: int, how: String) -> bool:
 			if fx != null:
 				for i in 5:
 					fx.burst("magic", at + Vector3(cos(i * 1.26) * 6.0, 7.0 + i, sin(i * 1.26) * 6.0), 2.5, Color.from_hsv(i * 0.19, 0.6, 1.0))
+		"dance":
+			if food < people * 0.4:
+				return no.call("works.no_food")
+			_town.people.add_stock(t.id, 0, -people * 0.4)
+			Omg.mod("customs").dance(t, at)
+			rest[id] = Omg.tick + 3600
+		"owl":
+			Omg.mod("customs").ask(t, at)
+			rest[id] = Omg.tick + 2400
 		"ask":
 			Omg.events.send("notice", {"key": advice(t), "args": {"town": t.name}, "tone": ""})
 		"awe":

@@ -188,5 +188,17 @@
 	"chronicle.lineage.told.1": "Man erzählt, zum Schlüpfen von {name} seien alle Vorfahren erschienen und hätten Ratschläge gegeben.",
 	"chronicle.lineage.told.2": "Man erzählt, {name} habe das Kinn vom Urgroßvater, die Ohren der Großmutter und die Suppe des Nachbarn.",
 	"chronicle.lineage.told.3": "Man erzählt, der Stammbaum von {name} brauche inzwischen einen Gärtner.",
-	"chronicle.lineage.day": "Ahnentag"
+	"chronicle.lineage.day": "Ahnentag",
+	"chronicle.omen.title": "Das böse Zeichen",
+	"chronicle.omen.true": "{town} deutete {sign} als böses Zeichen und behielt recht. Seither wird mehr gedeutet.",
+	"chronicle.custom.title": "{what} in {town}",
+	"chronicle.custom.true": "{town} feierte, wünschte sich etwas, und der Gott hörte zu.",
+	"chronicle.custom_missed.title": "{what} ohne Gott",
+	"chronicle.custom_missed.true": "{town} feierte und wünschte sich etwas. Der Himmel hatte wohl gerade zu tun.",
+	"chronicle.learned.title": "{town} lernt neue Sitten",
+	"chronicle.learned.true": "Seit genug Zugezogene in {town} leben, feiert man dort auch, was das {what} feiert.",
+	"chronicle.learned.told.1": "Man erzählt, die Sitten seien nachts über den Zaun geklettert und morgens beim Frühstück gesessen.",
+	"chronicle.learned.told.2": "Man erzählt, es habe drei Tage gedauert, bis jemand merkte, dass man nun zwei Sorten Feiertage hat. Seitdem merkt es jeder.",
+	"chronicle.learned.told.3": "Man erzählt, {town} habe das alles erfunden, und die anderen hätten es sich abgeschaut.",
+	"chronicle.learned.day": "Tag des zweiten Kuchens"
 }

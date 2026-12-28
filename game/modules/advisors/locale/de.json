@@ -80,5 +80,17 @@
 	"advisors.say.spent.1.1": "Es liegt am Boden! Trag es heim, dort wird es schneller gesund.",
 	"advisors.say.spent.2.1": "Es ist umgefallen. Streicheln soll helfen, habe ich gehört. Von anderen.",
 	"advisors.say.farewell.1.1": "Ein Tag noch. Bring ihm etwas Leckeres und bleib ein wenig.",
-	"advisors.say.farewell.2.1": "Ich weine nicht. Das ist Schwefel."
+	"advisors.say.farewell.2.1": "Ich weine nicht. Das ist Schwefel.",
+	"advisors.say.custom_sun.1.1": "Sie tanzen und wünschen sich Sonne! Das kannst du. Du bist quasi die Sonne.",
+	"advisors.say.custom_sun.1.2": "Oder Regen. Nasse Tänzer sind schneller.",
+	"advisors.say.custom_food.1.1": "Siehst du den leeren Teller? Der ist für dich. Leg etwas darauf!",
+	"advisors.say.custom_food.1.2": "Sie laden dich ein, und du sollst das Essen mitbringen. Respekt.",
+	"advisors.say.custom_fog.1.1": "Laternen und Nebel. Das ist fast schon romantisch.",
+	"advisors.say.custom_fog.1.2": "Nebel. Damit man nicht sieht, wie schlecht die Laternen gebastelt sind.",
+	"advisors.say.custom_silence.1.1": "Pst. Sie schweigen mit der Eule. Einfach gar nichts tun, ja?",
+	"advisors.say.custom_silence.1.2": "Nichts tun! Die grausamste Prüfung, die es gibt.",
+	"advisors.say.omen_bad.1.1": "Sie haben ein böses Zeichen gesehen! Tu schnell etwas Nettes.",
+	"advisors.say.omen_bad.1.2": "Oder warte ab und mach es wahr.",
+	"advisors.say.omen_bad.2.1": "Ich liebe Aberglauben. Er arbeitet, während ich schlafe.",
+	"advisors.say.omen_bad.3.1": "Eine kleine gute Tat, und die Angst ist fort. Socken wirken nicht. Sag es ihnen nicht."
 }

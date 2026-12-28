@@ -77,5 +77,11 @@
 	"devtools.spent": "Exhaust",
 	"devtools.rested": "Rested",
 	"devtools.farewell": "Farewell",
-	"devtools.cub": "Add a cub"
+	"devtools.cub": "Add a cub",
+	"devtools.customs": "Customs",
+	"devtools.customs.feasts": "Feasts",
+	"devtools.customs.signs": "Signs",
+	"devtools.customs.cook": "Cook",
+	"devtools.customs.build": "Own building",
+	"devtools.customs.learn": "Adopt customs"
 }

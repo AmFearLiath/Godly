@@ -115,6 +115,8 @@ func _row(e: Array) -> void:
 	var b := h.get_parent() as Button
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(func() -> void: book.visit(b.get_meta("at"), 90.0 if e.size() > 3 else 55.0))
+	if e.size() > 3 and Omg.mod("customs") != null:
+		b.tooltip_text = Omg.mod("customs").describe(e[3])
 	var m := OmgChart.Sample.new()
 	m.kind = e[0]
 	m.custom_minimum_size = Vector2(34, 34)

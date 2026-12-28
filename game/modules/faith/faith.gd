@@ -112,7 +112,7 @@ func push(id: int, god: int, amount: float) -> void:
 ## Das Nebelvolk fragt vor jeder großen Entscheidung die Eule. Bei Tag schläft sie.
 func _owl_awake() -> bool:
 	var sky := Omg.mod("sky")
-	return sky == null or sky.hour >= 20.0 or sky.hour < 6.0
+	return sky == null or (Omg.mod("customs").owl_awake() if Omg.mod("customs") != null else sky.hour >= 20.0 or sky.hour < 6.0)
 
 
 ## Abends antwortet die Eule: Wer dann noch klar vorn liegt, bekommt das Dorf.

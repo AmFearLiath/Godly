@@ -219,5 +219,14 @@
 	"structures.kind.memorial_beast": "Denkmal der Kreatur",
 	"works.about.memorial": "Hier erinnert sich ein Dorf an deine gute Tat.",
 	"works.about.memorial_dark": "Hier erinnert sich ein Dorf an deinen Zorn. Sehr leise.",
-	"works.about.memorial_beast": "Hier erinnert sich ein Dorf an dein Tier."
+	"works.about.memorial_beast": "Hier erinnert sich ein Dorf an dein Tier.",
+	"works.need.folk": "Das baut nur das {folk}, oder ein Dorf, in dem genug von ihm leben.",
+	"works.use.dance": "Zum Tanz bitten",
+	"works.use.dance.tip": "Kostet etwas Essen, macht vier Minuten lang vergnügt.",
+	"works.use.owl": "Die Eule fragen",
+	"works.use.owl.tip": "Nachts gibt sie dem Dorf ein gutes oder schlechtes Zeichen. Tagsüber schläft sie.",
+	"structures.kind.dancelinden": "Tanzlinde",
+	"works.about.dancelinden": "Der eigene Bau des Talvolks. Feste wirken hier stärker, und getanzt wird auch ohne Anlass.",
+	"structures.kind.owlwatch": "Eulenwarte",
+	"works.about.owlwatch": "Der eigene Bau des Nebelvolks. Die Eule warnt vor Überfällen und beantwortet Fragen, die niemand gestellt hat."
 }

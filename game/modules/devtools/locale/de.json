@@ -77,5 +77,11 @@
 	"devtools.spent": "Erschöpfen",
 	"devtools.rested": "Ausgeruht",
 	"devtools.farewell": "Abschied",
-	"devtools.cub": "Junges dazu"
+	"devtools.cub": "Junges dazu",
+	"devtools.customs": "Sitten",
+	"devtools.customs.feasts": "Feste",
+	"devtools.customs.signs": "Zeichen",
+	"devtools.customs.cook": "Kochen",
+	"devtools.customs.build": "Eigener Bau",
+	"devtools.customs.learn": "Sitten übernehmen"
 }

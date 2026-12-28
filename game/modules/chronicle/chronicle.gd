@@ -451,7 +451,7 @@ func _command(a: Array) -> String:
 	elif rules.has(a[0]):
 		var life := Omg.mod("life")
 		var pet: int = life.own().id if rules[a[0]].has("pet") and life != null and not life.list.is_empty() else 0
-		var some := {"town": t.name, "folk": int(_town.people.summary(t.id)[0]), "n": 7, "rank": "@ascent.rank.2", "what": "@structures.kind.cathedral", "title": "@tales.goat.title", "from": t.name, "a": _town.full_name(1), "b": _town.full_name(2), "how": "", "name": life.label(pet) if pet > 0 else ""}
+		var some := {"town": t.name, "folk": int(_town.people.summary(t.id)[0]), "n": 7, "rank": "@ascent.rank.2", "what": "@structures.kind.cathedral", "title": "@tales.goat.title", "sign": "@customs.sign.wolfsong.name", "from": t.name, "a": _town.full_name(1), "b": _town.full_name(2), "how": "", "name": life.label(pet) if pet > 0 else ""}
 		if rules[a[0]].has("text"):
 			some.what = "treasure"
 		return str(note(a[0], some, t.center, t.id, pet))

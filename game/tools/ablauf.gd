@@ -398,6 +398,15 @@ func _ready() -> void:
 				# leash[:tie] nimmt die Kreatur an die Leine oder bindet sie dort an, wo sie steht
 				var pet: OmgCreature = Omg.mod("life").list.values()[0]
 				Omg.actions.request("leash_tie" if p.size() > 1 else "leash", {"id": pet.id, "at": pet.pos + Vector3(3.0, 0, 1.0) * pet.size()})
+			"custom":
+				# custom:<kommando> <rest>[:abstand] löst eine Sitte aus und schaut hin, z. B. custom:feast maydance
+				var c := Omg.mod("customs")
+				print(Omg.tools.run("custom " + p[1]))
+				var t: Dictionary = Omg.mod("settlement").town(0)
+				var spot: Vector3 = c.ground(t)
+				Omg.mod("camera").fly(spot, float(p[2]) if p.size() > 2 else 26.0, 0.4)
+				await get_tree().create_timer(1.5).timeout
+				continue
 			"tale":
 				# tale:<name>[:schritt] beginnt eine Begebenheit und öffnet ihr Fenster
 				var tales := Omg.mod("tales")

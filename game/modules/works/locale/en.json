@@ -219,5 +219,14 @@
 	"structures.kind.memorial_beast": "Monument of the creature",
 	"works.about.memorial": "Here a village remembers your good deed.",
 	"works.about.memorial_dark": "Here a village remembers your wrath. Very quietly.",
-	"works.about.memorial_beast": "Here a village remembers your creature."
+	"works.about.memorial_beast": "Here a village remembers your creature.",
+	"works.need.folk": "Only the {folk} build this, or a village where enough of them live.",
+	"works.use.dance": "Call a dance",
+	"works.use.dance.tip": "Costs some food, brings four minutes of merriment.",
+	"works.use.owl": "Ask the owl",
+	"works.use.owl.tip": "At night it gives the village a good or bad sign. By day it sleeps.",
+	"structures.kind.dancelinden": "Dancing linden",
+	"works.about.dancelinden": "The vale folk’s own building. Feasts work better here, and people dance without a reason too.",
+	"structures.kind.owlwatch": "Owl watch",
+	"works.about.owlwatch": "The mist folk’s own building. The owl warns of raids and answers questions nobody asked."
 }

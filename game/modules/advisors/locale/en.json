@@ -80,5 +80,17 @@
 	"advisors.say.spent.1.1": "It is down! Carry it home, it will recover faster there.",
 	"advisors.say.spent.2.1": "It fell over. Petting is said to help. So I hear. From others.",
 	"advisors.say.farewell.1.1": "One more day. Bring it a treat and stay a while.",
-	"advisors.say.farewell.2.1": "I am not crying. That is sulphur."
+	"advisors.say.farewell.2.1": "I am not crying. That is sulphur.",
+	"advisors.say.custom_sun.1.1": "They are dancing and wishing for sunshine! You can do that. You basically are the sun.",
+	"advisors.say.custom_sun.1.2": "Or rain. Wet dancers are faster.",
+	"advisors.say.custom_food.1.1": "See the empty plate? That one is yours. Put something on it!",
+	"advisors.say.custom_food.1.2": "They invite you, and you are to bring the food. Respect.",
+	"advisors.say.custom_fog.1.1": "Lanterns and fog. That is almost romantic.",
+	"advisors.say.custom_fog.1.2": "Fog. So nobody sees how badly the lanterns are made.",
+	"advisors.say.custom_silence.1.1": "Hush. They are keeping silent with the owl. Just do nothing at all, yes?",
+	"advisors.say.custom_silence.1.2": "Do nothing! The cruellest trial there is.",
+	"advisors.say.omen_bad.1.1": "They have seen a bad sign! Quick, do something nice.",
+	"advisors.say.omen_bad.1.2": "Or wait and make it come true.",
+	"advisors.say.omen_bad.2.1": "I love superstition. It works while I sleep.",
+	"advisors.say.omen_bad.3.1": "One small kindness and the fear is gone. Socks do not work. Do not tell them."
 }

@@ -56,7 +56,12 @@
 					"vessel": {"type": "float", "min": 0},
 					"needs": {
 						"type": "row",
-						"fields": {"people": {"type": "int", "min": 1}, "has": {"type": "refs", "to": "works/works.kinds", "unique": true}, "towns": {"type": "int", "min": 1}}
+						"fields": {
+							"people": {"type": "int", "min": 1},
+							"has": {"type": "refs", "to": "works/works.kinds", "unique": true},
+							"towns": {"type": "int", "min": 1},
+							"folk": {"type": "ref", "to": "settlement/folks"}
+						}
 					},
 					"gifts": {
 						"type": "map",
@@ -95,7 +100,9 @@
 							"teach",
 							"spell",
 							"vessel",
-							"wisdom"
+							"wisdom",
+							"dance",
+							"owl"
 						]
 					},
 					"with": {
@@ -123,7 +130,8 @@
 									"fields": {
 										"people": {"type": "int", "min": 1},
 										"has": {"type": "refs", "to": "works/works.kinds", "unique": true},
-										"towns": {"type": "int", "min": 1}
+										"towns": {"type": "int", "min": 1},
+										"folk": {"type": "ref", "to": "settlement/folks"}
 									}
 								},
 								"brings": {"type": "picks", "of": ["visit", "larder", "quiet", "spell", "genome", "nursery", "tourney", "fame"], "unique": true},
@@ -138,6 +146,19 @@
 								"yard": {"type": "point", "dims": 2},
 								"guard": {"type": "float", "min": 0, "max": 0.8}
 							}
+						}
+					},
+					"until": {
+						"type": "list",
+						"of": {
+							"type": "tuple",
+							"of": [
+								{"type": "file", "kind": "model", "base": "res://assets/models/decor/", "ext": ".glb", "variants": true, "allow_kit": true},
+								{"type": "float"},
+								{"type": "float"},
+								{"type": "float"},
+								{"type": "float"}
+							]
 						}
 					}
 				}

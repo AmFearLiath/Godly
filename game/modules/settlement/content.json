@@ -3,7 +3,10 @@
 		"file": "folks.json",
 		"version": 1,
 		"shape": "map",
-		"texts": {"must": ["settlement.folk.{id}", "worlds.folk.{id}"], "may": [{"key": "settlement.folk.{id}.met", "when": {"has": "owl"}}]},
+		"texts": {
+			"must": ["settlement.folk.{id}", "worlds.folk.{id}", "customs.learned.{id}", "customs.charm.{id}"],
+			"may": [{"key": "settlement.folk.{id}.met", "when": {"has": "owl"}}]
+		},
 		"entry": {
 			"id": {"type": "int", "must": true, "min": 0, "unique": true},
 			"style": {"type": "pick", "must": true, "of": ["wood", "timber", "mist", "pearl", "thorn", "stone", "marble"]},
@@ -12,6 +15,52 @@
 			"owl": {"type": "bool", "std": false},
 			"likes": {"type": "map", "must": true, "key": {"type": "ref", "to": "faith/faith.impress"}, "of": {"type": "float", "min": 0}},
 			"feel": {"type": "map", "must": true, "key": {"type": "ref", "to": "alignment/deeds.deeds"}, "of": {"type": "float", "min": -1, "max": 1}},
+			"own": {"type": "ref", "to": "works/works.kinds"},
+			"charm": {"type": "pick", "of": ["knock", "sock"]},
+			"dishes": {
+				"type": "map",
+				"min": 1,
+				"texts": {"must": ["customs.dish.{id}", "customs.dish.{id}.about"]},
+				"of": {
+					"type": "row",
+					"fields": {
+						"from": {
+							"type": "list",
+							"unique": true,
+							"of": {
+								"type": "either",
+								"of": [{"type": "ref", "to": "works/works.kinds"}, {"type": "pick", "of": ["wheat", "cabbage", "pumpkin", "spring", "summer", "autumn", "winter"]}]
+							}
+						},
+						"fond": {"type": "bool", "std": false}
+					}
+				}
+			},
+			"signs": {
+				"type": "map",
+				"min": 1,
+				"texts": {"must": ["customs.sign.{id}", "customs.sign.{id}.name"]},
+				"of": {
+					"type": "row",
+					"fields": {
+						"on": {"type": "pick", "must": true, "of": ["fog", "storm", "rainbow", "sun", "howl", "wedding", "lightning"]},
+						"tone": {"type": "pick", "must": true, "of": [-1, 1]}
+					}
+				}
+			},
+			"feasts": {
+				"type": "map",
+				"min": 1,
+				"texts": {"must": ["customs.feast.{id}", "customs.feast.{id}.start", "customs.feast.{id}.granted", "customs.feast.{id}.missed"]},
+				"of": {
+					"type": "row",
+					"fields": {
+						"season": {"type": "pick", "must": true, "of": ["spring", "summer", "autumn", "winter"]},
+						"hour": {"type": "float", "must": true, "min": 0, "max": 22},
+						"wish": {"type": "pick", "must": true, "of": ["sun", "fog", "food", "silence"]}
+					}
+				}
+			},
 			"m": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
 			"f": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}},
 			"family": {"type": "list", "min": 1, "max": 64, "unique": true, "of": {"type": "text", "non_empty": true}}

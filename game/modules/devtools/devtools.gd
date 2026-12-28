@@ -11,7 +11,7 @@ var _out: RichTextLabel
 
 func setup() -> void:
 	var t := Omg.tools
-	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"], ["yards", "life"], ["chronicle", "story"]]:
+	for p in [["console", "core"], ["events", "core"], ["speed", "core"], ["modules", "core"], ["language", "core"], ["world", "world"], ["people", "life"], ["creature", "life"], ["alignment", "world"], ["advisors", "story"], ["yards", "life"], ["chronicle", "story"], ["customs", "story"]]:
 		t.add_panel(p[0], "devtools." + p[0], "devtools.group." + p[1], Callable(self, "_build_" + p[0]))
 	t.add_command("help", "devtools.help", func(_a: Array) -> String:
 		var names: Array = t.commands.keys()
@@ -552,6 +552,42 @@ func _build_chronicle() -> Control:
 				out += "[i]%s[/i]\n" % c.told(e)
 		state.text = out, 1.0)
 	return v
+
+
+## Sitten: Feste, Zeichen und Küche jedes Dorfs auslösen und mitlesen.
+func _build_customs() -> Control:
+	var v := _box()
+	var c := Omg.mod("customs")
+	if c == null:
+		return v
+	var town := Omg.mod("settlement")
+	var at := {"town": 0}
+	v.add_child(_pick(town.towns.map(func(t: Dictionary) -> String: return str(t.id)), func(k: String) -> String: return town.town(int(k)).name, func(k: String) -> void: at.town = int(k)))
+	for group: String in ["feasts", "signs"]:
+		var row := HFlowContainer.new()
+		for f in OmgFolks.names():
+			for k: String in OmgFolks.info[f][group]:
+				var b := OmgStyle.button("customs.feast." + k if group == "feasts" else "customs.sign.%s.name" % k, func() -> void:
+					var t: Dictionary = town.town(at.town)
+					if group == "feasts":
+						c.begin(t, k)
+					elif not c.omens.list.has(t.id):
+						c.omens.begin(t, k, int(OmgFolks.info[f].signs[k].tone)))
+				row.add_child(b)
+		v.add_child(_pair("devtools.customs." + group, row))
+	var more := HBoxContainer.new()
+	for k: String in ["cook", "build", "learn"]:
+		more.add_child(OmgStyle.button("devtools.customs." + k, func() -> void: Omg.tools.run("custom %s - %d" % [k, at.town])))
+	v.add_child(more)
+	var state := _text()
+	state.custom_minimum_size.y = 260
+	v.add_child(state)
+	_watch(state, func() -> void:
+		var out := ""
+		for t: Dictionary in town.towns:
+			out += "%s\n%s\n%+.3f  %.2f  %s\n\n" % [t.name, c.describe(t.id), c.mood(t.id), c.dread(t.id), ", ".join(PackedStringArray(c.kitchen.past.get(t.id, [])))]
+		state.text = out, 0.5)
+	return _scroll(v)
 
 
 func _build_alignment() -> Control:
