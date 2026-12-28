@@ -7,10 +7,11 @@ uniform sampler2D tex_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moss_a : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D moss_n : filter_linear_mipmap, repeat_enable;
 uniform bool bark=false;
+uniform vec3 mount=vec3(0.);
 uniform float metallic = 0.0; uniform float rough = 1.0; uniform float bump = 1.0; uniform float glow = 0.0; uniform float mossy = 0.0; uniform float rocky = 0.0; uniform float worn = 0.0; uniform vec3 base : source_color = vec3(1.0);
 global uniform vec4 omg_glow : source_color;
 varying vec3 wp; varying vec3 st;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; st = INSTANCE_CUSTOM.xyz; }
+void vertex() { VERTEX+=mount; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; st = INSTANCE_CUSTOM.xyz; }
 void fragment() {
 	vec2 uv=bark ? UV*vec2(1.74,1.33):UV;
 	vec4 a = texture(tex_a, uv); vec4 n = texture(tex_n, uv); vec3 c = a.rgb * COLOR.rgb * base * mix(0.92, 1.08, st.z); float ao = COLOR.a * n.a, r = n.b * rough; vec2 sp = spread(wp.xz);

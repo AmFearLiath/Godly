@@ -95,6 +95,14 @@ static func dress(type: String, mesh: Mesh) -> Mesh:
 		mesh = tub
 	if type.begins_with("decor_"):
 		mesh.set_meta("ornament",type.trim_prefix("decor_"))
+	if type=="decor_antlers":
+		# Vor den vorspringenden Türbalken hängen, ohne die vom Bauplan
+		# benutzten Maße und Nachbarschaften des Wandstücks zu verändern.
+		for i in mesh.get_surface_count():
+			var plaque: ShaderMaterial = mesh.surface_get_material(i).duplicate()
+			plaque.set_shader_parameter("mount",Vector3(0.,-.032,.385))
+			mesh.surface_set_material(i,plaque)
+		return mesh
 	if type in ["decor_campfire","decor_brazier"]:
 		for i in mesh.get_surface_count():
 			if mesh.surface_get_material(i).resource_name=="glowing":

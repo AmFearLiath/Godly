@@ -561,51 +561,125 @@ def boat(s):
     s.box((.35, 1.75, .62), (.6, .55, .5), "wood", T(.3), .03, .01); s.ball((-.45, 1.8, .6), .3, "leather", 8, 5, squash=.8)
 
 
-def antler(s, foot, side, k=1.0, mat="wood", shade=(1, .93, .8)):
-    """Eine Geweihstange mit vier Enden, nach außen und oben geschwungen."""
-    f = Vector(foot); P = [f + Vector((side * x * k, y * k, z * k)) for x, y, z in ((0, 0, 0), (.16, -.04, .16), (.3, -.1, .4), (.32, -.2, .66), (.24, -.3, .88))]
-    s.line(P, .034 * k, "paper", 6, .012)
-    for i, (dx, dy, dz) in ((1, (.04, -.22, .12)), (2, (.2, -.1, .16)), (3, (.2, -.08, .2))): s.rod(P[i], P[i] + Vector((side * dx * k, dy * k, dz * k)), .024 * k, "paper", sides=5, r2=.006)
-
-
 @model
 def antlers(s):
-    """Jagdschmuck über der Tür: Schild mit Geweih, Rückseite an der Wand."""
-    s.lathe((0, -.02, .1), [(.0, -.42), (.2, -.3), (.27, 0), (.2, .22), (0, .27)], "wood", 12, squash=.22)
-    s.lathe((0, -.075, .06), [(0, -.25), (.075, -.2), (.1, 0), (.085, .12), (0, .17)], "paper", 9, (1, .95, .84), squash=.75)
-    for side in (-1, 1): antler(s, (side * .06, -.1, .2), side, .72); s.ball((side * .055, -.15, .09), .022, "leather", 6, 4, (.12, .1, .1))
+    """Geschnitztes Schild mit hellem Stirnbein, vergoldeter Fassung und acht Enden."""
+    s.lathe((0, -.024, .1), [(0, -.42), (.202, -.268), (.27, .025), (.236, .19),
+        (0, .279)], "wood", 14, (.57,.36,.25), squash=.23)
+    for d in (-1, 1):
+        edge = [(0,-.041,-.263),(.164,-.062,-.14),(.244,-.053,.12),(.208,-.059,.275),(0,-.053,.347)]
+        s.line([(d*x,y,z) for x,y,z in edge], .014, "brass", 5)
+        s.ball((d*.181,-.076,.164),.022,"brass",7,4)
+        beam = [(.052,-.102,.184),(.131,-.148,.285),(.256,-.166,.366),(.325,-.139,.548),
+                (.293,-.118,.707),(.224,-.15,.839)]
+        p = lambda x,y,z: (d*x,y,z)
+        s.line([p(*v) for v in beam],.049,"paper",8,.003)
+        for k,m,t in [(1,(.146,-.235,.397),(.112,-.326,.483)),
+                      (2,(.374,-.206,.447),(.438,-.228,.562)),
+                      (3,(.394,-.15,.657),(.411,-.157,.778))]:
+            s.line([p(*beam[k]),p(*m),p(*t)],.027,"paper",6,.002)
+        s.rod(p(.066,-.112,.2),p(.092,-.128,.237),.059,"brass",sides=9,r2=.05)
+        s.ball(p(.072,-.159,.103),.035,"wood",8,5,(.113,.088,.07),1.27)
+    s.lathe((0,-.091,.052),[(0,-.212),(.034,-.198),(.046,-.057),(.1,.022),
+        (.118,.099),(.084,.147),(0,.171)],"paper",11,(1,.9,.676),squash=.82)
+    s.ball((0,-.168,.136),.036,"brass",8,5)
 
 
 @model
 def hiderack(s):
-    """Spannrahmen mit aufgezogenem Hirschfell."""
-    r = rng(61)
-    for x in (-.86, .86): s.rod((x, .1, 0), (x * .94, -.06, 2.25), .055, "bark", sides=7, r2=.042); s.rod((x, .78, 0), (x * .96, -.02, 1.6), .04, "bark", sides=6)
-    for z in (.34, 2.08): s.rod((-1.02, .06 - z * .07, z), (1.02, .06 - z * .07, z), .045, "bark", sides=7)
-    edge = [(.0, .52), (.2, .5), (.42, .42), (.6, .52), (.62, .74), (.47, .92), (.44, 1.2), (.5, 1.46), (.66, 1.62), (.6, 1.84), (.38, 1.76), (.2, 1.8), (.1, 1.96), (0, 1.98)]
-    full = edge + [(-x, z) for x, z in reversed(edge[1:-1])]; at = lambda x, z: Vector((x, .06 - z * .07 - .03 * math.sin(x * 5), z)); n = len(full)
-    for i in range(len(edge) - 1):
-        (x0, z0), (x1, z1) = edge[i], edge[i + 1]; pale = (.62, .33, .15) if i % 3 else (.7, .42, .21)
-        for d in (1, -1): q = [at(0, z0), at(d * x0, z0), at(d * x1, z1), at(0, z1)]; s.cloth([q if d > 0 else q[::-1]], pale, "cloth", .025)
-    for i in range(0, n, 2):
-        x, z = full[i]; c = Vector((0, 0, 1.2)); a = at(x, z); far = [Vector((math.copysign(.9, x), at(0, z).y, z + (z - 1.2) * .1)), Vector((x * 1.1, at(0, 2.08 if z > 1.2 else .34).y, 2.08 if z > 1.2 else .34))]
-        s.rod(a, min(far, key=lambda p: (p - a).length), .012, "leather", sides=4)
-    s.ball((.5, -.42, .13), .2, "leather", 8, 5, (.7, .5, .35), .6); s.rod((-.5, -.5, .04), (-.1, -.38, .08), .03, "wood", "metal")
+    """Zwei Reihen Tupfen auf einem gewölbten, an allen vier Pfosten verschnürten Fell."""
+    for d in (-1, 1):
+        s.rod((d*.86,.1,0),(d*.81,-.06,2.25),.061,"bark",sides=8,r2=.045)
+        s.rod((d*.86,.78,0),(d*.82,-.02,1.6),.04,"bark",sides=6)
+        for z in (.34,2.08):
+            x = d*(.86-z*.022)
+            for k in (-1,1):
+                s.rod((x-.093,-z*.07,z+.075*k),(x+.093,-z*.07,z-.075*k),.018,"leather",sides=5)
+    for z in (.34,2.08):
+        s.rod((-1.02,.06-z*.07,z),(1.02,.06-z*.07,z),.045,"bark",sides=7)
+    edge = [(.44,.183),(.509,.54),(.61,.629),(.857,.449),(1.086,.416),(1.292,.433),
+            (1.493,.49),(1.694,.659),(1.756,.572),(1.77,.305),(1.809,.19),(1.969,.106)]
+    def hide(x,z):
+        return Vector((x,.035-z*.07-.085*(1-2*x*x)*math.sin((z-.4)*2)+.014*math.sin(11*x+z*2),z))
+    for d in (-1,1):
+        for i, (z,w) in enumerate(edge):
+            if i:
+                a,b = edge[i-1]
+                for l,r,c in [(0,.25,(.35,.116,.039)),(.25,.68,(.559,.216,.063)),
+                              (.68,.88,(.714,.359,.116)),(.88,1,(1.,.823,.53))]:
+                    q = [hide(d*b*l,a),hide(d*b*r,a),hide(d*w*r,z),hide(d*w*l,z)]
+                    s.cloth([q if d>0 else q[::-1]],c,"cloth",.009)
+            if i in (0,1,2,4,6,7,8,11):
+                tip = hide(d*w,z)
+                rz = .34 if i<2 else 2.08 if i>=8 else z
+                rx = d*w*1.14 if rz!=z else d*(.86-z*.022)
+                s.rod(tip,(rx,.06-rz*.07,rz),.014,"leather",sides=5)
+                s.ball(tip,.024,"leather",6,4)
+        for k in range(12):
+            z = .69+k*.087
+            x = (.175+.084*(k%2)+.04*math.sin(2*k))*d
+            s.ball(hide(x,z)+Vector((0,-.008,0)),.033+.007*math.cos(3*k),"cloth",6,4,CREAM,1.27)
+    for k in range(3):
+        a,b = (.41-.44*k,-.381,.128),(.716-.44*k,-.486,.128)
+        s.rod(a,b,.131,"leather","cloth",sides=10)
+        s.rod(Vector(a).lerp(b,.45),Vector(a).lerp(b,.56),.139,"bark",sides=9)
 
 
 @model
 def smoker(s):
-    """Räucherofen: gemauerter Fuß, Bretterschacht, darin hängende Schinken."""
-    r = rng(62); slabs(s, r, (0, 0, 0), 1.5, 1.4, .5, nx=3, ny=2); s.box((0, -.68, .24), (.5, .12, .3), "ember", bevel=.03)
-    for x in (-.62, .62):
-        for y in (-.56, .56): s.rod((x, y, .4), (x, y, 2.1), .06, "wood", sides=6)
-    for k in range(7): x = -.54 + k * .18; s.box((x, .56, 1.3), (.165, .05, 1.5), "wood", bevel=.01, seed=k, shade=light(r))
-    for d in (-1, 1):
-        for k in range(6): s.box((d * .62, -.45 + k * .18, 1.3), (.05, .165, 1.5), "wood", bevel=.01, seed=k + 9, shade=light(r))
-        s.box((d * .42, 0, 2.3), (1.05, 1.62, .08), "wood", Y(d * .5), .015, seed=3 + d)
-    s.box((0, 0, 2.55), (.24, 1.66, .1), "wood", bevel=.02); s.rod((-.66, -.3, 1.94), (.66, -.3, 1.94), .035, "bark", sides=6)
-    for x, h in ((-.38, .34), (-.08, .42), (.24, .32), (.46, .38)): s.rod((x, -.3, 1.94), (x, -.3, 1.8), .012, "leather", sides=4); s.lathe((x, -.3, 1.8 - h), [(0, 0), (.09, .06), (.1, .16), (.045, h * .8), (.02, h)], "leather", 8, (.78, .3, .2))
-    for k in range(5): s.rod((-.5 + k * .06, -1.0, .06 + .09 * (k % 2)), (.12 + k * .06, -.95, .06 + .09 * (k % 2)), .05, "bark", sides=6)
+    """Ofen mit Glutrost, Schindeldach, drei Keulen und einem Ring Bratwurst."""
+    r = rng(62)
+    slabs(s,r,(0,0,0),1.5,1.4,.5,nx=3,ny=2)
+    s.box((0,-.68,.249),(.58,.14,.305),"ember",bevel=.043)
+    for k in range(-2,3):
+        s.rod((k*.114,-.764,.084),(k*.114,-.764,.419),.017,"metal",sides=5)
+    for d in (-1,1):
+        for y in (-.56,.56):
+            s.rod((d*.62,y,.4),(d*.62,y,2.1),.067,"wood",sides=7)
+        for k in range(6):
+            s.box((d*.62,-.45+k*.18,1.3),(.05,.17,1.5),"wood",bevel=.01,seed=k+9,shade=light(r))
+        s.box((d*.42,0,2.27),(.99,1.56,.065),"wood",Y(d*.5),.015,shade=(.44,.32,.28))
+        for row in range(2):
+            for col in range(7):
+                tone = r.uniform(.73,1)
+                s.box((d*(.226+row*.379),-.695+col*.232,2.439-row*.207+r.uniform(-.009,.009)),
+                      (.565,.227,.072),"wood",Y(d*.43),.012,shade=(tone,.39*tone,.24*tone))
+        s.rod((0,-.764,2.546),(d*.863,-.764,2.066),.064,"wood",sides=6)
+        s.rod((d*.592,-.593,1.564),(d*.237,-.594,2.023),.052,"wood",sides=5)
+        s.ball((d*.607,-.63,1.626),.043,"metal",7,4)
+    for k in range(7):
+        s.box((-.54+k*.18,.56,1.3),(.17,.05,1.5),"wood",bevel=.01,seed=k,shade=(.4,.27,.25))
+    s.box((0,0,2.55),(.24,1.66,.1),"wood",bevel=.02)
+    s.rod((-.66,-.3,1.94),(.66,-.3,1.94),.035,"wood",sides=6)
+    for x,h in [(-.385,.515),(-.116,.67),(.368,.594)]:
+        s.rod((x,-.3,1.94),(x,-.3,1.806),.014,"metal",sides=5)
+        s.lathe((x,-.3,1.824-h),[(0,0),(.116,.073),(.129,.182),(.062,h*.78),
+            (.038,h*.85),(.038,h)],"leather",10,(1,.315,.23))
+        for z in (.757,.829):
+            s.rod((x,-.3,1.824-h*z),(x,-.3,1.857-h*z),.137,"wood",sides=10)
+    points = [(.132+.096*math.sin(k*math.pi/6),-.372,1.621+.297*math.cos(k*math.pi/6)) for k in range(13)]
+    for a,b in zip(points,points[1:]):
+        s.rod(a,b,.044,"leather",sides=6,r2=.035)
+    for k in range(5):
+        s.rod((-.5+k*.06,-1,.06+.09*(k%2)),(.12+k*.06,-.95,.06+.09*(k%2)),.05,"wood",sides=6)
+
+
+# Die Bauphysik liest diese Maße aus dem GLB. Die neuen Schnitzereien
+# sollen exakt in die bisherigen Quader passen (Blender hat Z nach oben).
+LODGE_BOUNDS = {
+    "antlers": ((-.438430756,-.326761544,-.32),(.438693553,.0394,.838828087)),
+    "hiderack": ((-1.02,-.610211253,-.015503381),(1.02,.811808705,2.253051043)),
+    "smoker": ((-.892716408,-1.049838185,-.013399348),(.892716408,.83,2.6)),
+}
+
+
+def lodge_bounds(s, name):
+    lo, hi = LODGE_BOUNDS[name]
+    s.v = [Vector(v) for v in s.v]
+    for axis in range(3):
+        a, b = min(v[axis] for v in s.v), max(v[axis] for v in s.v)
+        for v in s.v:
+            v[axis] = lo[axis] + (hi[axis]-lo[axis]) * (v[axis]-a)/(b-a)
 
 
 MADE.update(well=well, stall=stall)
@@ -618,4 +692,6 @@ for name, fn in MADE.items():
     if name in WORKSHOPS:
         WORKSHOPS[name](s)
     keep_bounds(s, name)
+    if name in LODGE_BOUNDS:
+        lodge_bounds(s, name)
     s.save(name)

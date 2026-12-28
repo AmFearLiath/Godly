@@ -1,6 +1,6 @@
 # Lizenzen und Herkunft
 
-Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festgelegt (Entscheidung des Projektgründers, siehe `documents/08-architecture.md`). Diese Datei nennt alles, was nicht eigens für „Oh My Gods!“ entstand.
+Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festgelegt (Entscheidung des Projektgründers, siehe `documents/08-architecture.md`). Diese Datei nennt alles, was nicht eigens für „Oh My Gods!“ entstand.
 
 | Bestandteil | Herkunft | Lizenz |
 |---|---|---|
@@ -18,6 +18,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Terrassenburg, Bogenbrücke und Ruine in der Ferne | Eigene prozedurale Modelle mit KI-Unterstützung aus horizon.gd und ridges.gdshader, Bildproben direkt aus Godot | eigen |
 | Einzeln ausfallende Schindeln und Regen auf Ziegeldächern | Vorhandene Dachmodelle, mit KI-Unterstützung nach zusammenhängenden Ziegeln gruppiert und in joinery.gd, cladding.gdshaderinc und shingles.gdshader animiert | eigen |
 | Kitz, Wildbewegungen, Geweih- und Wolfszeichen, Aufnahmen aus Runde 6 | Eigene prozedurale Geometrie, Animation und Vektorgrafik mit KI-Unterstützung, Spielbilder aus Godot. Die fünf Wildlaute wolfruf, wolfknurr, wolfjaul, rehschreck und hufe wurden mit OpenAI Sound KI-erzeugt. | eigen |
+| Jagdhütte und Wurfbewegung | Geweih, Spannrahmen und Räucherofen aus eigenen Blender-Skripten in art/staetten.py überarbeitet. Kleidung, Bewegung und Flug mit KI-Unterstützung am vorhandenen Skelett und Speermodell entwickelt. | eigen |
 | Kreaturenstudien art-a, art-b, art-c | Mit OpenAI ImageGen KI-erzeugte Konzeptbilder für die Auswahl der zweiten Art. | eigen |
 | Winterwasser, Spuren, Traufe, geräumte Eingänge und Ausstattung der Jägerhütte | Eigene prozedurale Modelle und Shader mit KI-Unterstützung, Rinde auf vorhandener Materialgrundlage. | eigen |
 | Brumms Pfote, Jagd, Gesichtsbewegungen und Fellfasern | Eigene Animation am vorhandenen Skelett und Shader mit KI-Unterstützung. | eigen |
