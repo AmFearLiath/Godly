@@ -347,6 +347,7 @@ func _market(world: Node3D) -> void:
 	var town := Omg.mod("settlement")
 	if town and not town.towns.is_empty():
 		world.add_child(preload("res://modules/fx/standards.gd").new())
+		world.add_child(preload("res://modules/fx/eyrie.gd").new())
 		if Omg.mod("faith"): world.add_child(preload("res://modules/fx/blackhand.gd").new())
 		var ridge := preload("res://modules/fx/horizon.gd").new()
 		_root.add_child(ridge)

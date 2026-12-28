@@ -20,6 +20,7 @@ instance uniform bool injured = false;
 instance uniform bool ringer = false;
 instance uniform bool scout=false;
 instance uniform bool outlaw=false;
+instance uniform bool mist_people=false;
 instance uniform vec3 transition=vec3(0.);
 varying flat float mix_lod;
 varying flat int cloth;
@@ -85,10 +86,13 @@ void vertex() {
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r2=fract(look*41.77),r3=fract(look*97.13);
+	bool highland=(mist_people || fract(INSTANCE_CUSTOM.w*2.)>.41) && !(scout || outlaw);
+	bool mantle=highland && (pb.z==30 || (pb.z==31 && !angler && job!=9));
 	bool cape=(reg==13 || reg==2) && (scout || (job!=5 && job!=8 && job!=9 && omg_year.z<.24+.44*r2));
 	bool extras=pb.x==6 && ((reg==3 && r2>.48+old*.49) || (reg==15 && old<.5 && job!=6) || (reg==11 && job!=1 && !angler));
 	if(pb.x==6 && figure==1 && reg==12 && r3>.41) extras=true;
-	if (cape || extras || (pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
+	if(highland && pb.x==6 && (reg==11 || reg==12)) extras=true;
+	if (cape || extras || (!mantle && pb.z!=0 && pb.z!=gear && !seed && !coat && !line)){
 		// Unsichtbare Geräte vor dem ersten Texturzugriff zusammenziehen.
 		VERTEX=vec3(0.,1.,0.);
 	} else {
@@ -392,7 +396,12 @@ void vertex() {
 	if(angler && reg==11) col *= vec3(.27,.58,.67);
 	if(angler && (pb.x==12 || pb.x==20 || pb.x==13 || pb.x==21) && lp.y<.481) col=vec3(.083,.035,.02);
 	if(hunter && reg==5) col*=vec3(.84,.354,.139);
-	if(reg>=4 && reg!=9) col *= mix(vec3(1.),vec3(.76,.67,.59),sp.y);
+	if(highland && !angler && (reg==4 || reg==12 || reg==13 || reg==14)){
+		vec3 pine = vec3(.034,.191,.136);
+		vec3 berry = vec3(.37,.036,.047);
+		col=COLOR.rgb*mix(pine,berry,step(.49,fract(r3+float(figure)*.35)));
+		if(reg==14) col=col*.53+pine*.39;
+	}
 	tone = col*cloud_shade(pos);
 	local_ao = 1.;
 	if (pb.z==0 && lp.y<1.53 && abs(lp.x)<.31) {

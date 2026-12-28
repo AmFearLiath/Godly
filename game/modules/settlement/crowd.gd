@@ -16,6 +16,8 @@ const WISHES := {
 
 static var _mats: Array[ShaderMaterial] = []
 var _groups: Array = []
+var _known := false
+var _homes: Array[Vector2] = []
 var _cross: Array[MultiMeshInstance3D] = []
 var _mist: Array[MultiMesh] = []
 
@@ -142,6 +144,34 @@ static func single(who: int, data: Color, size := 1.0) -> MultiMeshInstance3D:
 
 ## Der Aufklärer hat sein eigenes Netz, damit Rucksack und Laterne nur
 ## an den wenigen Reisenden und nicht an jedem Dorfbewohner hängen.
+## Tracht für eine einzelne Figur oder einen Ring des Dorfes.
+static func outfit_mist(n: MultiMeshInstance3D, lod := 0, whole := true) -> void:
+	var who: int = n.material_override.get_shader_parameter("figure")
+	n.multimesh.mesh = Portraits.new().build("res://assets/crowd/%s_%d.res"%[WHO[who],lod],who,lod,false,false,true)
+	n.set_instance_shader_parameter("mist_people",whole)
+
+
+func _villages() -> void:
+	_known = true
+	for t in Omg.mod("settlement").towns:
+		if t.style=="mist": _homes.append(Vector2(t.center.x,t.center.z))
+	if _homes.is_empty(): return
+	for i in 6:
+		outfit_mist(_groups[i],i/3,false)
+		if i<3: outfit_mist(_cross[i],1,false)
+
+
+## Das Einwohnernetz liefert Ort, Alter und Tätigkeit, noch keine Dorfkennung.
+## Ein Viertel zwischen Tätigkeit und Altersbit bleibt ausschließlich für das Bild.
+func _dress(data: PackedFloat32Array) -> void:
+	for i in range(0,data.size(),16):
+		var p := Vector2(data[i+3],data[i+11])
+		for home in _homes:
+			if p.distance_squared_to(home)<119.*119.:
+				data[i+15] += .25
+				break
+
+
 static func outfit_scout(n: MultiMeshInstance3D) -> void:
 	var who: int = n.material_override.get_shader_parameter("figure")
 	n.multimesh.mesh = Portraits.new().build("res://assets/crowd/%s_0.res" % WHO[who],who,0,true)
@@ -187,6 +217,7 @@ func _breath() -> void:
 
 
 func show_(people: Object, cam: Vector3, high: float) -> void:
+	if not _known: _villages()
 	var sky := Omg.mod("sky")
 	var cold: bool = sky and sky.snow_cover>.21 and high<RINGS[1] and not Omg.config.get_value("access/reduced_motion")
 	if cold and _mist.is_empty(): _breath()
@@ -204,6 +235,7 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 				mm.visible_instance_count = 0
 				continue
 			var data: PackedFloat32Array = people.render(cam.x, cam.z, near, far, who)
+			if not _homes.is_empty(): _dress(data)
 			var n := data.size() / 16
 			if mm.instance_count < n or mm.instance_count == 0:
 				mm.instance_count = maxi(32, n * 2)
@@ -232,6 +264,7 @@ func _blend(people: Object, cam: Vector3, high: float, who: int, lod: int, far: 
 	var band := Vector3(limit,1./(edge*edge-start*start),1.)
 	_groups[lod*3+who].set_instance_shader_parameter("transition",band)
 	var data: PackedFloat32Array = people.render(cam.x,cam.z,sqrt(maxf(0.,limit)),far,who)
+	if not _homes.is_empty(): _dress(data)
 	var n := data.size()/16
 	other.visible = n>0
 	if n==0: return

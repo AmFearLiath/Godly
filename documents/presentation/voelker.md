@@ -1,6 +1,6 @@
 # Das zweite Volk
 
-Drei Entwürfe für [Runde 8](auftrag-astra.md). Die Bilder zeigen Studien für Baukunst, Tracht und Humor. Die Wahl des Gründers bestimmt den Bausatz.
+Drei Entwürfe für [Runde 8](auftrag-astra.md). Die Bilder zeigen Studien für Baukunst, Tracht und Humor. Der Gründer hat **B, das Nebelvolk**, gewählt. Der Bausatz heißt `mist`.
 
 | Dünenvolk | Nebelvolk | Lagunenvolk |
 | --- | --- | --- |

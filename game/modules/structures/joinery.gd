@@ -6,6 +6,7 @@ static var _palette := {}
 static var _hearths := {}
 static var _winter := {}
 static var _sacred := {}
+static var _mist: ShaderMaterial
 
 
 static func _sanctum(id: String) -> ShaderMaterial:
@@ -83,6 +84,17 @@ static func _roof(mesh: Mesh) -> Mesh:
 static func dress(type: String, mesh: Mesh) -> Mesh:
 	if mesh==null:
 		return null
+	if type.begins_with("mist_"):
+		if not _mist:
+			_mist = ShaderMaterial.new()
+			_mist.shader = preload("res://shaders/mistwood.gdshader")
+			_mist.set_shader_parameter("oak",preload("res://assets/tex/old_oak.png"))
+			_mist.set_shader_parameter("stone",OmgMaterials.tex("stone_a"))
+			_mist.set_shader_parameter("grain_n",OmgMaterials.tex("wood_n"))
+		mesh.surface_set_material(0,_mist)
+		if type.get_slice("_",1) in ["found","floor","ladder","finial"]:
+			mesh.set_meta("interior",true)
+		return mesh
 	if type.get_slice("_",1) in ["slope","rout","rin","rend"] and type.get_slice("_",0) in ["timber","stone","marble"]:
 		mesh = _roof(mesh)
 	if type.get_slice("_",1) in ["found","floor","ladder","finial"]:

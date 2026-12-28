@@ -16,6 +16,10 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("mist"):
+		await preload("res://tools/mist_review.gd").new().run(self)
+		await menu.quit()
+		return
 	if Omg.args.has("rival8"):
 		sky.hour = 12.1
 		Omg.mod("hand").enabled = false
