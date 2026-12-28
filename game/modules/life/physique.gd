@@ -15,6 +15,9 @@ const SLACK := 0.05                     ## Anteil der Muskeln, der je Tag ohne �
 const HUNGRY := 0.62                    ## ab hier zehrt der Hunger am Körper
 ## Übungswert einer geglückten Handlung. Schleppen zählt am meisten, siehe auch `train` in acts.json.
 const EFFORT := {"train": 0.04, "heave": 0.045, "bring_wood": 0.035, "bring_stone": 0.045, "play": 0.02, "play_yard": 0.012, "build": 0.02, "smash": 0.025, "chase": 0.015, "hunt": 0.015, "fight": 0.015}
+## Was geschickt macht. Natürliches Leben zählt wie jedes Trainingsgelände, dort geht es nur schneller.
+const GRACE := {"hunt": 0.03, "chase": 0.025, "romp": 0.02, "dance": 0.012, "play": 0.015, "play_yard": 0.02, "tease": 0.01, "bathe": 0.008}
+const ENDURE := 0.55                    ## Zuwachs an Ausdauer je Tag in vollem Lauf
 
 const ROUND := 0.45                     ## ab hier gilt sie als rund, darunter als dürr, darüber als muskulös
 const LEAN := -0.4
@@ -42,6 +45,12 @@ static func tick(c: OmgCreature, dt: float) -> String:
 		c.mind.need.fatigue = minf(c.mind.need.fatigue + dt * 0.0009 * c.fat * clampf(c.speed, 0.0, 1.0), 1.0)
 	c.fat = clampf(c.fat, -1.0, 1.0)
 	c.might = clampf(c.might * (1.0 - SLACK * day), 0.0, 1.0)
+	var run := clampf(c.speed / (3.6 * c.gait()), 0.0, 1.0)
+	c.wind = clampf(c.wind * (1.0 - SLACK * day) + day * ENDURE * maxf(run - 0.3, 0.0) * (1.0 - c.wind), 0.0, 1.0)
+	c.poise = c.poise * (1.0 - 0.5 * SLACK * day)
+	# Wer Ausdauer hat, wird beim Laufen kaum noch müde.
+	if run > 0.3:
+		c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt * 0.0011 * c.wind, 0.0)
 	c.fuel = maxf(c.fuel - day, 0.0)
 	if was > LEAN and c.fat <= LEAN:
 		return "thin"
@@ -62,6 +71,7 @@ static func meal(c: OmgCreature, size_: float, eased: float, rich := 1.0, fuel :
 static func train(c: OmgCreature, act: String, load_ := 1.0) -> String:
 	var was := c.might
 	c.might = clampf(c.might + float(EFFORT.get(act, 0.0)) * load_ * (1.0 + 0.6 * c.fuel) * (1.0 - c.might), 0.0, 1.0)
+	c.poise = minf(c.poise + float(GRACE.get(act, 0.0)) * (1.0 - c.poise), 1.0)
 	return "strong" if was < STRONG and c.might >= STRONG else ""
 
 
@@ -69,7 +79,7 @@ static func train(c: OmgCreature, act: String, load_ := 1.0) -> String:
 
 ## Tempo: Speck bremst, Entkräftung auch. Wer drahtig ist, läuft am schnellsten, Muskeln helfen ein wenig.
 static func pace(c: OmgCreature) -> float:
-	return (1.0 - 0.24 * maxf(c.fat, 0.0) - 0.3 * maxf(-c.fat - 0.35, 0.0) + 0.3 * clampf(-c.fat, 0.0, 0.25) * float(c.fat > LEAN)) * (1.0 + 0.08 * c.might)
+	return (1.0 - 0.24 * maxf(c.fat, 0.0) - 0.3 * maxf(-c.fat - 0.35, 0.0) + 0.3 * clampf(-c.fat, 0.0, 0.25) * float(c.fat > LEAN)) * (1.0 + 0.08 * c.might + 0.07 * c.wind)
 
 
 ## Wirkung auf die Welt: Masse hilft beim Schieben, Entkräftung nimmt die Kraft.

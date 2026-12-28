@@ -31,7 +31,7 @@ func _put(kind: String, i: int, done := true) -> int:
 func test_every_kind_stands() -> void:
 	_open()
 	for k in works.info:
-		var parts: Array = build.plan(k, works.info[k].get("style", "timber"), 3)
+		var parts: Array = build.plan(k, works.info[k].get("style", "timber"), 3, build.stages(k))
 		ok(parts.size() > 0 and parts.all(func(p: Dictionary) -> bool: return build.mesh(p.k) != null), "%s: alle Bauteile vorhanden" % k)
 		for l in ["de", "en"]:
 			ok(Omg.loc.tables.get(l, {}).has("structures.kind." + k) and Omg.loc.tables.get(l, {}).has("works.about." + k), "%s: Texte %s" % [k, l]) if "tables" in Omg.loc else ok(OmgLoc.t("works.about." + k) != "works.about." + k, "%s: Text" % k)
@@ -237,6 +237,8 @@ func test_genome_sanctum_blesses_and_calls() -> void:
 	_open({"others": false})
 	var life := Omg.mod("life")
 	var id := _put("geneshrine", 1)
+	ok(not works.uses(id).has("read"), "ein Nest allein liest noch kein Erbgut")
+	works.stages.finish(id, 2)
 	simulate(1.2)
 	Omg.mod("miracles").power = 250.0
 	ok(works.uses(id).has("read") and works.use(id, "read"), "Erbgut lässt sich lesen")

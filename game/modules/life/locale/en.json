@@ -399,5 +399,9 @@
 	"life.past.brave_sheep": "{name} looked a sheep in the eye and stood its ground.",
 	"life.past.fear_fire": "A fireball struck next to {name}. It has feared fire ever since.",
 	"life.past.fear_storm": "Lightning struck next to {name}. It has feared storms ever since.",
-	"life.day": "Day {n}"
+	"life.day": "Day {n}",
+	"life.past.won": "{name} won, and against {who} at that.",
+	"life.past.lost": "{name} lost to {who}.",
+	"life.past.sulk_lost": "{name} thought the result against {who} was unfair.",
+	"life.think.sulk_lost": "The ground was crooked."
 }

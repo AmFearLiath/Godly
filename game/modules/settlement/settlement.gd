@@ -843,7 +843,7 @@ func _raise_at(town: Dictionary, plot: Dictionary, kind: String, done := true) -
 ## Errichtet ein Gebäude auf vorbereitetem Grund; `done` falsch legt nur die Baustelle an.
 func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, done := true) -> int:
 	var k: Dictionary = _build.info[kind]
-	var r: float = maxf(k.w, k.get("d", 1)) * 1.0 + 0.6
+	var r: float = maxf(maxf(k.w, k.get("d", 1)) + 0.6, float(k.get("room", 0.0)))
 	var top := -1e9
 	for i in 9:
 		var q := at if i == 0 else at + Vector3(cos(i * TAU / 8), 0, sin(i * TAU / 8)) * r * 0.85
@@ -872,7 +872,7 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, don
 ## Nimmt ein fertiges Gebäude in Betrieb.
 func _open(id: int) -> void:
 	var b: Object = _build.list[id]
-	var k: Dictionary = _build.info[b.kind]
+	var k: Dictionary = Omg.mod("works").stages.facts(b.kind, b.level) if Omg.mod("works") != null else _build.info[b.kind]
 	var role: int = ROLE.get(k.get("role", ""), 0)
 	if role == 0 and not k.has("yard"):
 		return
@@ -1219,12 +1219,12 @@ func _on_building(id: int) -> void:
 	var b: Object = _build.list.get(id)
 	if b == null or b.town < 0:
 		return
-	var share: float = _build.whole(id)
-	var work := maxf(float(_build.info[b.kind].get("work", 10)), 1.0)
-	_projects[id] = work
-	people.set_site(FIXING + id, REPAIR, b.at.origin.x, b.at.origin.z, b.radius + 1.0, 6, work * (1.0 - share), b.town)
-	if share < 0.45:
+	var work: float = _build.open_work(id)
+	_projects[id] = maxf(work / maxf(1.0 - _build.whole(id), 0.001), 1.0)
+	people.set_site(FIXING + id, REPAIR, b.at.origin.x, b.at.origin.z, b.radius + 1.0, 6, work, b.town)
+	if _build.sound(id) < 0.45:
 		people.remove_site(id)
+
 
 
 ## Fremde Hilfe auf einer Baustelle, etwa durch eine Kreatur.

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone", "heave": "stone", "devour": "food", "": "paw", "slim": "leaf", "round": "food", "strong": "sword", "auto": "paw", "mixed": "food", "fruit": "leaf", "honey": "sun", "meat": "deer"}
+const SIGNS := {"grow": "stone", "tourney": "star", "grand": "sword", "lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone", "heave": "stone", "devour": "food", "": "paw", "slim": "leaf", "round": "food", "strong": "sword", "auto": "paw", "mixed": "food", "fruit": "leaf", "honey": "sun", "meat": "deer"}
 
 var _box: PanelContainer
 var _list: VBoxContainer
@@ -79,6 +79,20 @@ func _uses(target: Dictionary) -> void:
 	var life := Omg.mod("life")
 	if life.is_trough(target.id):
 		_pick("life.fare.head", ["auto"] + OmgDiet.FARES.keys(), life.fares.get(target.id, "auto"), "life.fare.", func(f: String) -> void: Omg.actions.request("fare", {"id": int(target.id), "fare": f}))
+	var to: int = works.stages.next(target.id) if works._town.town(Omg.mod("structures").list[target.id].town).get("god", -1) == 0 else 0
+	if to > 0:
+		var kind := str(Omg.mod("structures").list[target.id].kind)
+		_list.add_child(OmgStyle.label("structures.kind." + kind, "Strong"))
+		var price: Array = works.stages.cost(kind, to)
+		var b := _button("works.grow", func() -> void:
+			Omg.actions.request("work_grow", {"id": int(target.id)})
+			close(), {"n": to, "wood": ceili(price[1]), "stone": ceili(price[2])})
+		var lack: Array = works.stages.missing(target.id)
+		b.disabled = not lack.is_empty()
+		_list.add_child(b)
+		var l := OmgStyle.label("", "Small")
+		l.text = "    " + (OmgLoc.t("works.stage.%s.%d" % [kind, to]) if lack.is_empty() else OmgLoc.t(lack[0], lack[1]))
+		_list.add_child(l)
 	for u in works.uses(target.id):
 		if _list.get_child_count() == 0:
 			_list.add_child(OmgStyle.label("structures.kind." + str(Omg.mod("structures").list[target.id].kind), "Strong"))
@@ -139,11 +153,13 @@ func _show(at: Vector2) -> void:
 	_box.position = Vector2(clampf(at.x + 18.0, 8.0, view.x - _box.size.x - 8.0), clampf(at.y - _box.size.y * 0.5, 8.0, view.y - _box.size.y - 8.0))
 
 
-func _button(key: String, fn: Callable) -> Button:
+func _button(key: String, fn: Callable, args := {}) -> Button:
 	var b := OmgStyle.button(key, fn)
+	if not args.is_empty():
+		OmgLoc.bind(b, "text", key, args)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	preload("res://modules/hud/ornament.gd").badge(b, SIGNS.get(key.get_slice(".", 2), key.get_slice(".", 2)))
+	preload("res://modules/hud/ornament.gd").badge(b, SIGNS.get(key.get_slice(".", key.count(".")), key.get_slice(".", key.count("."))))
 	return b
 
 

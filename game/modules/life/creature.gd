@@ -33,6 +33,8 @@ var shape: CapsuleShape3D
 var orders: Array = []                  ## offene Aufträge, siehe OmgOrders
 var wooed := 0                          ## gelungene Balz seit dem letzten Ei
 var might := 0.0                        ## Muskeln 0..1, wachsen beim Schleppen und auf dem Trainingsplatz, siehe OmgPhysique
+var wind := 0.0                         ## Ausdauer 0..1, wächst beim Laufen: Es ermüdet langsamer
+var poise := 0.0                        ## Geschick 0..1, wächst beim Jagen, Toben und Tanzen
 var fat := 0.0                          ## Leibesfülle: -1 dürr, 0 gesund, 1 kugelrund
 var craft: Dictionary = OmgMagic.empty()   ## Zauberkunst je Kraft 0..1, siehe OmgMagic
 var held := 0                           ## Spieler, der es trägt; 0 heißt niemand, siehe OmgLift
@@ -75,7 +77,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side, "soul": soul}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side, "soul": soul, "wind": wind, "poise": poise}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -91,6 +93,8 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.orders = d.get("orders", [])
 	c.might = d.get("might", 0.0)
 	c.fat = clampf(float(d.get("fat", 0.0)), -1.0, 1.0)
+	c.wind = d.get("wind", 0.0)
+	c.poise = d.get("poise", 0.0)
 	c.lead = d.get("lead", {})
 	c.plan = d.get("plan", "")
 	c.fuel = d.get("fuel", 0.0)

@@ -130,6 +130,9 @@ func options(c: OmgCreature, put: Callable) -> void:
 		var due: float = Omg.mod("sky").hour - s.hour if Omg.mod("sky") != null else 99.0
 		put.call("view", "spot", s.spot, 0, ["habit", 0.45] if due >= 0.0 and due < 1.5 else [])
 	var shore: Vector3 = life._shore(c.pos)
+	var pool: Object = Omg.mod("works").spot("toys", c.pos, reach * 2.0) if Omg.mod("works") != null else null
+	if pool != null and life._build.grade(pool.id) >= 2:
+		shore = pool.at * Vector3(-3.4, 0, 6.4)      # der Brunnen im Kreaturengarten
 	if shore != Vector3.INF and (life._sky == null or life._sky.snow_cover < 0.4):
 		put.call("bathe", "water", shore, 0, [])
 	var hand: Object = Omg.mod("touch").nearest(c.pos, reach * 0.5) if Omg.mod("touch") != null else null
@@ -145,7 +148,7 @@ func _hoarding(c: OmgCreature, put: Callable, reach: float) -> void:
 		put.call("admire", "hoard", s.den, 0, [])
 	if s.stash > 0 and s.den != Vector3.INF and c.mind.need.hunger > 0.4:
 		put.call("eat_stash", "hoard", s.den, 0, ["stash", 0.15])
-	if life._flora != null and life._things != null and s.hoard.size() < HOARD:
+	if life._flora != null and life._things != null and s.hoard.size() < _most(c):
 		# Fremde Schätze reizen freche Tiere mehr als der ganze Wald.
 		if s.ways.mischief > 0.5:
 			for o: OmgCreature in life.list.values():
@@ -283,7 +286,7 @@ func _fetch(c: OmgCreature) -> bool:
 			s.prank = c.mind.clock
 			reveal(c, "mischief")
 			_event(c, "steal")
-	if s.den == Vector3.INF:
+	if s.den == Vector3.INF or s.hoard.is_empty():
 		s.den = _den(c)
 	c.load_ = t
 	t.spot = Vector3.INF
@@ -321,8 +324,20 @@ func store(c: OmgCreature) -> void:
 	Omg.events.send("creature_act", {"id": c.id, "act": "treasure", "pos": c.pos})
 
 
-## Ein Platz am Rand des Dorfes, trocken, eben und nicht im Weg.
+## So viele Schätze finden Platz; ein ausgebautes Heim hat ein Lager dafür.
+func _most(c: OmgCreature) -> int:
+	var works := Omg.mod("works")
+	return HOARD + 4 if works != null and c.soul.den != Vector3.INF and works.grade("den", c.soul.den, 14.0) >= 3 else HOARD
+
+
+## Neben dem eigenen Heim, sonst am Rand des Dorfes: trocken, eben und nicht im Weg.
 func _den(c: OmgCreature) -> Vector3:
+	var works := Omg.mod("works")
+	var home: Object = works.spot("den", c.pos, 140.0) if works != null else null
+	if home != null:
+		var at: Vector3 = home.at * Vector3(-6.6, 0, 3.4)
+		if not life._ground.is_wet(at.x, at.z):
+			return life._ground.on(at.x, at.z)
 	for i in 24:
 		var a := c.mind.rng.f() * TAU
 		var d := c.mind.rng.between(12.0, 45.0)
@@ -460,6 +475,16 @@ func _soothe(c: OmgCreature, by: float) -> void:
 		recall(c, "brave_" + what)
 
 
+## Ruhe und Wärme nehmen allen Ängsten etwas von ihrem Schrecken.
+func calm(c: OmgCreature, by: float) -> void:
+	c.soul.sulk = 0.0
+	for what: String in c.soul.dread.keys():
+		if c.soul.scared == "":
+			c.soul.scared = what
+			_soothe(c, by)
+			c.soul.scared = ""
+
+
 ## Ein Wunder schlug neben ihm ein: So entstehen neue Ängste.
 func frighten(c: OmgCreature, what: String, by: float) -> void:
 	var was := float(c.soul.dread.get(what, 0.0))
@@ -490,6 +515,9 @@ func tick(c: OmgCreature) -> void:
 
 func _near(c: OmgCreature, what: String) -> bool:
 	var sky := Omg.mod("sky")
+	# Unter dem Dach des eigenen Heims sind Donner und Dunkelheit nur halb so schlimm.
+	if what in ["storm", "dark"] and Omg.mod("works") != null and Omg.mod("works").grade("den", c.pos, 9.0) >= 2:
+		return false
 	match what:
 		"storm": return sky != null and sky.storm > 0.78
 		"dark": return sky != null and sky.night > 0.75 and c.act != "sleep" and (life._town == null or life._town.town_at(c.pos).is_empty() or life._town.town_at(c.pos).center.distance_to(c.pos) > 85.0)
