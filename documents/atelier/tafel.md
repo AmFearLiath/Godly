@@ -9,13 +9,13 @@ Höchstens zwei Pakete von Gemini zugleich in Arbeit. Gemini ändert nur die Spa
 | Paket | Wer | Braucht | Stand |
 |---|---|---|---|
 | A0 Anschluss im Framework (V-01), Test für gleiche Welten | Claude | | **übernommen** |
-| A1 Inhaltsschicht (V-02, V-03) | Gemini | A0 | offen |
+| A1 Inhaltsschicht (V-02, V-03) | Gemini | A0 | **zur Abnahme** |
 | A1b Dateien ins gemeinsame Format, Module auf `Omg.content` umstellen, `content_changed` | Claude | A1 | gesperrt |
 | A2 Fenster des Studios | Gemini | A1 | gesperrt |
 | A3 Gemeinsame Bausteine | Gemini | A1, A2 | gesperrt |
 | A4 Sprachen | Gemini | A1b, A3 | gesperrt |
 | A5 Bibliothek | Gemini | A3 | gesperrt |
-| A6 Rechenkern der Glaskugel (V-05) | Gemini | A1 | gesperrt |
+| A6 Rechenkern der Glaskugel (V-05) | Gemini | A1 | **zur Abnahme** |
 | A7 Vokabeln und Messwerte (V-04) | Claude | A1b | gesperrt |
 
 ## Phase 2 · Schöpfung
