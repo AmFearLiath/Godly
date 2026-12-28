@@ -79,8 +79,33 @@ func _night() -> void:
 		break
 
 
+## Nachts schlafen alle bis auf die Jäger; ohne Jagdhütte stellt sich niemand in den Weg.
+func _no_lodge() -> void:
+	var build := Omg.mod("structures")
+	for id in build.list.keys():
+		if build.list[id].kind == "lodge":
+			build.remove(id)
+	Omg.mod("works")._count()
+	Omg.mod("wild").hunters.tick()
+	simulate(2.5)
+
+
+func test_hunters_stand_up_at_night() -> void:
+	_night()
+	var f := _one("bandits")
+	f.at = _town.towns[0].center + Vector3(170, 0, 0)
+	_f._theft = 0
+	simulate(3.0)
+	for i in 110:
+		simulate(1.0)
+		if _said.has("finds.fight"):
+			break
+	ok(_said.has("finds.fight"), "die Jäger stellen den Zug auch nachts")
+
+
 func test_bandits_steal_until_driven_off() -> void:
 	_night()
+	_no_lodge()
 	var f := _one("bandits")
 	f.found = false
 	f.at = _town.towns[0].center + Vector3(170, 0, 0)

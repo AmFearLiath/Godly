@@ -79,7 +79,7 @@ func joined(p: Vector2) -> bool:
 	if w._town.towns.is_empty():
 		return true
 	var mid: Vector3 = w._town.towns[0].center
-	return w._town.people.route(p.x, p.y, mid.x, mid.z).size() > 0
+	return w._town.people.trail(p.x, p.y, mid.x, mid.z).size() > 0
 
 
 func _nearest(p: Vector2) -> float:
@@ -145,7 +145,7 @@ func _foot(h: Dictionary) -> Vector2:
 ## Plant einen Weg, falsch wenn keiner hinführt.
 func _route(h: Dictionary, to: Vector2) -> bool:
 	var from := _foot(h)
-	var pts: PackedFloat32Array = w._town.people.route(from.x, from.y, to.x, to.y)
+	var pts: PackedFloat32Array = w._town.people.trail(from.x, from.y, to.x, to.y)
 	if pts.size() < 4:
 		return false
 	var way := PackedVector2Array()
@@ -620,7 +620,7 @@ func _raid(h: Dictionary, all: Array) -> void:
 	if d < NEAR and h.stand.is_empty() and h.n == 0:
 		h.n = 1
 		if w.rng.chance(_shield(h.town)):
-			_leave(h, true, "wild.wolves.watched")
+			_leave(h, true, "wild.wolves.watched" if w._build.list.values().any(func(b: Object) -> bool: return b.town == h.town and b.kind in ["watchtower", "barracks", "wall"] and b.done) else "wild.wolves.hunters")
 			return
 		if _meet(h):
 			return
@@ -629,12 +629,12 @@ func _raid(h: Dictionary, all: Array) -> void:
 		h.until = Omg.tick + 280
 
 
-## Wache Bewohner treten ihnen entgegen; nachts schläft das Dorf.
+## Wache Bewohner treten ihnen entgegen. Nachts schläft das Dorf, nur Jäger weckt der Lärm.
 func _meet(h: Dictionary) -> bool:
 	var p := OmgWay.spot(h.way, h.at + 9.0)
 	var id: int = SITES + h.id
 	w._town.people.set_site(id, 0, p.x, p.y, RING, 12, 0.0, h.town)
-	if w._town.people.rally(id, 55.0, 4 + roundi(_shield(h.town) * 6.0)) == 0:
+	if w._town.people.rally(id, 55.0, 4 + roundi(_shield(h.town) * 6.0) + (3 if w.hunters.lodge_of(h.town) > 0 else 0)) == 0:
 		w._town.people.remove_site(id)
 		return false
 	h.stand = {"at": p, "left": 40, "nerve": 1.0, "on": false}

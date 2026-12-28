@@ -54,7 +54,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-033 | umgesetzt | Godot 4.8, GDScript und C++ |
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
-| G-042 | umgesetzt | 43 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
+| G-042 | umgesetzt | 44 Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
 | G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
 | G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash`; Jagd auf Wild und Vertreiben von Wölfen, Test `wild` |
@@ -96,14 +96,16 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Jahreszeiten: Ein Jahr dauert acht Tage, also gut eine Stunde. Gerechnet wurden ganze Jahre ohne Eingriff des Spielers: Ein Dorf mit 24 Leuten geriet je nach Startwert im Winter gar nicht oder rund neun Minuten in Holznot, keines starb aus; ab 80 Leuten reichte der Vorrat. Ob sich das fordernd anfühlt, muss ein Spieltest zeigen. Wege, Tempo und Wunder kennen den Winter nicht, Flüsse frieren nicht zu.
 - Alte Spielstände bekommen die Jahreszeiten ebenfalls; je nach Tag beginnt das Weiterspielen mitten im Winter. In den Weltregeln lassen sie sich abschalten.
 - Wildtiere: Auf acht erzeugten Welten wurden je drei Jahre Rudel und Kalender gerechnet, das Dorf stand dabei still. Es blieben 12 bis 34 Hirsche und Rehe. Wölfe schrumpften auf manchen Inseln bis auf ein Tier, dann wandern neue zu. Ans Dorf kamen sie null- bis dreimal im Jahr. Ob das spannend oder lästig ist, muss ein Spieltest zeigen.
-- Wölfe reißen im Dorf nur „ein Schaf“ als Abzug vom Nahrungsvorrat; die gezeigten Schafe und Kühe sind Bild und werden nicht weniger. Bären, Füchse und Vögel als echte Tiere gibt es nicht. Bewohner jagen nicht, eine Jagdhütte fehlt.
+- Wölfe reißen im Dorf nur „ein Schaf“ als Abzug vom Nahrungsvorrat; die gezeigten Schafe und Kühe sind Bild und werden nicht weniger. Bären, Füchse und Vögel als echte Tiere gibt es nicht.
 - Ein erlegtes Tier ist vorerst das liegende Modell auf der Seite, Kitze und Welpen sind verkleinerte Erwachsene, und für Wolfsgeheul, Hufe und Warnlaute fehlen noch die Klänge. Alles ist in Astras Runde 6 bestellt.
-- Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nicht. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
+- Bei Tag stellen sich Bewohner den Wegelagerern vor dem Dorf entgegen, nachts nur die Jäger, falls das Dorf eine Jagdhütte hat. Im Test gewannen sie jeden Kampf bei Tag; eine Niederlage ist nur mit künstlich gestärkten Räubern geprüft. Ob das zu leicht ist, muss ein Spieltest zeigen.
 - Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
-- Erzeugte Inseln haben noch keine Brücken; Funde gibt es dort inzwischen.
+- Erzeugte Inseln haben höchstens eine Brücke, nahe dem eigenen Dorf.
+- Bewohner, Karren und Boten nehmen die Brücke, wenn der Umweg vertretbar ist, sonst waten sie weiter durch den Fluss. Wild watet immer. Eine beschädigte Brücke gilt als gesperrt, bis sie geflickt ist.
+- Jagdhütte: Gerechnet wurden acht Inseln mit 36 Leuten über zwei Wintertage ohne Eingriff des Spielers. Ohne Hütte schrumpfte der Vorrat um 36 Nahrung am Tag, mit Hütte im Mittel um 1; der schlechteste Einzelfall lag bei 35, der beste bei einem Plus von 30. Über ein ganzes Jahr blieben auf zwei Inseln 239 und 272 Nahrung übrig, ohne Hütte null, und der Hirschbestand hielt sich. Das meiste Fleisch kommt aus Fallen, große Beute ist selten. Holz geht kleinen Dörfern im Spätwinter weiter aus. Die Jäger nehmen die Hirsche einzeln, erlegen aber keine Wölfe auf eigene Faust.
 - Volle böse Gesinnung färbt das Bild stark rot. Wege und Häuser sind seit [Runde 3](presentation/astra-3.md) besser zu erkennen, Leute heben sich aus der Ferne weiter schwach ab.
 - Titelbild und drei Oberflächentexturen stammen aus einem Bildgenerator, siehe [Lizenzen](../LIZENZEN.md).
 - Auf „sehr hoch“ fällt die Bildrate im Dorf auf rund 50.

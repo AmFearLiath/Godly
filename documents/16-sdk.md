@@ -42,7 +42,7 @@ game/modules/regenbogen/
 | Kreatur tragen | Handlungen `creature_lift` und `creature_drop`; `Omg.mod("life").lift.of(spieler)` |
 | Bewegungen der Bewohner | `OmgCrowd.WISHES`: Platz, Name in `clips.json`, Ersatz; Last im Shader `load` (0 leer, 1 Nahrung, 2 Holz, 3 Stein) |
 | Wunder | Ereignisse `miracle`, `combo {kind, pos, radius}`; `Omg.mod("miracles").cast(art, ort, umsonst, gott, stärke)` |
-| Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)` |
+| Verkehr | Ereignisse `moved`, `caravan`, `traded`; Weg zwischen zwei Orten mit `Omg.mod("settlement").people.route(ax, az, bx, bz)`, er führt über Brücken; für Wild `trail` mit denselben Angaben, es watet. Standhöhe samt Stufen und Planken: `people.height(x, z)`. Jeder Bau der Art `bridge` meldet sich selbst als Weg an, solange alle Planken liegen |
 | Zufall | `OmgRng.new(startwert)`; in der Simulation nie `randf()` |
 | Spielstände | `Omg.saves.save(platz)`, `.load_slot(platz)`, `.snapshot()`, `.restore(stand)` |
 
@@ -154,6 +154,8 @@ Zum Ausprobieren hält der Befehl `season 3` den Winter fest, `season` lässt ih
 | `hurt(punkt, umkreis, schaden)`, `acts.startle(punkt, umkreis)` | verletzen, nur erschrecken |
 
 Ein gegriffenes oder erlegtes Tier ist ein loser Körper der Art `beast`. Ereignisse: `howl`, `kill` (`by`: `wolf`, `creature`, `hand`, `wrath`, `town`), `wolves_near`, `wolves_over`. Regeln: `wildlife` (0 bis 2) und `wolves`. Zum Ausprobieren: Befehl `wild deer 6`, `wild wolf`, `wild raid` oder die Knöpfe im Entwicklerfenster unter Welt.
+
+**Jagdhütte:** `Omg.mod("wild").hunters` führt je Hütte eine Gruppe (`bands`) mit den Zuständen `idle`, `snare`, `stalk` und `fetch`. `about(nummer)` liefert die Angaben für die Infokarte, `law(nummer, schonen)` das Jagdgesetz, `warm(dorf)` die Wirkung der Felle von 0 bis 1. Im Spiel stellt man das Gesetz mit der Handlung `work_use` um (`hunt_all`, `hunt_spare`). Ereignis `spear` bei jedem Wurf, `kill` mit `by`: `hunter`. Zum Ausprobieren: Befehl `wild hunt`.
 
 Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt es still. Erwartet werden `wolfruf`, `wolfknurr`, `wolfjaul`, `rehschreck` und `hufe`.
 

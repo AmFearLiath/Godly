@@ -259,10 +259,11 @@ func test_genome_sanctum_blesses_and_calls() -> void:
 
 func test_guards_soften_raids() -> void:
 	_open()
+	var had: float = works.guard.get(0, 0.0)     # die Jagdhütte schützt auch ein wenig
 	_put("watchtower", 1)
 	_put("barracks", 2)
 	simulate(24.0)
-	near(works.guard[0], 0.35, 0.02, "Schutz durch Turm und Kaserne")
+	near(works.guard[0] - had, 0.35, 0.02, "Schutz durch Turm und Kaserne")
 	ok(town.people.jobs(0)[8] >= 4, "%d Wachen" % town.people.jobs(0)[8])
 	Omg.end_world()
 

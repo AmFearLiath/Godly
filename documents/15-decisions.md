@@ -37,6 +37,8 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-31 | Die Jahreszeit folgt allein aus Tag und Uhrzeit; alle Folgen sind Kurven darüber (`sky.along`), die im Sommer neutral sind | nichts Zusätzliches im Spielstand, im Netz von selbst gleich, abschaltbar | örtliches Klima je Insel ändert den Winter nicht |
 | E-32 | Wildtiere sind einfache Einträge mit Strecken zwischen zwei Takten; das Rudel entscheidet einmal je Sekunde für alle | rund 0,02 ms je Takt, wiederholbar, netzfähig, flüssiges Bild ohne Zwischenspeicher | ein Tier weicht Bäumen und anderen Tieren nicht einzeln aus |
 | E-33 | Erst in der Hand oder erlegt wird ein Tier zum Physikkörper, abgesetzt wieder zum Eintrag | greifen, werfen und verfüttern mit den vorhandenen Regeln | es bekommt dabei eine neue Nummer, Aufträge auf genau dieses Tier verfallen |
+| E-34 | Jäger sind gewöhnliche Bewohner mit eigenem Beruf; je Jagdhütte plant `hunters.gd` einmal je Sekunde für die ganze Gruppe, der Jagdplatz ist eine wandernde Stätte | Hunger, Schlaf und Angst gelten auch für Jäger, wiederholbar und netzfähig | ein einzelner Jäger lässt sich nicht lenken |
+| E-35 | Die Wegsuche kennt den Wasserstand: Wasser ist teuer, aber nicht gesperrt. Brücken sind ein eigener Eintrag aus zwei Köpfen und Breite, auf ihnen gehen alle die Planken entlang | das Raster ist mit 6 m gröber als eine Brücke; vorher galt sie als Hindernis und das Wasser daneben als bester Weg | wer nur mit weitem Umweg trocken bliebe, watet weiter |
 
 ## Widersprüche in den Vorgaben
 

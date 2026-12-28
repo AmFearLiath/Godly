@@ -254,9 +254,10 @@ func label(t: Dictionary) -> String:
 			return Omg.loc.text("flora.kind." + f.kinds[f.kind[t.id]])
 		"building": return Omg.loc.text("structures.kind." + Omg.mod("structures").list[t.id].kind)
 		"thing":
-			var o: OmgThing = t.ref
-			if not is_instance_valid(o):
+			# Erst prüfen, dann zuweisen: Das Ding kann eben verschwunden sein, während die Maus noch darauf zeigt.
+			if not is_instance_valid(t.ref):
 				return ""
+			var o: OmgThing = t.ref
 			if o.kind == "plant":
 				return Omg.loc.text("flora.kind." + str(o.data.kind))
 			if o.kind == "person":

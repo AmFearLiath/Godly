@@ -7,7 +7,7 @@ extends OmgModule
 ## gehen. Besondere Wirkungen (`does`) stehen hier als Funktionen `_do_<name>`. Mods ergänzen
 ## eigene Bauten mit `define`.
 
-const GIFTS := ["food", "wood", "stone", "craft", "build", "pray", "cheer", "heal", "calm", "learn", "social"]
+const GIFTS := ["food", "wood", "stone", "craft", "build", "pray", "cheer", "heal", "calm", "learn", "social", "warm"]
 const GROUPS := ["faith", "craft", "life", "guard", "beast"]
 const BODY := 400000
 const PRICE := 0.5                      ## Holz je Arbeitseinheit, siehe Simulation
@@ -180,6 +180,8 @@ func _count() -> void:
 				cheer.erase(t.id)
 			else:
 				now[t.id][6] += cheer[t.id][1]
+		if Omg.mod("wild") != null:
+			now[t.id][11] = Omg.mod("wild").hunters.warm(t.id)
 		if gifts.get(t.id) != now[t.id]:
 			gifts[t.id] = now[t.id]
 			_town.people.set_gifts(t.id, now[t.id])
@@ -188,6 +190,11 @@ func _count() -> void:
 func _night() -> float:
 	var sky := Omg.mod("sky")
 	return sky.night if sky != null else 0.0
+
+
+## Alle fertigen Stätten einer Wirkung.
+func all(what: String) -> Array:
+	return _spots.get(what, [])
 
 
 ## Nächste fertige Stätte einer Art im Umkreis oder null.
@@ -340,6 +347,9 @@ func uses(id: int) -> Array:
 	var b: Object = _build.list.get(id)
 	if b == null or not info.has(b.kind) or not b.done or _town.town(b.town).get("god", -1) != 0:
 		return []
+	if info[b.kind].get("does", "") == "hunt":
+		var band: Dictionary = Omg.mod("wild").hunters.bands.get(id, {}) if Omg.mod("wild") != null else {}
+		return [] if band.is_empty() else ["hunt_all" if band.spare else "hunt_spare"]
 	return USES.get(info[b.kind].get("does", ""), [])
 
 
@@ -375,6 +385,8 @@ func use(id: int, how: String) -> bool:
 				miracles.add_power(30.0 if how == "offer" else 75.0)
 			_town.deed("offering" if how == "offer" else "sacrifice", at, 60.0, 0.15 if how == "offer" else -0.5, 0.5, 0.25 if how == "offer" else 0.6)
 			rest[id] = Omg.tick + (1200 if how == "offer" else 2400)
+		"hunt_all", "hunt_spare":
+			Omg.mod("wild").hunters.law(id, how == "hunt_spare")
 		"feast":
 			if food < people * 0.8:
 				return no.call("works.no_food")
@@ -463,7 +475,7 @@ func _wish(t: Dictionary) -> void:
 ## Sucht einen Bauplatz im Dorf und errichtet dort ein Gebäude; 0, wenn nichts frei ist.
 func place(kind: String, t: Dictionary, done := true) -> int:
 	var k: Dictionary = info[kind]
-	var plot: Dictionary = _town._take_plot(t, maxf(k.w, k.d) + (2.6 if k.has("with") else 0.8))
+	var plot: Dictionary = _town._take_plot(t, maxf(k.w, k.d) + (2.6 if k.has("with") else 0.8), k.get("edge", false))
 	if plot.is_empty():
 		return 0
 	return _town._raise(plot.at, plot.yaw, kind, k.get("style", t.style), t.id, done)

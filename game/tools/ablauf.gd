@@ -160,6 +160,24 @@ func _ready() -> void:
 					break
 				await get_tree().create_timer(1.2).timeout
 				continue
+			"cross":
+				# cross schickt Leute vom Dorfufer über die Brücke; Ziel: bau-bridge
+				var folk: Object = Omg.mod("settlement").people
+				var e: Array = Omg.mod("terrain").info.get("bridge", [54.4, 202.6, 78.0, 207.2])
+				var a := Vector2(e[0], e[1])
+				var u := (Vector2(e[2], e[3]) - a).normalized()
+				var goal := Vector2(e[2], e[3]) + u * 22.0
+				folk.set_site(990001, 0, goal.x, goal.y, 3.0, 40, 0.0, 0)
+				var n := 0
+				for k in folk.ids():
+					if folk.info_f(k)[3] > 17.0 and folk.info_f(k)[3] < 55.0 and n < 16:
+						var on: Vector2 = a - u * (4.0 + n % 4 * 3.0) + u.orthogonal() * (n - 7.5) * 1.4
+						folk.release(k, on.x, on.y, 0.0, 0.0)
+						n += 1
+				await get_tree().create_timer(2.2).timeout
+				print("Unterwegs ", folk.rally(990001, 90.0, 40))
+				Omg.mod("discovery").reveal(Vector3(goal.x, 0, goal.y), 70.0)
+				continue
 			"wild":
 				# wild:<deer|wolf>:<ort> setzt ein Rudel dorthin, wild:raid:<meter> schickt Wölfe so weit vors Dorf,
 				# wild:feast legt ihnen Beute hin, wild:hunt schickt die Kreatur auf das Rudel; Ziele: rudel, wolf
@@ -167,6 +185,41 @@ func _ready() -> void:
 				if p[1] in ["deer", "wolf"]:
 					var at := _find(p[2])
 					w.settle(p[1], Vector2(at.x, at.z), int(p[3]) if p.size() > 3 else 7, 2)
+				elif p[1] == "lodge":
+					# wild:lodge[:meter] stellt ein Rudel vor die Jagdhütte und die Jäger an ihren Platz; Ziele: jagd, jaeger
+					w.hunters.tick()
+					var id: int = w.hunters.lodge_of(0)
+					var b: Object = Omg.mod("structures").list[id]
+					var home := Vector2(b.at.origin.x, b.at.origin.z)
+					var mid := Vector2(Omg.mod("settlement").towns[0].center.x, Omg.mod("settlement").towns[0].center.z)
+					var spot: Vector2 = w.acts.ashore(home + (home - mid).normalized() * (float(p[2]) if p.size() > 2 else 70.0))
+					var h: Dictionary = w.herds[w.settle("deer", spot, 7)]
+					h.until = Omg.tick + 3000
+					Omg.mod("discovery").reveal(Vector3(spot.x, 0, spot.y), 70.0)
+					w.hunters.bands[id].rest = 0
+					w.hunters.bands[id].until = 0
+					w.hunters._choose(w.hunters.bands[id])
+					print("Jagd ", w.hunters.bands[id])
+					var folk: Object = Omg.mod("settlement").people
+					for k in folk.ids():
+						if folk.info_i(k)[3] == 9 and folk.info_i(k)[10] == 0:
+							var on: Vector2 = w.hunters.bands[id].at + (home - w.hunters.bands[id].at).normalized() * 34.0
+							folk.release(k, on.x + k % 3, on.y + k % 2, 0.0, 0.0)
+				elif p[1] == "spear":
+					# wild:spear[:abstand] wartet auf den Wurf der Jäger und hält ihn im Flug fest
+					var seen := [Vector3.INF]
+					var catch := func(e: Dictionary) -> void: seen[0] = e.to
+					Omg.events.on("spear", catch)
+					var since := Time.get_ticks_msec()
+					while seen[0] == Vector3.INF and Time.get_ticks_msec() - since < 45000:
+						var now: Dictionary = w.hunters.bands[w.hunters.lodge_of(0)]
+						if now.mood == "stalk" and w.herds.has(now.aim):
+							var half: Vector2 = now.at.lerp(w.herds[now.aim].mid, 0.45)
+							Omg.mod("camera").fly(Omg.mod("terrain").on(half.x, half.y), float(p[2]) if p.size() > 2 else 15.0, 0.3, 0.3, (w.herds[now.aim].mid - now.at).angle())
+						await get_tree().create_timer(0.1).timeout
+					Omg.events.off("spear", catch)
+					print("Wurf ", seen[0])
+					continue
 				elif p[1] == "hunt":
 					var c: OmgCreature = Omg.mod("life").list.values()[0]
 					c.age = 9.0
@@ -730,6 +783,13 @@ func _find(what: String) -> Vector3:
 		for f in Omg.mod("finds").list.values():
 			if f.kind == what.substr(5):
 				return f.at
+	if what in ["jagd", "jaeger"]:
+		var hunt: OmgHunters = Omg.mod("wild").hunters
+		var band: Dictionary = hunt.bands[hunt.lodge_of(0)]
+		for k in town.people.ids():
+			if what == "jaeger" and town.people.info_i(k)[3] == 9 and town.people.info_i(k)[10] == 0 and town.people.info_i(k)[11] == 0:
+				return town.person(k).pos + Vector3.UP
+		return Omg.mod("terrain").on(band.at.x, band.at.y)
 	if what in ["rudel", "wolf"]:
 		# das zuletzt gesetzte Rudel seiner Art
 		var pack: Dictionary = Omg.mod("wild").herds.values().filter(func(h: Dictionary) -> bool: return h.kind == ("deer" if what == "rudel" else "wolf"))[-1]

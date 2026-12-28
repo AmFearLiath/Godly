@@ -40,5 +40,17 @@
 	"advisors.say.wolves.1.1": "Wölfe! Schick deine Kreatur hin, oder nimm sie selbst am Nackenfell.",
 	"advisors.say.wolves.1.2": "Lass sie doch. Die haben auch nur Hunger. Auf Müller, zum Beispiel.",
 	"advisors.say.wolves.2.1": "Da, am Waldrand! Ein Blitz daneben genügt, dann laufen sie.",
-	"advisors.say.wolves.2.2": "Oder ein Blitz mittenrein. Dann gibt es Braten."
+	"advisors.say.wolves.2.2": "Oder ein Blitz mittenrein. Dann gibt es Braten.",
+	"wild.lodge.empty": "Noch keine Jäger. Bald nimmt jemand den Speer.",
+	"wild.lodge.idle": "{n} Jäger. Gerade zu Hause.",
+	"wild.lodge.snare": "{n} Jäger. Bei den Fallen im Wald.",
+	"wild.lodge.stalk": "{n} Jäger. Auf der Pirsch nach Hirschen.",
+	"wild.lodge.fetch": "{n} Jäger. Sie holen Beute heim.",
+	"wild.lodge.furs": "Felle wärmen {n} % des Dorfs.",
+	"wild.lodge.spare": "Kitze und kleine Rudel werden geschont. T: Jagd freigeben",
+	"wild.lodge.all": "Gejagt wird alles. T: Schonung verlangen",
+	"wild.lodge.first": "{name} bringt die erste Beute heim nach {town}. Es gibt Fleisch und ein Fell für den Winter.",
+	"wild.wolves.hunters": "Die Jäger von {town} haben die Wölfe vertrieben.",
+	"advisors.say.wolves.3.1": "Eine Jagdhütte am Dorfrand! Jäger wachen auf, wenn es heult.",
+	"advisors.say.wolves.3.2": "Und ziehen dem Wolf das Fell ab. Endlich ein ehrliches Handwerk."
 }

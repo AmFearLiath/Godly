@@ -299,6 +299,8 @@ func _set_piece(b: Building, i: int, glow := 0.0) -> void:
 	if draw != null and p.draw == 0:
 		p.draw = draw.add(p.type, p.xf, Color(p.burn, p.glow, fposmod(i * 0.618, 1.0), 0))
 		for t in OmgTrim.of(p.type, (b.at.affine_inverse() * p.xf.origin).y, p.corner, b.town >= 0, b.seed_ * 977 + i):
+			if t[0].begins_with("trim_canopy") and info[b.kind].get("plain", false):
+				continue                     # etwa der Jagdhütte steht keine Markise
 			p.trim.append([trim.add(t[0], p.xf * t[1], _state(p, i, OmgTrim.leafy(t[0]))), OmgTrim.leafy(t[0])])
 
 
