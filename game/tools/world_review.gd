@@ -16,6 +16,51 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("rival8"):
+		sky.hour = 12.1
+		Omg.mod("hand").enabled = false
+		cam.set_process(false)
+		var faith := Omg.mod("faith")
+		var house := Omg.mod("structures")
+		var people := Omg.mod("settlement")
+		var veil := Omg.mod("discovery")
+		var fx := Omg.mod("fx")
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.speed = .0
+		veil.reveal(town,1270.)
+		for k in ["hello.2","hit.3","raid_lost.1","beaten.1"]:
+			faith.spoke.emit("faith.say."+k)
+			await _photo(k.get_slice(".",0),.82)
+		hud.shown = false
+		for t in people.towns:
+			if t.god!=1 or not t.temple: continue
+			var temple: Object = house.list[t.temple]
+			_close(cam,temple.at.origin,temple.at.basis*Vector3(4.,8.,19.),3.)
+			await _photo("temple")
+			for b: Object in house.list.values():
+				if b.kind!="bannerpole" or b.town!=t.id: continue
+				_close(cam,b.at.origin,b.at.basis*Vector3(1.,4.5,6.),3.42)
+				await _photo("enemy")
+				Omg.events.send("converted",{"town":t.id,"god":0,"from":1})
+				await _photo("turn",.68)
+				await _photo("friend",1.)
+				break
+			break
+		var point := town+Vector3.UP*18.
+		faith.foe.pos = point
+		faith.wake()
+		_close(cam,point,Vector3(7.,9.,23.),-1.)
+		await _photo("wait",.9)
+		Omg.events.send("rival_hit",{"pos":point})
+		await _photo("hurt",.39)
+		Omg.events.send("rival_beaten",{})
+		await _photo("fall",.81)
+		await get_tree().create_timer(.96).timeout
+		assert(not fx._root.get_node("Blackhand").visible)
+		await menu.quit()
+		return
 	if Omg.args.has("spring"):
 		sky.hour = 10.1
 		hud.shown = false
