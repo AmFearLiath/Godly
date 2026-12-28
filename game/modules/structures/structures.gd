@@ -35,6 +35,9 @@ class Piece:
 	var glow := 0.0
 	var corner := false                 ## Wand endet an einer Hausecke
 	var trim: Array = []                ## Zierrat: [Griff, Pflanze?], nur Bild
+	var stage := 1                      ## Ausbaustufe, mit der es dazukam
+	var looks: Array = []               ## Fassungen neutral, gütig, schrecklich; leer, wenn es nur eine gibt
+	var stands := false                 ## steht nach Plan selbst auf dem Boden
 
 
 class Building:
@@ -53,6 +56,10 @@ class Building:
 	var fire := 0.0
 	var aim := ""                       ## Zielstil einer laufenden Verwandlung
 	var done := false
+	var level := 1                      ## bestellte Ausbaustufe
+	var used := 0                       ## höchste Stufe, die schon einmal fertig war
+	var lean := 0                       ## Fassung der Teile: 0 neutral, 1 gütig, 2 schrecklich
+	var redress := false                ## noch nicht alle Teile tragen diese Fassung
 
 
 var info: Dictionary = {}
@@ -72,6 +79,7 @@ var _falls: Array = []                  ## [Zeit, Gebäude, Teil, Schwung]
 var _shaky: Dictionary = {}             ## Gebäude, deren Tragwerk im nächsten Takt geprüft wird
 var _time := 0.0
 var _links: Dictionary = {}
+var _looks: Dictionary = {}             ## Name eines Teils -> seine drei Fassungen
 var _glowing: Dictionary = {}
 var _rng := OmgRng.new()
 
@@ -181,7 +189,7 @@ func shape(type: String) -> Array:
 	return _shapes[type]
 
 
-func plan(kind: String, style: String, seed_value: int) -> Array:
+func plan(kind: String, style: String, seed_value: int, level := 1) -> Array:
 	var k: Dictionary = info[kind]
 	if k.has("model"):
 		return [{"k": "decor_" + str(k.model), "p": Vector3.ZERO, "y": 0.0}]
@@ -198,9 +206,37 @@ func plan(kind: String, style: String, seed_value: int) -> Array:
 			parts = OmgPlanner.house(OmgPlanner.rect(int(k.w), int(k.d)), {"style": style, "storeys": int(k.get("storeys", 1)), "roof": k.get("roof", "gable"), "seed": seed_value, "chimney": k.get("chimney", true), "win": k.get("win", 0.45)})
 	parts = OmgPlanner.moved(parts, Vector3(-(k.w - 1.0), 0, -(k.d - 1.0) if k.get("form", "") != "bridge" else 0.0))
 	# Beiwerk: Ofen, Schild, Altar und Ähnliches, vom Mittelpunkt aus gemessen.
-	for e in k.get("with", []):
-		parts.append({"k": "decor_" + str(e[0]), "p": Vector3(e[1], e[2], e[3]), "y": float(e[4])})
+	for e in k.get("parts", {}).get("1", k.get("with", [])):
+		parts.append(_part(e, style, 1))
+	for s in range(2, level + 1):
+		parts.append_array(stage(kind, style, s))
 	return parts
+
+
+## Teile, die mit einer Ausbaustufe dazukommen.
+func stage(kind: String, style: String, level: int) -> Array:
+	return info[kind].get("parts", {}).get(str(level), []).map(func(e: Array) -> Dictionary: return _part(e, style, level))
+
+
+## Wie viele Stufen ein Bau haben kann.
+func stages(kind: String) -> int:
+	return 1 + info[kind].get("stages", []).size() if info.has(kind) else 1
+
+
+## Beschreibung [Teil, x, y, z, Winkel]. „a|b|c“ nennt die Fassungen neutral, gütig und schrecklich; sonst gelten
+## Modelle `a_light` und `a_dark`, falls es sie gibt. „@pillar“ ist ein Stück aus dem Bausatz im Stil des Hauses.
+func _part(e: Array, style: String, level: int) -> Dictionary:
+	var name_ := str(e[0])
+	if name_.begins_with("@"):
+		return {"k": style + "_" + name_.substr(1), "p": Vector3(e[1], e[2], e[3]), "y": float(e[4]), "s": level}
+	if not _looks.has(name_):
+		var all: Array = Array(name_.split("|")).map(func(n: String) -> String: return "decor_" + n)
+		if all.size() == 1:
+			for t in ["_light", "_dark"]:
+				all.append(all[0] + t if ResourceLoader.exists("res://assets/models/decor/%s%s.glb" % [name_, t]) else all[0])
+		_looks[name_] = all
+	var looks: Array = _looks[name_]
+	return {"k": looks[0], "p": Vector3(e[1], e[2], e[3]), "y": float(e[4]), "s": level, "looks": looks if looks[1] != looks[0] or looks[2] != looks[0] else []}
 
 
 ## Stellt ein Gebäude auf. `o`: style, seed, town, done (fertig oder als Baustelle)
@@ -214,18 +250,10 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 	b.town = int(o.get("town", -1))
 	b.yaw = yaw
 	b.at = Transform3D(Basis(Vector3.UP, yaw), at)
-	var parts := plan(kind, b.style, b.seed_)
+	b.level = clampi(int(o.get("level", 1)), 1, stages(kind))
+	var parts := plan(kind, b.style, b.seed_, b.level)
 	for p in parts:
-		var q := Piece.new()
-		q.type = p.k
-		q.style = p.k.get_slice("_", 0)
-		q.xf = b.at * Transform3D(Basis(Vector3.UP, deg_to_rad(p.y)), p.p)
-		if p.k in ["decor_rowboat", "decor_fishrack", "decor_fishnet", "decor_fishbasket"]:
-			# Am Ufer fällt der Boden ab: Boot, Gestell und Netz stehen auf dem Strand, das Boot schwimmt notfalls.
-			q.xf.origin.y = maxf(Omg.mod("terrain").height(q.xf.origin.x, q.xf.origin.z), -0.15)
-		b.pieces.append(q)
-		b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
-		b.top = maxf(b.top, p.p.y + 2.5)
+		_add(b, p)
 	_link(b, kind + str(b.seed_) + str(parts.size()))
 	if draw != null:
 		_corners(b)
@@ -244,8 +272,134 @@ func raise(kind: String, at: Vector3, yaw: float, o: Dictionary = {}) -> int:
 		for i in b.pieces.size():
 			_set_piece(b, i)
 		b.done = true
+		b.used = b.level
 	raised.emit(b.id)
 	return b.id
+
+
+func _add(b: Building, p: Dictionary) -> void:
+	var q := Piece.new()
+	q.type = p.k
+	q.style = p.k.get_slice("_", 0)
+	q.stage = p.get("s", 1)
+	q.looks = p.get("looks", [])
+	q.xf = b.at * Transform3D(Basis(Vector3.UP, deg_to_rad(p.y)), p.p)
+	if p.k in ["decor_rowboat", "decor_fishrack", "decor_fishnet", "decor_fishbasket"]:
+		# Am Ufer fällt der Boden ab: Boot, Gestell und Netz stehen auf dem Strand, das Boot schwimmt notfalls.
+		q.xf.origin.y = maxf(Omg.mod("terrain").height(q.xf.origin.x, q.xf.origin.z), -0.15)
+	elif q.stage > 1:
+		# Angebautes steht außerhalb des geebneten Grunds auf dem Boden, wie er dort eben ist.
+		var k: Dictionary = info[b.kind]
+		var rise := 0.0
+		if k.get("form", "") == "yard" or absf(p.p.x) > k.w or absf(p.p.z) > k.d:
+			rise = Omg.mod("terrain").height(q.xf.origin.x, q.xf.origin.z) - b.at.origin.y
+			q.xf.origin.y += rise
+		q.stands = p.p.y < 0.3
+	b.pieces.append(q)
+	b.radius = maxf(b.radius, Vector2(p.p.x, p.p.z).length() + 1.4)
+	b.top = maxf(b.top, p.p.y + 2.5)
+
+
+## Bestellt die nächste Ausbaustufe: Ihre Teile gehören ab jetzt zum Haus, stehen aber noch nicht.
+func extend(id: int) -> bool:
+	var b: Building = list.get(id)
+	if b == null or not b.done or b.level >= stages(b.kind):
+		return false
+	b.level += 1
+	for p in stage(b.kind, b.style, b.level):
+		_add(b, p)
+		var s := shape(b.pieces[-1].type)
+		PhysicsServer3D.body_add_shape(b.body, s[0].get_rid(), b.pieces[-1].xf * s[1], true)
+	b.spans.clear()
+	_link(b, b.kind + str(b.seed_) + str(b.pieces.size()))
+	b.done = false
+	b.redress = true
+	return true
+
+
+## Stufe, deren Wirkung gerade gilt. Fällt die Hälfte einer Stufe aus, ruht sie, und die darunter bleibt.
+## Häuser ohne Stufen wirken wie bisher nur, solange sie ganz sind.
+func grade(id: int) -> int:
+	var b: Building = list.get(id)
+	if b == null:
+		return 0
+	if b.done:
+		return b.level
+	if not info[b.kind].has("stages"):
+		return 0
+	for s in range(1, b.used + 1):
+		var n := 0
+		var up := 0
+		for p in b.pieces:
+			if p.stage == s:
+				n += 1
+				up += int(p.whole)
+		if up * 2 < n:
+			return s - 1
+	return b.used
+
+
+## Anteil heiler Teile in den Stufen, die gerade gelten. Offene Ausbauten zählen nicht als Schaden.
+func sound(id: int) -> float:
+	var b: Building = list.get(id)
+	if b == null:
+		return 0.0
+	var now := maxi(grade(id), 1)
+	var n := 0
+	var up := 0
+	for p in b.pieces:
+		if p.stage <= now:
+			n += 1
+			up += int(p.whole)
+	return float(up) / maxi(n, 1)
+
+
+## Arbeit, bis alles Bestellte steht: je Stufe ihr Aufwand, anteilig nach fehlenden Teilen.
+func open_work(id: int) -> float:
+	var b: Building = list[id]
+	var sum := 0.0
+	for s in range(1, b.level + 1):
+		var n := 0
+		var gone := 0
+		for p in b.pieces:
+			if p.stage == s:
+				n += 1
+				gone += int(not p.whole)
+		var work := maxf(float(info[b.kind].get("work", 10) if s == 1 else info[b.kind].stages[s - 2].work), 1.0)
+		sum += work * gone / maxi(n, 1)
+	return sum
+
+
+## Lässt die Teile nach und nach zur Gesinnung passen: 0 neutral, 1 gütig, 2 schrecklich.
+func dress(id: int, lean: int) -> void:
+	var b: Building = list.get(id)
+	if b != null and b.lean != lean:
+		b.lean = lean
+		b.redress = true
+
+
+func _redress(b: Building) -> void:
+	for i in b.pieces.size():
+		var p := b.pieces[i]
+		if not p.looks.is_empty() and p.type != p.looks[b.lean]:
+			_swap(b, i, p.looks[b.lean], 0.8)
+			return
+	b.redress = false
+
+
+## Tauscht das Modell eines Teils an Ort und Stelle.
+func _swap(b: Building, i: int, fresh: String, glow: float) -> void:
+	var p := b.pieces[i]
+	var stood := p.whole
+	if stood:
+		_unset(b, i)
+	p.type = fresh
+	p.style = fresh.get_slice("_", 0)
+	b.spans.clear()
+	PhysicsServer3D.body_set_shape(b.body, i, shape(fresh)[0].get_rid())
+	PhysicsServer3D.body_set_shape_transform(b.body, i, p.xf * shape(fresh)[1])
+	if stood:
+		_set_piece(b, i, glow)
 
 
 func remove(id: int) -> void:
@@ -268,7 +422,7 @@ func _link(b: Building, key: String) -> void:
 		var out: Array = []
 		var low := 1e9 if b.pieces.any(func(p: Piece) -> bool: return not p.type.begins_with("decor_")) else 0.0
 		for p in b.pieces:
-			var a := (b.at.affine_inverse() * p.xf) * box(p.type)
+			var a := (b.at.affine_inverse() * p.xf) * box(p.type if p.looks.is_empty() else p.looks[0])
 			boxes.append(a.grow(0.07))
 			# Beiwerk wie ein Steg auf Pfählen reicht tiefer als das Fundament und zählt hier nicht.
 			if not p.type.begins_with("decor_") or b.pieces.size() == 1:
@@ -285,7 +439,7 @@ func _link(b: Building, key: String) -> void:
 		_links[key] = [out, base]
 	for i in b.pieces.size():
 		b.pieces[i].links = _links[key][0][i]
-		b.pieces[i].base = _links[key][1][i] == 1
+		b.pieces[i].base = _links[key][1][i] == 1 or b.pieces[i].stands
 
 
 func _hold(p: Piece) -> float:
@@ -553,6 +707,8 @@ func sim_tick(dt: float) -> void:
 						ignite(o, 0.15)
 		if b.aim != "" and Omg.tick % 3 == 0:
 			_morph(b)
+		if b.redress and Omg.tick % 5 == 0:
+			_redress(b)
 	for k in _glowing.keys():
 		var b: Building = list.get(k.x)
 		if b == null:
@@ -582,6 +738,7 @@ func build_to(id: int, share: float) -> void:
 		_set_piece(b, open[i], 0.8)
 	if want >= b.pieces.size():
 		b.done = true
+		b.used = b.level
 		finished.emit(id)
 		Omg.events.send("building_done", {"id": id, "kind": b.kind, "pos": b.at.origin})
 
@@ -610,16 +767,7 @@ func _morph(b: Building) -> void:
 	if mesh(fresh) == null:
 		p.style = b.aim
 		return
-	var stood := p.whole
-	if stood:
-		_unset(b, pick)
-	p.type = fresh
-	p.style = b.aim
-	b.spans.clear()
-	var s := shape(p.type)
-	PhysicsServer3D.body_set_shape(b.body, pick, s[0].get_rid())
-	if stood:
-		_set_piece(b, pick, 1.0)
+	_swap(b, pick, fresh, 1.0)
 
 
 func save_state() -> Dictionary:
@@ -636,7 +784,7 @@ func save_state() -> Dictionary:
 			kits.append(b.pieces[i].type)
 			burn.append(b.pieces[i].burn)
 			hp.append(b.pieces[i].hp)
-		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done})
+		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done, "level": b.level, "used": b.used, "lean": b.lean})
 	return {"list": out, "next": _next, "rng": _rng.state, "time": _time, "falls": _falls, "shaky": _shaky.keys()}
 
 
@@ -648,12 +796,12 @@ func load_state(s: Dictionary) -> void:
 	for id in list.keys():
 		var b: Building = list[id]
 		var e: Dictionary = known.get(id, {})
-		if e.is_empty() or b.kind != e.kind or b.seed_ != e.seed or b.yaw != e.yaw or b.at.origin != e.at or b.pieces.size() != e.types.size():
+		if e.is_empty() or b.kind != e.kind or b.seed_ != e.seed or b.yaw != e.yaw or b.at.origin != e.at or b.level != _level(e) or b.pieces.size() != e.types.size():
 			remove(id)
 	var order: Dictionary = {}
 	for e in s.list:
 		if not list.has(e.id):
-			raise(e.kind, e.at, e.yaw, {"id": e.id, "style": e.style, "seed": e.seed, "town": e.town, "done": false})
+			raise(e.kind, e.at, e.yaw, {"id": e.id, "style": e.style, "seed": e.seed, "town": e.town, "done": false, "level": _level(e)})
 		var b: Building = list[e.id]
 		order[e.id] = b
 		var gone: Dictionary = {}
@@ -666,13 +814,15 @@ func load_state(s: Dictionary) -> void:
 				if e.done and not p.whole:
 					_set_piece(b, i)
 				continue
-			if p.type != e.types[i]:
+			# Beiwerk behält seinen Platz im Plan, auch wenn dort früher ein anderes Modell stand.
+			if p.type != e.types[i] and (not p.type.begins_with("decor_") or e.types[i] in p.looks):
 				if p.whole:
 					_unset(b, i)
 				p.type = e.types[i]
 				p.style = p.type.get_slice("_", 0)
 				b.spans.clear()
 				PhysicsServer3D.body_set_shape(b.body, i, shape(p.type)[0].get_rid())
+				PhysicsServer3D.body_set_shape_transform(b.body, i, p.xf * shape(p.type)[1])
 			if p.whole and gone.has(i):
 				_unset(b, i)
 			elif not p.whole and not gone.has(i):
@@ -686,6 +836,9 @@ func load_state(s: Dictionary) -> void:
 		b.fire = e.fire
 		b.aim = e.aim
 		b.done = e.done
+		b.used = int(e.get("used", b.level if e.done or e.gone.size() * 2 < e.types.size() else 0))
+		b.lean = int(e.get("lean", 0))
+		b.redress = true
 	# Die Reihenfolge bestimmt, wer zuerst würfelt.
 	list = order
 	_next = s.next
@@ -695,3 +848,8 @@ func load_state(s: Dictionary) -> void:
 	_shaky.clear()
 	for id in s.get("shaky", []):
 		_shaky[id] = true
+
+
+## Stufe aus einem Spielstand. Ältere kennen keine; `since` sagt, was der Bau damals schon konnte.
+func _level(e: Dictionary) -> int:
+	return int(e.get("level", info[e.kind].get("since", 1)))

@@ -1,0 +1,26 @@
+{
+"den": {
+	"2": [["bench", -5.4, 0, 3.2, 60], ["bench", 5.4, 0, 3.2, -60], ["lantern|planter|brazier", -4.7, 0, 5.3, 0], ["lantern|planter|brazier", 4.7, 0, 5.3, 180], ["sign_heart|sign_heart|bell", -3.0, 0, 6.3, 20], ["trough", 5.8, 0, -0.6, 90]],
+	"3": [["hoard|hoard|hoard_open", -6.4, 0, -1.6, 60], ["bannerpole", -5.9, 0, 1.2, 180], ["bannerpole", 5.9, 0, 1.8, 0], ["haybale", 5.6, 0, -3.0, 10], ["haybale", 5.9, 0, -4.0, 70], ["statue|statue|gravestone", 3.2, 0, 6.6, 0], ["garland", 0, 0, 5.6, 0]]},
+"training": {
+	"2": [["fence", -1.6, 0, 5.6, 0], ["fence", 1.6, 0, 6.6, 0], ["block", -4.8, 0, 4.6, 20], ["block", -5.6, 0, 5.6, 70], ["haybale", 4.8, 0, 4.8, 90], ["haybale", 5.4, 0, 3.6, 90], ["trunk", 0, 0, 7.6, 10]],
+	"3": [["@wall2", -6.0, 0, -1.0, 90], ["@wall2", -6.0, 0, 1.0, 90], ["@ladder", -5.7, 0, 0.4, 90], ["cart", 6.2, 0, -2.4, 15], ["blockpile", 6.2, 0, 1.0, 90], ["bell", 0, 0, -5.4, 0], ["crate", -5.6, 0, -3.2, 20], ["barrel", -6.3, 0, -3.0, 0]]},
+"arena": {
+	"2": [["bannerpole", -5.3, 0, -5.3, 0], ["bannerpole", 5.3, 0, -5.3, 180], ["bannerpole", -5.3, 0, 5.3, 0], ["bannerpole", 5.3, 0, 5.3, 180], ["bell", 0, 0, -5.6, 0], ["lantern|planter|brazier", -9.4, 0, 9.4, 0], ["lantern|planter|brazier", 9.4, 0, 9.4, 180]],
+	"3": [["statue", -3.4, 0, 9.8, 0], ["statue", 3.4, 0, 9.8, 0], ["statue|statue|idol", -6.6, 0, 10.2, 0], ["statue|statue|idol", 6.6, 0, 10.2, 0], ["altar", -10.6, 0, 0, 90], ["garland", 0, 0, 9.4, 0], ["bench", -9.9, 0, 4.6, 90], ["bench", 9.9, 0, 4.6, -90]]},
+"beastschool": {
+	"2": [["oracle", -6.0, 0, 4.4, 0], ["lantern|planter|brazier", -3.4, 0, 6.4, 0], ["lantern|planter|brazier", -8.4, 0, 2.0, 180], ["walltorch|planter|gravestone", -4.0, 0, 2.6, 0], ["block", -7.6, 0, 6.4, 30]],
+	"3": [["telescope", 6.4, 0, 4.6, -30], ["sign_book", 4.0, 0, 6.6, 0], ["table", 6.6, 0, 0.6, 80], ["bench", 5.4, 0, 1.2, 80], ["workbench", 7.6, 0, 2.0, -90], ["chest", 5.4, 0, -1.2, 20], ["crate", 6.4, 0, -1.4, 40]]},
+"feeder": {
+	"2": [["oven|oven|forge", -4.8, 0, -1.6, 30], ["table", -4.4, 0, 2.4, 15], ["barrel", -6.2, 0, 0.8, 0], ["sign_bread", -2.6, 0, 3.6, 0], ["veggies|veggies|smoker", 4.8, 0, -1.8, -80]],
+	"3": [["smoker", 4.6, 0, 2.4, -20], ["hiderack", 6.0, 0, 0.6, -70], ["barrel", 3.0, 0, 3.8, 0], ["barrel", 3.8, 0, 4.2, 30], ["sack", 2.4, 0, 4.6, 20], ["crate", 1.6, 0, -3.4, 10], ["haybale", 0, 0, -3.8, 0], ["haybale", -1.4, 0, -3.8, 8]]},
+"beastbath": {
+	"2": [["herbs", -5.8, 0, -1.8, 90], ["gardenbed", -5.9, 0, 0.8, 90], ["gardenbed", -5.9, 0, 2.8, 90], ["bed", 5.8, 0, -1.2, -15], ["sign_heart", 4.6, 0, 4.8, 0]],
+	"3": [["fountain", 5.9, 0, 2.2, 0], ["bench", -4.6, 0, 5.0, 35], ["bench", -2.4, 0, 6.4, 20], ["lantern|planter|brazier", 2.6, 0, 6.4, 0], ["wardrobe", 6.2, 0, -3.4, -90], ["planter|planter|gravestone", -5.8, 0, -4.0, 0], ["planter|planter|gravestone", 4.4, 0, -5.4, 0]]},
+"geneshrine": {
+	"2": [["helix", 0, 0, -3.6, 0], ["lantern|planter|brazier", -4.8, 0, -0.8, 0], ["lantern|planter|brazier", 4.8, 0, -0.8, 180], ["statue|statue|gravestone", -5.0, 0, -4.2, 0], ["statue|statue|gravestone", 5.0, 0, -4.2, 0]],
+	"3": [["haybale", -4.4, 0, 4.8, 30], ["haybale", -5.0, 0, 3.6, 80], ["bench", 4.8, 0, 3.4, -90], ["trough", 4.6, 0, 5.6, -40], ["garland", 0, 0, 7.2, 0], ["sack", -3.8, 0, 6.0, 0], ["chest", 5.4, 0, 1.4, -80]]},
+"playground": {
+	"2": [["fountain", -5.8, 0, 4.6, 0], ["haybale", 5.6, 0, 3.8, 20], ["haybale", 6.2, 0, 4.8, 80], ["haybale", 5.2, 0, 5.0, 50], ["planter", 0, 0, 5.2, 0], ["trunk", -3.0, 0, 5.6, 30], ["block", 2.8, 0, 5.8, 20]],
+	"3": [["stage", 0, 0, -6.4, 0], ["table", -6.4, 0, -0.4, 90], ["bench", -7.4, 0, -0.4, 90], ["bench", -5.4, 0, -0.6, -90], ["maypole|maypole|spellring", 0, 0, 10.4, 0], ["lantern|planter|brazier", -6.2, 0, -3.0, 0], ["lantern|planter|brazier", 6.2, 0, -3.0, 180]]}
+}

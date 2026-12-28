@@ -817,6 +817,9 @@ func _show_target() -> void:
 				if b.kind == "harbour" and b.done and Omg.mod("works") != null:
 					for text in Omg.mod("works").fishers.about(t.id):
 						_line(text)
+				if Omg.mod("works") != null and b.town >= 0:
+					for text in Omg.mod("works").about(t.id):
+						_line(text)
 				if b.kind == "lodge" and Omg.mod("wild") != null:
 					for text in Omg.mod("wild").hunters.about(t.id):
 						_line(text)

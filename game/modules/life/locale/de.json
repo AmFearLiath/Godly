@@ -116,7 +116,7 @@
 	"life.tribute": "{name} bringt {n} Nahrung als Tribut.",
 	"life.act.feed": "Aus dem Trog fressen",
 	"life.act.train": "Trainieren",
-	"life.act.play_yard": "Auf dem Spielplatz toben",
+	"life.act.play_yard": "Im Kreaturengarten toben",
 	"life.act.show": "In der Arena auftreten",
 	"life.order.train": "Trainiere",
 	"life.order.feed": "Friss aus dem Trog",
@@ -399,5 +399,9 @@
 	"life.past.brave_sheep": "{name} stand einem Schaf Auge in Auge gegenüber und blieb stehen.",
 	"life.past.fear_fire": "Ein Feuerball schlug neben {name} ein. Seitdem fürchtet es Feuer.",
 	"life.past.fear_storm": "Ein Blitz schlug neben {name} ein. Seitdem fürchtet es Gewitter.",
-	"life.day": "Tag {n}"
+	"life.day": "Tag {n}",
+	"life.past.won": "{name} hat gewonnen, und zwar gegen {who}.",
+	"life.past.lost": "{name} hat gegen {who} verloren.",
+	"life.past.sulk_lost": "{name} fand das Ergebnis gegen {who} ungerecht.",
+	"life.think.sulk_lost": "Der Boden war schief."
 }

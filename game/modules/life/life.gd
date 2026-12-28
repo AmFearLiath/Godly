@@ -350,7 +350,7 @@ func _brood() -> void:
 		if not is_instance_valid(t) or t.kind != "egg" or t.held:
 			continue
 		if snug(t):
-			t.data.warm = float(t.data.warm) + (2.0 if _brooding(t.spot) else 1.0) / BROOD
+			t.data.warm = float(t.data.warm) + ([1.0, 2.0, 2.0, 3.0][Omg.mod("works").grade("brood", t.spot, 16.0)] if Omg.mod("works") != null else 1.0) / BROOD
 		if t.data.warm >= 1.0:
 			var d: Dictionary = t.data
 			var at: Vector3 = t.spot if t.spot != Vector3.INF else _ground.place("nest")
@@ -547,7 +547,8 @@ func _options(c: OmgCreature) -> Array:
 				continue
 			var b: Object = works.spot(e[0], c.pos, SIGHT * (3.0 if e[1] == "cure" else 1.6))
 			if b != null:
-				add.call(e[1], e[2], b.at * Vector3(0, 0, e[3]), b.id)
+				# Den Wunderkreis der Akademie teilt sich der Schüler mit dem Pult.
+				add.call(e[1], e[2], b.at * Vector3(0, 0, 5.0 if e[1] == "practice" and b.kind != "spellyard" else e[3]), b.id)
 				if e[1] == "cure":
 					out[-1].push = ["hurt", (1.0 - c.health) * 1.3 + c.mind.mood.stress * 0.4]
 	var love := _mate(c)
@@ -671,7 +672,7 @@ func _heave(c: OmgCreature) -> void:
 ## Ist dieses Gebäude eine Krippe, und was liegt darin für dieses Tier?
 func is_trough(id: int) -> bool:
 	var works := Omg.mod("works")
-	return works != null and _build != null and _build.list.has(id) and works.info.get(_build.list[id].kind, {}).get("does", "") == "feed"
+	return works != null and _build != null and _build.list.has(id) and "feed" in works.stages.offers(_build.list[id].kind, _build.grade(id))
 
 
 func fare(id: int, c: OmgCreature) -> String:
@@ -775,9 +776,10 @@ func _step(c: OmgCreature, dt: float) -> void:
 			c.left -= dt
 			if asleep:
 				var soft: bool = c.goal.kind == "den"
-				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / (28.0 if soft else 45.0), 0.0)
+				var home: int = _build.grade(int(c.goal.ref)) if soft and _build != null else 0
+				c.mind.need.fatigue = maxf(c.mind.need.fatigue - dt / (45.0 if not soft else (28.0 if home < 2 else 21.0)), 0.0)
 				if soft:
-					c.health = minf(c.health + dt * 0.004, 1.0)
+					c.health = minf(c.health + dt * (0.004 if home < 3 else 0.009), 1.0)
 				if c.mind.need.fatigue > 0.03 and c.mind.mood.fear < 0.4:
 					c.left = 1.0
 			elif c.goal.kind == "person" and _town != null:
@@ -1039,10 +1041,22 @@ func _effect(c: OmgCreature, size: float) -> void:
 			_town.crops.tend(c.pos, 4.0, 0.06)
 		"feed":
 			var b: Object = _build.list.get(int(c.goal.ref))
-			ok = b != null and _town.people.stock(b.town)[0] > 4.0
+			var grade: int = _build.grade(int(c.goal.ref))
+			var larder: Dictionary = Omg.mod("works").larder
+			var own: float = larder.get(int(c.goal.ref), 0.0) if grade >= 3 else 0.0
+			ok = b != null and (own > 0.0 or _town.people.stock(b.town)[0] > 4.0)
 			if ok:
 				kost = fare(b.id, c)
-				_town.people.add_stock(b.town, 0, -float(OmgDiet.FARES[kost].cost) * c.heft())
+				var price: float = float(OmgDiet.FARES[kost].cost) * c.heft()
+				# Erst die eigene Kammer, dann das Lager des Dorfs.
+				if own > 0.0:
+					larder[b.id] = maxf(own - price, 0.0)
+				_town.people.add_stock(b.town, 0, -maxf(price - own, 0.0))
+				if grade >= 2:
+					c.mind.feel("joy", 0.18)
+					c.soul.sulk = maxf(c.soul.sulk - 40.0, 0.0)
+				if grade >= 3 and c.age < ADULT:
+					c.age += 0.015
 		"ask_meal":
 			var here: Dictionary = _town.town_at(c.pos)
 			ok = _town.people.stock(here.id)[0] > _town.people.summary(here.id)[0] * 0.5
@@ -1062,9 +1076,23 @@ func _effect(c: OmgCreature, size: float) -> void:
 				_end(c)
 			return
 		"cure":
-			c.health = minf(c.health + 0.35, 1.0)
+			var grade: int = _build.grade(int(c.goal.ref))
+			c.health = minf(c.health + (0.35 if grade < 2 else 0.65), 1.0)
 			c.mind.mood.stress = maxf(c.mind.mood.stress - 0.35, 0.0)
 			c.mind.mood.fear = maxf(c.mind.mood.fear - 0.4, 0.0)
+			if grade >= 3:
+				soul.calm(c, 0.05)
+		"train":
+			var grade: int = _build.grade(int(c.goal.ref))
+			c.poise = minf(c.poise + (0.0 if grade < 2 else 0.035) * (1.0 - c.poise), 1.0)
+			if grade >= 3:
+				c.wind = minf(c.wind + 0.03 * (1.0 - c.wind), 1.0)
+				c.might = minf(c.might + 0.015 * (1.0 - c.might), 1.0)
+				c.soul.ways.shy = maxf(c.soul.ways.shy - 0.015, 0.0)
+		"play_yard":
+			if _build.grade(int(c.goal.ref)) >= 2:
+				c.poise = minf(c.poise + 0.015 * (1.0 - c.poise), 1.0)
+				c.mind.need.lonely = maxf(c.mind.need.lonely - 0.1, 0.0)
 		"study":
 			_study(c, str(c.goal.get("order", "")))
 		"practice":
@@ -1148,7 +1176,7 @@ func _body(c: OmgCreature, what: String) -> void:
 
 ## Wie oft ein Sprung auf Wild gelingt: Kraft, Mut und vor allem Übung.
 func prowess(c: OmgCreature) -> float:
-	return 0.28 + 0.3 * c.might + 0.2 * c.mind.genes.courage + 0.03 * minf(c.mind.tried.get("hunt:deer", 0), 12.0)
+	return 0.28 + 0.3 * c.might + 0.2 * c.mind.genes.courage + 0.2 * c.poise + 0.03 * minf(c.mind.tried.get("hunt:deer", 0), 12.0)
 
 
 ## Unterricht: Ohne Wunsch des Gottes lernt es, was zu seinem Wesen passt.
@@ -1156,8 +1184,13 @@ func _study(c: OmgCreature, lesson: String) -> void:
 	if not LESSONS.has(lesson):
 		lesson = "lesson_fear" if c.mind.moral < -0.35 else ["lesson_work", "lesson_kind", "lesson_manners"][c.mind.rng.below(3)]
 	var l: Array = LESSONS[lesson]
+	# In der Bibliothek mit den Riesenbüchern bleibt mehr hängen, und Rätsel machen auch Dickschädel geduldig.
+	var wise: bool = _build != null and _build.grade(int(c.goal.ref)) >= 3
+	if wise:
+		c.soul.ways.stubborn = maxf(c.soul.ways.stubborn - 0.02, 0.0)
+		c.mind.need.bored = maxf(c.mind.need.bored - 0.2, 0.0)
 	for k: String in l[0]:
-		c.mind._teach(k.get_slice(":", 0), k.get_slice(":", 1), l[1], 0.16)
+		c.mind._teach(k.get_slice(":", 0), k.get_slice(":", 1), l[1], 0.24 if wise else 0.16)
 	c.mind.moral = clampf(c.mind.moral + l[2], -1.0, 1.0)
 
 
@@ -1254,7 +1287,7 @@ func dismiss() -> bool:
 	return false
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "held", "air", "air_was", "fly", "patience", "from", "soul"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "wind", "poise", "held", "air", "air_was", "fly", "patience", "from", "soul"]
 
 
 func sync_extra() -> bool:

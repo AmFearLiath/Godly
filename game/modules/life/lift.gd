@@ -136,7 +136,8 @@ func _put_to_use(c: OmgCreature) -> void:
 		return
 	for id in build.near(c.pos, NEAR_SITE):
 		var b: Object = build.list[id]
-		var wish: Array = OmgOrders.AT_SITE.get(works.info[b.kind].get("does", "") if works.info.has(b.kind) and b.done else "", [])
+		var offers: Array = works.stages.offers(b.kind, build.grade(id))
+		var wish: Array = OmgOrders.AT_SITE.get(offers[0] if not offers.is_empty() else "", [])
 		if not wish.is_empty():
 			life.orders.give(c, wish[0], id, b.at.origin, false)
 			Omg.events.send("notice", {"key": "life.lift.use", "args": {"name": c.name, "what": Omg.loc.text("life.order." + wish[0])}, "tone": "good"})

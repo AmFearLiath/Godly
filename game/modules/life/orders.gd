@@ -59,7 +59,9 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			if town != null and town.town(b.town).get("store", 0) == t.id and town.town(b.town).god != 0:
 				out.append("tribute")
 			var works := Omg.mod("works")
-			out.append_array(AT_SITE.get(works.info[b.kind].get("does", "") if works != null and works.info.has(b.kind) and b.done else "", []))
+			if works != null:
+				for what: String in works.stages.offers(b.kind, build_grade(t.id)):
+					out.append_array(AT_SITE.get(what, []))
 			out.append_array(["cheer", "guard", "smash"])
 		"creature":
 			out.append("rest")
@@ -86,6 +88,10 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			if life.magic.able(c, e):
 				out.append("cast_" + e)
 	return out
+
+
+static func build_grade(id: int) -> int:
+	return Omg.mod("structures").grade(id)
 
 
 func give(c: OmgCreature, kind: String, ref: int, at: Vector3, again: bool) -> bool:
@@ -206,8 +212,8 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 	# Alles Übrige geschieht an einer Stätte.
 	if build.list.has(o.ref) and build.whole(o.ref) > 0.4:
 		for s in life.PLACES:
-			if o.kind in AT_SITE.get(s[0], []):
-				return [s[1], s[2], build.list[o.ref].at * Vector3(0, 0, s[3]), o.ref]
+			if o.kind in AT_SITE.get(s[0], []) and s[0] in Omg.mod("works").stages.offers(build.list[o.ref].kind, build.grade(o.ref)):
+				return [s[1], s[2], build.list[o.ref].at * Vector3(0, 0, 5.0 if s[1] == "practice" and build.list[o.ref].kind != "spellyard" else s[3]), o.ref]
 	return []
 
 

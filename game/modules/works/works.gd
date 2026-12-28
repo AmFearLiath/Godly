@@ -19,6 +19,11 @@ var rest: Dictionary = {}               ## Gebäude -> Takt, ab dem es wieder be
 var gifts: Dictionary = {}              ## Dorf -> Zuschläge
 var power := {"gain": 1.0, "cost": 1.0, "limit": 0.0}
 var guard: Dictionary = {}              ## Dorf -> Schutz 0..0.8
+var bouts: Dictionary = {}              ## Arena -> ausstehender Wettkampf, siehe OmgContest
+var fame: Array = []                    ## Siege für die Ruhmeshalle, die neuesten zuletzt
+var larder: Dictionary = {}             ## Versorgungshof -> Vorrat
+var stages := OmgStages.new(self)
+var contest := OmgContest.new(self)
 var cheer: Dictionary = {}              ## Dorf -> [Takt bis, Stimmung] nach einem Fest
 var _spots: Dictionary = {}             ## Wirkung -> [Gebäude]
 var _rng := OmgRng.new()
@@ -32,9 +37,30 @@ var _turning: Array = []                ## [Gebäude, Teil, Grundlage] für sich
 func setup() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/works.json"))
 	order = data.order
+	var parts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modules/works/stages.json"))
+	for k in parts:
+		if data.kinds.has(k):
+			data.kinds[k].parts = parts[k]
 	for k in data.kinds:
 		define(k, data.kinds[k])
 	Omg.events.define("work_used", {"id": TYPE_INT, "use": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("work_grow", {"id": TYPE_INT, "level": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("contest", {"id": TYPE_INT, "who": TYPE_INT, "game": TYPE_STRING, "won": TYPE_BOOL, "grand": TYPE_BOOL, "pos": TYPE_VECTOR3})
+	Omg.tools.add_command("stage", "works.command", func(a: Array) -> String:
+		var n := clampi(int(a[0]) if a.size() > 0 else 3, 1, 3)
+		var out: Array[String] = []
+		for k: String in info:
+			if not info[k].has("stages") or a.size() > 1 and a[1] != k:
+				continue
+			var id := 0
+			for i: int in _build.list:
+				if _build.list[i].kind == k and _build.list[i].town == 0:
+					id = i
+			if id == 0:
+				id = place(k, _town.town(0))
+			stages.finish(id, n)
+			out.append("%s %d" % [k, _build.grade(id)])
+		return ", ".join(out))
 	Omg.events.define("feast", {"town": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("pilgrims", {"town": TYPE_INT, "from": TYPE_INT})
 
@@ -42,10 +68,11 @@ func setup() -> void:
 ## Nimmt ein Gebäude in den Baukasten auf; auch für Mods.
 func define(kind: String, about: Dictionary) -> void:
 	info[kind] = about
+	stages.forget(kind)
 	Omg.mod("structures").info[kind] = about
 	var plans := Omg.mod("plans")
-	if plans != null:
-		plans.info[kind] = {"size": maxf(about.w, about.d) + 1.0, "group": about.group}
+	if plans != null and not about.get("old", false):
+		plans.info[kind] = {"size": maxf(maxf(about.w, about.d) + 1.0, about.get("room", 0.0)), "group": about.group}
 
 
 func start() -> void:
@@ -54,14 +81,22 @@ func start() -> void:
 	_ground = Omg.mod("terrain")
 	Omg.actions.define("work_use", func(e: Dictionary, _who: int) -> bool: return use(int(e.id), str(e.use)), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
 		return e.get("id") is int and e.get("use") is String and e.use in uses(e.id)})
+	Omg.actions.define("work_grow", func(e: Dictionary, _who: int) -> bool: return stages.grow(int(e.id)), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
+		return e.get("id") is int and _build.list.has(e.id) and _town.town(_build.list[e.id].town).get("god", -1) == 0})
+	Omg.events.on("creature_act", func(e: Dictionary) -> void:
+		if Omg.authority and e.act == "show" and not bouts.is_empty():
+			var c: OmgCreature = Omg.mod("life").list.get(int(e.id))
+			if c != null and bouts.has(int(c.goal.get("ref", 0))):
+				contest.perform(c, int(c.goal.ref)))
 	Omg.events.on("raid", _on_raid)
 	Omg.events.on("raid_over", func(_e: Dictionary) -> void: _town.people.set_target(0, 0))
 
 
 func world_begin(p: Dictionary) -> void:
 	_rng = OmgRng.new(int(p.seed) + 907)
-	for d in [busy, rest, gifts, guard, cheer, _spots]:
+	for d in [busy, rest, gifts, guard, cheer, _spots, bouts, larder]:
 		d.clear()
+	fame.clear()
 	power = {"gain": 1.0, "cost": 1.0, "limit": 0.0}
 	_turning.clear()
 	fishers = OmgFishers.new(_town, _build, _ground)
@@ -76,7 +111,10 @@ func world_ready() -> void:
 
 ## Was einem Dorf für ein Gebäude noch fehlt: [Textschlüssel, Angaben] oder [].
 func missing(kind: String, town: int) -> Array:
-	var n: Dictionary = info[kind].get("needs", {}) if info.has(kind) else {}
+	return lacks(info[kind].get("needs", {}) if info.has(kind) else {}, town)
+
+
+func lacks(n: Dictionary, town: int) -> Array:
 	if n.has("people") and _town.people.summary(town)[0] < n.people:
 		return ["works.need.people", {"n": int(n.people)}]
 	for k in n.get("has", []):
@@ -90,7 +128,7 @@ func missing(kind: String, town: int) -> Array:
 func has(town: int, kind: String, any := false) -> bool:
 	for id in _build.list:
 		var b: Object = _build.list[id]
-		if b.town == town and b.kind == kind and (any or b.done):
+		if b.town == town and b.kind == kind and (any or b.done or b.used > 0):
 			return true
 	return false
 
@@ -120,12 +158,15 @@ func sim_tick(_dt: float) -> void:
 	fishers.tick(_spots.get("fish", []), beat)
 	for id in _build.list.keys():
 		var b: Object = _build.list.get(id)
-		if b == null or b.town < 0 or not info.has(b.kind) or not b.done:
-			continue
-		var what: String = info[b.kind].get("does", "")
 		# Jedes Gebäude wirkt alle zehn Sekunden, versetzt nach seiner Nummer.
-		if what != "" and (beat + id) % 10 == 0 and has_method("_do_" + what) and _build.whole(id) > 0.5:
-			call("_do_" + what, b, _town.town(b.town))
+		if b == null or b.town < 0 or (beat + id) % 10 != 0 or not info.has(b.kind) or _build.sound(id) <= 0.5:
+			continue
+		for what: String in stages.offers(b.kind, _build.grade(id)):
+			if has_method("_do_" + what):
+				call("_do_" + what, b, _town.town(b.town))
+		if info[b.kind].group == "beast":
+			_build.dress(id, stages.lean(b))
+	contest.tick()
 	for t in _town.towns:
 		# Jedes Dorf in einer anderen Sekunde: Die Platzsuche ist der längste Schritt hier.
 		if (beat + int(t.id) * 5) % 24 == 11:
@@ -141,10 +182,13 @@ func _count() -> void:
 	power = {"gain": 1.0, "cost": 1.0, "limit": 0.0}
 	for id in _build.list:
 		var b: Object = _build.list[id]
-		if b.town < 0 or not info.has(b.kind) or not b.done:
+		if b.town < 0 or not info.has(b.kind):
 			continue
-		var k: Dictionary = info[b.kind]
-		var good := smoothstep(0.35, 0.8, _build.whole(id))
+		var grade: int = _build.grade(id)
+		if grade == 0:
+			continue
+		var k: Dictionary = stages.facts(b.kind, grade)
+		var good := smoothstep(0.35, 0.8, _build.sound(id))
 		if good <= 0.0:
 			continue
 		if k.has("staff"):
@@ -161,10 +205,10 @@ func _count() -> void:
 			now[b.town][GIFTS.find(g)] += float(k.gifts[g]) * good
 		if k.has("guard"):
 			guard[b.town] = minf(guard.get(b.town, 0.0) + k.guard * good, 0.8)
-		if k.has("does"):
-			if not _spots.has(k.does):
-				_spots[k.does] = []
-			_spots[k.does].append(id)
+		for what: String in stages.offers(b.kind, grade):
+			if not _spots.has(what):
+				_spots[what] = []
+			_spots[what].append(id)
 		if _town.town(b.town).get("god", -1) == 0:
 			if k.has("gain") and (k.does != "stars" or _night() > 0.5):
 				power.gain += k.gain * good
@@ -213,6 +257,12 @@ func spot(what: String, at: Vector3, reach: float) -> Object:
 	return best
 
 
+## Stufe der nächsten Stätte dieser Wirkung im Umkreis, 0 wenn keine da ist.
+func grade(what: String, at: Vector3, reach: float) -> int:
+	var b := spot(what, at, reach)
+	return _build.grade(b.id) if b != null else 0
+
+
 ## Wunder in der Nähe einer Wunderstätte sind billiger und reichen weiter.
 func boost(at: Vector3) -> bool:
 	var b := spot("boost", at, 70.0)
@@ -239,6 +289,22 @@ func _do_heal(b: Object, _t: Dictionary) -> void:
 ## Das Heilbad der Kreatur dampft bis in die Nachbarschaft.
 func _do_nurture(b: Object, _t: Dictionary) -> void:
 	_mend(b.at.origin, 40.0, 0.05)
+
+
+func _do_visit(b: Object, _t: Dictionary) -> void:
+	stages.visit(b)
+
+
+func _do_larder(b: Object, _t: Dictionary) -> void:
+	stages.fill(b)
+
+
+func _do_quiet(b: Object, _t: Dictionary) -> void:
+	stages.quiet(b)
+
+
+func _do_nursery(b: Object, _t: Dictionary) -> void:
+	stages.nursery(b)
 
 
 func _do_nurse(b: Object, _t: Dictionary) -> void:
@@ -339,7 +405,7 @@ func _on_raid(e: Dictionary) -> void:
 # ---------------------------------------------------------------- Benutzen mit der Hand
 
 const USES := {
-	"offer": ["offer", "force"], "feast": ["feast"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"],
+	"offer": ["offer", "force"], "feast": ["feast"], "foresee": ["ask"], "boost": ["awe"], "show": ["show"], "tourney": ["tourney"], "fame": ["grand"],
 	"genome": ["read", "egg", "bless_kind", "bless_strong", "bless_wild", "bless_magic"],
 }
 const LOCAL := ["read"]                 ## zeigt nur etwas an und greift nicht in die Welt ein
@@ -350,12 +416,41 @@ const EGG := 120.0                      ## Kraft für ein Ei der Ahnen
 ## Was der Gott mit einem Gebäude tun kann.
 func uses(id: int) -> Array:
 	var b: Object = _build.list.get(id)
-	if b == null or not info.has(b.kind) or not b.done or _town.town(b.town).get("god", -1) != 0:
+	if b == null or not info.has(b.kind) or _build.grade(id) == 0 or _town.town(b.town).get("god", -1) != 0:
 		return []
 	if info[b.kind].get("does", "") == "hunt":
 		var band: Dictionary = Omg.mod("wild").hunters.bands.get(id, {}) if Omg.mod("wild") != null else {}
 		return [] if band.is_empty() else ["hunt_all" if band.spare else "hunt_spare"]
-	return USES.get(info[b.kind].get("does", ""), [])
+	var out: Array = []
+	for what: String in stages.offers(b.kind, _build.grade(id)):
+		out.append_array(USES.get(what, []))
+	return out
+
+
+## Zeilen für die Infokarte: Ausbaustufe, was sie bringt, Vorrat und Ruhmeshalle.
+func about(id: int) -> Array[String]:
+	var out: Array[String] = []
+	var b: Object = _build.list.get(id)
+	if b == null or not info.has(b.kind) or not info[b.kind].has("stages"):
+		return out
+	var most: int = _build.stages(b.kind)
+	var now: int = _build.grade(id)
+	if not b.done and b.level > b.used:
+		out.append(OmgLoc.t("works.stage.building", {"n": b.level, "of": most}))
+	else:
+		out.append(OmgLoc.t("works.stage", {"n": b.level, "of": most}))
+	if now > 0:
+		out.append(OmgLoc.t("works.stage.%s.%d" % [b.kind, now]))
+	if now < mini(b.level, maxi(b.used, 1)):
+		out.append(OmgLoc.t("works.stage.broken"))
+	if b.kind == "feeder" and now >= 3:
+		out.append(OmgLoc.t("works.larder", {"n": roundi(larder.get(id, 0.0))}))
+	if bouts.has(id):
+		out.append(OmgLoc.t("works.bout.waiting", {"name": Omg.mod("life").label(int(bouts[id].who)), "foe": contest.foe(bouts[id])}))
+	if b.kind == "arena" and now >= 3:
+		for e: Dictionary in fame.slice(-3):
+			out.append(OmgLoc.t("works.fame.line", {"name": e.name, "foe": e.foe, "n": int(e.day)}))
+	return out
 
 
 ## Sekunden, bis ein Gebäude wieder benutzbar ist.
@@ -413,6 +508,15 @@ func use(id: int, how: String) -> bool:
 			rest[id] = Omg.tick + 1800
 			if fx != null:
 				fx.burst("magic", at + Vector3.UP * 4.0, 6.0, Color(0.6, 0.8, 1.0))
+		"tourney", "grand":
+			var life := Omg.mod("life")
+			var c: Object = life.closest(at) if life != null else null
+			if c == null or c.pos.distance_to(at) > 160.0:
+				return no.call("works.no_beast")
+			if bouts.has(id):
+				return no.call("works.bout.already")
+			contest.call_(id, c, how == "grand")
+			rest[id] = Omg.tick + 1800
 		"show":
 			var life := Omg.mod("life")
 			var c: Object = life.closest(at) if life != null else null
@@ -423,12 +527,12 @@ func use(id: int, how: String) -> bool:
 		"egg":
 			if miracles == null or miracles.power < EGG:
 				return no.call("miracles.too_weak")
-			if Omg.mod("life") == null or not Omg.mod("life").call_egg(at + b.at.basis.z * 4.6):
+			if Omg.mod("life") == null or not Omg.mod("life").call_egg(at + b.at.basis.z * 3.4):
 				return no.call("works.herd_full")
 			miracles.add_power(-EGG)
 			rest[id] = Omg.tick + 6000
 			if fx != null:
-				fx.burst("magic", at + b.at.basis.z * 4.6 + Vector3.UP, 3.0, Color(1.0, 0.85, 0.5))
+				fx.burst("magic", at + b.at.basis.z * 3.4 + Vector3.UP, 3.0, Color(1.0, 0.85, 0.5))
 		"bless_kind", "bless_strong", "bless_wild", "bless_magic":
 			var life := Omg.mod("life")
 			var which := how.trim_prefix("bless_")
@@ -475,12 +579,13 @@ func _wish(t: Dictionary) -> void:
 		if place(k, t, false) > 0 and t.god == 0:
 			Omg.events.send("notice", {"key": "works.wish", "args": {"kind": OmgLoc.t("structures.kind." + k), "town": t.name}, "tone": ""})
 		return
+	stages.wish(t)
 
 
 ## Sucht einen Bauplatz im Dorf und errichtet dort ein Gebäude; 0, wenn nichts frei ist.
 func place(kind: String, t: Dictionary, done := true) -> int:
 	var k: Dictionary = info[kind]
-	var plot: Dictionary = _town._take_plot(t, maxf(k.w, k.d) + (2.6 if k.has("with") else 0.8), k.get("edge", false))
+	var plot: Dictionary = _town._take_plot(t, maxf(maxf(k.w, k.d) + (2.6 if k.has("with") else 0.8), k.get("room", 0.0)), k.get("edge", false))
 	if plot.is_empty():
 		return 0
 	return _town._raise(plot.at, plot.yaw, kind, k.get("style", t.style), t.id, done)
@@ -506,7 +611,7 @@ func _process(delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"busy": busy, "rest": rest, "gifts": gifts, "guard": guard, "cheer": cheer, "power": power, "rng": _rng.state}
+	return {"busy": busy, "rest": rest, "gifts": gifts, "guard": guard, "cheer": cheer, "power": power, "rng": _rng.state, "bouts": bouts, "fame": fame, "larder": larder}
 
 
 func load_state(s: Dictionary) -> void:
@@ -517,6 +622,9 @@ func load_state(s: Dictionary) -> void:
 	cheer = s.cheer
 	power = s.power
 	_rng.state = s.rng
+	bouts = s.get("bouts", {})
+	fame = s.get("fame", [])
+	larder = s.get("larder", {})
 	fishers.recall()
 	for t in gifts:
 		_town.people.set_gifts(t, gifts[t])
