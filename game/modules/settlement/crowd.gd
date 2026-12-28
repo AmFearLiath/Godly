@@ -2,6 +2,7 @@ class_name OmgCrowd
 extends Node3D
 ## Zeichnet alle Bewohner in wenigen Aufrufen: drei Figuren mal drei Detailstufen.
 
+const Tracks := preload("res://modules/fx/tracks.gd")
 const Portraits = preload("res://modules/settlement/portraits.gd")
 const WHO := ["man", "woman", "child"]
 const RINGS := [0.0, 14.0, 42.0, 900.0]
@@ -169,6 +170,8 @@ func show_(people: Object, cam: Vector3, high: float) -> void:
 			var n := data.size() / 16
 			if mm.instance_count < n or mm.instance_count == 0:
 				mm.instance_count = maxi(32, n * 2)
+			if lod==0 and Tracks.active and Tracks.active.visible:
+				Tracks.active.walkers(data,n,who)
 			data.resize(mm.instance_count * 16)
 			mm.buffer = data
 			mm.visible_instance_count = n

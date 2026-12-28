@@ -10,9 +10,11 @@ static var _meshes: Dictionary = {}
 ## Was an einem Teil hängt: [[Netzname, Lage im Teil], ...]. `y` Höhe im Haus, `corner` Wandende an einer Hausecke.
 static func of(type: String, y: float, corner: bool, home: bool, seed_value: int) -> Array:
 	var style := type.get_slice("_", 0)
-	var part := type.get_slice("_", 1)
+	var part := type.get_slice("_", 1) if type.contains("_") else ""
 	var r := OmgRng.new(seed_value)
 	var out: Array = []
+	if part in ["antlers","hiderack","smoker"] or type in ["antlers","hiderack","smoker"]:
+		out.append(["trim_"+(type if part.is_empty() else part),Transform3D.IDENTITY])
 	if type=="decor_well":
 		out.append(["trim_spring",Transform3D.IDENTITY])
 	elif type=="decor_planter":
@@ -24,6 +26,7 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if home and style in ["timber","wood"]:
 		if part=="slope" and absf(y-snappedf(y,3.))<.01:
 			out.append(["trim_eaves",Transform3D.IDENTITY])
+			out.append(["trim_icicles",Transform3D.IDENTITY])
 			if r.f()<.38:
 				out.append(["trim_dormer",Transform3D.IDENTITY])
 		if part=="gable":
@@ -39,6 +42,8 @@ static func of(type: String, y: float, corner: bool, home: bool, seed_value: int
 	if not part in ["wall", "window", "bigwin", "door"]:
 		return out
 	var low := y < 0.1
+	if low and part=="door":
+		out.append(["trim_clear",Transform3D.IDENTITY])
 	if low and style in ["wood", "timber"]:
 		out.append(["trim_plinth_%d" % r.below(3) if part != "door" else "trim_step", Transform3D.IDENTITY])
 		if corner:
@@ -72,7 +77,10 @@ static func mesh(name: String) -> Mesh:
 	if not _meshes.has(name):
 		var n := int(name.get_slice("_", 2)) if name.get_slice_count("_") > 2 else 0
 		var m: ArrayMesh
-		match name.get_slice("_", 1):
+		var tag := name.trim_prefix("trim_").trim_prefix("decor_").get_slice("_",0)
+		match tag:
+			"icicles","clear": m = _winter(tag=="clear")
+			"antlers","hiderack","smoker": m = _hunter(tag)
 			"spring": m = _spring()
 			"fair": m = _fair()
 			"posy": m = _posy(n)
@@ -673,3 +681,84 @@ static func _posy(n: int) -> ArrayMesh:
 		var face := rot*Basis(Vector3.RIGHT,-.84+.27*cos(2.1*i))
 		_card(st,at+rot.z*.094,face.x*.121,face.y*.121,BLOOM,hue[(i%2+n)%4])
 	return _done([[st,"leaf"]])
+
+static func _winter(path: bool) -> ArrayMesh:
+	var st := _tool()
+	var r := OmgRng.new(773)
+	if path:
+		for i in 6:
+			for j in 4:
+				for k in [0,1,2,2,1,3]:
+					var u := float(j+k%2)*.5-1.
+					var v := float(i+(k>>1))/6.
+					st.set_uv(Vector2(u,v))
+					st.set_normal(Vector3.UP)
+					st.set_color(Color.WHITE)
+					st.add_vertex(Vector3(u*(.97+.1*v),0,.41+v*3.67))
+	else:
+		for i in 14:
+			var root := Vector3(-.94+i*.14+r.between(-.03,.03),-.36,1.421)
+			var tip := root-Vector3.UP*r.between(.17,.61)
+			var radius := r.between(.034,.079)
+			for j in 5:
+				for k in 3:
+					var d := Vector3.RIGHT.rotated(Vector3.UP,(j+k)*TAU/5.)
+					st.set_color(Color.WHITE*(.38+.54*absf(d.z)))
+					st.set_uv(Vector2(k%2,-1.-float(k==2)))
+					st.set_normal(d if k<2 else Vector3.DOWN)
+					st.add_vertex(root+d*radius if k<2 else tip)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/threshold.gdshader")
+	return _done([[st,mat]])
+
+
+## Geweih um den Aufhängepunkt, Ofen und Rahmen vom Boden aus.
+static func _hunter(tag: String) -> ArrayMesh:
+	var st := _tool()
+	var oak := Color(.54,.28,.13)
+	var bone := Color(1.,.84,.56)
+	if tag=="antlers":
+		_bulb(st,Vector3.ZERO,Vector3(.32,.38,.106),oak)
+		for side in [-1.,1.]:
+			var p := Vector3(0.,-.13,.115)
+			for j in 5:
+				var tip := p+Vector3(side*(.217-.029*j),.035+.062*j,.053)
+				var w := .066-.009*j
+				_beam(st,p,tip,w,w,bone)
+				if j in [1,2,3]:
+					_beam(st,tip,tip+Vector3(-.046*side,.22+.031*j,.115),w*.61,w*.61,bone.lightened(.23))
+				p = tip
+		return _done([[st,"wood"]])
+	if tag=="smoker":
+		var r := OmgRng.new(175)
+		for i in 5:
+			var w := .51-.03*i
+			_stone(st,r,Vector3(-w,i*.32,-w),Vector3(w,(i+1)*.32,w),_tone(r))
+		_stone(st,r,Vector3(-.22,1.57,-.22),Vector3(.22,2.1,.22),Color(.41,.37,.31))
+		_stone(st,r,Vector3(-.295,2.08,-.295),Vector3(.295,2.21,.295),_tone(r))
+		_beam(st,Vector3(0,.15,.508),Vector3(0,.81,.48),.287,.073,Color(.13,.095,.08))
+		for j in 5:
+			_beam(st,Vector3(-.22,.22+j*.106,.59),Vector3(.22,.22+j*.106,.59),.022,.025,oak)
+		return _done([[st,"stone"]])
+	for side in [-1.,1.]:
+		var x: float = side*.91
+		_beam(st,Vector3(x,0,0),Vector3(x,2.12,0),.064,.071,oak)
+		_beam(st,Vector3(x,0,.62),Vector3(x,1.24,0),.053,.052,oak)
+	for y in [.18,1.97]:
+		_beam(st,Vector3(-1.,y,0),Vector3(1.,y,0),.05,.072,oak)
+	var fur := _tool()
+	for i in 12:
+		var y := float(i)/12.
+		var a := .42+.25*cos(y*TAU)+.14*sin(y*PI)
+		var b := .42+.25*cos((y+1./12.)*TAU)+.14*sin((y+1./12.)*PI)
+		for side in [-1.,1.]:
+			if i%2==0:
+				_beam(st,Vector3(side*a,.31+1.54*y,.08),Vector3(side*.92,.28+1.54*y,.07),.016,.016,bone)
+			for k in [0,2,1,1,2,3,1,2,0,3,2,1]:
+				var u: float = side*(k%2)
+				var v := y+float(k>>1)/12.
+				fur.set_color(Color(.76,.44,.22) if u==0 else bone)
+				fur.set_normal(Vector3.BACK)
+				fur.set_uv(Vector2(.5+u*.48,v))
+				fur.add_vertex(Vector3(u*(a if k<2 else b),.31+1.54*v,.062+.078*sin(v*PI)))
+	return _done([[st,"wood"],[fur,"cloth"]])

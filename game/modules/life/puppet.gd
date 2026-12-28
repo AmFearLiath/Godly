@@ -3,6 +3,7 @@ extends Node3D
 ## Bewegt den Kreaturenkörper ohne vorgefertigte Animationen: Füße haften am Gelände,
 ## Rumpf, Kopf, Schweif und Mimik folgen Tempo, Blick, Pose und Stimmung.
 
+const Tracks := preload("res://modules/fx/tracks.gd")
 const LEGS := ["hind_l", "leg_l", "hind_r", "leg_r"]
 ## Haltungen: Absenken vorn/hinten, Kopf hoch, Maul, Schweif, Ohren, Lidschluss
 const POSES := {
@@ -188,6 +189,8 @@ func _gait(delta: float) -> void:
 			if f[2]:
 				f[2] = false
 				f[0].y = ground.call(f[0].x, f[0].z)
+				if Tracks.active and Tracks.active.visible:
+					Tracks.active.press(f[0],global_rotation.y,Tracks.BRUMM,.74*size)
 			if f[0].distance_to(home) > 2.2 * size:
 				f[0] = home
 		else:

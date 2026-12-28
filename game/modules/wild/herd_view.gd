@@ -3,6 +3,7 @@ extends Node3D
 ## Reines Bild. Die Lage kommt jeden Augenblick aus den Strecken der Simulation, die Beine folgen
 ## dem zurückgelegten Weg.
 
+const Tracks := preload("res://modules/fx/tracks.gd")
 const Batch := preload("res://modules/fx/fauna.gd")
 const FAR := 460.0
 const STRIDE := {1: 0.93, 2: 2.45}      ## Schrittlänge je Schulterhöhe, siehe documents/presentation/fauna.md
@@ -141,7 +142,12 @@ func _show(b: Dictionary, now: float, delta: float, used: Dictionary) -> void:
 	elif going or (alarm<1.88 and moved.length_squared()>.0001):
 		if alarm<1.88: clip = Batch.RUN
 		speed = 0.0
-		phase = fposmod(s[1] / (STRIDE[clip] * wild.TALL[wild.model(b)] * k) + phase, 1.0)
+		var stride: float = STRIDE[clip] * wild.TALL[wild.model(b)] * k
+		phase = fposmod(s[1]/stride + phase, 1.0)
+		if Tracks.active and Tracks.active.visible and floorf(phase*2.)!=floorf((phase-moved.length()/stride)*2.):
+			var side := Vector2.from_angle(-s[0])*(.14 if phase<.5 else -.14)*k
+			var foot := p+side
+			Tracks.active.press(wild._ground.on(foot.x,foot.y),s[0],Tracks.PAW if b.wolf else Tracks.HOOF,(.29 if b.wolf else .24)*k)
 	elif clip == 6 and b.run:
 		speed = 1.2
 	var face := Basis(Quaternion(Vector3.UP, Vector3.UP.lerp(s[4], 0.75).normalized())) * Basis(Vector3.UP, s[0])
