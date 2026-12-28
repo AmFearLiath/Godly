@@ -1,0 +1,14 @@
+{
+	"name": "creature_growth",
+	"question": "Wie entwickeln sich Körper, Bindung, Gesundheit und Moral der Kreatur über zwei volle Jahre ohne Eingriff?",
+	"world": {"map": "random", "people": 80, "year": 8, "creature": true},
+	"more": {"hour": 9},
+	"seeds": [11, 12],
+	"days": 16,
+	"every": 0.25,
+	"gauges": ["life.count", "life.born", "life.own_health", "life.own_hunger", "life.own_age", "life.own_fat", "life.own_might", "life.own_bond", "life.own_moral"],
+	"events": ["creature_body", "creature_stage", "creature_memory", "prank"],
+	"do": [],
+	"stop": [{"gauge": "life.count", "below": 1}],
+	"without": []
+}

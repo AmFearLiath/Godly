@@ -1,0 +1,14 @@
+{
+	"name": "winter_200",
+	"question": "Hält eine große Siedlung mit 200 Bewohnern drei Jahre ohne Hungersnot durch?",
+	"world": {"map": "random", "people": 200, "year": 8},
+	"more": {"hour": 9},
+	"seeds": [77, 78, 79],
+	"days": 24,
+	"every": 0.25,
+	"gauges": ["people.count", "people.own", "people.hunger", "stock.food", "stock.wood", "stock.stone", "year.frost", "year.famine", "sky.season"],
+	"events": ["hardship", "chronicle"],
+	"do": [],
+	"stop": [{"gauge": "people.count", "below": 1}],
+	"without": []
+}
