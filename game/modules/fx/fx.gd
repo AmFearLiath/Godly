@@ -640,7 +640,7 @@ func _process(delta: float) -> void:
 	var near := clampf(1.0 - high / 420.0, 0.1, 1.0)
 	var night: float = sky.night if sky != null else 0.0
 	var rain: float = sky.rain if sky != null else 0.0
-	for l in [["amb_day", (1.0 - night) * near * (1.0 - rain * 0.7)], ["amb_night", night * near], ["rain_loop", rain*(1.-sky.snow_cover) if sky else rain], ["amb_water", _water(cam.global_position) * near]]:
+	for l in [["amb_day", (1.0 - night) * near * (1.0 - rain * 0.7)], ["amb_night", night * near], ["rain_loop", rain*(1.-sky.snow_cover) if sky else rain], ["amb_water", _water(cam.global_position) * near * near * 0.3]]:
 		_loops[l[0]].volume_db = lerpf(_loops[l[0]].volume_db, linear_to_db(maxf(l[1], 0.001)), 1.0 - exp(-delta * 2.0))
 	_steps -= delta
 	if _steps <= 0.0:
@@ -653,7 +653,8 @@ func _water(p: Vector3) -> float:
 	var river: Array = Omg.mod("terrain").info.river
 	for i in range(0, river.size(), 4):
 		best = minf(best, Vector3(river[i][0], river[i][2], river[i][1]).distance_to(p))
-	return clampf(1.0 - best / 140.0, 0.0, 1.0)
+	var share := clampf(1.0 - best / 110.0, 0.0, 1.0)
+	return share * share
 
 
 ## Verteilt die Flammenknoten auf die nächsten Brände.

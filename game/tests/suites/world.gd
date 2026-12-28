@@ -103,8 +103,9 @@ func test_strength_depends_on_material() -> void:
 	var at := Omg.mod("terrain").place("clearing") as Vector3
 	var broken := {}
 	for st in ["wood", "stone"]:
-		var id: int = _build.raise("house", at + Vector3(0 if st == "wood" else 30, 1, 0), 0.0, {"style": st})
-		broken[st] = _build.strike(_build.list[id].at.origin + Vector3(0, 1.5, 2.0), 14.0, 2.5)
+		var id: int = _build.raise("house", at + Vector3(0 if st == "wood" else 30, 1, 0), 0.0, {"style": st, "seed": 5})
+		_build.strike(_build.list[id].at.origin + Vector3(0, 1.5, 2.0), 14.0, 2.5)
+		broken[st] = _build.list[id].pieces.filter(func(p: Object) -> bool: return not p.whole).size()
 	ok(broken.wood > broken.stone, "Holz bricht leichter als Stein: %s" % broken)
 
 
@@ -232,3 +233,36 @@ func test_people_stand_on_steps() -> void:
 				inside += int(Vector2(p.pos.x - mid.x, p.pos.z - mid.z).length() < 2.9)
 	ok(seen > 50, "auf dem Platz ist etwas los (%d)" % seen)
 	ok(inside <= seen * 0.01, "niemand steht im Brunnen (%d von %d)" % [inside, seen])
+
+
+## Felsen gehören ins Bild: rund ums Dorf sichtbar, nie auf Wegen oder in Häusern, und auch in Spielständen von früher.
+func test_rocks_around_the_village() -> void:
+	Omg.begin_world({"id": "genesis", "seed": 5, "people": 120, "hour": 9.0, "story": false})
+	var town: Object = Omg.mod("settlement")
+	var flora: Object = Omg.mod("flora")
+	var mid: Vector3 = town.towns[0].center
+	var seen := func() -> int:
+		var n := 0
+		for id in flora.around(mid, 130.0, "stone"):
+			n += int(flora.props(id).solid * flora.size[id] > 1.0)
+		return n
+	ok(seen.call() >= 15, "große Felsen im Umkreis des Dorfs: %d" % seen.call())
+	var blocked := 0
+	for b in flora.boulders():
+		blocked += int(town.way_under(b[1], 1.0) or not Omg.mod("structures").near(b[1], 0.0).is_empty())
+	eq(blocked, 0, "keiner steht auf einem Weg oder im Haus")
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	# So sah ein Spielstand vor den Felsgruppen aus.
+	var old: Dictionary = snap.modules.flora.data
+	var first := int(Omg.mod("terrain").info.plants)
+	old.gone = PackedInt32Array(Array(old.gone).filter(func(i: int) -> bool: return i < first))
+	var extra: int = old.extra.size()
+	old.erase("base")
+	Omg.saves.restore(snap)
+	eq(flora.save_state().extra.size(), extra, "Nachgepflanztes bleibt erhalten")
+	simulate(1.0)
+	ok(seen.call() >= 15, "auch der alte Stand hat jetzt Felsen: %d" % seen.call())
+	blocked = 0
+	for b in flora.boulders():
+		blocked += int(town.way_under(b[1], 1.0) or not Omg.mod("structures").near(b[1], 0.0).is_empty())
+	eq(blocked, 0, "ohne Häuser oder Wege zu versperren")

@@ -1,5 +1,6 @@
 {
 	"settlement.name": "Siedlungen",
+	"settlement.trail": "{town}: Wo alle gehen, ist von selbst eine Straße entstanden.",
 	"settlement.job.0": "Ohne Aufgabe",
 	"settlement.job.1": "Bauer",
 	"settlement.job.2": "Holzfäller",

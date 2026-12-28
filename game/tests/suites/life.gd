@@ -225,7 +225,7 @@ func test_grown_creature_fits_the_world() -> void:
 			far += from.distance_to(c.pos)
 			for id in build.near(c.pos, 0.0):
 				var b: Object = build.list[id]
-				if b.top > 1.0 and b.kind != "bridge" and not (c.goal.kind == "house" and c.goal.ref == id) and Vector2(b.at.origin.x - c.pos.x, b.at.origin.z - c.pos.z).length() < b.radius * 0.6:
+				if b.top > 1.0 and not b.kind in life.OPEN and not (c.goal.kind == "house" and c.goal.ref == id) and Vector2(b.at.origin.x - c.pos.x, b.at.origin.z - c.pos.z).length() < b.radius * 0.6:
 					deep += 1
 					kinds[b.kind + "/" + c.act] = int(kinds.get(b.kind + "/" + c.act, 0)) + 1
 					break
@@ -281,14 +281,27 @@ func test_orders_are_weighed_not_obeyed() -> void:
 	Omg.end_world()
 
 
+## Trockene, ebene Wiese ohne Bauten im weiten Umkreis.
+func _meadow() -> Vector3:
+	var g := Omg.mod("terrain")
+	var build := Omg.mod("structures")
+	for i in 400:
+		var at: Vector3 = g.on(cos(i * 2.4) * (60.0 + i), sin(i * 2.4) * (60.0 + i))
+		if at.y > 3.0 and build.near(at, 40.0).is_empty() and range(16).all(func(k: int) -> bool:
+				var q: Vector3 = at + Vector3((12.0 + k % 2 * 14.0), 0, 0).rotated(Vector3.UP, k * TAU / 16.0)
+				return not g.is_wet(q.x, q.z) and absf(g.height(q.x, q.z) - at.y) < 5.0):
+			return at
+	return g.place("clearing")
+
+
 func test_finds_a_way_around_houses() -> void:
 	Omg.begin_world({"seed": 9, "people": 20, "hour": 10.0, "rival": false})
 	var life := Omg.mod("life")
 	var build := Omg.mod("structures")
 	var c: OmgCreature = life.list.values()[0]
-	var at := Omg.mod("terrain").place("clearing") as Vector3
-	# Eine Sackgasse aus Häusern: geradeaus geht es nicht weiter.
-	for o in [Vector3(-14, 0, 0), Vector3(-6, 0, 0), Vector3(2, 0, 0), Vector3(10, 0, 0), Vector3(-16, 0, 9), Vector3(14, 0, 9)]:
+	var at := _meadow()
+	# Eine Sackgasse aus Häusern ohne Lücke: geradeaus geht es nicht weiter.
+	for o in [Vector3(-14, 0, 0), Vector3(-8.5, 0, 0), Vector3(-3, 0, 0), Vector3(2.5, 0, 0), Vector3(8, 0, 0), Vector3(13.5, 0, 0), Vector3(-16, 0, 6), Vector3(15, 0, 6)]:
 		build.raise("house", Omg.mod("terrain").on(at.x + o.x, at.z + o.z), 0.0, {"style": "stone", "town": 0})
 	c.pos = Omg.mod("terrain").on(at.x, at.z + 14.0)
 	var goal: Vector3 = Omg.mod("terrain").on(at.x, at.z - 16.0)

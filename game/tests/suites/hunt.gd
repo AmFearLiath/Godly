@@ -116,10 +116,12 @@ func test_hunters_bring_home_a_deer() -> void:
 	h.home = at
 	var n: int = _w.count("deer")
 	var stalked := false
-	for i in 500:
+	for i in 700:
 		simulate(0.5)
-		if h.mood == "flee" or h.mid.distance_to(at) > 60.0:
+		# Das Rudel bleibt auf seiner Wiese; ob die Jäger es andernorts fänden, ist hier nicht die Frage.
+		if h.mood in ["flee", "move"] or h.mid.distance_to(at) > 25.0:
 			_place(h, at)
+			h.way = []
 			h.mood = "graze"
 			h.until = Omg.tick + 600
 		stalked = stalked or _w.hunters.bands[id].mood == "stalk"

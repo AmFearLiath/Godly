@@ -24,8 +24,8 @@ void fragment() {
 	if (rocky > 0.0) {
 		// Fels: blanke Kanten, Erde und Moos am Fuß, Nässe am Bach
 		vec4 nz = texture(omg_noise, wp.xz * 0.05 + wp.y * 0.03), nf = texture(omg_noise, (wp.xz + wp.y * 0.7) * 0.31); float up = wp.y - height_at(wp.xz), damp = damp_at(wp.xz);
-		c *= mix(0.82, 1.14, a.a) * mix(vec3(0.90, 0.92, 0.96), vec3(1.10, 1.02, 0.92), nz.r); float foot = smoothstep(0.95, 0.05, up + (nf.r - 0.5) * 0.9); c = mix(c, vec3(0.085, 0.062, 0.040) * (0.7 + 0.6 * nf.g), foot * 0.60); ao *= 1.0 - 0.45 * smoothstep(0.6, 0.0, up);
-		float grow = smoothstep(0.42, 0.70, wn.y * 0.34 + (1.0 - a.a) * 0.24 + nz.b * 0.36 + nf.g * 0.14 + damp * 0.20 + foot * 0.12) * rocky * (1.0 - sp.y); vec4 q = texture(moss_a, UV * 1.7); c = mix(c, q.rgb * 0.80, grow * mix(0.65, 1.0, q.a)); r = mix(r, 0.96, grow); NORMAL_MAP = mix(NORMAL_MAP, vec3(texture(moss_n, UV * 1.7).rg, 1.0), grow);
+		c *= mix(1.02, 1.42, a.a) * mix(vec3(0.90, 0.92, 0.96), vec3(1.10, 1.02, 0.92), nz.r); float foot = smoothstep(0.95, 0.05, up + (nf.r - 0.5) * 0.9); c = mix(c, vec3(0.085, 0.062, 0.040) * (0.7 + 0.6 * nf.g), foot * 0.60); ao *= 1.0 - 0.45 * smoothstep(0.6, 0.0, up);
+		float grow = smoothstep(0.55, 0.80, wn.y * 0.34 + (1.0 - a.a) * 0.24 + nz.b * 0.36 + nf.g * 0.14 + damp * 0.20 + foot * 0.12) * rocky * (1.0 - sp.y); vec4 q = texture(moss_a, UV * 1.7); c = mix(c, q.rgb * 0.80, grow * mix(0.65, 1.0, q.a)); r = mix(r, 0.96, grow); NORMAL_MAP = mix(NORMAL_MAP, vec3(texture(moss_n, UV * 1.7).rg, 1.0), grow);
 		float wet = smoothstep(0.30, 0.80, damp) * smoothstep(3.5, 0.2, up); c *= 1.0 - 0.42 * wet; r = mix(r, 0.24, wet * 0.8);
 	}
 	if (worn > 0.0) {

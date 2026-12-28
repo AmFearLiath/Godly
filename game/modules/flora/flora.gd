@@ -30,7 +30,9 @@ var _single: Dictionary = {}            ## nachträglich gepflanzt: id -> Array[
 var _meshes: Dictionary = {}
 var _growing: Dictionary = {}
 var _rng := OmgRng.new()
-var _base := 0                          ## Zahl der Pflanzen aus der Karte
+var _base := 0                          ## Zahl der Pflanzen aus Karte und Felsplan
+## Wahr, wenn der geladene Spielstand die Felsgruppen noch nicht kannte. Das Dorf räumt dann einmal auf.
+var fresh_rocks := false
 
 
 func setup() -> void:
@@ -52,7 +54,11 @@ func world_begin(params: Dictionary) -> void:
 		a.clear()
 	for i in count:
 		_append(int(raw[i * 5]), _ground.on(raw[i * 5 + 1], raw[i * 5 + 2]), raw[i * 5 + 3], raw[i * 5 + 4])
+	for e in OmgOutcrops.plan(_ground, int(params.seed)):
+		_append(kinds.find(e[0]), e[1], e[2], e[3])
+	count = kind.size()
 	_base = count
+	fresh_rocks = false
 	_root = Node3D.new()
 	_root.name = "Flora"
 	add_child(_root)
@@ -60,6 +66,15 @@ func world_begin(params: Dictionary) -> void:
 		_solid(i)
 	if not Omg.is_headless():
 		_draw()
+	make_room()
+
+
+## Was mitten in einem großen Felsen stünde, weicht.
+func make_room() -> void:
+	for b in boulders():
+		for id in around(b[1], b[2] * 0.95):
+			if id != b[0] and not props(id).has("stone"):
+				take(id)
 
 
 func world_end() -> void:
@@ -426,11 +441,13 @@ func save_state() -> Dictionary:
 	var extra: Array = []
 	for i in range(_base, kind.size()):
 		extra.append([kinds[kind[i]], pos[i], full[i], size[i], yaw[i], burn[i]] if alive[i] else [])
-	return {"gone": gone, "burnt": burnt, "extra": extra, "fires": fires, "growing": PackedInt32Array(_growing.keys()), "rng": _rng.state}
+	return {"base": _base, "gone": gone, "burnt": burnt, "extra": extra, "fires": fires, "growing": PackedInt32Array(_growing.keys()), "rng": _rng.state}
 
 
 ## Gleicht nur Unterschiede an und lässt sich beliebig oft wiederholen.
 func load_state(s: Dictionary) -> void:
+	if int(s.get("base", 0)) != _base:
+		s = _shifted(s)
 	var gone: Dictionary = {}
 	for i in s.gone:
 		gone[i] = true
@@ -463,6 +480,35 @@ func load_state(s: Dictionary) -> void:
 		_growing[i] = true
 	fires = s.fires.duplicate()
 	_rng.state = s.rng
+
+
+## Spielstände von früher zählen das nachträglich Gepflanzte ab der alten Kartengröße.
+func _shifted(s: Dictionary) -> Dictionary:
+	var old := int(s.get("base", _ground.info.plants))
+	var out := s.duplicate()
+	out.fires = {}
+	for id in s.fires:
+		out.fires[id if id < old else id + _base - old] = s.fires[id]
+	out.growing = PackedInt32Array()
+	for id in s.growing:
+		out.growing.append(id if id < old else id + _base - old)
+	fresh_rocks = true
+	return out
+
+
+## Große Felsen, um die man herumgehen muss: [Nummer, Ort, Radius].
+func boulders() -> Array:
+	var out: Array = []
+	var k := kinds.find("rock_l")
+	for id in _base:
+		if kind[id] == k and alive[id] and size[id] > 0.45:
+			out.append([id, pos[id], 2.7 * size[id]])
+	return out
+
+
+## Nummern der geplanten Felsgruppen.
+func planned() -> Array:
+	return range(int(_ground.info.plants), _base)
 
 
 func _same_extra(extra: Array) -> bool:

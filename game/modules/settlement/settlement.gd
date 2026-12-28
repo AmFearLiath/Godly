@@ -46,6 +46,7 @@ var _sky: OmgModule
 var _rng := OmgRng.new()
 var _site_no := 0
 var _specs: Array = []
+var trails: OmgTrails                    ## Pfade, die sich die Leute selbst treten
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _lanes: Dictionary = {}              ## Dorf -> OmgLanes; Dörfer aus älteren Spielständen haben keine
 var _projects: Dictionary = {}          ## Gebäude -> Arbeit gesamt
@@ -88,6 +89,7 @@ func world_begin(params: Dictionary) -> void:
 	stock = OmgStock.new()
 	add_child(stock)
 	stock.setup(self, _build)
+	trails = OmgTrails.new(self)
 	_things.makers.goods = stock.loose
 	if not _ground.changed.is_connected(_on_ground):
 		_things.settled.connect(_on_rest)
@@ -101,6 +103,9 @@ func world_begin(params: Dictionary) -> void:
 			people.remove_site(id)
 			people.remove_site(OmgWorks.BODY + id))
 		_things.hit.connect(_on_hit)
+		_flora.removed.connect(func(id: int) -> void:
+			if people != null and _flora.props(id).has("stone") and _flora.size[id] * float(_flora.props(id).solid) > 1.2:
+				people.mark_block(_flora.pos[id].x, _flora.pos[id].z, _flora.size[id] * 2.7, 0))
 
 
 func world_ready() -> void:
@@ -112,6 +117,7 @@ func world_ready() -> void:
 		add_child(stairs)
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
+	_round_rocks()
 	if Omg.world.get("people", 200) > 0:
 		var called := {}
 		for spec in _ground.info.get("towns", _specs):
@@ -138,6 +144,7 @@ func world_end() -> void:
 	towns.clear()
 	fields.clear()
 	_trodden.clear()
+	trails = null
 	_lanes.clear()
 	_projects.clear()
 	_worn.clear()
@@ -178,6 +185,30 @@ func site(type: int, at: Vector3, r: float, cap: int, work := 0.0, town := 0, id
 		id = PLACES + _site_no
 	people.set_site(id, type, at.x, at.z, r, cap, work, town)
 	return id
+
+
+## Ein Spielstand von früher bekommt die Felsgruppen nachgereicht, aber nicht auf Häuser, Wege, Felder und Funde.
+func _sweep_rocks() -> void:
+	_flora.fresh_rocks = false
+	var finds := Omg.mod("finds")
+	for id: int in _flora.planned():
+		if not _flora.alive[id]:
+			continue
+		var at: Vector3 = _flora.pos[id]
+		var r: float = float(_flora.props(id).solid) * _flora.size[id] + 1.6
+		var busy: bool = not _build.near(at, r).is_empty() or way_under(at, r) or _ground.ground_at("cover", at.x, at.z).b > 0.1
+		if finds != null:
+			busy = busy or finds.list.values().any(func(f: Dictionary) -> bool: return f.at.distance_to(at) < r + 8.0)
+		if busy:
+			_flora.take(id)
+	_flora.make_room()
+	_round_rocks()
+
+
+## Um große Felsen gehen die Leute herum.
+func _round_rocks() -> void:
+	for b in _flora.boulders():
+		people.mark_block(b[1].x, b[1].z, b[2], 1)
 
 
 ## Gründet ein Dorf mit Häusern, Feldern, Tempel, Treffpunkten und Bewohnern.
@@ -354,7 +385,7 @@ func _quarry(town: Dictionary) -> void:
 
 ## Einzelne Findlinge rund ums Dorf: Baustoff zum Aufheben und Wurfgeschoss.
 func _boulders(town: Dictionary) -> void:
-	var left := 14 if town.id == 0 else 8
+	var left := 20 if town.id == 0 else 10
 	for i in 120:
 		if left == 0:
 			return
@@ -362,7 +393,12 @@ func _boulders(town: Dictionary) -> void:
 		var d := _rng.between(24.0, 105.0)
 		var at := _ground.on(town.center.x + cos(a) * d, town.center.z + sin(a) * d) as Vector3
 		if _free(at, 3.0) and _ground.ground_at("cover", at.x, at.z).b < 0.2:
-			_flora.plant("rock_l" if left % 4 == 0 else "rock_m", at, _rng.between(0.3, 0.45) if left % 4 == 0 else _rng.between(0.7, 1.2), 1.0, _rng.f() * TAU)
+			# Jeder zweite ist ein richtiger Findling, an dem ein Brocken lehnt.
+			var big := left % 2 == 0
+			var s := _rng.between(0.42, 0.68) if big else _rng.between(0.8, 1.35)
+			_flora.plant("rock_l" if big else "rock_m", at, s, 1.0, _rng.f() * TAU)
+			if big:
+				_flora.plant("rock_m", at + Vector3(s * 2.9, 0, 0).rotated(Vector3.UP, _rng.f() * TAU), _rng.between(0.5, 0.9), 1.0, _rng.f() * TAU)
 			left -= 1
 
 
@@ -1017,6 +1053,8 @@ func _unpaint(head: Vector2, out: Vector2, line: PackedVector2Array) -> void:
 # ---------------------------------------------------------------- Laufend
 
 func sim_tick(dt: float) -> void:
+	if _flora.fresh_rocks:
+		_sweep_rocks()
 	var cam := get_viewport().get_camera_3d() if not Omg.is_headless() else null
 	if Omg.shared:
 		# Im Netz rechnet jeder alle Bewohner gleich genau, egal wohin er schaut.
@@ -1030,6 +1068,7 @@ func sim_tick(dt: float) -> void:
 	if _sky != null:
 		people.set_season(_sky.along(_sky.HARVEST), _sky.along(_sky.COLD), _sky.along(_sky.FUEL))
 	people.run(dt)
+	trails.tick()
 	var ev: PackedInt32Array = people.take_events()
 	for i in range(0, ev.size(), 4):
 		_event(ev[i], ev[i + 1], ev[i + 2], ev[i + 3])
@@ -1327,7 +1366,7 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads, "lanes": _pack_lanes()}
+	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads, "lanes": _pack_lanes(), "trails": trails.save()}
 
 
 func _pack_lanes() -> Dictionary:
@@ -1340,6 +1379,7 @@ func _pack_lanes() -> Dictionary:
 func load_state(s: Dictionary) -> void:
 	people.set_ways((s.ways as PackedByteArray).decompress(256 * 256 * 2, FileAccess.COMPRESSION_ZSTD))
 	people.load(s.people)
+	trails.load_(s.get("trails", {}))
 	# Ältere Stände kennen manche Angaben noch nicht; dann gelten die der frisch angelegten Dörfer.
 	_trodden = s.get("trodden", _trodden)
 	_lanes.clear()

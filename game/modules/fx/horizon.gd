@@ -1,6 +1,7 @@
 extends Node3D
 ## Ferne Bauwerke sind reine Kulisse. Die Standorte ergeben sich aus dem
 ## vorhandenen Höhenfeld, ohne Eingriff in Wege, Karte oder Zufallsfolge.
+## Wege und Gebäude gehen vor: Wo etwas ist oder später entsteht, steht keine Kulisse.
 const LIMESTONE := Color(.438,.352,.252)
 const DARK := Color(.196,.14,.104)
 const CAP := Color(.663,.52,.345)
@@ -11,13 +12,15 @@ var _ground: OmgModule
 var _face := Transform3D.IDENTITY
 var _st: SurfaceTool
 var _material := ShaderMaterial.new()
+var _stands: Array = []                  # [Netz, [[Ort, Radius], …]]
+var _look := false
 
 func raise_at(home: Vector3) -> void:
 	name = "Ridges"
 	_ground = Omg.mod("terrain")
 	_material.shader = preload("res://shaders/ridges.gdshader")
-	var high := -INF
-	var vista := Vector3.ZERO
+	var vista := Vector3.INF
+	var hills: Array = []
 	var hollow := -INF
 	var bridge := Vector3.ZERO
 	var span := Vector3.ZERO
@@ -41,9 +44,7 @@ func raise_at(home: Vector3) -> void:
 			var above: float = p.y-_ground.height(p.x-ray.x*22.,p.z-ray.z*22.)
 			var weight := p.y+clampf(above,-10.,7.)-j*3.1
 			if _ground.normal(p.x,p.z).y>.86:
-				if weight>high:
-					high = weight
-					vista = p
+				hills.append([weight,p])
 				picks.append(p)
 			# Ein Bogen muss über dem Talgrund freistehen. Beide
 			# Widerlager suchen sich einen gemeinsamen Höhenbereich.
@@ -56,28 +57,62 @@ func raise_at(home: Vector3) -> void:
 				var depth := minf(left,right)-p.y
 				if depth<3. or depth>23.: continue
 				var score := minf(12.,depth)-.48*absf(left-right)-.37*j
-				if score>hollow:
+				if score>hollow and _open(_piers(p,across)):
 					hollow = score
 					bridge = Vector3(p.x,minf(left,right)+.87,p.z)
 					span = across
-	if high==-INF: return
-	if hollow>-INF and bridge.distance_to(vista)>62.:
+	# Der höchste freie Hügel trägt die Burg; ist keiner groß genug, bleiben die Mauerbögen weg.
+	hills.sort_custom(func(a: Array,b: Array) -> bool: return a[0]>b[0])
+	var wide := true
+	for r: float in [37.,17.]:
+		for h: Array in hills:
+			if not vista.is_finite() and _open([[h[1],r]]):
+				vista = h[1]
+				wide = r>30.
+	if hollow>-INF and (not vista.is_finite() or bridge.distance_to(vista)>62.):
 		_begin(bridge,span.cross(Vector3.UP))
 		_viaduct()
 		_finish("Aqueduct")
+		_stands.append([get_child(-1),_piers(bridge,span)])
+	_ground.changed.connect(func(_area: Rect2) -> void: _again())
+	Omg.mod("structures").raised.connect(func(_id: int) -> void: _again())
+	if not vista.is_finite(): return
 	for p in picks:
 		if p.distance_to(vista)<142. or p.distance_to(bridge)<82.: continue
 		var q := p.y-.157*home.distance_to(p)
-		if q>lookout:
+		if q>lookout and _open([[p,17.]]):
 			lookout = q
 			ruins = p
 	_begin(vista,home-vista)
-	_fort()
+	_fort(wide)
 	_finish("Beacon")
+	_stands.append([get_child(-1),[[vista,37. if wide else 17.]]])
 	if lookout>-INF:
 		_begin(ruins,home-ruins)
 		_ruin()
 		_finish("Remnant")
+		_stands.append([get_child(-1),[[ruins,17.]]])
+
+
+func _piers(at: Vector3,along: Vector3) -> Array:
+	return range(5).map(func(i: int) -> Array: return [at+along*(i*16.-32.),4.6])
+
+
+func _open(spots: Array) -> bool:
+	var town := Omg.mod("settlement")
+	var build := Omg.mod("structures")
+	return spots.all(func(s: Array) -> bool: return build.near(s[0],s[1]).is_empty() and not town.way_under(s[0],s[1]))
+
+
+# Häuser und Gassen kommen oft im Pulk, geprüft wird höchstens alle zwei Sekunden.
+func _again() -> void:
+	if _look or not is_inside_tree(): return
+	_look = true
+	get_tree().create_timer(2.).timeout.connect(func() -> void:
+		_look = false
+		for s: Array in _stands:
+			if s[0].visible and not _open(s[1]): s[0].hide())
+
 
 func _begin(at: Vector3, facing: Vector3) -> void:
 	_face = Transform3D(Basis(Vector3.UP,atan2(facing.x,facing.z)),at)
@@ -161,10 +196,11 @@ func _tower(root: Vector3,scale_: float,broken := false) -> void:
 	var tip := p+u*30.7
 	_quad(tip,tip+Vector3(3.1,.2,.04)*scale_,tip+Vector3(4.,-1.6,.65)*scale_,tip-u*1.84,TILE)
 
-func _fort() -> void:
+func _fort(wide := true) -> void:
 	_tower(Vector3.ZERO,1.08)
 	_tower(Vector3(-10.,0.,3.),.67)
 	_tower(Vector3(8.,0.,6.),.54)
+	if not wide: return
 	# Terrassen schmiegen sich dem Hang in Stufen an.
 	for tier in 3:
 		for i in range(-5,5):

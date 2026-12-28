@@ -89,12 +89,18 @@ func test_belief_becomes_power() -> void:
 	simulate(60.0)
 	note("Glaubenskraft nach 60 s: %.1f" % _m.power)
 	ok(_m.power > 3.0 and _m.power < 200.0, "Kraft wächst maßvoll: %.1f" % _m.power)
-	var calm: float = _m.power
-	_m.cast("heal", Omg.mod("terrain").place("village"), true)
-	_m.power = 0.0
-	simulate(60.0)
-	note("nach einem gesehenen Wunder: %.1f" % _m.power)
-	ok(_m.power > calm, "Wunder stärken den Glauben: %.1f gegen %.1f" % [_m.power, calm])
+	# Dieselbe zweite Minute, einmal ohne und einmal mit einem Wunder vor aller Augen.
+	var got := []
+	for wonder in [false, true]:
+		Omg.begin_world({"seed": 7, "people": 120, "hour": 9.0})
+		simulate(60.0)
+		if wonder:
+			_m.cast("heal", Omg.mod("terrain").place("village"), true)
+		_m.power = 0.0
+		simulate(60.0)
+		got.append(_m.power)
+	note("zweite Minute ohne und mit gesehenem Wunder: %.1f, %.1f" % got)
+	ok(got[1] > got[0], "Wunder stärken den Glauben: %.1f gegen %.1f" % [got[1], got[0]])
 
 
 func test_village_changes_style_with_alignment() -> void:

@@ -1,5 +1,6 @@
 {
 	"settlement.name": "Settlements",
+	"settlement.trail": "{town}: Where everyone walks, a road has made itself.",
 	"settlement.job.0": "No task",
 	"settlement.job.1": "Farmer",
 	"settlement.job.2": "Woodcutter",

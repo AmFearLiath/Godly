@@ -12,6 +12,8 @@ const ADULT := 1.0
 const DAY := 480.0
 const SIGHT := 110.0
 const MOST_DETOURS := 5                 ## so viele Umwege versucht ein Tier für ein Ziel
+## Offene Bauten, durch die man hindurchgeht
+const OPEN := ["bridge", "plaza"]
 ## Bauten der Kreatur: Wirkung, Tat, Zielart, Abstand vor der Mitte
 const PLACES := [["den", "sleep", "den", 0.5], ["feed", "feed", "trough", 3.4], ["train", "train", "yard", 1.6], ["toys", "play_yard", "toys", 1.0], ["show", "show", "arena", 0.0], ["nurture", "cure", "bath", 0.6], ["teach", "study", "desk", 5.0], ["spell", "practice", "ring", 0.0]]
 ## Lehrstoff der Kreaturenschule: [Taten, Richtung, Wirkung auf den Charakter]
@@ -768,7 +770,7 @@ func _detour(c: OmgCreature, size: float) -> Array:
 	if _build != null:
 		for id in _build.near((c.pos + goal) * 0.5, step * CELLS * 0.75):
 			var b: Object = _build.list[id]
-			if id == int(c.goal.ref) and c.goal.kind != "place" or b.kind == "bridge" or b.top < 1.0:
+			if id == int(c.goal.ref) and c.goal.kind != "place" or b.kind in OPEN or b.top < 1.0:
 				continue
 			var r: float = b.radius * 0.8 + 0.65 * size
 			var mid := (Vector2(b.at.origin.x, b.at.origin.z) - corner) / step
@@ -797,12 +799,16 @@ func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
 		var mine: bool = c.goal.kind == "house" or PLACES.any(func(e: Array) -> bool: return e[2] == c.goal.kind)
 		for id in _build.near(c.pos, reach + size):
 			var b: Object = _build.list[id]
-			if not (id == c.goal.ref and mine or b.kind == "bridge" or b.top < 1.0):
+			if not (id == c.goal.ref and mine or b.kind in OPEN or b.top < 1.0):
 				walls.append([Vector2(b.at.origin.x, b.at.origin.z) - here, b.radius * 0.8 + 0.85 * size, 1.0])
 	if _flora != null and size > 1.4:
 		for id in _flora.around(c.pos, reach, "wood"):
 			if _flora.props(id).has("solid") and not (c.goal.kind == "tree" and id == c.goal.ref):
 				walls.append([Vector2(_flora.pos[id].x, _flora.pos[id].z) - here, 0.6 * size, 0.12])
+	if _flora != null:
+		for id in _flora.around(c.pos, reach + 3.0, "stone"):
+			if _flora.size[id] * _flora.props(id).solid > 1.2 and not (c.goal.kind == "stone" and id == c.goal.ref):
+				walls.append([Vector2(_flora.pos[id].x, _flora.pos[id].z) - here, 2.2 * _flora.size[id] + 0.4 * size, 0.6])
 	if walls.is_empty():
 		return want
 	var best := want

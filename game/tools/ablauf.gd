@@ -62,6 +62,13 @@ func _ready() -> void:
 			"pause":
 				shell.pause()
 				await get_tree().create_timer(0.3).timeout
+			"days":
+				# days:<n> lässt so viele Tage im Zeitraffer vergehen
+				for i in int(float(p[1]) * 4800.0):
+					Omg.sim_step()
+					if i % 60 == 0:
+						await get_tree().process_frame
+				continue
 			"cmd":
 				print(Omg.tools.run(p[1].replace("_", " ")))
 				await get_tree().create_timer(1.0).timeout
@@ -408,6 +415,11 @@ func _ready() -> void:
 							hit += 1
 							off += got.position.distance_to(at) / pet.size() / 8.0
 					print("FACE %s %s %s: %d von 8, Hülle %.2f vor dem Knochen, Haltung %s" % [pet.genome.kind, part, (pet.shell.global_transform.affine_inverse() * at / pet.size()).snapped(Vector3.ONE * 0.01), hit, off, pet.node.pose])
+				continue
+			"cursor":
+				# cursor meldet, ob an dieser Stelle der Mauszeiger oder die Hand zeigt
+				await get_tree().create_timer(0.2).timeout
+				print("ZEIGER bei %s: %s, darunter %s" % [_last, "Mauszeiger" if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else "Hand", get_viewport().gui_get_hovered_control()])
 				continue
 			"egg":
 				# egg legt ein Ei, hebt es auf, setzt es am Nest ab und meldet Ruhelage und Wärme
@@ -898,6 +910,23 @@ func _find(what: String) -> Vector3:
 			if f.kind == "bandits":
 				var p: Vector2 = Omg.mod("finds").gang.here(f)
 				return Omg.mod("terrain").on(p.x, p.y)
+	if what.begins_with("fels"):
+		# der wievielte große Fels, gezählt vom ersten Dorf aus
+		var rocks: Array = Omg.mod("flora").boulders()
+		var mid: Vector3 = town.towns[0].center
+		rocks.sort_custom(func(a: Array, b: Array) -> bool: return a[1].distance_to(mid) < b[1].distance_to(mid))
+		return rocks[int(what.substr(4))][1] + Vector3.UP
+	if what.begins_with("pfad"):
+		# ein selbst getretener Weg der Stufe 1 bis 3, mitten in der dichtesten Spur
+		var top := Vector3.ZERO
+		var most := -1
+		var spots: Array = town.trails.under.keys().filter(func(k: int) -> bool: return town.trails.under[k][0] == int(what.substr(4)) and town.trails.under[k][1] < 60).map(func(k: int) -> Vector3: return town.trails.spot(k))
+		for a: Vector3 in spots:
+			var near := spots.filter(func(b: Vector3) -> bool: return a.distance_to(b) < 9.0).size()
+			if near > most:
+				most = near
+				top = a
+		return top
 	if what == "boot":
 		return Omg.mod("journeys")._ship.position
 	if what == "karren":

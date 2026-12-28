@@ -49,6 +49,12 @@ var _fade := 1.0
 var _light: OmniLight3D
 
 
+func setup() -> void:
+	Omg.config.define("controls/hand_size", 0.65, {"min": 0.35, "max": 1.2, "group": "controls", "label": "hand.option.size"})
+	if not Omg.is_headless():
+		Input.set_custom_mouse_cursor(load("res://modules/hand/cursor.svg"), Input.CURSOR_ARROW, Vector2(3, 3))
+
+
 func start() -> void:
 	_holding.taken.connect(func(who: int, t: OmgThing) -> void: if who == Omg.actions.me: grabbed.emit(t))
 	_holding.dropped.connect(func(who: int, t: OmgThing, speed: float) -> void: if who == Omg.actions.me: released.emit(t, speed))
@@ -279,6 +285,13 @@ func label(t: Dictionary) -> String:
 	return ""
 
 
+## Über Knöpfen und Fenstern liegt die Hand hinter der Tafel, dort übernimmt der Mauszeiger.
+func _point() -> void:
+	var want := Input.MOUSE_MODE_VISIBLE if get_viewport().gui_get_hovered_control() != null else Input.MOUSE_MODE_HIDDEN
+	if Input.mouse_mode != want:
+		Input.mouse_mode = want
+
+
 func _process(delta: float) -> void:
 	if root == null:
 		return
@@ -288,6 +301,7 @@ func _process(delta: float) -> void:
 	if not show:
 		if _touch!=0: _release_touch()
 		return
+	_point()
 	var fresh := look_under(_mouse)
 	if _touch > 0 and Omg.mod("life").list.has(_touch):
 		var c: OmgCreature = Omg.mod("life").list[_touch]
@@ -312,7 +326,7 @@ func _process(delta: float) -> void:
 		_rub(delta)
 	# Am unteren Bildrand liegt der Boden dicht vor der Kamera; dort muss die Hand kleiner sein, sonst verdeckt sie alles.
 	var away: float = _cam.node.global_position.distance_to(spot)
-	_size = lerpf(_size, clampf(minf(_cam.dist, away) * 0.078, 0.4, 95.0), 1.0 - exp(-delta * 10.0))
+	_size = lerpf(_size, clampf(minf(_cam.dist, away) * 0.078, 0.4, 95.0) * float(Omg.config.get_value("controls/hand_size")), 1.0 - exp(-delta * 10.0))
 	var hang := _load()
 	var back := Basis(Vector3.UP, _cam._yaw)
 	var want: Vector3 = spot + Vector3.UP * (lift + hang + _size * 0.95) + back * Vector3(0.52, 0, 0.90) * _size

@@ -135,6 +135,34 @@ struct Population {
 	}
 	// Tiefste Stelle einer Rasterzelle.
 	float pool(float X, float Z) const { float e = gs * .25f, w = depth(X, Z); for (int c = 0; c < 4; c++) w = std::max(w, depth(X + (c & 1 ? e : -e), Z + (c & 2 ? e : -e))); return w; }
+	// Spuren im Boden, im Raster des Geländes: `wear` zählt gelaufene Zentimeter, `worn` ist die Stufe, die man sieht
+	// (1 niedergetreten, 2 Erdweg, 3 Straße), `trail` die Stufe je Zelle der Wegsuche. Unbenutztes wächst wieder zu.
+	static constexpr int LEVEL[4] = {0, 1800, 7500, 30000};
+	std::vector<u16> wear; std::vector<u8> worn, trail, faded; bool traced = false;
+	int turf(float x, float z) const { int i = (int)std::lround((x - ho) / hs), j = (int)std::lround((z - ho) / hs); return std::clamp(j, 0, hn - 1) * hn + std::clamp(i, 0, hn - 1); }
+	void press(float x, float z, float way) { if (wear.empty()) return; u16 &w = wear[turf(x, z)]; w = (u16)std::min(65000, w + (int)(way * 100 + .5f)); traced = true; }
+	// Wer unterwegs ist, hält sich an die Spur, die neben ihm deutlicher ist als unter seinen Füßen.
+	void follow(const Citizen &q, float &dx, float &dz) const {
+		if (!traced) return; float l = std::hypot(dx, dz) + 1e-5f, ux = dx / l, uz = dz / l, x = q.x + ux * 2.4f, z = q.z + uz * 2.4f; int m = wear[turf(x, z)], a = wear[turf(x - uz * 1.6f, z + ux * 1.6f)], b = wear[turf(x + uz * 1.6f, z - ux * 1.6f)]; int best = std::max(a, b); if (best < LEVEL[1] / 2 || best < m + m / 4 + 150) return;
+		float s = a > b ? 1.f : -1.f; dx = (ux - uz * s * .55f) * l; dz = (uz + ux * s * .55f) * l;
+	}
+	int spur(int k) const { int n[4] = {0}, X = k % gn, Z = k / gn, r = (int)(gs / hs); for (int j = 0; j < r; j++) for (int i = 0; i < r; i++) n[worn[(size_t)std::min(hn - 1, Z * r + j) * hn + std::min(hn - 1, X * r + i)]]++; return n[3] > 1 ? 3 : n[2] + n[3] > 1 ? 2 : n[1] + n[2] + n[3] > 1 ? 1 : 0; }
+	// Meldet Zellen, deren Stufe sich geändert hat: Nummer, Stufe, ... Alle zwei Minuten verblasst ein wenig.
+	void traces(std::vector<i32> &out, bool fade) {
+		if (!traced) return; std::vector<int> touched;
+		for (size_t k = 0; k < wear.size(); k++) { int w = wear[k]; if (!w && !worn[k]) continue; if (fade) wear[k] = (u16)(w = w * 93 / 100); int s = worn[k]; if (s < 3 && w >= LEVEL[s + 1]) s++; else if (s > 0 && w < LEVEL[s] / 3) s--; if (s == worn[k] || out.size() >= 1200) continue; worn[k] = (u8)s; out.push_back((i32)k); out.push_back(s); touched.push_back(cell(ho + (k % hn) * hs, ho + (k / hn) * hs)); }
+		std::sort(touched.begin(), touched.end()); touched.erase(std::unique(touched.begin(), touched.end()), touched.end());
+		// Die Richtungsfelder gelten weiter und werden nach und nach erneuert, sonst liefen alle kurz querfeldein.
+		const bool was = dirty; bool news = false; for (int k : touched) { int s = spur(k); if (s != trail[k]) { trail[k] = (u8)s; grid_cost(k % gn, k / gn, k % gn, k / gn); news = true; } } dirty = was; if (news) faded.assign(fields.size(), 1);
+	}
+	void refresh() { for (size_t f = 0; f < faded.size(); f++) if (faded[f]) { faded[f] = 0; if (field_age[f] >= 0) { compute((int)f); return; } } faded.clear(); }
+	void keep_traces(std::vector<u8> &o) const { for (size_t k = 0; k < wear.size(); k++) if (wear[k] || worn[k]) { u32 i = (u32)k; for (int b = 0; b < 4; b++) o.push_back((u8)(i >> (8 * b))); o.push_back((u8)wear[k]); o.push_back((u8)(wear[k] >> 8)); o.push_back(worn[k]); } }
+	void take_traces(const u8 *d, i64 n) {
+		std::vector<u8> now; keep_traces(now); if ((i64)now.size() == n && (!n || !memcmp(now.data(), d, (size_t)n))) return;
+		std::fill(wear.begin(), wear.end(), (u16)0); std::fill(worn.begin(), worn.end(), (u8)0); traced = n > 0;
+		for (i64 i = 0; i + 7 <= n; i += 7) { size_t k = d[i] | d[i + 1] << 8 | d[i + 2] << 16 | (size_t)d[i + 3] << 24; if (k >= wear.size()) continue; wear[k] = (u16)(d[i + 4] | d[i + 5] << 8); worn[k] = std::min<u8>(d[i + 6], 3); }
+		for (int k = 0; k < gn * gn; k++) trail[k] = (u8)spur(k); grid_cost(0, 0, gn - 1, gn - 1);
+	}
 	void grid_cost(int x0, int z0, int x1, int z1) {
 		x0 = std::max(x0, 0); z0 = std::max(z0, 0); x1 = std::min(x1, gn - 1); z1 = std::min(z1, gn - 1);
 		for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
@@ -144,13 +172,13 @@ struct Population {
 			if (m < .25f || s > 1.05f || x == 0 || z == 0 || x == gn - 1 || z == gn - 1) { cost[k] = 0; continue; }
 			float w = pool(X, Z);
 			if (w > .15f) { cost[k] = (u8)std::min(250, 60 + (int)(s * s * 60 + w * 70)); continue; }
-			int v = 10 + (int)(s * s * 60) + (block[k] ? 60 : 0); if (road[k]) v = v * 5 / 10; cost[k] = (u8)std::min(250, std::max(3, v));
+			int v = 10 + (int)(s * s * 60) + (block[k] ? 60 : 0); if (road[k]) v = v * (trail[k] > 2 ? 4 : 5) / 10; else if (trail[k]) v = v * (trail[k] > 2 ? 4 : trail[k] > 1 ? 5 : 8) / 10; cost[k] = (u8)std::min(250, std::max(3, v));
 		}
 		dirty = true;
 	}
 	void set_heights(int n, float cell, float origin, const float *d) {
 		hn = n; hs = cell; ho = origin; h.assign(d, d + (size_t)n * n); gn = 256; gs = n * cell / gn; go = origin;
-		cost.assign((size_t)gn * gn, 0); block.assign((size_t)gn * gn, 0); road.assign((size_t)gn * gn, 0); grid_cost(0, 0, gn - 1, gn - 1); solid_old = true; tide.clear(); deck.clear(); deck_of.clear();
+		cost.assign((size_t)gn * gn, 0); block.assign((size_t)gn * gn, 0); road.assign((size_t)gn * gn, 0); trail.assign((size_t)gn * gn, 0); wear.assign((size_t)n * n, 0); worn.assign((size_t)n * n, 0); traced = false; grid_cost(0, 0, gn - 1, gn - 1); solid_old = true; tide.clear(); deck.clear(); deck_of.clear();
 	}
 	// Welches Gebäude steht in welcher Zelle? Damit niemand durch Wände läuft.
 	void find_solids() {
@@ -354,8 +382,8 @@ struct Population {
 	bool walk(Citizen &q, float dt) {
 		Place &s = p[q.site]; float tx, tz; stand(q, s, tx, tz); float dx = tx - q.x, dz = tz - q.z, d = std::hypot(dx, dz); if (d < .35f || (q.jam > 5 && d < 9)) { q.jam = 0; return true; }   // liegt der Platz hinter einer Wand, genügt es davor
 		// Das Feld führt zur Ortsmitte; im Ort selbst geht es geradewegs zum eigenen Standplatz.
-		if (std::hypot(s.x - q.x, s.z - q.z) > s.r * 1.6f + gs * 1.5f) { int f = field_for(q.site); if (field_age[f] >= 0) { int k = cell(q.x, q.z); u8 e = fields[f][k]; if (cross(q, fields[f], ((q.spot >> 18) & 255) / 255.0f - .5f, dx, dz)) {} else if (e < 8) { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; int m = k + DZ[e] * gn + DX[e]; u8 e2 = fields[f][m]; float cx = (m % gn) + .5f, cz = (m / gn) + .5f; if (e2 < 8) { cx += DX[e2] * .5f; cz += DZ[e2] * .5f; } float off = ((q.spot >> 18) & 255) / 255.0f - .5f; dx = go + (cx + off * .5f) * gs - q.x; dz = go + (cz - off * .5f) * gs - q.z; } else if (e == 255) { int m = refuge(fields[f], q.x, q.z); if (m < 0) { q.act = IDLE; leave(q); q.timer = 3; return false; } dx = go + ((m % gn) + .5f) * gs - q.x; dz = go + ((m / gn) + .5f) * gs - q.z; } } } else pier(q, s, dx, dz);
-		float v = q.speed * (trotting(q) ? 1.85f : q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt * ease(q, dx, dz, d, dt); stride(q, dx, dz, std::min(v, d), d); turn(q, std::atan2(dx, dz), dt); return false;
+		if (std::hypot(s.x - q.x, s.z - q.z) > s.r * 1.6f + gs * 1.5f) { int f = field_for(q.site); if (field_age[f] >= 0) { int k = cell(q.x, q.z); u8 e = fields[f][k]; if (cross(q, fields[f], ((q.spot >> 18) & 255) / 255.0f - .5f, dx, dz)) {} else if (e < 8) { static const int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DZ[8] = {0, 1, 1, 1, 0, -1, -1, -1}; int m = k + DZ[e] * gn + DX[e]; u8 e2 = fields[f][m]; float cx = (m % gn) + .5f, cz = (m / gn) + .5f; if (e2 < 8) { cx += DX[e2] * .5f; cz += DZ[e2] * .5f; } float off = ((q.spot >> 18) & 255) / 255.0f - .5f; dx = go + (cx + off * .5f) * gs - q.x; dz = go + (cz - off * .5f) * gs - q.z; follow(q, dx, dz); } else if (e == 255) { int m = refuge(fields[f], q.x, q.z); if (m < 0) { q.act = IDLE; leave(q); q.timer = 3; return false; } dx = go + ((m % gn) + .5f) * gs - q.x; dz = go + ((m / gn) + .5f) * gs - q.z; } } } else if (!pier(q, s, dx, dz) && d > 5) follow(q, dx, dz);
+		float v = q.speed * (trotting(q) ? 1.85f : q.act == FIGHT || (q.act == EAT && q.hunger > .8f) ? 1.5f : q.act == WANDER ? .8f : 1) * (q.age < 14 ? 1.15f : q.age > 60 ? .75f : 1) * dt * ease(q, dx, dz, d, dt); stride(q, dx, dz, std::min(v, d), d); press(q.x, q.z, std::min(v, d)); turn(q, std::atan2(dx, dz), dt); return false;
 	}
 	// Jäger traben hinaus und gehen auf den letzten Metern leise.
 	bool trotting(const Citizen &q) const { return q.job == HUNTER && q.act == WORK && q.site >= 0 && p[q.site].type == S_HUNT && std::hypot(p[q.site].x - q.x, p[q.site].z - q.z) > 25; }
@@ -474,7 +502,7 @@ struct Population {
 		}
 	}
 	void run(float dt) {
-		tick++; hour += dt / day_len * 24; if (hour >= 24) hour -= 24; if (dirty) { for (auto &a : field_age) a = -1; want.clear(); dirty = false; } computed = 0; if (solid_old && gn) find_solids(); for (int i = 0; i < 1 && !want.empty(); i++) { int f = want.front(); want.erase(want.begin()); compute(f); }
+		tick++; hour += dt / day_len * 24; if (hour >= 24) hour -= 24; if (dirty) { for (auto &a : field_age) a = -1; want.clear(); dirty = false; } computed = 0; if (solid_old && gn) find_solids(); for (int i = 0; i < 1 && !want.empty(); i++) { int f = want.front(); want.erase(want.begin()); compute(f); } if (!computed && !faded.empty()) refresh();
 		if (gn) { cell_head.assign((size_t)gn * gn, -1); cell_next.assign(c.size() + 64, -1); for (size_t i = 0; i < c.size(); i++) if (c[i].alive && !c[i].inside && c[i].mode == FREE) { int k = cell(c[i].x, c[i].z); cell_next[i] = cell_head[k]; cell_head[k] = (i32)i; } }
 		float r2 = fr * fr; for (size_t i = 0; i < c.size(); i++) { Citizen &q = c[i]; if (!q.alive || q.mode == HELD || q.mode == LOST) continue; float dx = q.x - fx, dz = q.z - fz; bool near = dx * dx + dz * dz < r2; if (!near && (tick + i) % 8) continue; q.px = q.x; q.pz = q.z; q.pyaw = facing(q); q.stamp = (i32)tick; q.every = near ? 1 : 8; step(q, near ? dt : dt * 8); }
 		if (tick % 20 == 0) for (size_t s = 0; s < t.size(); s++) administrate((int)s); if (tick % 100 == 50) families(); if (tick % 200 == 0) find_legends();
@@ -516,13 +544,13 @@ struct Population {
 		put(&hd, sizeof hd); if (hd.nc) put(c.data(), c.size() * sizeof(Citizen)); if (hd.np) put(places.data(), places.size() * sizeof(Place)); if (hd.nt) put(t.data(), t.size() * sizeof(Town)); if (hd.nl) put(legends.data(), legends.size() * 4);
 	}
 	// Verwirft alle Richtungsfelder; sie entstehen bei Bedarf neu.
-	void forget() { fields.clear(); field_age.clear(); want.clear(); dirty = false; for (auto &s : p) s.field = -1; }
+	void forget() { faded.clear(); fields.clear(); field_age.clear(); want.clear(); dirty = false; for (auto &s : p) s.field = -1; }
 	static constexpr i32 EARLIER = offsetof(Citizen, react);   // Stände aus der Zeit vor dem Innehalten
 	int load(const u8 *d, i64 n) {
 		Head hd; if (n < (i64)sizeof hd) return 0; memcpy(&hd, d, sizeof hd); if (hd.magic != 0x504D4F50 || hd.version != STATE_VERSION || (hd.citizen != sizeof(Citizen) && hd.citizen != EARLIER) || hd.place != sizeof(Place) || (hd.town != sizeof(Town) && hd.town != sizeof(EarlierTown<9>) && hd.town != sizeof(EarlierTown<10>)) || hd.nc < 0 || hd.np < 0 || hd.nt < 0 || hd.nl < 0) return 0;
 		i64 need = sizeof hd + (i64)hd.nc * hd.citizen + (i64)hd.np * sizeof(Place) + (i64)hd.nt * hd.town + (i64)hd.nl * 4; if (n != need || hd.next_id < 1 || hd.next_id > 100000000) return 0; const u8 *q = d + sizeof hd; auto get = [&](void *o, size_t k) { if (k) memcpy(o, q, k); q += k; };
 		c.assign(hd.nc, Citizen{}); if (hd.citizen == sizeof(Citizen)) get(c.data(), c.size() * sizeof(Citizen)); else for (Citizen &a : c) get(&a, hd.citizen); p.resize(hd.np); get(p.data(), p.size() * sizeof(Place)); t.resize(hd.nt); if (hd.town == sizeof(Town)) get(t.data(), t.size() * sizeof(Town)); else if (hd.town == sizeof(EarlierTown<9>)) for (Town &a : t) { EarlierTown<9> e; get(&e, sizeof e); e.put(a); } else for (Town &a : t) { EarlierTown<10> e; get(&e, sizeof e); e.put(a); } legends.resize(hd.nl); get(legends.data(), legends.size() * 4);
-		next_id = hd.next_id; next_event = hd.next_event; tick = hd.tick; rng.s = hd.rng; hour = hd.hour; slot.assign(next_id + 256, -1); fields.clear(); field_age.clear(); want.clear(); events.clear(); solid_old = true; for (auto &s : p) { s.field = -1; if (s.settlement >= t.size()) return 0; }
+		next_id = hd.next_id; next_event = hd.next_event; tick = hd.tick; rng.s = hd.rng; hour = hd.hour; slot.assign(next_id + 256, -1); fields.clear(); faded.clear(); field_age.clear(); want.clear(); events.clear(); solid_old = true; for (auto &s : p) { s.field = -1; if (s.settlement >= t.size()) return 0; }
 		for (size_t i = 0; i < c.size(); i++) { Citizen &a = c[i]; if (!a.alive) continue; if (a.id < 1 || a.id >= next_id || a.site >= (i32)p.size() || a.site < -1 || a.settlement >= t.size() || a.job >= JOBS || a.act >= ACTS || a.carry_kind >= RESOURCES) { c.clear(); return 0; } slot[a.id] = (i32)i; } return 1;
 	}
 };
@@ -546,6 +574,11 @@ const Method METHODS[] = {
 	{"trail", PFA, 4, {FLT, FLT, FLT, FLT}, FN { std::vector<float> o; P.route(o, ARG_F(0), ARG_F(1), ARG_F(2), ARG_F(3), true); put_floats(r, o); }},
 	{"patch_heights", NIL, 5, {INT, INT, INT, INT, PFA}, FN { if (P.hn && ARG_L(2) > 0 && ARG_L(3) > 0 && size(a[4], PFA) >= ARG_L(2) * ARG_L(3)) P.patch_heights(ARG_I(0), ARG_I(1), ARG_I(2), ARG_I(3), floats((void *)a[4])); }},
 	{"mark_block", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.block, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
+	// Abnutzung des Bodens: Änderungen seit dem letzten Mal (Zelle, Stufe, ...), Zustand sichern und einspielen, eine Spur vorgeben.
+	{"traces", PIA, 1, {INT}, FN { std::vector<i32> o; P.traces(o, ARG_I(0) != 0); resize(r, o.size(), PIA); if (!o.empty()) memcpy(ints(r), o.data(), o.size() * 4); }},
+	{"keep_traces", PBA, 0, {}, FN { std::vector<u8> o; P.keep_traces(o); resize(r, o.size(), PBA); if (!o.empty()) memcpy(bytes(r), o.data(), o.size()); }},
+	{"take_traces", NIL, 1, {PBA}, FN { if (P.gn) P.take_traces(bytes((void *)a[0]), size(a[0], PBA)); }},
+	{"trace", NIL, 3, {FLT, FLT, INT}, FN { if (P.gn) { int k = P.turf(ARG_F(0), ARG_F(1)); P.wear[k] = (u16)std::max<int>(P.wear[k], std::clamp(ARG_I(2), 0, 65000)); P.traced = true; } }},
 	{"mark_road", NIL, 4, {FLT, FLT, FLT, INT}, FN { if (P.gn) P.mark(P.road, ARG_F(0), ARG_F(1), ARG_F(2), ARG_I(3)); }},
 	{"passable", INT, 2, {FLT, FLT}, FN { RET_I(P.gn ? P.cost[P.cell(ARG_F(0), ARG_F(1))] : 0); }},
 	{"height", FLT, 2, {FLT, FLT}, FN { RET_F(P.ground(ARG_F(0), ARG_F(1))); }},

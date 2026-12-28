@@ -196,3 +196,59 @@ func test_feet_on_the_steps() -> void:
 	ok(worst < OmgStairs.RISE + 0.02, "nie mehr als eine Stufe auf einmal, größter Schritt %.2f m" % worst)
 	people.set_treads(-1, PackedFloat32Array())
 	near(people.stand(at.x, at.z), before, 0.001, "ohne Treppe wieder am Boden")
+
+
+## Wo die Leute immer wieder gehen, entsteht ein Weg, und den nehmen sie dann lieber. Ungenutzt wächst er zu.
+func test_feet_make_roads() -> void:
+	Omg.begin_world({"id": "genesis", "seed": 21, "people": 0, "others": false})
+	var town := Omg.mod("settlement")
+	var ground := Omg.mod("terrain")
+	var a := Vector3.ZERO
+	var b := Vector3.ZERO
+	for i in 400:
+		a = ground.on(cos(i * 2.4) * (40.0 + i), sin(i * 2.4) * (40.0 + i))
+		b = ground.on(a.x + 60.0, a.z)
+		if range(-1, 9).all(func(k: int) -> bool: return range(-3, 4).all(func(j: int) -> bool:
+				var q: Vector3 = ground.on(a.x + k * 7.5, a.z + j * 6.0)
+				return q.y > 3.0 and absf(q.y - a.y) < 6.0 and not ground.is_wet(q.x, q.z) and ground.ground_at("splat", q.x, q.z).g < 0.05)):
+			break
+	# Ein Bogen, der gut zehn Meter vom geraden Weg abweicht.
+	var bow: Array = range(61).map(func(k: int) -> Vector3: return ground.on(a.x + k, a.z + sin(k / 60.0 * PI) * 12.0))
+	var near_bow := func() -> float:
+		var way: PackedFloat32Array = town.people.route(a.x, a.z, b.x, b.z)
+		var sum := 0.0
+		for i in range(0, way.size(), 2):
+			sum += bow.map(func(q: Vector3) -> float: return Vector2(q.x - way[i], q.z - way[i + 1]).length()).min()
+		return sum / (way.size() / 2.0)
+	var before: float = near_bow.call()
+	var grass: float = ground.ground_at("cover", bow[30].x, bow[30].z).r
+	var seen := []
+	for wear in [2000, 8000, 31000]:
+		for q in bow:
+			town.people.trace(q.x, q.z, wear)
+		for i in 300:
+			Omg.sim_step()
+		seen.append([town.trails.level(bow[30]), ground.ground_at("splat", bow[30].x, bow[30].z).g])
+	eq(seen.map(func(e: Array) -> int: return e[0]), [1, 2, 3], "erst Trampelpfad, dann Erdweg, dann Straße")
+	ok(seen[0][1] < seen[1][1] and seen[1][1] < seen[2][1], "jede Stufe sieht man deutlicher: %s" % [seen])
+	var after: float = near_bow.call()
+	ok(after < before - 2.0 and after < 3.0, "der Weg führt jetzt über die Straße: Abstand %.1f statt %.1f m" % [after, before])
+	var blocked := 0
+	for q in bow:
+		for id in Omg.mod("flora").around(q, 0.6):
+			blocked += 1
+	eq(blocked, 0, "nichts steht im Weg")
+	var snap: Dictionary = bytes_to_var(var_to_bytes(Omg.saves.snapshot()))
+	Omg.end_world()
+	Omg.saves.restore(snap)
+	town = Omg.mod("settlement")
+	eq(town.trails.level(bow[30]), 3, "die Straße steht im Spielstand")
+	near(near_bow.call(), after, 0.01, "und führt weiter dort entlang")
+	for i in 1200 * 58:
+		Omg.tick += 1
+		if Omg.tick % 300 == 120:
+			town.trails.tick()
+	eq(town.trails.level(bow[30]), 0, "ungenutzt wächst sie wieder zu")
+	near(ground.ground_at("cover", bow[30].x, bow[30].z).r, grass, 0.01, "mit demselben Gras wie vorher")
+	eq(town.trails.under.size(), 0, "ohne Rest")
+	Omg.end_world()
