@@ -1,6 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 6 · Wildnis, Winter und Gesichter](astra.md) · [Drei Kreaturen zur Wahl](astra.md#die-zweite-kreatur)
+[Runde 7 · Göttliche Tafeln und Ringelschweif](astra.md) · [Brumms Körperbau](tafel7-brumm.jpg) · [Ernte](tafel7-schnitt.jpg)
+
+[Runde 6 · Wildnis, Winter und Gesichter](astra-6.md) · [Drei Kreaturen zur Wahl](astra-6.md#die-zweite-kreatur)
 
 [Runde 5 · Leben im Tal](astra-5.md) · [Wildtiere einbinden](fauna.md)
 

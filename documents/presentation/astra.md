@@ -1,123 +1,188 @@
-# OH MY GODS! · Wildnis, Winter und Gesichter
+# OH MY GODS! · Göttliche Tafeln und Ringelschweif
 
-Runde 6 vom 28. Dezember 2026 auf `feature/wildnis-und-gesichter`, gestartet bei `66968a1` und mit `origin/entwicklung` bis einschließlich `bd04336` (Jagdhütte und Brücken) zusammengeführt. [Auftrag](auftrag-astra.md) · [Vorige Runde](astra-5.md) · [Tieranimationen und Indizes](fauna.md) · [Herkunft](../../LIZENZEN.md)
+Runde 7 vom 28. Dezember 2026 auf `feature/goettliche-tafeln`. [Auftrag mit beiden Nachträgen](auftrag-astra.md) · [Vorige Runde](astra-6.md) · [Herkunft der Modelle und Klänge](../../LIZENZEN.md)
 
-[![Eine Hirschfamilie vor der Ruine](wild6-ruhe.jpg)](wild6-ruhe.jpg)
+[![Ringelschweif sitzt vor der Lichtung](tafel7-ringel.jpg)](tafel7-ringel.jpg)
 
-Im Arbeitsverzeichnis des Zweigs startet `titel.cmd dorf` eine Partie. Die Aufnahmen unten stammen aus Godot mit Startwert 7. Die Bildproben stellen einige Situationen gezielt nach, etwa die nebeneinander angeordneten Fußspuren. Die drei Kreaturenstudien im nächsten Abschnitt sind Illustrationen.
+Die Aufnahmen stammen aus Godot 4.8, für die Spielwelt mit Startwert 7. Die Bildproben stellen unter anderem den Wechsel der Tierart, Feldzustände und Fischer gezielt nach. Im Arbeitsverzeichnis des Zweigs startet `titel.cmd dorf` eine Partie im Testprofil. Die Aufrufe für die Bildproben stehen unten.
 
-## Die zweite Kreatur
+## 1 · Vom Mondstein zur Glut
 
-| [A · Federhoheit](art-a.jpg) | [B · Moosrücken](art-b.jpg) | [C · Ringelschweif](art-c.jpg) |
-|---|---|---|
-| ![Langbeiniger Kronenvogel mit einem Käfer auf dem Schnabel](art-a.jpg) | ![Gehörnter Dickhäuter mit Gänsen auf dem Panzer](art-b.jpg) | ![Langarmiger Kletterer mit Ringelschwanz und Apfel](art-c.jpg) |
-| Schaut über Dächer und entdeckt den winzigsten Käfer zuletzt. | Drei Gänse haben die grüne Kuppel zum Weideland erklärt. | Hält einen Apfel am Stiel und tut so, als sei er völlig unschuldig. |
+| Gut | Neutral | Böse |
+| --- | --- | --- |
+| [![Wolkenglas](tafel7-gut.jpg)](tafel7-gut.jpg) | [![Mondstein](tafel7-mond.jpg)](tafel7-mond.jpg) | [![Obsidian](tafel7-glut.jpg)](tafel7-glut.jpg) |
 
-Meine Wahl wäre **B**. Die tiefe, breite Silhouette und die gewundenen Hörner unterscheiden sich klar von Brumms spitzen Ohren. Beim ersten Niesen könnten sich alle drei Gänse gleichzeitig am Moos festbeißen. Die Namen sind Vorschläge. Eine Entscheidung über Art und Modell steht noch aus.
+Die Tafeln wechseln mit der Gesinnung von hellem Stein zu Glas mit Goldfäden und Sternen oder zu Obsidian mit Glutadern. Das gemeinsame Thema färbt auch später geöffnete Fenster, Karten, Felder, Listen und Schaltflächen. Die Fassung leuchtet nach einer Tat auf. [Ein Auftrag an Brumm in der Abenddämmerung](tafel7-auftrag.jpg) zeigt die dunkle Beschriftungsfläche. Das Hauptmenü und die Pause verwenden die gleiche Farbwelt.
 
-## Wildtiere und Brumm
+Bei 101 Mischungen von −1 bis +1 lag das kleinste berechnete Kontrastverhältnis der geprüften Text- und Flächenfarben bei **6,55 zu 1**. Die Schrift wechselt zwischen dunkler und heller Tinte. Die Messung gilt für die Farbpaare vor der Zusammensetzung mit der Spielwelt. Sie erfasst keine einzelnen Bildpunkte hinter dem Glas. Die Einstellung „Bewegung reduzieren“ hält den Glanz und die Verzierungen an.
 
-| Beim Greifen horcht das Rudel auf | Die beiden Vorderpfoten greifen vor |
-|---|---|
-| ![Kitz in der Luft und drei aufmerksame Tiere](wild6-alarm.jpg) | ![Brumm springt](wild6-jagd.jpg) |
-| ![Brumm trägt die Beute quer](wild6-beute.jpg) | ![Brumm lacht](wild6-lachen.jpg) |
-| ![Weites Gähnen](wild6-gahnen.jpg) | ![Grinsen mit Zunge](wild6-zunge.jpg) |
+## 2 · Der Sieg gehört auf die Bühne
 
-- Ein Kitz hat lange Läufe, größere Ohren, eine kürzere Schnauze und zwei Reihen heller Flecken. Vier Tiermodelle nutzen 19 Gelenke und teilen sich pro Art eine Instanzgruppe. In der Hand baumeln die Läufe. Erlegtes Wild ruht in einer eigenen Seitenlage.
-- Beim Warnlaut bleibt das sichtbare Tier 0,94 Spielsekunden stehen und holt danach bis 1,88 Sekunden auf. Die Simulation beginnt die Flucht sofort. In diesem kurzen Fenster kann das Ziel der Hand dem sichtbaren Tier voraus sein. Für eine exakte Übereinstimmung bräuchte das Rudel eine eigene Pause vor dem Loslaufen.
-- Die fünf neuen Klänge sind `wolfruf`, `wolfknurr`, `wolfjaul`, `rehschreck` und `hufe`. Der Hufschlag setzt beim Loslaufen ein. Die Zeichen für Wolf und Hirsch haben deutlichere Augen und Nasen.
-- Brumm schleicht, duckt sich und springt in den letzten 0,86 Sekunden der Jagd. Die Fangprobe entfernt das Tier sofort. Nach einem Treffer folgt die sichtbare Beute für 2,6 Sekunden dem Kiefer. Das Ereignis `kill` enthält keine Kennung des Jägers. Bei gleichzeitigen Jagden dient die nächste gerade jagende Kreatur als Zuordnung. Für einen längeren Transport wären die Kennung und eine Tragephase in der Simulation nötig.
-- In Ruhe lacht, gähnt und niest Brumm, lässt die Zunge hängen und [kratzt sich mit der linken Pfote am Ohr](wild6-ohr.jpg). Der Zielpunkt bewegt sich mit dem Ohr. Fellfasern trennen sich in der Nähe und laufen mit wachsender Entfernung zusammen. Nasenleder und Schnurrhaarpunkte zeichnen die Schnauze.
+| Goldene Schwingen | Hornkrone |
+| --- | --- |
+| [![Erfolg bei guter Gesinnung](tafel7-sieg.jpg)](tafel7-sieg.jpg) | [![Erfolg bei böser Gesinnung](tafel7-dunkel.jpg)](tafel7-dunkel.jpg) |
 
-## Winter und Landschaft
+Die Schwingen öffnen sich über einem tiefblauen Band. In der dunklen Fassung glühen die Kanten der Hörner und Fledermausflügel. Die Mitte zeigt je nach Anlass Wappen, Buch, Waffen oder Dorf. Der Aufruf `proclaim()`, die Warteschlange und die Dauer von 4,2 Sekunden bleiben erhalten. Die beiden Fanfaren [triumph_good](../../game/assets/sfx/triumph_good.wav) und [triumph_bad](../../game/assets/sfx/triumph_bad.wav) dauern je 3,8 Sekunden. Im Spiel öffnet F10 die Konsole für `triumph good` und `triumph bad`.
 
-| Winter auf dem See | Beginn der Schmelze |
-|---|---|
-| ![Eisdecke](wild6-see.jpg) | ![Aufbrechendes Eis](wild6-tau.jpg) |
-| ![Schollen im Bach](wild6-bach.jpg) | ![Eiszapfen und Weg zur Tür](wild6-haus.jpg) |
-| ![Huf, Pfote, Schuh und Brumms Tatze](wild6-spuren.jpg) | ![Jagdhütte mit Geweih, Spannrahmen und Ofen](wild6-huette.jpg) |
+## 3 · Wie Brumm lebt
 
-- Mit F10 und `season 3` beginnt der Bildvergleich, `season 3.42` zeigt Tauwetter und `season` gibt den Kalender wieder frei. Eis wächst von flachen Stellen aus, der Bach trägt einzelne Schollen. Wasser bleibt Wasser. Das Eis verändert weder Wege noch Tragfähigkeit.
-- Ein gemeinsamer Puffer hält höchstens 384 Spuren. Sie verblassen zwischen der dritten und sechzehnten Spielsekunde. Die Abdrücke folgen Brumms Fußkontakt und den Laufphasen der Tiere und Menschen. Bei Menschen sind Aussehen und Schrittphase die verfügbaren Merkmale im Bildpuffer. Ähnlich aussehende Nachbarn können deshalb gelegentlich einen Abdruck teilen.
-- Frost liegt an Ästen und Zäunen, Eiszapfen hängen an der Traufe und vor Türen sind schmale Streifen geräumt. Die Winterteile ruhen außerhalb der Saison. Die Rinde ist heller und feiner.
-- [Gebrochene Simsprofile](wild6-fels.jpg) sitzen an steilen Hängen. Flache Felsmulden glänzen bei Nässe. Im Wald hängen höchstens acht kleine Äste mit Ranken an nahen Bäumen. Sie blenden zur Bildmitte aus und entfallen bei reduzierter Bewegung.
+[![Gesund, dick, dürr und muskulös, jeweils von vorn und von der Seite](tafel7-brumm.jpg)](tafel7-brumm.jpg)
 
-## Jagdhütte und Speerwurf
+Von links nach rechts stehen vier Varianten derselben Kreatur. Die Rundung am Bauch, Pausbacken, Kinn und schwere Schenkel verändern den Gang. Nach einem Sprint schnauft Brumm, beim Hinsetzen schwingt sein Gewicht nach. Die magere Form zeigt Rippen und Hüften, schütteres Fell und einen tieferen Kopf. Der kräftige Brumm hebt die Brust, spannt einen Arm an und späht zur Seite. Die Formregler 8, 9 und 10 behalten ihre Position. Muskelmasse und Körperfülle lassen sich mischen.
 
-| Schild über der Tür | Der Jäger holt aus |
-|---|---|
-| ![Geschnitztes Schild mit Geweih](wild6-geweih.jpg) | ![Jäger in Wurfhaltung](wild6-wurf.jpg) |
-| ![Fell am Spannrahmen](wild6-fell.jpg) | ![Glutrost und Wurst am Räucherofen](wild6-ofen.jpg) |
+## 4 · Ringelschweif
 
-- `antlers`, `hiderack` und `smoker` ersetzen die drei Platzhalter unter denselben Namen und mit den ursprünglichen Begrenzungen. Die Modelle entstehen in `art/staetten.py`. Die alte Darstellung über `trim.gd` entfällt. Das Schild hängt im Bild vor dem vorspringenden Türbalken. Die Physik liest weiterhin den bisherigen Quader aus dem Modell.
-- Jäger tragen einen grünen Jagdrock mit geflecktem Fellkragen. Ein Fuß tritt vor, der Gegenarm weist zum Ziel und der Wurfarm holt über die Schulter aus. [Nach 0,45 Spielsekunden verlässt der Speer die Hand](wild6-flug.jpg), nach weiteren 0,45 Sekunden erreicht er das vorausberechnete Ziel. Der Wurf nutzt das Ereignis `spear` und die Geste 20. Der Test zeigt eine gestellte Wurfsequenz an einem einzelnen Jäger.
-- Der Shader ordnet bis zu vier gleichzeitige Würfe anhand der Position und Geste zu. Für weitere gleichzeitige Würfe bleibt der Speerflug sichtbar. Die Animation braucht keine zusätzliche Instanzgruppe.
+| Die Hand an der Mähne | Die Leine am Hals |
+| --- | --- |
+| [![Streicheln](tafel7-blick.jpg)](tafel7-blick.jpg) | [![Leine](tafel7-leine.jpg)](tafel7-leine.jpg) |
 
-## Dorfleben
+Die zweite Art geht auf den Knöcheln, setzt sich zum Beobachten aufrecht hin und legt die Wange zum Schlafen zwischen die Hände. Die letzte Schwanzwindung hält [kleine Lasten](tafel7-tragen.jpg). Steine über 0,43 m Radius und Bäume bleiben am Arm. Im [Fernvergleich bei 300 m](tafel7-fern.jpg) ist die Kamera zum Prüfen der Silhouette auf 2° Öffnungswinkel eingestellt.
 
-[![Bewohner in Alltagstracht](wild6-dorf.jpg)](wild6-dorf.jpg)
+- `art/ringel.py` erzeugt Körper und Fell. Die beiden Dateien liegen unter `game/assets/bodies`. Die 26 gemeinsamen Knochen bleiben an ihren Positionen. Danach kommen vier weitere Schwanzgelenke und zehn Finger. Beide Netze haben elf Formregler.
+- `OmgPuppetRingel` erbt von `OmgPuppet`. Der Test tauscht die Darstellung vor Ort aus. Er prüft die gemeinsamen Knochenindizes, Gesten, Lasten, Streicheln, Schlag, Leine und Zeigen. Im Durchlauf mit allen Handlungen wurden 41 Haltungen angesteuert.
+- **Für Claude** bleibt der Anschluss der Auswahl aus Punkt 12 an den Spielstart samt Vererbung, Wesen, Spielstand und Netz. Beim Einbau bitte die Trefferform am Gesicht prüfen. Die bestehende Brumm-Schnauze reicht weiter vor als Ringelschweifs Gesicht. Bei einem Blickwinkel traf der Strahl zur Kopfmitte zuerst eine Pflanze. Über die Wange gelang der Gestentest.
 
-Augen bekommen ein kleines Auflicht unter der Hutkrempe. Scheitel, Bart, Wolltuch und Umhang variieren. Vor 14 und 42 Metern teilen sich zwei Detailstufen für 1,4 bzw. 2,8 Meter die sichtbaren Bildpunkte. Der Hauptpuffer enthält jeden Bewohner weiter genau einmal.
+## 5 und 9 · Wege am Hang
 
-| Herbstwind | Schneeballschlacht |
-|---|---|
-| ![Kinder mit Drachen](wild6-drachen.jpg) | ![Kinder im Schnee](wild6-kinder.jpg) |
+[![Aufgang mit abgetretenen Platten, Trockenmauer, Handlauf und Laternen](tafel7-weg.jpg)](tafel7-weg.jpg)
 
-Drei Kinder spielen tagsüber auf einer freien Wiese am ersten Dorf. Sie laufen einander nach, lassen im Herbst einen Drachen steigen und werfen im Winter Schneebälle. Sind sie außer Sicht, ruhen die Bewegungen. Die drei sind Statisten. Weder Einwohnerzahl noch Versorgung ändern sich.
+Die Kalksteinstufe misst in Godot 3,00 × 0,22 × 0,55 m in X, Y, Z. Der Ursprung liegt mittig oben an der Vorderkante. Kies, Gras und vereinzelte Sohlenabdrücke folgen der Wegmaske. Die Randbauten verwenden die bereits von `OmgStairs.plan` berechneten Stufenlagen. Nach einer Änderung des Bodens entstehen sie erneut. Eine Probe entlang jedes Abschnitts hält den Laufweg frei. Die zusätzlichen Bauten verschwinden in der Ferne.
 
-## Wunderwerkstatt
+Auf der Testkarte gab es 167 Stufen, 42 Geländerabschnitte, 46 Stücke Trockenmauer, sieben Laternen und zwei Bänke. Alle geprüften Mittelpunkte lagen außerhalb der Wegmaske. **Offen für die Wegeplanung** ist der oberste Anschluss des längsten Aufgangs mit 73 Stufen. Die letzten Stufen treffen dort auf die senkrechte Tempelgründung. Am Fuß schneidet stellenweise der Boden in die Platten. `stairs.gd` und die Gründung blieben in Claudes Bereich.
 
-[![Werkstatt mit Auswahl der Bausteine](wild6-liste.jpg)](wild6-liste.jpg)
+## 6 · Felder
 
-| Die Halme richten sich nach dem Regen auf | Ein Impuls hebt Schultern und Kopf |
-|---|---|
-| ![Regenfeld](wild6-regen.jpg) | ![Heilen am Brunnen](wild6-heil.jpg) |
+| Drei reife Kulturen in der oberen Reihe | Ernte bei 48 Prozent |
+| --- | --- |
+| [![Weizen, Kohl und Kürbisse aus rund 85 m](tafel7-acker.jpg)](tafel7-acker.jpg) | [![Die ersten Reihen sind abgeerntet](tafel7-schnitt.jpg)](tafel7-schnitt.jpg) |
 
-Alle 16 Bausteine haben ein Zeichen und ein eigenes Bewegungsmuster. Die Werkstatt zeigt sie in der Auswahl und neben den Zutaten. Bis zu vier Bausteine teilen sich beim Wirken den vorhandenen Partikelschwarm. Eigene Wunder behalten ihr gewähltes Bodensiegel. Bei reduzierter Bewegung bleibt der Schwarm aus. Der Ladevorgang bereitet alle Teilchenarten, den Blitz mit Lichtquelle sowie einzelne Beerensträucher und lose Gebäudeteile vor.
+`homestead.gd` liest pro Feld `kind`, `ripe` und optional `cut`. Vor der Umstellung funktionieren auch Kalenderfelder ohne diese Werte. Das Korn wogt, Kohl bildet Köpfe und [Kürbisse reifen zwischen Ranken](tafel7-kuerbis.jpg). Nach dem Schnitt bleiben Furchen und bei Weizen Stoppeln. Je Kultur teilen sich die Felder zwei Detailstufen, mit einem MultiMesh pro sichtbarem Feld. Die Nahstufe reicht 47 m, die Fernstufe 136 m. Die Vergleichsbilder verwenden gezielt gesetzte Testwerte.
 
-## Leistung
+## 7 · Am Hafen
 
-Godot 4.8, Vulkan Forward+, RTX 3060 Laptop, Startwert 7. Aufruf mit 1920 × 1080 ohne VSync. Der Bildpuffer meldete im randlosen Fenster 1954 × 1080. Die Werte stammen aus `res://tools/leistung.tscn`, der Szene hinter `sh tools/leistung.sh stufen=2`. Alle Werte beziehen sich auf „Hoch“. Das Dorf hatte anfangs 294 Bewohner und nach der Übernahme von `bd04336` 293. Die Reihen zeigen die Streuung bei gleicher Kamera. Die Änderungen an der Simulation sind im letzten Vergleich mit enthalten.
+| Auswerfen, warten, Netz einholen | Schwarm vor dem Steg |
+| --- | --- |
+| [![Kostüm- und Bewegungsprobe am Brunnen](tafel7-fischer.jpg)](tafel7-fischer.jpg) | [![Fischschatten im Wasser](tafel7-fisch.jpg)](tafel7-fisch.jpg) |
 
-| Ort | Ausgangspunkt 66968a1 | Runde 6 vor Jagdhütte | Mit Jagdhütte | Abschlusstest | GPU im Abschlusstest |
-|---|---:|---:|---:|---:|---:|
-| Dorf, 85 m | 63 | 61 | 66 | 64 | 14,8 ms |
-| Dorf, 28 m | 66 | 64 | 64 | 64 | 14,8 ms |
-| Lichtung, 70 m | 85 | 82 | 84 | 81 | 11,5 ms |
-| Brumm, 16 m | 64 | 62 | 63 | 60 | 15,6 ms |
-| Sturm, 85 m | 73 | 71 | 73 | 69 | 13,6 ms |
+Das Trockengestell, das Netz und der volle Korb kommen aus `art/fischmarkt.py`. Die Modelle stehen mittig auf dem Boden und schauen nach +Z. Der Hut, die Schürze, Stiefel und der Rückenkorb begleiten den Fischer. Die drei Bewegungen liegen in `clips.json` und `bones.res` auf **32** (`fish-cast`), **33** (`fish-wait`) und **34** (`net-haul`). Die Mischung zwischen vorheriger und neuer Bewegung bleibt aktiv. Vor fertigen Häfen schwimmt eine Gruppe von 15 Fischen. Gelegentlich springt einer.
 
-Die ersten vier Zahlenspalten geben mittlere Bilder pro Sekunde an. Vor der Übernahme der Jagdhütte sanken die Zeichenaufrufe der Fernansicht im Verlauf der Runde von 2028 auf 2009, im letzten Lauf waren es 2007. Die Sichtprüfung lässt weit entfernte Kleinteile und Wildtiere außerhalb des Kamerabilds aus. Bei sechs Jahreszeitenvergleichen vor der Übernahme lag der Median der mittleren GPU-Zeit im Dorf zwischen 14,9 und 15,0 ms. Der Winter ist auf der Lichtung mit 16,6 ms gegenüber 11,5 ms im Frühling teurer.
+Die Kostümprobe ist am Dorfbrunnen inszeniert. Die Grafiktabelle hat 48 Plätze. Claudes Stand `d271730` ist übernommen. Beruf 10 und die drei Clips lösen die Fischertracht aus. Die Sprünge über Wasser folgen `works.fishers.bite(id)` und setzen bei Eis aus. Angelplatz und Transport des Fangs bleiben bei der Simulation.
 
-Zwei zusätzliche Läufe mit einer zweiten Godot-Instanz sind separat zu betrachten. Beim ersten lagen die fünf Werte in Tabellenreihenfolge bei 63, 30, 63, 29 und 31 Bildern/s. Im zweiten startete eine weitere Instanz während des Tests. Das Dorf aus 85 m fiel auf 9 Bilder/s bei 100,5 ms GPU-Zeit, die folgenden vier Orte lagen bei 66, 80, 62 und 70 Bildern/s.
+## 8 · Heilung und Regen
 
-### Spitzen bei Wundern
+| Heilung | Heilung mit Preis |
+| --- | --- |
+| [![Lichtfäden und frisches Grün](tafel7-heilung.jpg)](tafel7-heilung.jpg) | [![Rote Gegenströmung](tafel7-preis.jpg)](tafel7-preis.jpg) |
+| [![Wolke und Regenwand](tafel7-regen.jpg)](tafel7-regen.jpg) | [![Giftgrüner Regen](tafel7-gift.jpg)](tafel7-gift.jpg) |
 
-`wunder=1 spitzen=1` misst ein ganzes Zeitfenster nach jedem Wirken. Der Aufruf und das langsamste Bild fallen häufig auseinander.
+Bei der Heilung steigt das Licht vom Boden auf, Gräser werden grüner und die Bewohner richten sich auf und atmen durch. Im dunklen Gegenstück zieht ein roter Wirbel Licht ab. Wolke, Vorhänge, Einschläge und Ringe des Regens teilen sich den vorhandenen Vorrat von 1.552 Flächen. Nach dem Schauer dampft der Boden. Manchmal bleibt ein [Regenbogen über den Äckern](tafel7-bogen.jpg). Die Kosten und die Wirkung legt weiterhin die Simulation fest.
 
-| Wunder | Aufruf | Mittel | Längstes Bild | Zeitpunkt des längsten Bilds |
-|---|---:|---:|---:|---:|
-| Nahrung 1 | 2,28 ms | 17,2 ms | 24,0 ms | nach 949 ms |
-| Blitz 1 | 5,91 ms | 17,2 ms | 20,0 ms | nach 1460 ms |
-| Nahrung 2 | 3,29 ms | 18,9 ms | 42,5 ms | nach 286 ms |
-| Blitz 2 | 6,33 ms | 18,5 ms | 27,9 ms | nach 28 ms |
+## 10 · Häuser an der Gasse
 
-Die Ausreißer sind **noch offen**. Im ersten Nahrungsfenster entstand keine neue Grafikpipeline, beim ersten Blitz entstanden zwei. Vor der Jagdhütte erreichten die ersten Fenster je nach Lauf auch 38,2 ms und 33,2 ms. Am langsamsten Bild im zweiten Nahrungsfenster des Abschlusstests waren in Takt 236 u. a. `miracles` mit 9,77 ms, `settlement` mit 2,50 ms und `works` mit 1,13 ms beteiligt. Auch in Takt 249 beanspruchte `miracles` 9,90 ms. Ein sinnvoller nächster Messpunkt für Claude wäre `_linger()` während des Gewitters aus Blitz und Regen. Welcher Anteil dort entsteht, lässt sich an den Modulzeiten allein nicht ablesen.
+| Verschläge, Treppe und Markise | Erker mit Konsolen |
+| --- | --- |
+| [![Hauseingang](tafel7-anbau.jpg)](tafel7-anbau.jpg) | [![Fenster über Eck](tafel7-erker.jpg)](tafel7-erker.jpg) |
 
-## Prüfungen und Übergabe
+Der Startwert des Hauses bestimmt die Ausführung jedes Bauteils. Auch Gauben und geknickte Schornsteine variieren. Die Wäscheleine umgeht Erker und der Rauch setzt an der Spitze der Esse an. Die neuen Aufsätze hängen über `OmgTrim.of` an den Bauteilen und verschwinden mit ihnen. Für die neuen Details liegt die Sichtgrenze bei 56 m. Die geprüften Eingangstreppen ragten höchstens 0,772 m vor, Erker und Anbauten 0,764 m. Die Gauben sitzen einen Meter hinter der Wandachse.
 
-- `sh tools/pruefen.sh` meldete 0 fehlerhafte Skripte. `sh tools/test.sh` bestand alle 25 Gruppen mit 184 Tests und 1889 Prüfungen, darunter zehn Jagdtests und fünf Brückentests.
-- `sh tools/altstand.sh` lud die Kopie eines älteren Testspielstands bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Spielsekunden lebten dort 307 Menschen, keiner der sieben Funde lag auf Gebäuden und die Brücke war begehbar.
-- `sh tools/netztest.sh` mit Server und zwei lokalen Clients schloss alle 29 Prüfungen ohne Fehler ab.
-- Die 26 Godot-Bilder und drei Kreaturenstudien haben 1280 × 720 Bildpunkte. Die größte JPEG-Datei hat 244.873 Bytes. Die Quellen der Modelle, Grafiken und fünf KI-erzeugten Tierlaute stehen in [LIZENZEN.md](../../LIZENZEN.md).
+## 11 · Wunder nach Gehör
 
-Für die Bildproben ein eigenes leeres Verzeichnis als `OMG_DATA` setzen und Godot im Ordner `game` mit 1280 × 720 starten. Die Varianten stehen jeweils nach `--`. Die Szenen stellen gezielt Spielsituationen her.
+[![Segen, Ruhe, Freude und Feuer in einem Werkstattwunder](tafel7-werkstatt.jpg)](tafel7-werkstatt.jpg)
 
-| Szene unter `res://tools/` | Varianten |
-|---|---|
-| `winter_review.tscn` | Ohne Argument für Winter, alternativ `herd=1`, `rocks=1`, `magic=1` oder `lodge=1 throw=1` |
-| `fauna_review.tscn` | Tierbewegungen und Haltungen |
-| `bond_review.tscn` | `faces=1` |
-| `world_review.tscn` | `cast=1 games=1` |
+Jeder Baustein bekommt eine Lichtform, die zwischen den bestehenden Zeichen auf seiner Flugbahn erscheint. Bei Kombinationen folgen die kurzen Klänge und die Lichtformen im Abstand von 180 ms in der Reihenfolge des Rezepts. Die 16 Klänge wurden in `art/werkklang.py` aus Resonatoren und gefiltertem Rauschen erzeugt. Beispiele sind [Segen](../../game/assets/sfx/sigil_bless.wav), [Regen](../../game/assets/sfx/sigil_rain.wav), [Reparatur](../../game/assets/sfx/sigil_mend.wav) und [Sturm](../../game/assets/sfx/sigil_storm.wav). Die Effekte teilen sich weiterhin die sechs vorbereiteten Siegel mit je 84 Lichtflächen.
 
-Die Fassung liegt lokal auf `feature/wildnis-und-gesichter`. Für die Übernahme sind die Schrecksekunde und die Jägerkennung bei `kill` die beiden wichtigsten offenen Schnittstellen. Die Darstellungen speichern keine zusätzlichen Zustände. Für die zweite Art fehlt noch die Auswahl des Gründers.
+## 12 · Wer kommt mit dir?
+
+[![Brumm und Ringelschweif auf der Klippe](tafel7-wahl.jpg)](tafel7-wahl.jpg)
+
+Brumm winkt, gerät ins Stolpern und landet auf der Nase. Während er sich berappelt, [klaut Ringelschweif den Apfel](tafel7-apfel.jpg). Beide reagieren auf den Blick des Spielers. Das gewählte Tier springt nach vorn, das andere schmollt. Bei reduzierter Bewegung bleiben Blickrichtung, Beschriftung und Licht als Hinweise. Die Bühne hat eine eigene 3D-Welt und verwendet einen eigenen Zufallsgenerator.
+
+**Anschluss für Claude** — `OmgChoice.new()` als Kind hinzufügen, `chosen` und `cancelled` verbinden und dann `open()` aufrufen. Nach der Begrüßung sendet `chosen(kind: String)` einmal `"brumm"` oder `"ringel"`. Der Empfänger schließt die Bühne mit `close()`. Beim Abbruch schließt sie sich selbst und sendet `cancelled`. Der reguläre Start wartet auf die Einbindung der Art und des Namens durch die Spielleitung.
+
+In `choice_review.tscn` lässt sich die Bühne schon direkt spielen. Maus oder Pfeiltasten wechseln das Tier, Eingabe bestätigt, Escape geht zurück. Der automatisierte Durchlauf wählte mit der Tastatur erst Ringelschweif und bei reduzierter Bewegung Brumm.
+
+## 13 · Vom Dorf in die Ferne
+
+| Ruine auf der Kuppe | Terrassengärten |
+| --- | --- |
+| [![Wachturm](tafel7-turm.jpg)](tafel7-turm.jpg) | [![Terrassen mit Stützmauern](tafel7-terrasse.jpg)](tafel7-terrasse.jpg) |
+
+`fx/hillside.gd` sucht auf der Karte nach trockenen, freien Flächen abseits der Wege. Am Fluss steht eine Mühle mit eigenem Rad, das bei Frost langsamer wird und bei Eis stehen bleibt. Wird eine Gasse verlängert oder ein Gebäude errichtet, prüfen die betroffenen Standorte ihre Fläche erneut. In der Probe wurden alle sechs auf einen Weg versetzten Dekorationsobjekte einschließlich des Mühlrads ausgeblendet. Kleinere Details an den Häusern bleiben dem Nahbereich vorbehalten.
+
+Die [Modellprobe der Steinbrücke](tafel7-bruecke.jpg) zeigt die drei Bögen zur Kontrolle frei über dem Platz. In Godot misst `decor/bridge_stone.glb` 26 m entlang X und 5 m entlang Z. Die ebene Gehfläche liegt bei 0 m, die Pfeiler reichen bis −6 m, die Brüstung bis +0,989 m. Die Wahl der zweiten Brückenform beim Brückenbau liegt bei Claude.
+
+## 14 und 16 · Ein Tag und ein Winter an der Mühle
+
+| Morgendunst | Abendlicht |
+| --- | --- |
+| [![Die Mühle im Morgenlicht](tafel7-morgen.jpg)](tafel7-morgen.jpg) | [![Die Mühle am Abend](tafel7-abend.jpg)](tafel7-abend.jpg) |
+| Erste Eisschollen am Ufer | Zugefrorener Fluss |
+| [![Die Ufer vereisen zuerst](tafel7-eis.jpg)](tafel7-eis.jpg) | [![Eis mit Rissen und verwehtem Schnee](tafel7-winter.jpg)](tafel7-winter.jpg) |
+
+Die Baumkronen tragen kleinere, dichtere Blattgruppen, die im Gegenlicht durchscheinen. Die Rinde ist heller. Der Dunst folgt morgens dem Fluss und löst sich mit der Tageszeit auf. [Nachts](tafel7-nacht.jpg) bleiben Gelände und Häuser im blauen Licht erkennbar.
+
+Die Eisdecke wächst von den Ufern auf die Flussmitte zu. Die Oberseiten von [Stufen](tafel7-frost.jpg), Booten, Stegen und Zäunen nehmen Schnee an. Atem, Spuren und Eiszapfen aus Runde 6 bleiben erhalten. Die Tragfähigkeit des Eises bestimmt weiterhin die Simulation.
+
+## 15 · Eine Katze zu viel
+
+| Anschleichen | Aufflattern |
+| --- | --- |
+| [![Die Katze schleicht zum Hühnerhof](tafel7-katze.jpg)](tafel7-katze.jpg) | [![Die Hühner fliegen auf](tafel7-flucht.jpg)](tafel7-flucht.jpg) |
+
+Die Katze duckt sich und setzt zum Sprung an. Die Hühner scharren, picken und flattern bei Gefahr durch Wölfe oder die Kreatur auf. Die Probe löst das Erschrecken gezielt aus. Alle Hühner eines Dorfes teilen sich einen Zeichenaufruf. Für die Katze kommt in der Nähe ein zweiter dazu.
+
+## 17 · Weniger Zeichenaufrufe
+
+In derselben Dorfansicht aus 85 m entfielen von ursprünglich 1.985 Aufrufen zunächst 231 durch gemeinsame Oberflächen für Putz, Holz, Glas und Stein. Die Materialkennung im zweiten Satz Texturkoordinaten lässt die Maserung und Fensterkreuze stehen. Kleine Beschläge verschwinden früher. Innenböden und kleine Requisiten werfen keine eigenen Schatten mehr. Bei der Sonne mit zwei Schattenbereichen folgen die Grenzen enger der Kamerahöhe. So bleibt der Aufwand auf die sichtbaren Häuser konzentriert. Die beiden Berater behalten ihre Geometrie.
+
+## Nachstellen
+
+Für die Bildproben einen eigenen, beschreibbaren Ordner über die Umgebungsvariable `OMG_DATA` setzen. Die Probeszenen unter `game/tools` laufen über Godot mit `--path game`. Die Optionen folgen nach `--`.
+
+| Szene | Einzelne Aufrufe |
+| --- | --- |
+| `world_review.tscn` | `align=1`, `triumph=1`, `steps=1`, `crops=1`, `dock=1`, `spring=1`, `gables=1`, `sigils=1`, `hills=1`, `winterbank=1`, `kitten=1`, `calls=1` |
+| `choice_review.tscn` | Ohne Optionen interaktiv, mit `probe=1` automatisiert |
+| `bond_review.tscn` | `figure=1`, `ringel=1`, `ringel=1 cargo=1`, `ringel=1 acts=1 all=1`, `ringel=1 vergleich=1` |
+| `studio.tscn` | `body=figur cols=1 w=1280` bei 1280 × 360 oder `body=ringel pose=far w=1280` bei 1280 × 720, jeweils mit `out=…png` |
+
+## Prüfung und Leistung
+
+Godot 4.8 stable mit Vulkan auf einer GeForce RTX 3060 Laptop, Startwert 7 und 294 Bewohner beim Start. Das Fenster war mit 1920 × 1080 angefordert, Godot meldete 1954 × 1080. Die Messungen liefen nacheinander. Stufe 2 entspricht „Hoch“. Die Zahlen sind Mittelwerte eines Laufs, keine garantierten Mindestwerte.
+
+| Ort | Bilder/s | Mittel in ms | 99. Perzentil in ms | GPU in ms | Aufrufe | Mio. Dreiecke |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dorf 85 m | 76 | 13,2 | 15,9 | 12,6 | 1.346 | 3,5 |
+| Dorf 28 m | 64 | 15,7 | 18,9 | 15,0 | 1.291 | 4,7 |
+| Lichtung 70 m | 81 | 12,4 | 16,1 | 11,5 | 989 | 2,9 |
+| Kreatur 16 m | 60 | 16,6 | 21,3 | 15,6 | 1.277 | 6,3 |
+| Sturm 85 m | 82 | 12,2 | 18,3 | 10,9 | 1.342 | 2,9 |
+
+Mit `sh tools/leistung.sh stufen=2` liegt die Dorfansicht etwa 32 % unter den vorherigen 1.985 Aufrufen. Ein weiterer Durchlauf ergab 1.347 Aufrufe bei 74 Bildern/s, bei der Kreatur 62 Bilder/s. Die Nahansicht der Kreatur liegt damit direkt am Zielwert. Der Grafikspeicher lag bei 572 MB.
+
+Im direkten Wechsel bei 16 m, gleichem Alter von 20 und angehaltener Spielzeit hat jede Art vier Durchgänge mit je 25 Bildern zum Anlaufen und 100 Messbildern. Die GPU brauchte für das gesamte Bild im Median **10,83 ms mit Brumm** und **9,62 ms mit Ringelschweif**.
+
+Für die separate Aufschlüsselung mit `teile=1` erkennt `leistung.gd` derzeit nur Ortsnamen der Geländekarte. `creature:16` schlägt dort bei `terrain.place("creature")` fehl. Die normale Bildratenmessung behandelt die Kreatur korrekt. Eine lokale Messkopie hat die Kameraposition aus dieser Messung auch für `_parts()` verwendet. Bei zwei Durchgängen entfielen dort etwa 1,64 ms auf `life`. Die Kopie ist kein Bestandteil des Spiels.
+
+### Wunder
+
+Mit `sh tools/leistung.sh wunder=1 spitzen=1` werden die Wunder zweimal nacheinander im selben Dorf ausgelöst. Die Werte zeigen Mittel und längstes Bild in Millisekunden. Die Anzahl laufender Aufgaben ändert sich durch die Zerstörung im ersten Durchlauf.
+
+| Wunder | Erstes Mal | Zweites Mal |
+| --- | ---: | ---: |
+| Ohne Zauber | 13,0 / 16,1 | 14,9 / 23,3 |
+| Heilung | 13,2 / 18,4 | 15,0 / 19,5 |
+| Regen | 14,3 / 19,0 | 14,0 / 23,6 |
+| Nahrung | 15,4 / 94,1 | 14,9 / 23,5 |
+| Wald | 14,6 / 18,7 | 15,7 / 27,2 |
+| Feuerball | 15,3 / 28,3 | 15,5 / 34,1 |
+| Blitz | 15,5 / 26,0 | 15,7 / 22,4 |
+
+**Hinweis für Claude** — In zwei Läufen während des ersten Nahrungswunders brauchte ein Bild bei Takt 116 jeweils 84,3 bzw. 94,1 ms. Die Messung ordnet 58,6 bzw. 65,2 ms dem Modul `works` zu. Bei diesem Takt wird unter anderem `_wish()` für alle Dörfer aufgerufen. Die Bauplatzsuche wäre dort ein Kandidat für eine getrennte Messung. Die einzelnen Funktionen innerhalb von `works` wurden hier nicht gemessen.
+
+### Funktionsprüfung
+
+- `sh tools/pruefen.sh` meldete null fehlerhafte Skripte. `sh tools/test.sh` bestand in 28 Gruppen mit 204 Tests und 2.013 Prüfungen, einschließlich der neuen Feld- und Fischertests. Danach wurden noch die rein grafische Freigabe neu bebauter Hangflächen und die zugehörige Bildprobe ergänzt und separat mit der Skriptprüfung und Vulkan geprüft.
+- `tools/altstand.sh` lud eine Kopie bei Takt 121 mit 296 Bewohnern und 219 Bauten. Nach 60 Sekunden waren es 299 Bewohner, alle sieben Funde lagen frei und die Brücke war begehbar.
+- Die lokale Netzprobe bestand mit acht Sekunden Vorlauf für den Server. Server und zwei Clients meldeten 4, 14 und 11 Prüfungen ohne Fehler. Beim gemeinsamen Start hatte zuvor die Passwortprüfung zu früh geendet. Unter paralleler Last trat in einem früheren Lauf auch ein Zugriff auf `held` an einem `RigidBody3D` in `things.gd:163` auf. In den getrennten Wiederholungen trat er nicht mehr auf.
+- Die vorberechneten Zwischenstufen in `lods.res` umfassen 161 Netze und 2.835 KiB. Beim Erzeugen warnt Godot vor dem veralteten `SurfaceTool.generate_lod()` und meldet für einzelne Reduktionen `index_count == 0`. `framework/lods.gd` überspringt leere Ergebnisse. Die Laufzeitproben zeigten diese Meldung nicht.
