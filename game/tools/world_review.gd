@@ -16,6 +16,37 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("lanterns"):
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		cam.set_process(false)
+		Omg.mod("discovery").reveal(town,630.)
+		_close(cam,town,Vector3(10.,12.,19.),1.)
+		sky.hour = 20.86
+		await _photo("evening",2.32)
+		sky.hour = 2.
+		await _photo("sleep",1.17)
+		var citizen := OmgCrowd.single(0,Color(1.,.08,.113,0.),1.)
+		add_child(citizen)
+		citizen.position = ground.on(town.x,town.z+5.25)
+		citizen.rotation.y = .6
+		_close(cam,citizen.position,Vector3(-1.,1.4,4.42),1.)
+		await _photo("lantern",1.23)
+		if not ground.info.river.is_empty():
+			var p = ground.info.river[ground.info.river.size()/2]
+			var brook := Vector3(p[0],p[2],p[1])
+			Omg.mod("discovery").reveal(brook,180.)
+			_close(cam,brook,Vector3(0,4,12),.51)
+			await _photo("brook",2.)
+		print(Omg.tools.run("season 3"))
+		sky.hour=23.
+		_close(cam,town,Vector3(-2,14.,8.),19.)
+		await _photo("aurora",2.2)
+		await menu.quit()
+		return
 	if Omg.args.has("tide"):
 		hud.shown = false
 		Omg.mod("hand").enabled = false

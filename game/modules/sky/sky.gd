@@ -59,6 +59,7 @@ var _flash := 0.0
 func setup() -> void:
 	Omg.shader_global("omg_wind", 1.0)
 	Omg.shader_global("omg_night", 0.0)
+	Omg.shader_global("omg_late",0.)
 	Omg.shader_global("omg_cloud", 0.4)
 	Omg.shader_global("omg_season", 1.0)
 	Omg.shader_global("omg_year", Vector4.ZERO)
@@ -282,6 +283,8 @@ func apply(delta: float) -> void:
 	var frost := (1.-smoothstep(.3,2.4,absf(hour-6.7)))*maxf(winter,autumn*.51)
 	Omg.shader_global("omg_year",Vector4(spring,autumn,winter,frost))
 	var calm := bool(Omg.config.get_value("access/reduced_motion"))
+	_sky.set_shader_parameter("calm",calm)
+	_sky.set_shader_parameter("winter_light",winter)
 	var liquid := rain*(1.-smoothstep(.12,.79,winter))
 	_drops.amount_ratio = liquid*(.35 if calm else 1.)
 	_drops.emitting = liquid>.03 and up<220.
@@ -311,6 +314,7 @@ func apply(delta: float) -> void:
 	sun.light_volumetric_fog_energy = lerpf(1.0, .78, dusk)
 	Omg.shader_global("omg_season", season)
 	Omg.shader_global("omg_night", night)
+	Omg.shader_global("omg_late",smoothstep(20.64,26.8,hour+24. if hour<8. else hour))
 	Omg.shader_global("omg_wind", wind)
 	Omg.shader_global("omg_cloud", cloud)
 

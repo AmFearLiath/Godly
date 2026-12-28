@@ -341,6 +341,7 @@ func _market(world: Node3D) -> void:
 	if Omg.mod("things") and Omg.mod("life"): world.add_child(preload("res://modules/fx/brood.gd").new())
 	world.add_child(preload("res://modules/fx/tracks.gd").new())
 	world.add_child(preload("res://modules/fx/shoal.gd").new())
+	world.add_child(preload("res://modules/fx/fireflies.gd").new())
 	var climb := preload("res://modules/fx/climb.gd").new()
 	climb.name = "Climb"
 	world.add_child(climb)

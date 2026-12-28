@@ -706,6 +706,12 @@ func _equipment() -> void:
 		_far_gear()
 		return
 	if not _child:
+		_prop = 32
+		_shaft(Vector3.DOWN*.125,Vector3.UP*.036,.013,.013,BRASS,7)
+		_shaft(Vector3.DOWN*.334,Vector3.DOWN*.144,.099,.098,Color(1.,.53,.031),8,1.,6)
+		for y in [-.351,-.134]:
+			_shaft(Vector3.UP*(y-.025),Vector3.UP*(y+.027),.125,.123,HIDE,8,.89,6)
+		_prop = 0
 		_defence()
 	for job in [1,2,3,4,9,10]:
 		_prop = job

@@ -83,6 +83,7 @@ void vertex() {
 	if(defence) gear = pb.z==25?25:22+int(look*3.);
 	bool seed=pb.z>=11 && pb.z<=18 && gear==1 && !calm;
 	if(pb.z==20 && omg_night>.16) gear=20;
+	if(gear==0 && (code==1 || code==2) && look<.59 && omg_night>.47 && figure!=2) gear=32;
 	int reg=int(COLOR.a*16.);
 	float old=fract(INSTANCE_CUSTOM.w)>.4 ? 1. : 0.;
 	float r2=fract(look*41.77),r3=fract(look*97.13);
@@ -112,6 +113,7 @@ void vertex() {
 			}
 		}
 	}
+	if(pb.z==32) pb.x=10;
 	bool held=hunter && pb.z==4;
 	if(held){
 		pb.x=10;
@@ -157,7 +159,7 @@ void vertex() {
 		if(!calm) VERTEX.z+=.055*sin(TIME*15.+VERTEX.x*14.)*smoothstep(.61,.91,VERTEX.y);
 	}
 	float r1=fract(look*17.31);
-	cloth = (pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
+	cloth = (pb.z==32 && COLOR.r>.96)?18:(pb.z>0 && reg==7 && COLOR.b>COLOR.r*.67)?17:(pb.z==20 && reg==8 && COLOR.r>.95)?16:reg;
 	float stout = smoothstep(.16,.88,r1);
 	float torso = smoothstep(.31,.96,lp.y)*(1.-smoothstep(1.16,1.56,lp.y));
 	if(angler){
@@ -215,6 +217,11 @@ void vertex() {
 	}
 	bool flame = pb.z==24 && VERTEX.y>.551;
 	VERTEX = (m * vec4(VERTEX, 1.)).xyz;
+	if(pb.z==32){
+		// In der freien Gangart gibt es keinen Werkzeuganker. Der Bügel
+		// folgt dem Handballen, die Laterne hängt senkrecht darunter.
+		VERTEX=(m*vec4(.843,1.409,-.051,1.)).xyz+vec3(.049,-.003,.022)+lp;
+	}
 	if(line) {
 		vec3 anchor=(m*vec4(0.,2.35,0.,1.)).xyz;
 		VERTEX = anchor+vec3(lp.x,-lp.z+.1*(lp.y-2.35),lp.y-2.35+.37*lp.z);
