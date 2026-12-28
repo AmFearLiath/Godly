@@ -14,7 +14,7 @@ Stand 28. Dezember 2026. Runde 7 mit beiden Nachträgen ist vollständig überno
 
 ## Nachtrag vom 28. Dezember: Wünsche des Gründers
 
-Der Gründer hat gespielt und vier Dinge genannt, die ins Bild gehören. **Bitte erst das zweite Volk fertig machen, dann diese vier, danach weiter mit Punkt 3.**
+Der Gründer hat gespielt und fünf Dinge genannt, die ins Bild gehören. **Bitte erst das zweite Volk fertig machen, dann diese fünf, danach weiter mit Punkt 3.**
 
 ### A · Kühe und Schafe neu bauen
 
@@ -50,6 +50,19 @@ Ich baue gerade, dass die Gesinnung den Speiseplan bestimmt: Böse Kreaturen fre
 
 - `decor/manger.glb`: großer Futtertrog aus Holz und Stein, 3,5 × 1,6 m, leer. Dazu die Füllungen `manger_fruit.glb` (Obst, Kürbis, Brot), `manger_honey.glb` (Honigkuchen und Waben) und `manger_meat.glb` (Fleisch und Knochen), gleicher Nullpunkt.
 - Bewegungen für beide Arten: aus dem Trog fressen, an Knochen nagen, etwas Kleines schnappen und hinunterschlucken. Bitte komisch statt blutig, zum Beispiel bleibt ein Hut übrig.
+
+### E · Ringelschweif näher an deinen Entwurf
+
+Vorlage und Messlatte ist [Entwurf C](art-c.jpg). Im Spiel wirkt er noch wie ein gedrungenes Plüschtier. Die Unterschiede, nach Wirkung sortiert:
+
+- **Gestalt:** Im Entwurf langgliedrig und schlaksig, mit langen Armen, die fast den Boden berühren, langen Beinen, schmaler Taille und kleinem Kopf. Im Modell kurze Glieder, runder Rumpf und großer Kopf.
+- **Gesicht:** schiefes, verschmitztes Grinsen, kleinere Augen mit schweren Lidern und Seitenblick, dunkelblaue Zeichnung auch über den Lidern, kleine Ohren. Im Modell große, starre Augen und ein festes Zahnlächeln.
+- **Farbe:** Sandgold mit hellem Bauch und weichen Übergängen statt sattem Orange. Die Mitte legst du in `dress` neu fest, das Erbgut verschiebt sie weiter nach beiden Seiten.
+- **Fell:** feine, lange, fließende Strähnen, die Mähne steht wie vom Wind zerzaust ab. Im Modell sind die Büschel kurz und grob.
+- **Hände und Füße:** lange, ledrige, dunkelbraune Greiffinger, mit denen er Dinge zwischen zwei Fingern hält.
+- **Schweif:** weiche, breite Ringe in Honig und Rehbraun statt harter dunkler Bänder.
+
+Knochennamen, Formregler und Bewegungen bleiben. Wenn sich Kopf oder Rumpf verschieben, passe bitte `bulk` und `hull` in `life/species.json` an und prüfe es mit `plan="play:ringel,face:4"`. Abnahme: gleiche Haltung und Kamera wie im Entwurf, beide Bilder nebeneinander. Der Gründer schaut es sich danach an.
 
 ## 1 · Ein zweites Volk
 
