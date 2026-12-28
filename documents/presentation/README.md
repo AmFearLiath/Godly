@@ -1,6 +1,8 @@
 # Oh My Gods! · Titel, Intro und Menü
 
-[Runde 7 · Göttliche Tafeln und Ringelschweif](astra.md) · [Brumms Körperbau](tafel7-brumm.jpg) · [Ernte](tafel7-schnitt.jpg)
+[Runde 8 · Das Nebelvolk](astra.md) · [Drei Völker](voelker.md)
+
+[Runde 7 · Göttliche Tafeln und Ringelschweif](astra-7.md) · [Brumms Körperbau](tafel7-brumm.jpg) · [Ernte](tafel7-schnitt.jpg)
 
 [Runde 6 · Wildnis, Winter und Gesichter](astra-6.md) · [Drei Kreaturen zur Wahl](astra-6.md#die-zweite-kreatur)
 
