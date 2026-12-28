@@ -117,9 +117,12 @@ func decide(options: Array) -> Dictionary:
 				again -= 0.16 * exp(-(clock - r[0]) / 45.0)
 		if again < -0.02:
 			why.append(["again", again])
-		var ask: float = o.get("bonus", 0.0)
-		if ask != 0.0:
-			why.append(["order", ask])
+		var care: float = o.get("plan", 0.0)
+		if care != 0.0:
+			why.append(["plan", care])
+		var ask: float = o.get("bonus", 0.0) + care
+		if o.has("bonus"):
+			why.append(["order", o.bonus])
 		# Anlass aus der Umgebung, etwa eine Wunde oder ein Brand: [Grund, Gewicht]
 		var push: Array = o.get("push", [])
 		if not push.is_empty():
@@ -153,12 +156,13 @@ func began(act: String, kind: String) -> void:
 
 
 ## Handlung geglückt: Bedürfnisse sinken, die Erleichterung wirkt als Belohnung.
-func finished(act: String, kind: String, pos: Vector3, share := 1.0) -> void:
+func finished(act: String, kind: String, pos: Vector3, share := 1.0, fills := 0.0) -> void:
 	var a: Dictionary = acts[act]
 	var relief := 0.0
 	for n in a.needs:
 		var was: float = need[n]
-		need[n] = clampf(was + float(a.needs[n]) * share, 0.0, 1.0)
+		var by: float = -fills if n == "hunger" and fills > 0.0 else float(a.needs[n])
+		need[n] = clampf(was + by * share, 0.0, 1.0)
 		relief += (was - need[n]) * (0.4 + was)
 	moral = clampf(moral + float(a.get("moral", 0.0)) * 0.03, -1.0, 1.0)
 	feel("joy", relief * 0.35)

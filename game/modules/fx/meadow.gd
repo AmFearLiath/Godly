@@ -1,5 +1,5 @@
 extends Node3D
-## Hof und Weide bleiben reine Kulisse. Die kleinen Wege liegen vollständig
+## Hunde und Katzen sind Kulisse, Kühe und Schafe kennt die Simulation (OmgLivestock). Die kleinen Wege liegen vollständig
 ## auf einer freien Fläche. Bei Neubauten wird die Gruppe neu platziert.
 const Batch := preload("res://modules/fx/fauna.gd")
 const Stock := ["cow","sheep","dog","cat"]
@@ -12,6 +12,9 @@ var _shade := MultiMesh.new()
 var _clock := .0
 var _scan := .0
 var _houses := 0
+var _stamp := -1
+var _spots: Array[Vector3] = []
+var _check := 9.
 var _calm := false
 static var _wings: ArrayMesh
 
@@ -73,38 +76,37 @@ func _place() -> void:
 	_lots.clear()
 	for b in _pens: b.multimesh.visible_instance_count = 0
 	var used: Array[Vector3] = []
-	var pasture := _town
-	for group in 2:
-		var farm := group==0
-		var n := 0
-		for i in 116:
-			var dir := Vector2.from_angle(2.4*i+.67)
-			var r := 4.+sqrt(float(i))*1.59
-			var p := _town+Vector3(dir.x,0,dir.y)*r
-			if farm:
-				if n==0: p = _town+Vector3(dir.x,0,dir.y)*(39.+float(i%7)*3.1)
-				else: p = pasture+Vector3(dir.x,0,dir.y)*(2.7+.61*sqrt(float(i)))
-			if not _land.inside(p.x,p.z) or _land.is_wet(p.x,p.z): continue
-			if _land.normal(p.x,p.z).y<(.973 if farm else .942): continue
-			var road: float = _land.ground_at("splat",p.x,p.z).g
-			if (farm and road>.24) or (not farm and road<.36): continue
-			p = _land.on(p.x,p.z)
-			if used.any(func(other: Vector3) -> bool: return other.distance_to(p)<(2.73 if farm else 2.)): continue
-			if not build.near(p,1.52 if farm else 1.12).is_empty(): continue
-			if farm and Omg.mod("flora") and not Omg.mod("flora").around(p,1.52,"wood").is_empty(): continue
-			if n==0 and farm: pasture = p
-			var k := int(n>=2) if farm else 2+n%2
-			var b: Batch = _pens[k]
-			var idx := b.multimesh.visible_instance_count
-			b.multimesh.visible_instance_count += 1
-			var animal := {"at":p,"slot":_lots.size(),"kind":k,"index":idx,"yaw":i*2.417,"scale":.84+.135*sin(4.5*i),"phase":i*.237,"clip":Batch.EAT if farm else Batch.IDLE}
-			_lots.append(animal)
-			_show(animal,0.)
-			used.append(p)
-			n += 1
-			if n>=(6 if farm else 4): break
-
+	# Kühe und Schafe stehen, wo die Simulation sie kennt; gefressene fehlen eine Weile.
+	var town := Omg.mod("settlement")
+	var id := -1
+	for t in town.towns:
+		if t.center.distance_to(_town)<1.: id = t.id
+	_stamp = town.herd.stamp
+	_spots = OmgLivestock.spots(_town)
+	for i in _spots.size():
+		used.append(_spots[i])
+		if town.herd.here(id,i): _join(_spots[i],int(i>=OmgLivestock.COWS),i*3+1,Batch.EAT)
+	var n := 0
+	for i in 116:
+		var dir := Vector2.from_angle(2.4*i+.67)
+		var p := _town+Vector3(dir.x,0,dir.y)*(4.+sqrt(float(i))*1.59)
+		if not _land.inside(p.x,p.z) or _land.is_wet(p.x,p.z) or _land.normal(p.x,p.z).y<.942: continue
+		if _land.ground_at("splat",p.x,p.z).g<.36: continue
+		p = _land.on(p.x,p.z)
+		if used.any(func(other: Vector3) -> bool: return other.distance_to(p)<2.): continue
+		if not build.near(p,1.12).is_empty(): continue
+		_join(p,2+n%2,i,Batch.IDLE)
+		used.append(p)
+		n += 1
+		if n>=4: break
 	_shade.visible_instance_count = _lots.size()
+
+func _join(p: Vector3, kind: int, i: int, clip: int) -> void:
+	var b: Batch = _pens[kind]
+	var animal := {"at":p,"slot":_lots.size(),"kind":kind,"index":b.multimesh.visible_instance_count,"yaw":i*2.417,"scale":.84+.135*sin(4.5*i),"phase":i*.237,"clip":clip}
+	b.multimesh.visible_instance_count += 1
+	_lots.append(animal)
+	_show(animal,0.)
 
 func _show(a: Dictionary, time: float) -> void:
 	var b: Batch = _pens[a.kind]
@@ -147,7 +149,10 @@ func _process(dt: float) -> void:
 	if not eye or eye.global_position.distance_squared_to(position)>163.*163.:
 		_scan = .48
 		return
-	if _houses!=Omg.mod("structures").list.size(): _place()
+	if _houses!=Omg.mod("structures").list.size() or _stamp!=Omg.mod("settlement").herd.stamp: _place()
+	elif _clock>_check:
+		_check = _clock+9.
+		if _spots!=OmgLivestock.spots(_town): _place()
 	_scan = .49 if _calm else .032 if eye.global_position.distance_squared_to(position)<46.*46. else .34
 	if _calm: return
 	for a in _lots:

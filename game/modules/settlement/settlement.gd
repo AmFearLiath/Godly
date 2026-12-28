@@ -46,6 +46,7 @@ var _sky: OmgModule
 var _rng := OmgRng.new()
 var _site_no := 0
 var _specs: Array = []
+var herd := OmgLivestock.new()           ## Weidevieh
 var trails: OmgTrails                    ## Pfade, die sich die Leute selbst treten
 var _trodden: PackedVector2Array = []   ## Wegpunkte, an die neue Pfade anschließen
 var _lanes: Dictionary = {}              ## Dorf -> OmgLanes; Dörfer aus älteren Spielständen haben keine
@@ -90,6 +91,7 @@ func world_begin(params: Dictionary) -> void:
 	add_child(stock)
 	stock.setup(self, _build)
 	trails = OmgTrails.new(self)
+	herd = OmgLivestock.new()
 	_things.makers.goods = stock.loose
 	if not _ground.changed.is_connected(_on_ground):
 		_things.settled.connect(_on_rest)
@@ -1078,6 +1080,7 @@ func sim_tick(dt: float) -> void:
 		crops.tick(_sky)
 	if Omg.tick % 100 == 40:
 		_plan_ahead()
+		herd.tick()
 
 
 func _event(kind: int, a: int, b: int, c: int) -> void:
@@ -1366,7 +1369,7 @@ func _process(_delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads, "lanes": _pack_lanes(), "trails": trails.save()}
+	return {"people": people.save(), "towns": towns, "fields": fields, "projects": _projects, "sites": _site_no, "rng": _rng.state, "trodden": _trodden, "ways": people.ways().compress(FileAccess.COMPRESSION_ZSTD), "heads": _heads, "lanes": _pack_lanes(), "trails": trails.save(), "herd": herd.gone}
 
 
 func _pack_lanes() -> Dictionary:
@@ -1380,6 +1383,8 @@ func load_state(s: Dictionary) -> void:
 	people.set_ways((s.ways as PackedByteArray).decompress(256 * 256 * 2, FileAccess.COMPRESSION_ZSTD))
 	people.load(s.people)
 	trails.load_(s.get("trails", {}))
+	herd.gone = s.get("herd", {})
+	herd.stamp += 1
 	# Ältere Stände kennen manche Angaben noch nicht; dann gelten die der frisch angelegten Dörfer.
 	_trodden = s.get("trodden", _trodden)
 	_lanes.clear()

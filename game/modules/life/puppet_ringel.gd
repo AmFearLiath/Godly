@@ -52,7 +52,7 @@ func _torso(delta: float) -> void:
 	var sway := .0 if acting.calm else .087*sin(TAU*_phase)*smoothstep(.2,1.7,_rel())
 	# Der Nacken steht höher als bei Brumm. Zum Trinken knickt das Tier zusätzlich
 	# in der Hüfte ein, beim Schlafen liegt die Wange zwischen den Händen.
-	var low := pose=="eat" and acting.act not in ["eat_bush","eat_person"]
+	var low := pose=="eat" and acting.act not in ["eat_bush","eat_person","eat_tree"]
 	_bow = lerpf(_bow,float(low),1.-exp(-delta*6.*_tempo))
 	_sleep = lerpf(_sleep,float(pose=="lie"),1.-exp(-delta*5.*_tempo))
 	var shift := Vector3(sway,-.636*_upright-.18*_bow-.092*_sleep,.08*_upright)

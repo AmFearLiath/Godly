@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone"}
+const SIGNS := {"lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone", "heave": "stone", "devour": "food", "": "paw", "slim": "leaf", "round": "food", "strong": "sword", "auto": "paw", "mixed": "food", "fruit": "leaf", "honey": "sun", "meat": "deer"}
 
 var _box: PanelContainer
 var _list: VBoxContainer
@@ -58,6 +58,7 @@ func open(target: Dictionary, at: Vector2) -> void:
 				Omg.actions.request("leash_off",{"id":c.id})
 				close()))
 		_list.add_child(OmgStyle.label("life.orders.training","Small"))
+		_pick("life.plan.head", OmgDiet.PLANS, c.plan, "life.plan.", func(p: String) -> void: Omg.actions.request("creature_plan", {"id": c.id, "plan": p}))
 	for k in kinds:
 		_list.add_child(_button("life.order." + k, func() -> void:
 			Omg.actions.request("order", {"creature": c.id, "kind": k, "ref": int(target.get("id", 0)), "at": target.at, "again": Input.is_key_pressed(KEY_SHIFT)})
@@ -75,6 +76,9 @@ func _uses(target: Dictionary) -> void:
 	var works := Omg.mod("works")
 	if works == null or target.get("type", "") != "building":
 		return
+	var life := Omg.mod("life")
+	if life.is_trough(target.id):
+		_pick("life.fare.head", ["auto"] + OmgDiet.FARES.keys(), life.fares.get(target.id, "auto"), "life.fare.", func(f: String) -> void: Omg.actions.request("fare", {"id": int(target.id), "fare": f}))
 	for u in works.uses(target.id):
 		if _list.get_child_count() == 0:
 			_list.add_child(OmgStyle.label("structures.kind." + str(Omg.mod("structures").list[target.id].kind), "Strong"))
@@ -87,6 +91,23 @@ func _uses(target: Dictionary) -> void:
 		OmgLoc.bind(b, "tooltip_text", "works.use.%s.tip" % u)
 		b.disabled = not u in ["ask", "read"] and not u.begins_with("bless_") and works.wait(target.id) > 0
 		_list.add_child(b)
+
+
+## Eine Wahl aus wenigen Möglichkeiten; die geltende ist gedrückt.
+func _pick(head: String, all: Array, now: String, prefix: String, fn: Callable) -> void:
+	_list.add_child(OmgStyle.label(head, "Strong"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	for k: String in all:
+		var b := _button(prefix + (k if k != "" else "free"), func() -> void:
+			fn.call(k)
+			close())
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.toggle_mode = true
+		b.button_pressed = k == now
+		OmgLoc.bind(b, "tooltip_text", prefix + (k if k != "" else "free") + ".tip")
+		grid.add_child(b)
+	_list.add_child(grid)
 
 
 ## Bei einem Fund: die gute und die böse Wahl mit ihrem Preis.

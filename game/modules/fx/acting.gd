@@ -289,15 +289,15 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 				tongue = .66*leap
 				roll += .22*sin(beat*.38)*rise
 				if act=="play_yard": _offset[1] = Vector3(.0,.56,-.52)*leap
-		"bring_wood","bring_stone":
+		"bring_wood","bring_stone","heave":
 			var load_up := smoothstep(.1,.76,a)*(1.-smoothstep(.0,.32,.32-_left))
-			tilt += load_up*(.39 if act=="bring_stone" else .57)
-			shift.y -= load_up*(.12 if act=="bring_stone" else .05)
+			tilt += load_up*(.39 if act!="bring_wood" else .57)
+			shift.y -= load_up*(.12 if act!="bring_wood" else .05)
 			jaw -= .32*load_up
-		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person":
+		"eat_bush","eat_field","eat_store","eat_gift","feed","eat_person","eat_tree","eat_cattle","eat_fish":
 			var bite := .5+.5*cos(beat*1.32)
 			var gulp := pow(maxf(0.,sin(beat*.46)),4.)
-			var high := .21 if act=="eat_bush" else -.165 if act=="eat_field" else 0.
+			var high := .21 if act=="eat_bush" else .17 if act=="eat_tree" else -.165 if act in ["eat_field","eat_fish"] else 0.
 			tilt += rise*(high+.48*gulp-.178*bite)
 			nod += rise*.086*sin(beat*1.32)
 			yaw += rise*.132*cos(beat*.48)

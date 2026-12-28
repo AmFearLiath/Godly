@@ -415,7 +415,8 @@ func test_every_order_finds_a_target() -> void:
 		own[k] = build.raise(k, Omg.mod("terrain").on(at.x + 70.0 + own.size() * 30.0, at.z - 60.0), 0.0, {"style": "wood", "town": 0})
 	var camp: int = Omg.mod("finds").list.values().filter(func(f: Dictionary) -> bool: return f.kind == "bandits")[0].id
 	for k in OmgOrders.KINDS:
-		var ref: int = own.beastschool if k.begins_with("lesson_") else own.spellyard if k.begins_with("learn_") else {"train": own.training, "feed": own.feeder, "show": own.arena, "cure": own.beastbath, "build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who, "chase": camp}.get(k, -1)
+		var ref: int = own.beastschool if k.begins_with("lesson_") else own.spellyard if k.begins_with("learn_") else {"train": own.training, "feed": own.feeder, "show": own.arena, "cure": own.beastbath, "build": home, "douse": home, "smash": home, "tribute": town.towns[1].store, "greet": who, "heal": who, "scare": who, "attack": who, "devour": who, "chase": camp}.get(k, -1)
+		c.mind.moral = -0.6 if k == "devour" else 0.0
 		var a: Array = life.orders._aim(c, {"kind": k, "ref": ref, "at": town.towns[0].quarry if k == "stone" else (bush if k == "eat" else at)})
 		ok(a.size() == 4 and OmgMind.acts.has(a[0]) and a[2].is_finite(), "%s: %s" % [k, str(a)])
 		ok(Omg.loc.text("life.order." + k) != "life.order." + k and Omg.loc.text("life.act." + a[0]) != "life.act." + a[0], "%s hat Texte" % k)

@@ -37,6 +37,7 @@ var leash := OmgLeash.new(self)          ## Führen und Anbinden
 var tethers: Node3D                     ## sichtbare Leinen am Pflock und in fremder Hand
 var menu: OmgOrderMenu
 var card: OmgGenomeCard
+var fares: Dictionary = {}              ## Krippe -> Kost, siehe OmgDiet.FARES; ohne Eintrag folgt sie dem Pflegeplan
 var blessing := ""                      ## wartet auf das nächste Ei, siehe BLESSINGS
 var _next := 1
 var _rng := OmgRng.new()
@@ -69,6 +70,16 @@ func start() -> void:
 	Omg.actions.define("order_clear", func(e: Dictionary, _who: int) -> bool:
 		list[e.creature].orders.clear()
 		return true, {"right": "act", "rate": 4.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("creature") is int and list.has(e.creature)})
+	Omg.actions.define("creature_plan", func(e: Dictionary, _who: int) -> bool:
+		list[e.id].plan = e.plan
+		Omg.events.send("notice", {"key": "life.plan.now." + (e.plan if e.plan != "" else "free"), "args": {"name": list[e.id].name}, "tone": ""})
+		return true, {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id) and e.get("plan") in OmgDiet.PLANS})
+	Omg.actions.define("fare", func(e: Dictionary, _who: int) -> bool:
+		if e.fare == "auto":
+			fares.erase(e.id)
+		else:
+			fares[e.id] = e.fare
+		return true, {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and is_trough(e.id) and (e.get("fare") is String and (e.fare == "auto" or OmgDiet.FARES.has(e.fare)))})
 	Omg.actions.define("creature_lift", func(e: Dictionary, who: int) -> bool: return lift.take(e.id, who), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id)})
 	Omg.actions.define("creature_drop", func(e: Dictionary, who: int) -> bool: return lift.drop(who, e.v, e.view), {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool:
 		if not e.get("v") is Vector3 or not e.v.is_finite():
@@ -143,6 +154,7 @@ func world_end() -> void:
 	list.clear()
 	book.clear()
 	blessing = ""
+	fares.clear()
 	_next = 1
 	_root.queue_free()
 	_root = null
@@ -455,6 +467,8 @@ func _options(c: OmgCreature) -> Array:
 	var shore := _shore(c.pos)
 	if shore != Vector3.INF:
 		add.call("drink", "water", shore)
+		if _sky == null or _sky.snow_cover < 0.6:
+			add.call("eat_fish", "water", shore)
 	if _flora != null:
 		for need in [["food", "eat_bush", "bush"], ["wood", "bring_wood", "tree"]]:
 			if need[0] == "wood" and _town == null:
@@ -463,16 +477,21 @@ func _options(c: OmgCreature) -> Array:
 			if near.size() > 0:
 				var id := near[c.mind.rng.below(near.size())]
 				add.call(need[1], need[2], (_flora.xform(id) as Transform3D).origin, id)
+				if need[0] == "wood" and OmgDiet.eats(c, "eat_tree"):
+					add.call("eat_tree", "tree", _flora.pos[id], id)
 	if _things != null:
 		for t in _things.list:
 			if is_instance_valid(t) and not t.held and (t.kind in ["plant", "piece"] or t.kind == "beast" and t.data.dead) and t.spot.distance_to(c.pos) < SIGHT * 0.6:
-				var food: bool = t.kind == "beast" or t.kind == "plant" and _flora.info[t.data.kind].has("food")
+				var food := OmgDiet.edible(c, t, _flora.info[t.data.kind] if t.kind == "plant" else {})
 				if food or t.mass < 900.0 * c.made:
 					add.call("eat_gift" if food else "play", "gift" if food else "toy", t.spot, t.id)
 					if food:
 						# Was der Gott ihm hinlegt, schmeckt auch ohne Hunger. So lässt es sich mästen.
 						out[-1].push = ["treat", 0.12 + 0.22 * c.mind.mood.bond]
 					break
+	var weight := heavy(c, c.pos, SIGHT * 0.6)
+	if not weight.is_empty():
+		add.call("heave", weight.kind, weight.pos, weight.ref)
 	var works := Omg.mod("works")
 	if works != null:
 		for e in PLACES:
@@ -494,6 +513,12 @@ func _options(c: OmgCreature) -> Array:
 			var store: Object = _build.list.get(here.store)
 			if store != null:
 				add.call("eat_store", "store", store.at.origin + store.at.basis.z * 6.0)
+				if _town.people.stock(here.id)[0] > _town.people.summary(here.id)[0]:
+					add.call("ask_meal", "store", store.at.origin + store.at.basis.z * 7.0)
+		if OmgDiet.eats(c, "eat_cattle"):
+			var cow: Dictionary = _town.herd.nearest(_town.towns, c.pos, SIGHT * 1.5)
+			if not cow.is_empty():
+				add.call("eat_cattle", "cattle", cow.pos, int(cow.town) * 10 + int(cow.slot))
 		for f in _town.fields:
 			if f.at.distance_to(c.pos) < SIGHT * 2.0:
 				add.call("eat_field", "field", f.at)
@@ -524,11 +549,92 @@ func _options(c: OmgCreature) -> Array:
 			add.call("chase", "wolf", wild.pack_at(pack), pack)
 			out[-1].push = ["wolves", 0.3]
 	out.append_array(magic.options(c, here, _build))
+	out = out.filter(func(o: Dictionary) -> bool: return OmgDiet.eats(c, o.act))
+	OmgDiet.guide(c, out)
 	out.append_array(orders.options(c))
 	if c.mind.mood.fear > 0.35:
 		var away := (c.pos - _scare_from(c)).normalized()
 		add.call("flee", "danger", _ground.on(c.pos.x + away.x * 45.0, c.pos.z + away.z * 45.0))
 	return out
+
+
+## Etwas Schweres zum Üben: am liebsten, was schon lose herumliegt, sonst ein Fels oder ein Baum.
+func heavy(c: OmgCreature, at: Vector3, r: float, want := -1) -> Dictionary:
+	var most := 900.0 * c.made * (1.0 + c.might)
+	if want < 0 and _things != null:
+		for t in _things.list:
+			# Was es eben abgesetzt hat, rollt vielleicht noch. Darauf wartet es, statt das Nächste auszureißen.
+			if is_instance_valid(t) and t.spot == Vector3.INF and t.data.get("by", 0) == c.id and Omg.tick < int(t.data.get("until", 0)):
+				return {}
+			if is_instance_valid(t) and not t.held and t.kind == "plant" and t.mass > 60.0 and t.mass < most and _flora.info[t.data.kind].has("solid") and t.spot.distance_to(at) < r:
+				return {"kind": "toy", "pos": t.spot, "ref": t.id}
+	if _flora == null:
+		return {}
+	var best := -1
+	var low := 1e9
+	for id: int in (PackedInt32Array([want]) if want >= 0 else _flora.around(at, r)):
+		if id >= _flora.alive.size() or not _flora.alive[id]:
+			continue
+		var p: Dictionary = _flora.props(id)
+		var mass: float = float(p.get("mass", 0.0)) * pow(_flora.size[id], 3.0)
+		if not p.has("solid") or mass < 60.0 or mass > most:
+			continue
+		# Steine vor Bäumen, und die im Steinbruch gehören dem Dorf.
+		var d: float = _flora.pos[id].distance_to(at) * (1.0 if p.has("stone") else 1.8)
+		if d < low and (want >= 0 or _town == null or not _town.towns.any(func(t: Dictionary) -> bool: return t.quarry.distance_to(_flora.pos[id]) < 13.0)):
+			low = d
+			best = id
+	return {} if best < 0 else {"kind": "tree", "pos": _flora.pos[best], "ref": best}
+
+
+## Nimmt etwas Schweres auf und trägt es ein Stück weiter.
+func _heave(c: OmgCreature) -> void:
+	var loose: bool = c.goal.kind == "toy"
+	var t: OmgThing = _things.by_id(c.goal.ref) if loose else _flora.uproot(c.goal.ref)
+	if t == null or t.held:
+		return _end(c)
+	c.load_ = t
+	t.spot = Vector3.INF
+	t.sleeping = false
+	t.gravity_scale = 0.0
+	t.held = true
+	var mid: Vector3 = c.goal.get("base", c.pos)
+	var to := mid
+	for i in 8:
+		var a := c.mind.rng.f() * TAU
+		var d := c.mind.rng.between(9.0, 18.0)
+		var p := _ground.on(mid.x + cos(a) * d, mid.z + sin(a) * d) as Vector3
+		if _ground.inside(p.x, p.z) and not _ground.is_wet(p.x, p.z) and (_build == null or _build.near(p, 3.0).is_empty()) and (_town == null or not _town.way_under(p, 2.5)):
+			to = p
+			break
+	var from := c.goal
+	c.goal = {"act": "heave", "kind": "tree", "pos": to, "ref": -1, "home": true, "load": clampf(t.mass / (450.0 * c.made), 0.6, 1.6)}
+	if from.has("order"):
+		c.goal.order = from.order
+	c.phase = "carry"
+	c.best = 1e9
+	c.stuck = 0.0
+
+
+## Ist dieses Gebäude eine Krippe, und was liegt darin für dieses Tier?
+func is_trough(id: int) -> bool:
+	var works := Omg.mod("works")
+	return works != null and _build != null and _build.list.has(id) and works.info.get(_build.list[id].kind, {}).get("does", "") == "feed"
+
+
+func fare(id: int, c: OmgCreature) -> String:
+	return fares.get(id, {"slim": "fruit", "round": "honey", "strong": "meat"}.get(c.plan, "mixed"))
+
+
+## Meldet, wenn sich das Wesen so weit verändert hat, dass es anders frisst.
+func _watch_side(c: OmgCreature) -> void:
+	var now := OmgDiet.side(c.mind.moral)
+	if now == c.side or now == "mid" and absf(c.mind.moral) > absf(OmgDiet.KIND) - OmgDiet.LOOSEN:
+		return
+	c.side = now
+	Omg.events.send("notice", {"key": "life.diet.now." + now, "args": {"name": c.name}, "tone": {"bad": "bad", "good": "good"}.get(now, "")})
+	if Omg.mod("advisors") != null:
+		Omg.mod("advisors").remark("diet_" + now)
 
 
 func _scare_from(c: OmgCreature) -> Vector3:
@@ -571,6 +677,7 @@ func sim_tick(dt: float) -> void:
 		_brood()
 		for id in list:
 			orders.tick(list[id])
+			_watch_side(list[id])
 
 
 func _step(c: OmgCreature, dt: float) -> void:
@@ -692,6 +799,14 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 		c.left = float(OmgMind.acts[c.act].time)
 		if c.act in ["bring_wood", "bring_stone"] and c.load_ != null:
 			_deliver(c)
+		elif c.act == "heave" and c.load_ != null:
+			c.load_.held = false
+			c.load_.gravity_scale = 1.0
+			c.load_.linear_velocity = Vector3(-sin(c.yaw), 0.7, -cos(c.yaw)) * 4.0
+			c.load_.data["by"] = c.id
+			c.load_.data["until"] = Omg.tick + 300
+			c.load_ = null
+			c.left = 0.8
 		return
 	var dir := to / d
 	while not c.way.is_empty() and Vector2(c.way[0].x - c.pos.x, c.way[0].z - c.pos.z).length() < 0.7 * size + 1.0:
@@ -835,6 +950,7 @@ func _steer(c: OmgCreature, want: Vector3, d: float, size: float) -> Vector3:
 func _effect(c: OmgCreature, size: float) -> void:
 	var a: Dictionary = OmgMind.acts[c.act]
 	var ok := true
+	var kost := "mixed"
 	var at: Vector3 = c.goal.pos
 	match c.act:
 		"eat_bush":
@@ -864,7 +980,20 @@ func _effect(c: OmgCreature, size: float) -> void:
 			var b: Object = _build.list.get(int(c.goal.ref))
 			ok = b != null and _town.people.stock(b.town)[0] > 4.0
 			if ok:
-				_town.people.add_stock(b.town, 0, -7.0 * c.heft())
+				kost = fare(b.id, c)
+				_town.people.add_stock(b.town, 0, -float(OmgDiet.FARES[kost].cost) * c.heft())
+		"ask_meal":
+			var here: Dictionary = _town.town_at(c.pos)
+			ok = _town.people.stock(here.id)[0] > _town.people.summary(here.id)[0] * 0.5
+			if ok:
+				_town.people.add_stock(here.id, 0, -7.0 * c.heft())
+		"eat_cattle":
+			ok = _town.herd.take(int(c.goal.ref) / 10, int(c.goal.ref) % 10)
+		"eat_tree":
+			ok = not _flora.take(c.goal.ref).is_empty()
+		"heave":
+			if not c.goal.has("home"):
+				return _heave(c)
 		"cure":
 			c.health = minf(c.health + 0.35, 1.0)
 			c.mind.mood.stress = maxf(c.mind.mood.stress - 0.35, 0.0)
@@ -924,10 +1053,12 @@ func _effect(c: OmgCreature, size: float) -> void:
 				return
 	if ok:
 		var hunger: float = c.mind.need.hunger
-		c.mind.finished(c.act, c.goal.kind, c.pos)
+		var fills: float = OmgDiet.FARES[kost].fills if c.act == "feed" else -float(a.needs.get("hunger", 0.0))
+		c.mind.finished(c.act, c.goal.kind, c.pos, 1.0, fills)
 		if a.needs.has("hunger"):
-			_body(c, OmgPhysique.meal(c, -float(a.needs.hunger), hunger - float(c.mind.need.hunger)))
-		_body(c, OmgPhysique.train(c, c.act))
+			var worth := OmgDiet.worth(c.act, kost)
+			_body(c, OmgPhysique.meal(c, fills, hunger - float(c.mind.need.hunger), worth[0], worth[1]))
+		_body(c, OmgPhysique.train(c, c.act, c.goal.get("load", 1.0)))
 		orders.finished(c)
 		if a.has("deed") and _town != null:
 			_town.deed(a.deed[0], at, 45.0, a.deed[1], a.deed[2], a.deed[3])
@@ -1028,7 +1159,7 @@ func _process(_delta: float) -> void:
 			n.detail(cam.global_position.distance_to(c.pos))
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "held", "air", "air_was", "fly", "patience", "from"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "held", "air", "air_was", "fly", "patience", "from"]
 
 
 func sync_extra() -> bool:
@@ -1061,12 +1192,13 @@ func sync_apply(s: Dictionary) -> void:
 		c.load_ = Omg.mod("things").by_id(d.load)
 	book = s.all.book
 	blessing = s.all.blessing
+	fares = s.all.fares
 	_next = s.all.next
 	_rng.state = s.all.rng
 
 
 func save_state() -> Dictionary:
-	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "rng": _rng.state}
+	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "fares": fares, "rng": _rng.state}
 
 
 func load_state(s: Dictionary) -> void:
@@ -1083,6 +1215,7 @@ func load_state(s: Dictionary) -> void:
 		_enter(c)
 	book = s.book
 	blessing = s.get("blessing", "")
+	fares = s.get("fares", {})
 	_next = s.next
 	_rng.state = s.rng
 

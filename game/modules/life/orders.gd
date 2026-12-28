@@ -8,7 +8,7 @@ extends RefCounted
 const KINDS := {
 	"wood": {"tone": "good"}, "stone": {"tone": "good"}, "field": {"tone": "good"}, "build": {"tone": "good"}, "douse": {"tone": "good"},
 	"heal": {"tone": "good"}, "cheer": {"tone": "good"}, "greet": {"tone": "good"}, "guard": {"tone": "good"}, "plant": {"tone": "good"},
-	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
+	"eat": {"tone": "neutral"}, "patrol": {"tone": "neutral"}, "rest": {"tone": "neutral"}, "train": {"tone": "neutral"}, "heave": {"tone": "neutral"}, "devour": {"tone": "bad"}, "feed": {"tone": "neutral"}, "show": {"tone": "good"},
 	"chase": {"tone": "good"}, "hunt": {"tone": "neutral"},
 	"scare": {"tone": "bad"}, "smash": {"tone": "bad"}, "tribute": {"tone": "bad"}, "attack": {"tone": "bad"},
 	"cure": {"tone": "neutral"}, "lesson_work": {"tone": "good"}, "lesson_kind": {"tone": "good"}, "lesson_manners": {"tone": "neutral"}, "lesson_fear": {"tone": "bad"},
@@ -41,8 +41,13 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			for e in [["wood", "wood"], ["stone", "stone"], ["food", "eat"]]:
 				if p.has(e[0]):
 					out.append(e[1])
+			if c != null and not life.heavy(c, t.at, 0.0, t.id).is_empty():
+				out.append("heave")
 		"person":
 			out.assign(["greet", "heal", "scare", "attack"])
+			# Menschen frisst nur, wer grausam geworden ist.
+			if c != null and OmgDiet.side(c.mind.moral) == "bad":
+				out.append("devour")
 		"building":
 			var b: Object = Omg.mod("structures").list.get(t.id)
 			if b == null:
@@ -127,6 +132,8 @@ func options(c: OmgCreature) -> Array:
 			c.orders.erase(o)
 			continue
 		var e := {"act": a[0], "kind": a[1], "pos": a[2], "ref": a[3], "dist": minf(c.pos.distance_to(a[2]), 90.0), "bonus": pull(c, a[0], a[1]), "order": o.kind}
+		if o.kind == "heave":
+			e.base = o.at
 		out.append(e)
 	return out
 
@@ -159,11 +166,17 @@ func _aim(c: OmgCreature, o: Dictionary) -> Array:
 		"smash": return ["smash", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and build.whole(o.ref) > 0.15 else []
 		"cheer": return ["dance", "square", town.town_at(at).center + Vector3(4, 0, 12), 0] if not town.town_at(at).is_empty() else []
 		"tribute": return ["tribute", "house", build.list[o.ref].at.origin, o.ref] if build.list.has(o.ref) and town.town(build.list[o.ref].town).get("god", 0) != 0 else []
-		"greet", "heal", "scare", "attack":
+		"heave":
+			# Zuerst genau dieses Stück, danach was in der Nähe liegt.
+			var w: Dictionary = life.heavy(c, at, AREA, o.ref) if o.get("n", 0) == 0 and o.ref >= 0 else {}
+			if w.is_empty():
+				w = life.heavy(c, at, AREA)
+			return ["heave", w.kind, w.pos, w.ref] if not w.is_empty() else []
+		"greet", "heal", "scare", "attack", "devour":
 			var p: Dictionary = town.person(o.ref)
-			if p.is_empty():
+			if p.is_empty() or o.kind == "devour" and not OmgDiet.eats(c, "eat_person"):
 				return []
-			return [{"greet": "greet", "heal": "comfort", "scare": "scare", "attack": "fight"}[o.kind], "person", p.pos, o.ref]
+			return [{"greet": "greet", "heal": "comfort", "scare": "scare", "attack": "fight", "devour": "eat_person"}[o.kind], "person", p.pos, o.ref]
 		"guard":
 			var foe := raider(at, 55.0)
 			if foe > 0:

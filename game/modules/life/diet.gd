@@ -84,7 +84,7 @@ static func guide(c: OmgCreature, options: Array) -> void:
 			match c.plan:
 				"slim": w = 0.10
 				"round": w = -0.15
-				"strong": w = (0.42 if o.act == "heave" else 0.3) * (1.0 - 0.6 * float(c.mind.need.fatigue)) * (1.0 - 0.5 * c.might)
+				"strong": w = (0.75 if o.act == "heave" else 0.4) * (1.0 - 0.6 * float(c.mind.need.fatigue)) * (1.0 - 0.5 * c.might)
 		elif c.plan == "slim" and o.act in ["explore", "play", "follow", "patrol"]:
 			w = 0.12
 		if w != 0.0:

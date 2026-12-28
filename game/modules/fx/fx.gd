@@ -114,8 +114,17 @@ func start() -> void:
 				play("brummruf",e.pos,.91,-1.5)
 			elif e.act in ["scare", "smash"]:
 				play("roar", e.pos, 0.8, 6.0)
-			elif e.act in ["dance", "greet", "play"]:
-				play("growl", e.pos, 1.5))
+			elif e.act in ["dance", "greet", "play", "ask_meal"]:
+				play("growl", e.pos, 1.5)
+			elif e.act == "eat_tree":
+				burst("leaves", e.pos + Vector3.UP * 2.0, 1.4)
+			elif e.act == "eat_fish":
+				burst("splash", e.pos, 0.9)
+			elif e.act == "eat_cattle":
+				play("roar", e.pos, 1.2, 2.0)
+				burst("dust", e.pos, 1.0)
+			elif e.act == "heave":
+				burst("dust", e.pos, 0.8))
 		ev.on("creature_reward", func(e: Dictionary) -> void:
 			var c: OmgCreature = Omg.mod("life").list.get(e.id)
 			if c != null and e.amount < 0.0:

@@ -325,6 +325,32 @@
 			"talk"
 		]
 	],
+	"diet_good.1": [
+		[
+			"good",
+			"cheer"
+		],
+		[
+			"bad",
+			"shock"
+		]
+	],
+	"diet_mid.1": [
+		[
+			"bad",
+			"talk"
+		]
+	],
+	"diet_bad.1": [
+		[
+			"good",
+			"shock"
+		],
+		[
+			"bad",
+			"laugh"
+		]
+	],
 	"wolves.1": [
 		[
 			"good",

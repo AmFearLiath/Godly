@@ -312,7 +312,7 @@ func _head_and_tail(delta: float) -> void:
 		tilt = lerpf(tilt,-.36+.44*smoothstep(1.22,1.68,acting._idle_time),_flex)
 	if pose == "eat" and acting.act!="drink":
 		tilt += sin(_t * 7.0) * 0.06
-	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone"]:
+	if pose == "toss" and not acting.calm and not acting.act in ["bring_wood","bring_stone","heave"]:
 		tilt += maxf(sin(_t * 4.0), 0.0) * 1.1
 	if pose == "nuzzle" and not acting.calm:
 		yaw += sin(_t * 3.0) * 0.25

@@ -391,6 +391,24 @@ func _ready() -> void:
 				# site:<bau>:<ort>[:<drehung>] stellt ein fertiges Gebäude auf, danach als Ziel bau-<bau> erreichbar
 				Omg.mod("settlement")._raise(_find(p[2]), float(p[3]) if p.size() > 3 else 0.0, p[1], Omg.mod("works").info[p[1]].get("style", "timber"), 0)
 				continue
+			"heave":
+				# heave[:<alter>] lässt die erste Kreatur etwas Schweres aufheben und davontragen
+				var life := Omg.mod("life")
+				var c: OmgCreature = life.list.values()[0]
+				if p.size() > 1:
+					c.age = float(p[1])
+				c.plan = "strong"
+				var w: Dictionary = life.heavy(c, c.pos, 160.0)
+				c.pos = Omg.mod("terrain").on(w.pos.x + 7.0, w.pos.z + 3.0)
+				c.was = c.pos
+				w.act = "heave"
+				w.dist = 7.0
+				life._begin(c, w)
+				for i in 400:
+					await get_tree().process_frame
+					if c.phase == "carry":
+						break
+				continue
 			"order":
 				# order:<auftrag>:<bau> gibt der ersten Kreatur einen Auftrag an einer Stätte
 				var life := Omg.mod("life")

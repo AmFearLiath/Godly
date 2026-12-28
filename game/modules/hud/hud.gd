@@ -784,6 +784,9 @@ func _creature(c: OmgCreature) -> void:
 		return
 	_line(OmgLoc.t("life.act." + c.act) if c.act != "" else OmgLoc.t("hud.thinking"))
 	_line(OmgLoc.t("life.body." + OmgPhysique.word(c)))
+	_line(OmgLoc.t("life.diet." + OmgDiet.side(c.mind.moral)))
+	if c.plan != "":
+		_line(OmgLoc.t("life.plan.line", {"what": OmgLoc.t("life.plan." + c.plan)}))
 	_meter("life.why.mood.bond", c.mind.mood.bond)
 	_meter("life.why.need.hunger", c.mind.need.hunger, "bad")
 	_meter("life.why.need.fatigue", c.mind.need.fatigue, "bad")

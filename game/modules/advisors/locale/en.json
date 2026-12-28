@@ -55,5 +55,10 @@
 	"advisors.say.body_thin.1.1": "You can count its ribs! Please, give it something to eat.",
 	"advisors.say.body_thin.1.2": "Hunger makes one mean. I say that as praise.",
 	"advisors.say.body_strong.1.1": "Look at those shoulders! That comes from hauling trees.",
-	"advisors.say.body_strong.1.2": "With arms like that, houses practically fall over on their own. Just a thought."
+	"advisors.say.body_strong.1.2": "With arms like that, houses practically fall over on their own. Just a thought.",
+	"advisors.say.diet_good.1.1": "It brought a child's hat back today. With the child still in it!",
+	"advisors.say.diet_good.1.2": "Fish and fruit. All this decency is making me ill.",
+	"advisors.say.diet_mid.1.1": "It is wondering again whether neighbours count as a meal. I am keeping an open mind.",
+	"advisors.say.diet_bad.1.1": "It is looking at people like a menu. Please, do something!",
+	"advisors.say.diet_bad.1.2": "A fussy eater no more. Cows, trees, tax collectors, the lot."
 }

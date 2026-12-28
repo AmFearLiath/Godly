@@ -710,5 +710,95 @@
 			"aggression": 0.3,
 			"courage": 0.15
 		}
+	},
+	"eat_fish": {
+		"needs": {
+			"hunger": -0.5
+		},
+		"base": -0.06,
+		"time": 6,
+		"pose": "eat",
+		"kinds": [
+			"water"
+		],
+		"trait": {
+			"curiosity": 0.1
+		}
+	},
+	"eat_cattle": {
+		"needs": {
+			"hunger": -0.85
+		},
+		"base": -0.1,
+		"time": 3,
+		"pose": "eat",
+		"kinds": [
+			"cattle"
+		],
+		"moral": -0.45,
+		"deed": [
+			"creature_bad",
+			-0.6,
+			0.7,
+			0.6
+		],
+		"trait": {
+			"aggression": 0.25
+		}
+	},
+	"eat_tree": {
+		"needs": {
+			"hunger": -0.35,
+			"bored": -0.1
+		},
+		"base": -0.06,
+		"time": 4,
+		"pose": "eat",
+		"kinds": [
+			"tree"
+		],
+		"moral": -0.1,
+		"trait": {
+			"aggression": 0.1
+		}
+	},
+	"ask_meal": {
+		"needs": {
+			"hunger": -0.75,
+			"lonely": -0.15
+		},
+		"base": -0.02,
+		"time": 5,
+		"pose": "sit",
+		"kinds": [
+			"store"
+		],
+		"moral": 0.2,
+		"deed": [
+			"creature_good",
+			0.3,
+			0.3,
+			0.3
+		],
+		"trait": {
+			"affection": 0.1,
+			"social": 0.1
+		}
+	},
+	"heave": {
+		"needs": {
+			"bored": -0.3,
+			"fatigue": 0.12
+		},
+		"base": -0.18,
+		"time": 2,
+		"pose": "toss",
+		"kinds": [
+			"tree",
+			"toy"
+		],
+		"trait": {
+			"playful": 0.12
+		}
 	}
 }

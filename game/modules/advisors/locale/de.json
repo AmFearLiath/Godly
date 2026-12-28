@@ -55,5 +55,10 @@
 	"advisors.say.body_thin.1.1": "Man sieht ja schon die Rippen! Bitte, gib ihm etwas zu fressen.",
 	"advisors.say.body_thin.1.2": "Hunger macht böse. Ich sage das als Lob.",
 	"advisors.say.body_strong.1.1": "Schau dir diese Schultern an! Das kommt vom Bäumeschleppen.",
-	"advisors.say.body_strong.1.2": "Mit solchen Armen fallen Häuser fast von selbst um. Nur so ein Gedanke."
+	"advisors.say.body_strong.1.2": "Mit solchen Armen fallen Häuser fast von selbst um. Nur so ein Gedanke.",
+	"advisors.say.diet_good.1.1": "Es hat heute einem Kind die Mütze zurückgebracht. Mit Kind darin!",
+	"advisors.say.diet_good.1.2": "Fisch und Früchte. Mir wird ganz schlecht vor lauter Anstand.",
+	"advisors.say.diet_mid.1.1": "Es überlegt wieder, ob Nachbarn eine Mahlzeit sind. Ich bin da ganz offen.",
+	"advisors.say.diet_bad.1.1": "Es schaut die Leute an wie eine Speisekarte. Bitte, tu etwas!",
+	"advisors.say.diet_bad.1.2": "Endlich kein wählerischer Esser mehr. Kühe, Bäume, Steuereintreiber, alles."
 }
