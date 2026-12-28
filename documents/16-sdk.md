@@ -170,6 +170,24 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 - Texte: `life.species.<art>` in beiden Sprachen, dazu `shell.choice.<art>`, wenn sie zur Wahl steht.
 - Trefferflächen prüfen: `sh tools/bild.sh ablauf <name> plan="play:ringel,face:4"` schickt aus acht Richtungen Strahlen auf Kopf, Brust und Hüfte.
 
+## Völker
+
+`settlement/folks.json` beschreibt jedes Volk: `id` (fest, steckt in der Familiennummer), `style`, `rough` und `temple` (Baustile aus `STYLES` in `structures.gd` für Häuser, einfache Bauten und Tempel), je 32 Namen in `m`, `f` und `family`, `likes` (Faktor je Tat auf den Glauben), `feel` (Wertung je Tat statt der üblichen) und Eigenheiten wie `owl`.
+
+- `town.folk` nennt das Volk eines Dorfs, `OmgFolks.of(town)` seine Beschreibung. Wer sein Dorf wechselt, behält seine Herkunft: `OmgFolks.of_family(familie)`.
+- `Omg.world.folk` ist das gewählte Volk des Spielers, das erste freie Dorf bekommt das andere. Grollmars Dorf bleibt beim Talvolk.
+- Ein neuer Baustil braucht alle Teile von `timber_*` mit denselben Maßen und Nullpunkten und einen Eintrag in `STYLES`.
+- Tracht: Der Personenpuffer trägt für das zweite Volk ein Merkmal, `crowd.gd` wählt danach die Kleidung.
+
+## Verhandeln
+
+`faith.parley` (`faith/parley.gd`) führt die Gespräche mit dem Rivalen. Der Stand liegt in `faith.foe.deal` und damit im Spielstand.
+
+- Handlung `parley {what}` mit `gift`, `truce`, `tribute`, `bet`, `mock`, dazu `yes` und `no` auf eine Frage von ihm. `parley.fault(what)` nennt den Grund, warum etwas nicht geht, als Textschlüssel.
+- Lesen: `peace()` (Takte Waffenruhe), `lead()` (−1 bis 1, wer stärker ist), `mood()` (`friendly`, `calm`, `tense`, `furious`), `deal().ask`, `deal().bet`, `deal().respect`.
+- Sätze stehen unter `faith.say.<anlass>.<nummer>`, ihre Zahl in `says` in `faith.json`. Die Miene dazu wählt `mood_of` in `hud.gd`.
+- Taten: `treaty`, `mercy`, `threat`, `oathbreak`.
+
 ## Wetter
 
 - `sky.weather` ist die Lage (`clear`, `cloudy`, `fog`, `rain`, `storm`), `cloud`, `rain`, `storm`, `wind` und `fog` sind die fließenden Stärken von 0 bis 1. Regen fällt im Winter als Schnee.

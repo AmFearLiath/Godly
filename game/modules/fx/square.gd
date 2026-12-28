@@ -5,6 +5,8 @@ const Carve = preload("res://modules/fx/chisel.gd")
 var _build: OmgModule
 var _land: OmgModule
 var _lots := {}
+var _tiles := {}                        ## Platz -> Feld -> [Ecken, Farben], einmal gerechnet
+var _gaps := {}                         ## Platz -> fehlende Felder beim letzten Aufbau
 var _mist := {}
 var _stone: ShaderMaterial
 var _mat: ShaderMaterial
@@ -41,6 +43,8 @@ func _gone(id: int) -> void:
 	if not _lots.has(id): return
 	_lots[id].queue_free()
 	_lots.erase(id)
+	_tiles.erase(id)
+	_gaps.erase(id)
 
 
 func _change(id: int) -> void:
@@ -48,7 +52,6 @@ func _change(id: int) -> void:
 	var b: Object = _build.list.get(id)
 	if not b: return
 	var floor_: Node3D = _lots[id]
-	for child in floor_.get_children(): child.queue_free()
 	var gaps := {}
 	for p in b.pieces:
 		if not p.type.ends_with("_found"): continue
@@ -57,8 +60,15 @@ func _change(id: int) -> void:
 			gaps[Vector2i(floori(point.x*.5),floori(point.z*.5))] = true
 		elif p.draw:
 			_build.draw.set_xform(p.draw,p.xf.translated(Vector3.DOWN*4.))
+	# Treffer und Reparaturen melden sich oft; neu gelegt wird nur, wenn sich eine Lücke ändert.
+	if _gaps.has(id) and _gaps[id]==gaps: return
+	_gaps[id] = gaps
 	var mist := _mist.has(b.town)
-	_pave(floor_,gaps,mist)
+	var tree := floor_.get_node_or_null("Linden")
+	for child in floor_.get_children():
+		if child!=tree: child.queue_free()
+	if not _tiles.has(id): _tiles[id] = _lay(floor_,mist)
+	_pave(floor_,_tiles[id],gaps)
 	for k in [-1,1]:
 		var place := Vector3(4.41*k,0,-5.27)
 		if gaps.has(Vector2i(floori(place.x*.5),floori(place.z*.5))): continue
@@ -73,7 +83,12 @@ func _change(id: int) -> void:
 		fair.mesh = OmgTrim.mesh("trim_fair")
 		stall.add_child(fair)
 		fair.visibility_range_end = 72.
-	if not gaps.has(Vector2i(-3,1)): _linden(floor_,_on(floor_,Vector3(-5.84,0,3.54)),mist)
+	if not tree:
+		tree = Node3D.new()
+		tree.name = "Linden"
+		floor_.add_child(tree)
+		_linden(tree,_on(floor_,Vector3(-5.84,0,3.54)),mist)
+	tree.visible = not gaps.has(Vector2i(-3,1))
 
 
 func _on(place: Node3D, pt: Vector3) -> Vector3:
@@ -81,10 +96,9 @@ func _on(place: Node3D, pt: Vector3) -> Vector3:
 	return Vector3(pt.x,_land.height(w.x,w.z)-place.global_position.y+.037,pt.z)
 
 
-func _pave(place: Node3D,gaps: Dictionary,mist: bool) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(_stone)
+## Rechnet alle Steine einmal aus, geordnet nach den Feldern der Bodenteile.
+func _lay(place: Node3D,mist: bool) -> Dictionary:
+	var tiles := {}
 	var sand := Color("958b76") if mist else Color("cda97f")
 	var clay := Color("615952") if mist else Color("946247")
 	var gold := Color("be913c") if mist else Color("eabd74")
@@ -97,7 +111,10 @@ func _pave(place: Node3D,gaps: Dictionary,mist: bool) -> void:
 			var dr := r-edge
 			if dr>-.57 and sin(87.139*i+row*18.31)<dr*1.52: continue
 			var v := Vector3(sin(a),0,cos(a))
-			if gaps.has(Vector2i(floori(v.x*r*.5),floori(v.z*r*.5))): continue
+			var cell := Vector2i(floori(v.x*r*.5),floori(v.z*r*.5))
+			if not tiles.has(cell): tiles[cell] = [PackedVector3Array(),PackedColorArray()]
+			var points: PackedVector3Array = tiles[cell][0]
+			var paint: PackedColorArray = tiles[cell][1]
 			var size := 1.-.53*smoothstep(-.37,.89,dr)
 			var delta := Vector3(v.z,0,-v.x)*(.5*TAU*r/count-.001)*size
 			var out := v*.172*size
@@ -106,13 +123,35 @@ func _pave(place: Node3D,gaps: Dictionary,mist: bool) -> void:
 			var c := v*(r+.013*cos(a*22.+row))
 			var pts := [_on(place,c-out-delta),_on(place,c+out-delta),_on(place,c+out+delta),_on(place,c-out+delta)]
 			var center: Vector3 = (pts[0]+pts[1]+pts[2]+pts[3])*.25+Vector3.UP*.021
+			var bright := tint.srgb_to_linear()
+			var dim := bright*.63
 			for j in 4:
-				for p: Vector3 in [pts[(j+1)%4],pts[j],center]:
-					st.set_color(tint.srgb_to_linear() if p==center else tint.srgb_to_linear()*.63)
-					st.set_normal(Vector3.UP)
-					st.add_vertex(p)
+				points.append_array([pts[(j+1)%4],pts[j],center])
+				paint.append_array([dim,dim,bright])
+			tiles[cell] = [points,paint]
+	return tiles
+
+
+func _pave(place: Node3D,tiles: Dictionary,gaps: Dictionary) -> void:
+	var points := PackedVector3Array()
+	var paint := PackedColorArray()
+	for cell in tiles:
+		if gaps.has(cell): continue
+		points.append_array(tiles[cell][0])
+		paint.append_array(tiles[cell][1])
+	if points.is_empty(): return
+	var up := PackedVector3Array()
+	up.resize(points.size())
+	up.fill(Vector3.UP)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = up
+	arrays[Mesh.ARRAY_COLOR] = paint
 	var paving := MeshInstance3D.new()
-	paving.mesh = st.commit()
+	paving.mesh = ArrayMesh.new()
+	paving.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	paving.mesh.surface_set_material(0,_stone)
 	paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	paving.visibility_range_end = 218.
 	place.add_child(paving)

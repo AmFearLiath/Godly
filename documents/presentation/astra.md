@@ -1,6 +1,6 @@
 # OH MY GODS! · Das Nebelvolk
 
-Runde 8 vom 28. Dezember 2026 auf `feature/zweites-volk`, einschließlich der Nachträge bis `830fa35`. [Auftrag](auftrag-astra.md) · [Drei Völker und Bildaufträge](voelker.md) · [Runde 7](astra-7.md) · [Herkunft](../../LIZENZEN.md)
+Runde 8 vom 28. Dezember 2026 auf `feature/zweites-volk`, einschließlich der Nachträge bis `830fa35`. [Auftrag](auftrag-astra-8.md) · [Drei Völker und Bildaufträge](voelker.md) · [Runde 7](astra-7.md) · [Herkunft](../../LIZENZEN.md)
 
 [![Die drei Wollmützen und ihre Eulen](nebel8-wolle.jpg)](nebel8-wolle.jpg)
 

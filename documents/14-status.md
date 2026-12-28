@@ -2,7 +2,7 @@
 
 Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
 
-**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Kampagne, weitere Völker und Kreaturenarten fehlen vollständig.
+**Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Eine Kampagne fehlt vollständig, ebenso alles über zwei Völker und zwei Kreaturenarten hinaus.
 
 ## Technischer Nachweis (Kapitel 08)
 
@@ -29,7 +29,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-004 | teilweise | vier Stufen gemessen; die Bildqualität nähert sich dem Zielbild, erreicht es aber noch nicht |
 | G-005 | teilweise | Sandbox und ein Einstieg mit Aufgaben und Entscheidungen, Test `quests`; zwölf Begebenheiten mit Antworten und Folgen, Test `tales`; Kampagne fehlt |
 | G-006 | umgesetzt | autoritativer Server, Tests `netztest`, `repeat`, `shared` |
-| G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, schlank, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; ihre Gesinnung bestimmt die Kost, der Spieler wählt Pflegeplan und Futter und lässt sie mit Bäumen und Felsen trainieren, Test `diet`; die drei Figuren sind Platzhalter, bis Astras Fassung da ist |
+| G-007 | umgesetzt | eine Kreatur mit Bedürfnissen, Zielen und Begründungen; ihr Körper folgt der Haltung (rund, schlank, dürr, muskulös) mit Folgen für Tempo, Kraft und Kälte, Test `life`; ihre Gesinnung bestimmt die Kost, der Spieler wählt Pflegeplan und Futter und lässt sie mit Bäumen und Felsen trainieren, Test `diet`; Tröge zeigen ihre Füllung, einige Handlungen haben noch knappe Bewegungen |
 | G-008 | teilweise | Vererbung und Mutation geprüft; Balz und Eier im Spielablauf; zwei Arten mit eigenem Wesen, Paarung nur unter sich, Test `species`; weitere Arten und Räuber-Beute-Beziehungen zwischen Kreaturen fehlen |
 | G-009 | umgesetzt | Kreatur und Bewohner, Tests `life`, `population` |
 | G-010 | umgesetzt | Lob, Strafe, Zusehen, eigene Erfahrung |
@@ -43,10 +43,10 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
-| G-021 | teilweise | ein gegnerischer Gott mit eigener Kraft, Wundern und Überfällen, Test `faith`; keine Diplomatie, keine Heere |
+| G-021 | teilweise | ein gegnerischer Gott mit Gesicht, eigener Kraft, Wundern und Überfällen, Test `faith`; Verhandlungen mit Geschenk, Waffenruhe, Tribut, Wette, eigenen Forderungen und Wortbruch, Test `parley`; keine Heere, nur ein Gegner |
 | G-022 | teilweise | Windows-Server geprüft; Linux-Bibliothek gebaut, aber nie ausgeführt |
 | G-023 | teilweise | Berater mit Mimik, Gestik und Untertiteln; bewusst ohne Stimmen, bis gute Aufnahmen vorliegen |
-| G-024 | teilweise | zwei Kreaturenarten, vor dem Spiel gewählt; alle Völker bauen und kleiden sich noch gleich, Entwürfe sind bei Astra bestellt |
+| G-024 | teilweise | zwei Kreaturenarten, vor dem Spiel gewählt; zwei Völker mit eigener Baukunst, Tracht, Namen und Vorlieben, das Nebelvolk als Nachbar oder als eigenes Volk, Test `folk`; seine Häuser ändern sich noch nicht mit der Gesinnung |
 | G-025 | teilweise | Genom, Gesinnung, Berater, Wunder; Welt, Quests, Kultur fehlen |
 | G-026, G-037 bis G-039 | umgesetzt | Bäume, Felsen, Findlinge, Vorräte, Bauteile, Bewohner und die Kreatur (Umschalt und Klick), Test `lift` |
 | G-027 bis G-031 | offen | Optionen |
@@ -70,11 +70,11 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 | Bereich | Note | Begründung |
 |---|---|---|
 | Framework, Speichern, Netz | 2 | gründlich getestet, noch keine Langzeitprobe über Stunden oder echtes Internet |
-| Leistung | 2− | über dem Ziel, aber die ausgewachsene Kreatur formatfüllend lässt auf „hoch“ kaum Reserve (62 Bilder/s) |
+| Leistung | 2 | auf „hoch“ an allen fünf Messorten 72 bis 96 Bilder/s; einzelne lange Bilder nach Wundern sind noch ungeklärt |
 | Bewohner | 2− | verteilen sich im Dorf, gehen und arbeiten glaubwürdig, Übergänge zwischen Bewegungen laufen weich ineinander, auf Treppen und Stegen stehen sie auf den Stufen und Planken |
 | Kreatur | 3+ | nachvollziehbares Verhalten, lernt Wunder, findet um Hindernisse herum; zwei Arten zur Wahl |
 | Zerstörung und Hand | 2− | überzeugend, Feinschliff bei schweren Lasten nötig |
-| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont, Mühle, Hanggärten, Hühner und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen; alle Dörfer bauen im selben Stil, siehe [19](19-art-bible.md) |
+| Grafik | 2− | Häuser, Bewohner, Dorfplatz und Wege nach den neuen Vorlagen; Burg, Viadukt und Ruine am Horizont, Mühle, Hanggärten, Hühner und Nutztiere sind da, Dörfer sind verschachtelt, steile Wege haben Treppen; ein zweites Volk baut mit Schindeln und Moos, siehe [19](19-art-bible.md) |
 | Berater und Intro | 2 | neu inszeniertes Intro mit eigener Titelbühne, ohne Stimmen fehlt etwas Wirkung |
 | Oberfläche | 2− | Marmor, Glas oder Obsidian je nach Gesinnung, Erfolgsmeldung in der Bildmitte; kein Gamepad |
 | Ton und Musik | keine | nie bewertet, da nur ohne Ton geprüft |
@@ -83,7 +83,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 ## Bekannte Schwächen
 
 - Werkzeuge treffen Boden und Werkbank nicht überall genau, weil alle dieselbe Griffhöhe haben.
-- Beim ersten Auftritt einzelner Wunder dauert ein Bild bis zu 50 ms. Astras Messung führt einen Teil auf einzelne Rechenschritte von Stätten (15,9 ms) und Wundern (11,4 ms) zurück; behoben ist es nicht.
+- Ab und zu dauert ein einzelnes Bild nach einem Wunder 36 bis 64 ms. Die größte Ursache, das ständige Neupflastern des Marktplatzes, ist behoben; der Rest entsteht beim Zeichnen und ist nicht geklärt.
 - Die ausgewachsene Kreatur weicht Bäumen nur sanft aus und läuft durch dichte Gruppen hindurch; Häuser streift sie selten (0,1 bis 0,2 % ihrer Wege).
 - Der Rücken der Berater wirkt von hinten kahl.
 - Zu Spielbeginn häufen sich Geburtsmeldungen; aus 200 gewünschten Bewohnern werden 186 bis 198.
@@ -102,7 +102,9 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Zwölf Begebenheiten wiederholen sich nach etwa einer Stunde Spielzeit. Preise und Folgen sind geschätzt, nicht erprobt; eigene Bilder fehlen, statt ihrer steht dort ein Zeichen.
 - Eigene Wunder zeichnen ihr Zeichen in gewählter Farbe auf den Boden, eigene Effekte oder Klänge haben sie nicht. Ihre Preise sind gerechnet, nicht im Spiel erprobt. Anlegen kann sie nur, wer die Welt ausrichtet.
 - Auf der Karte der Standardinsel liegen sieben Funde; ob das zu viel oder zu wenig ist, muss ein Spieltest zeigen.
-- Kost und Training: Für Futterstätte, Fressen und Stemmen dienen vorhandene Modelle und Bewegungen, eigene sind bei Astra bestellt. Wie schnell ein Tier rund, schlank oder muskulös wird, ist an zwei gerechneten Tagen eingestellt, nicht im Spieltest.
+- Kost und Training: Für Stemmen, Betteln und Rindefressen fehlen noch ausgearbeitete Bewegungen, sie sind bei Astra bestellt. Wie schnell ein Tier rund, schlank oder muskulös wird, ist an zwei gerechneten Tagen eingestellt, nicht im Spieltest.
+- Das Nebelvolk gibt es nur in neuen Welten; ältere Spielstände behalten ihre Dörfer. Seine Häuser sehen bei guter und böser Gesinnung gleich aus, zwei Bausätze dafür sind bei Astra bestellt. Der Unterschied im Alltag beschränkt sich auf Vorlieben, Namen und die Eule, die nur nachts zustimmt.
+- Verhandeln: Preise, Fristen und Grollmars Bereitschaft sind geschätzt und nur gerechnet geprüft. Er bietet je Partie nur wenige verschiedene Vorstöße an, und im Netz sprechen alle Mitspieler als ein Gott mit ihm.
 - Gerufenes Wetter gilt immer für die ganze Insel. Preise und Wirkung auf die Stimmung sind geschätzt. Im Nebel bricht kein neuer Überfall auf; einer, der schon unterwegs ist, kehrt nicht um.
 - Trampelpfade folgen dem 6-Meter-Raster der Wegsuche. Eine erste eigene Straße entsteht nach gut zwei Spieltagen, ungenutzte brauchen rund 13 Tage zum Zuwachsen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.

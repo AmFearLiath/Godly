@@ -57,6 +57,10 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-51 | Der Spieler wählt den Körper unabhängig von der Gesinnung: Pflegeplan an der Kreatur (nach Laune, schlank, rund, muskulös) und Kost je Futterstätte | „macht es dem Spieler schwer, selber zu wählen“ | der Plan ist eine Neigung; Hunger, Lob und Strafe gehen vor |
 | E-52 | Training ist eine eigene Handlung: Die Kreatur reißt Bäume aus und stemmt Felsen. Was sie dabei fallen lässt, hebt sie wieder auf | Wunsch des Projektgründers; sonst rodete ein trainierendes Tier den Wald | |
 | E-53 | Der Gott ruft Wetter für die ganze Insel; es hält vier Minuten, dann entscheidet wieder die Natur | einfach zu verstehen, klare Folgen, im Netz ein einziger Wunsch | örtliche Wetterlagen gibt es nicht, dafür bleibt das Regenwunder |
+| E-54 | Zweites Volk ist Entwurf B, das Nebelvolk; gewählt vom Projektgründer am 28.12.2026. Beschrieben wird jedes Volk in `folks.json` | Baustil, Tracht, Namen, Vorlieben und eine Eigenheit lassen sich ohne Code ergänzen | gilt für neue Welten, alte Spielstände behalten ihre Dörfer |
+| E-55 | Die Herkunft eines Bewohners steckt in der Familiennummer (Volk × 64 + Name) | kein neues Feld in Spielstand und Netz, alte Stände laden unverändert, und Zugezogene behalten Namen und Tracht | höchstens 64 Familiennamen je Volk |
+| E-56 | Das Nebelvolk wechselt den Gott nur nachts, wenn seine Eule wach ist | eine Eigenheit, die man spürt und über die man lachen kann | die Bekehrung kann bis zum Abend warten, eine Meldung sagt es dem Spieler |
+| E-57 | Grollmar hält jede Abmachung, der Spieler darf sie brechen | der Wortbruch ist eine Entscheidung mit Folgen, kein Zufall | in der Waffenruhe sind Überfälle und Strafblitze ausgesetzt, um freie Dörfer wirbt er weiter |
 
 ## Widersprüche in den Vorgaben
 

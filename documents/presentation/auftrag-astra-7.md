@@ -1,6 +1,6 @@
 # Auftrag an Astra, Runde 7: Göttliche Tafeln, der Körper der Kreatur und Ringelschweif (erledigt)
 
-Alle 17 Punkte sind am 28. Dezember 2026 ins Spiel übernommen, siehe [Übergabe](astra.md). Der aktuelle Auftrag steht in [auftrag-astra.md](auftrag-astra.md).
+Alle 17 Punkte sind am 28. Dezember 2026 ins Spiel übernommen, siehe [Übergabe](astra-7.md). Der aktuelle Auftrag steht in [auftrag-astra.md](auftrag-astra.md).
 
 Stand 28. Dezember 2026. Runde 6 ist übernommen und liegt auf `origin/entwicklung`: Eis, Spuren, Speerwurf, Kitz, Kinderspiele und die 16 Zeichen der Werkstatt. Frühere Aufträge: [1](auftrag-astra-1.md), [2](auftrag-astra-2.md), [3](auftrag-astra-3.md), [4](auftrag-astra-4.md), [5](auftrag-astra-5.md), [6](auftrag-astra-6.md).
 

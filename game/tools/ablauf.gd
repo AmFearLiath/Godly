@@ -391,8 +391,8 @@ func _ready() -> void:
 				# site:<bau>:<ort>[:<drehung>] stellt ein fertiges Gebäude auf, danach als Ziel bau-<bau> erreichbar
 				Omg.mod("settlement")._raise(_find(p[2]), float(p[3]) if p.size() > 3 else 0.0, p[1], Omg.mod("works").info[p[1]].get("style", "timber"), 0)
 				continue
-			"talk":
-				# talk[:<frage>] öffnet das Gespräch mit Grollmar, auf Wunsch mit einer Forderung von ihm
+			"parley":
+				# parley[:<frage>] öffnet das Gespräch mit Grollmar, auf Wunsch mit einer Forderung von ihm
 				var f := Omg.mod("faith")
 				f.wake()
 				if p.size() > 1:
