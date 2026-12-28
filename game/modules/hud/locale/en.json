@@ -64,5 +64,6 @@
 	"hud.triumph.over.cold": "The cold is broken",
 	"hud.triumph.over.hunger": "The hunger is over",
 	"hud.triumph.faith": "A new village believes in you",
-	"hud.triumph.faith.good": "Its prayers are yours now."
+	"hud.triumph.faith.good": "Its prayers are yours now.",
+	"hud.weather": "Weather (V)"
 }

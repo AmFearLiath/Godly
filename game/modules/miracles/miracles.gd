@@ -8,6 +8,12 @@ signal armed(kind: String)
 const LIMIT := 300.0
 const WINDOW := 180                     ## Takte, in denen sich ein zweites Wunder verbinden kann
 const FOUND := 25.0                     ## Kraft für die erste Entdeckung einer Verbindung
+## Wetter für die ganze Insel: Kraft, Gefühl der Leute (-1..1) und Ehrfurcht
+const WEATHER := {
+	"clear": {"cost": 25.0, "feel": 0.3, "awe": 0.35}, "cloudy": {"cost": 10.0, "feel": 0.0, "awe": 0.1}, "fog": {"cost": 20.0, "feel": -0.05, "awe": 0.3},
+	"rain": {"cost": 30.0, "feel": 0.12, "awe": 0.3}, "storm": {"cost": 50.0, "feel": -0.45, "awe": 0.8},
+}
+const HOLD := 240.0                     ## Sekunden, die gerufenes Wetter hält
 const SLOTS := 3                        ## eigene Wunder je Welt
 
 var info: Dictionary = {}               ## Wunder -> {cost, radius, tint, effects, ...}; eigene heißen own1 bis own3
@@ -51,6 +57,7 @@ func start() -> void:
 		var g := Omg.mod("terrain")
 		return e.get("kind") is String and info.has(e.kind) and e.get("at") is Vector3 and e.at.is_finite() and g.inside(e.at.x, e.at.z)
 	Omg.actions.define("cast", func(e: Dictionary, _who: int) -> bool: return not info[e.kind].get("held", false) and _clear(e.at) and cast(e.kind, e.at), {"right": "miracle", "rate": 3.0, "check": ok})
+	Omg.actions.define("weather", func(e: Dictionary, _who: int) -> bool: return call_weather(e.kind), {"right": "miracle", "rate": 1.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("kind") is String and (e.kind == "" or WEATHER.has(e.kind))})
 	Omg.actions.define("conjure", _conjure, {"right": "miracle", "rate": 2.0, "check": ok})
 	# Eigene Wunder gehören zur Welt: Sie stehen im Spielstand und gelten für alle Mitspieler.
 	Omg.actions.define("miracle_make", func(e: Dictionary, _who: int) -> bool: return make(e.slot, e.def), {"right": "rules", "rate": 2.0, "check":
@@ -134,6 +141,38 @@ func element(k: String) -> String:
 
 
 ## Preis eines Wunders nach den Regeln der Welt.
+## Ruft Sonne, Wolken, Nebel, Regen oder Gewitter über die ganze Insel. Leer gibt der Natur das Wetter zurück.
+func call_weather(which: String) -> bool:
+	var sky := Omg.mod("sky")
+	if sky == null:
+		return false
+	if which == "":
+		sky.summon("", 0.0)
+		return true
+	var price := weather_cost(which)
+	if power < price:
+		Omg.events.send("notice", {"key": "miracles.too_weak", "args": {}, "tone": "bad"})
+		return false
+	power -= price
+	sky.summon(which, HOLD)
+	var w: Dictionary = WEATHER[which]
+	var town := Omg.mod("settlement")
+	if town != null:
+		for t in town.towns:
+			if t.god == 0:
+				town.deed("weather_" + which, t.center, 130.0, w.feel, 0.3 + absf(w.feel), w.awe)
+	if which == "storm":
+		# Ein gerufenes Gewitter schlägt auch ein, irgendwo auf der Insel.
+		var ground := Omg.mod("terrain")
+		storms.append([ground.place("village"), 260.0, 7, Omg.tick + 150])
+	return true
+
+
+func weather_cost(which: String) -> float:
+	var works := Omg.mod("works")
+	return WEATHER[which].cost * float(Omg.rule("miracle_cost")) * (works.power.cost if works != null else 1.0)
+
+
 ## Akademien senken ihn überall, Wunderstätten in ihrer Nähe.
 func cost(k: String, at := Vector3.INF) -> float:
 	var c := float(info[k].cost) * float(Omg.rule("miracle_cost"))

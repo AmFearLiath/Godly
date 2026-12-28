@@ -192,6 +192,30 @@ func _draw() -> void:
 		"watch":
 			draw_arc(o,s*.33,0,TAU,24,c,w,true)
 			draw_circle(o,s*.135,c,true,-1,true)
+		"cloud":
+			draw_circle(p.call(-.36,.14),s*.17,c,true,-1,true)
+			draw_circle(p.call(.02,-.1),s*.24,c,true,-1,true)
+			draw_circle(p.call(.42,.16),s*.16,c,true,-1,true)
+			draw_rect(Rect2(p.call(-.36,.1),Vector2(s*.39,s*.19)),c)
+			draw_circle(p.call(.02,-.24),s*.13,c.lightened(.6),true,-1,true)
+		"fog":
+			for i in 4:
+				var y := -.48+.32*i
+				var shift := .14*(1-2*(i%2))
+				draw_line(p.call(-.62+shift,y),p.call(.62+shift,y),c.lightened(.12*i),w*1.5,true)
+		"thunder":
+			draw_circle(p.call(-.34,-.3),s*.16,c.darkened(.18),true,-1,true)
+			draw_circle(p.call(.04,-.46),s*.21,c.darkened(.18),true,-1,true)
+			draw_circle(p.call(.42,-.28),s*.15,c.darkened(.18),true,-1,true)
+			draw_rect(Rect2(p.call(-.34,-.32),Vector2(s*.38,s*.17)),c.darkened(.18))
+			poly.call([[.2,-.12],[-.26,.42],[.02,.42],[-.12,.94],[.36,.26],[.1,.26]],Color("fff1b8"))
+		"snow":
+			for i in 3:
+				var arm := Vector2.from_angle(i*PI/3.+PI*.5)
+				draw_line(o-arm*s*.42,o+arm*s*.42,c,w,true)
+				for j in [-1.,1.]:
+					for q in [-1.,1.]:
+						draw_line(o+arm*s*.24*j,o+arm*s*.24*j+arm.rotated(q*.8)*s*.15*j,c,w*.8,true)
 		"moon":
 			draw_arc(o,s*.306,.06,4.14,24,c,w*2.,true)
 		"grab":

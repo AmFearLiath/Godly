@@ -281,7 +281,7 @@ func _build_world() -> Control:
 	if sky != null:
 		v.add_child(_pair("devtools.hour", _slider(0.0, 23.9, sky.hour, func(x: float) -> void: sky.hour = x)))
 		v.add_child(_pair("devtools.season", _pick(sky.SEASONS, func(n: String) -> String: return OmgLoc.t("year." + n), func(n: String) -> void: Omg.tools.run("season %d" % sky.SEASONS.find(n)))))
-		v.add_child(_pair("devtools.weather", _pick(["clear", "cloudy", "rain", "storm"], func(n: String) -> String: return n, func(n: String) -> void: sky.set_weather(n))))
+		v.add_child(_pair("devtools.weather", _pick(sky.KINDS.keys(), func(n: String) -> String: return n, func(n: String) -> void: sky.set_weather(n))))
 	v.add_child(_pair("devtools.pace", _slider(0.0, 10.0, Omg.speed, func(x: float) -> void: Omg.speed = x)))
 	var build := Omg.mod("structures")
 	if build != null:

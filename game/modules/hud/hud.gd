@@ -31,6 +31,8 @@ var _band_left := 0.0
 var _plan_row: OmgPlanBar
 var _plan_button: Button
 var _land_button: Button
+var _air_row: OmgWeatherBar
+var _air_button: Button
 var _end: PanelContainer
 var _clock: Label
 var _calendar: Control
@@ -198,6 +200,7 @@ func world_end() -> void:
 	triumph = null
 	_atlas = null
 	_land_button = null
+	_air_row = null
 	layer.queue_free()
 	layer = null
 	root = null
@@ -413,6 +416,43 @@ func _build_plans(row: HBoxContainer) -> void:
 		OmgLoc.bind(_land_button, "tooltip_text", "land.open_tip")
 		_land_button.pressed.connect(func() -> void: Omg.mod("land").bar.open(not Omg.mod("land").bar.is_open()))
 		row.add_child(_land_button)
+	_build_air(row, tile)
+
+
+## Wetter: ein Knopf zeigt, was gerade herrscht, und öffnet die Reihe zum Rufen.
+func _build_air(row: HBoxContainer, tile: Callable) -> void:
+	if Omg.mod("sky") == null or Omg.mod("miracles") == null:
+		return
+	_air_button = tile.call("sun", Color.WHITE)
+	_air_button.custom_minimum_size = Vector2(82, 82)
+	_air_button.get_child(0).position = Vector2(23, 23)
+	OmgLoc.bind(_air_button, "tooltip_text", "hud.weather")
+	_air_button.pressed.connect(func() -> void: open_air(not air_open()))
+	row.add_child(_air_button)
+	_air_row = OmgWeatherBar.new()
+	_air_row.tip = _plan_row.tip
+	_air_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 16)
+	_air_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_air_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_air_row.offset_top = -204
+	_air_row.offset_bottom = -116
+	_air_row.visible = false
+	root.add_child(_air_row)
+
+
+func air_open() -> bool:
+	return _air_row != null and Art.showing(_air_row)
+
+
+func open_air(on: bool) -> void:
+	if _air_row == null or on == air_open():
+		return
+	if on:
+		open_plans(false)
+		if Omg.mod("land") != null and Omg.mod("land").bar != null:
+			Omg.mod("land").bar.open(false)
+	_tip.visible = false
+	Art.fold(_air_row, on)
 
 
 func plans_open() -> bool:
@@ -422,6 +462,8 @@ func plans_open() -> bool:
 func open_plans(on: bool) -> void:
 	if _plan_row == null:
 		return
+	if on:
+		open_air(false)
 	Art.fold(_plan_row,on)
 	if not on:
 		_tip.visible = false
@@ -586,6 +628,15 @@ func _process(delta: float) -> void:
 		_plan_button.set_pressed_no_signal(plans_open())
 		if _land_button != null:
 			_land_button.set_pressed_no_signal(Omg.mod("land").bar.is_open())
+			if air_open() and (_land_button.button_pressed or not Omg.mod("camera").enabled):
+				open_air(false)
+	if _air_row != null:
+		_air_button.set_pressed_no_signal(air_open())
+		var now: String = OmgWeatherBar.sign_of(Omg.mod("sky").weather)
+		var g: OmgGlyph = _air_button.get_child(0)
+		if g.kind != now:
+			g.kind = now
+			g.tint = Color(OmgWeatherBar.HUES[Omg.mod("sky").weather])
 	var m := Omg.mod("miracles")
 	if m != null:
 		_dial.power = m.power

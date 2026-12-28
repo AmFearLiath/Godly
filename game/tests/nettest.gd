@@ -94,6 +94,9 @@ func _client() -> void:
 		Omg.actions.request("cast", {"kind": "heal", "at": home})
 		await _wait(1.0)
 		ok(Omg.mod("miracles").power < power - 20.0, "Wunder wirkt über den Server (%.0f auf %.0f)" % [power, Omg.mod("miracles").power])
+		Omg.actions.request("weather", {"kind": "fog"})
+		await _wait(1.0)
+		ok(Omg.mod("sky").called == "fog", "gerufener Nebel kommt vom Server zurück")
 		# Bewohner greifen, tragen, werfen
 		var id: int = town.people.pick(home.x, home.z, 60.0)
 		var h: Object = touch.hand(me)
@@ -118,7 +121,7 @@ func _client() -> void:
 		await _wait(1.4)
 		ok(beast.held == 0 and beast.air < 0.01, "und steht wieder")
 		# Unerlaubtes
-		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}], ["miracle_make", {"slot": 3, "def": {"effects": [{"do": "heal"}]}}]]:
+		for w in [["cast", {"kind": "gibtsnicht", "at": home}], ["cast", {"kind": "rain", "at": Vector3(NAN, 0, 0)}], ["impact", {"what": "hit", "id": 1}], ["grab", {"type": 5}], ["drop", {"v": Vector3.ONE}], ["leave", {"who": 1}], ["find_use", {"id": 1, "use": "keep"}], ["weather", {"kind": "blood"}], ["fare", {"id": 1, "fare": "gift"}], ["creature_plan", {"id": beast.id, "plan": "huge"}], ["creature_drop", {"v": Vector3(NAN, 0, 0)}], ["miracle_make", {"slot": 3, "def": {"effects": [{"do": "heal"}]}}]]:
 			Omg.actions.request(w[0], w[1])
 		for i in 30:
 			Omg.actions.request("cast", {"kind": "heal", "at": home})

@@ -15,16 +15,17 @@ const FUEL := [0.3, 0.0, 0.0, 1.6, 2.2, 2.1, 1.4, 0.6]           ## Holz je Kopf
 const GROWTH := [1.4, 1.3, 1.0, 0.9, 0.6, 0.3, 0.1, 0.4]         ## Wachstum der Pflanzen
 ## Wohin das Wetter umschlagen kann, je Jahreszeit.
 const TURNS := [
-	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "cloudy", "clear"], "storm": ["rain", "cloudy"]},
-	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "clear", "rain"], "rain": ["cloudy", "cloudy", "storm"], "storm": ["rain", "cloudy"]},
-	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "cloudy"], "rain": ["cloudy", "rain", "storm"], "storm": ["rain", "cloudy"]},
-	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "clear", "cloudy"], "storm": ["cloudy"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "cloudy", "clear"], "storm": ["rain", "cloudy"], "fog": ["clear", "cloudy"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "clear", "rain"], "rain": ["cloudy", "cloudy", "storm"], "storm": ["rain", "cloudy"], "fog": ["clear"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "cloudy", "fog"], "rain": ["cloudy", "rain", "storm"], "storm": ["rain", "cloudy"], "fog": ["cloudy", "clear"]},
+	{"clear": ["clear", "cloudy", "cloudy"], "cloudy": ["clear", "rain", "rain"], "rain": ["cloudy", "clear", "cloudy"], "storm": ["cloudy"], "fog": ["clear", "cloudy"]},
 ]
 const KINDS := {
-	"clear": {"cloud": 0.30, "rain": 0.0, "storm": 0.0, "wind": 0.8},
-	"cloudy": {"cloud": 0.62, "rain": 0.0, "storm": 0.15, "wind": 1.1},
-	"rain": {"cloud": 0.86, "rain": 0.75, "storm": 0.62, "wind": 1.4},
-	"storm": {"cloud": 1.0, "rain": 1.0, "storm": 1.0, "wind": 2.3},
+	"clear": {"cloud": 0.30, "rain": 0.0, "storm": 0.0, "wind": 0.8, "fog": 0.0},
+	"cloudy": {"cloud": 0.62, "rain": 0.0, "storm": 0.15, "wind": 1.1, "fog": 0.0},
+	"rain": {"cloud": 0.86, "rain": 0.75, "storm": 0.62, "wind": 1.4, "fog": 0.0},
+	"storm": {"cloud": 1.0, "rain": 1.0, "storm": 1.0, "wind": 2.3, "fog": 0.0},
+	"fog": {"cloud": 0.55, "rain": 0.0, "storm": 0.1, "wind": 0.35, "fog": 1.0},
 }
 
 var hour := 8.0
@@ -34,6 +35,8 @@ var cloud := 0.3
 var rain := 0.0
 var storm := 0.0
 var wind := 0.8
+var fog := 0.0
+var called := ""                        ## vom Gott gerufenes Wetter; leer, wenn die Natur entscheidet
 var night := 0.0
 ## Jahreszeit als Zahl: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter, dazwischen fließend. Ohne die Regel `seasons` bleibt es Sommer.
 var season := 1.0
@@ -94,6 +97,7 @@ func set_weather(kind: String, instantly := false) -> void:
 		return
 	var fresh := kind != weather
 	weather = kind
+	called = ""
 	_left = _rng.between(70, 200)
 	if instantly:
 		var k: Dictionary = KINDS[kind]
@@ -101,9 +105,26 @@ func set_weather(kind: String, instantly := false) -> void:
 		rain = k.rain
 		storm = k.storm
 		wind = k.wind
+		fog = k.fog
 	elif fresh:
 		weather_changed.emit(kind)
 		Omg.events.send("weather", {"kind": kind})
+
+
+## Der Gott bestimmt das Wetter der ganzen Insel für eine Weile. Leer gibt es der Natur zurück.
+func summon(kind: String, seconds: float) -> void:
+	if kind == "":
+		called = ""
+		_left = minf(_left, 5.0)
+		return
+	set_weather(kind)
+	called = kind
+	_left = seconds
+
+
+## Sekunden, die das gerufene Wetter noch hält.
+func held() -> float:
+	return _left if called != "" else 0.0
 
 
 func sim_tick(dt: float) -> void:
@@ -122,6 +143,7 @@ func sim_tick(dt: float) -> void:
 	rain = lerpf(rain, k.rain, f)
 	storm = lerpf(storm, k.storm, f)
 	wind = lerpf(wind, k.wind, f)
+	fog = lerpf(fog, k.fog, f)
 
 
 func calendar_visible() -> bool:
@@ -299,11 +321,12 @@ func apply(delta: float) -> void:
 	env.background_energy_multiplier = lerpf(1.35, 1.0, light) + _flash * 2.0
 	env.adjustment_saturation = (1.23-.13*dusk) * Omg.look.value("sat") * (1.0 - storm * 0.18)
 	env.adjustment_contrast = lerpf(1.03, 1.105, light) * Omg.look.value("contrast")*(1.-.066*w.z)
-	var fog := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.18+.28*evening)
-	fog = fog.lerp(Color(.374,.319,.381) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
-	env.fog_light_color = fog.lerp(Color("f3c59a"),.24*morning)
+	var haze := Color(0.10, 0.14, 0.26).lerp(Color(0.43, 0.67, 0.93), light).lerp(Color(0.92, 0.58, 0.42), dusk * 0.18+.28*evening)
+	haze = haze.lerp(Color(.374,.319,.381) * lerpf(0.35, 1.0, light), w.z * 0.75).lerp(Color(0.34, 0.38, 0.44) * lerpf(0.4, 1.0, light), storm * 0.7)
+	haze = haze.lerp(Color(0.72, 0.77, 0.82) * lerpf(0.32, 1.0, light), fog * 0.75)
+	env.fog_light_color = haze.lerp(Color("f3c59a"),.24*morning)
 	env.fog_light_energy = lerpf(0.75, 0.85, light)
-	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
+	env.fog_density = (0.00022 + storm * 0.0011 + w.z * 0.0005 + fog * 0.0062) * clampf(260.0 / (up + 130.0), 0.22, 1.0)
 	env.fog_height = 3.0
 	env.fog_height_density = (0.0008 + 0.00032 * dusk) * clampf(90.0 / up, 0.0, 1.0)
 	env.volumetric_fog_density = 0.00052 + 0.00036 * dusk + rain * 0.003 + w.z * 0.00106
@@ -356,7 +379,7 @@ func _rain() -> GPUParticles3D:
 
 
 func save_state() -> Dictionary:
-	return {"hour": hour, "day": day, "weather": weather, "left": _left, "rng": _rng.state, "now": [cloud, rain, storm, wind]}
+	return {"hour": hour, "day": day, "weather": weather, "left": _left, "rng": _rng.state, "now": [cloud, rain, storm, wind, fog], "called": called}
 
 
 func load_state(s: Dictionary) -> void:
@@ -369,4 +392,6 @@ func load_state(s: Dictionary) -> void:
 	rain = s.now[1]
 	storm = s.now[2]
 	wind = s.now[3]
+	fog = s.now[4] if s.now.size() > 4 else 0.0
+	called = s.get("called", "")
 	season = _year()

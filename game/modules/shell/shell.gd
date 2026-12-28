@@ -550,6 +550,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				if Omg.mod("land") != null and Omg.mod("land").bar != null:
 					Omg.mod("land").bar.open(false)
 				Omg.mod("hud").open_plans(not Omg.mod("hud").plans_open())
+		KEY_V:
+			if state == "game":
+				Omg.mod("hud").open_air(not Omg.mod("hud").air_open())
 		KEY_C:
 			if state == "game" and Omg.mod("hand") != null:
 				Omg.actions.request("call", {"at": Omg.mod("hand").spot})

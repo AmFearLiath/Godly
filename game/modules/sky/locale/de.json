@@ -6,5 +6,15 @@
 	"sky.weather.clear": "Heiter",
 	"sky.weather.cloudy": "Bewölkt",
 	"sky.weather.rain": "Regen",
-	"sky.weather.storm": "Gewitter"
+	"sky.weather.storm": "Gewitter",
+	"sky.weather.fog": "Nebel",
+	"sky.weather.snow": "Schnee",
+	"sky.weather.natural": "Der Natur überlassen",
+	"sky.call.clear": "Vertreibt Wolken und Regen. Gute Laune im ganzen Volk.",
+	"sky.call.cloudy": "Ein grauer Himmel für wenig Kraft. Beendet Regen und Gewitter, ohne Aufsehen.",
+	"sky.call.fog": "Dichter Nebel. Wölfe und Überfälle finden den Weg ins Dorf nicht.",
+	"sky.call.rain": "Regen für die ganze Insel. Felder reifen schneller, Brände haben es schwer, Fischer bleiben daheim.",
+	"sky.call.snow": "Es ist Winter: Was du als Regen rufst, fällt als Schnee.",
+	"sky.call.storm": "Blitze schlagen rund um das Dorf ein. Alle fürchten dich, auch deine Freunde.",
+	"sky.call.natural": "Lässt das Wetter wieder von allein wechseln. Kostet nichts."
 }

@@ -8,6 +8,7 @@ uniform bool calm;
 uniform vec4 base : source_color;
 uniform vec4 hue : source_color;
 uniform bool cost;
+uniform bool numbered = true;
 uniform bool locked;
 uniform bool active;
 uniform bool hover;
@@ -54,7 +55,7 @@ void fragment(){
 		vec2 plaque_uv = abs(p-vec2(.0,radius-9.));
 		float plaque = max(max(plaque_uv.x-21.,plaque_uv.y-11.),plaque_uv.x+plaque_uv.y*.55-21.);
 		float key = length(p+vec2(radius-10.,radius-11.))-12.;
-		float k = min(plaque,key);
+		float k = numbered ? min(plaque,key) : plaque;
 		alpha = max(alpha,mask(k));
 		color = mix(color,lip,mask(k));
 		color = mix(color,slate,mask(k+1.7));

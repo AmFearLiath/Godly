@@ -6,5 +6,15 @@
 	"sky.weather.clear": "Clear",
 	"sky.weather.cloudy": "Cloudy",
 	"sky.weather.rain": "Rain",
-	"sky.weather.storm": "Thunderstorm"
+	"sky.weather.storm": "Thunderstorm",
+	"sky.weather.fog": "Fog",
+	"sky.weather.snow": "Snow",
+	"sky.weather.natural": "Leave it to nature",
+	"sky.call.clear": "Drives off clouds and rain. Lifts the mood of all your people.",
+	"sky.call.cloudy": "A grey sky for little power. Ends rain and storms without any fuss.",
+	"sky.call.fog": "Thick fog. Wolves and raiders cannot find the way to the village.",
+	"sky.call.rain": "Rain for the whole island. Fields ripen faster, fires struggle, fishers stay home.",
+	"sky.call.snow": "It is winter: the rain you call falls as snow.",
+	"sky.call.storm": "Lightning strikes around the village. Everyone fears you, even your friends.",
+	"sky.call.natural": "Lets the weather change by itself again. Costs nothing."
 }

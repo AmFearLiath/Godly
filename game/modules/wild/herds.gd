@@ -238,6 +238,12 @@ func step(h: Dictionary) -> void:
 
 
 ## Ein Rudel flieht vor einem Ort.
+## Im Nebel findet kein Rudel den Weg ins Dorf.
+func _foggy() -> bool:
+	var sky := Omg.mod("sky")
+	return sky != null and sky.fog > 0.5
+
+
 func bolt(h: Dictionary, from: Vector2, seconds: float) -> void:
 	var fresh: bool = h.mood != "flee"
 	h.fear = from
@@ -489,7 +495,7 @@ func _set_out(h: Dictionary, hour: float, cold: float) -> void:
 	for b in w.members(h):
 		_stay(b, HOWL)
 	# Im Winter lockt das Dorf, sonst nur großer Hunger. In der Abenddämmerung sind noch Leute draußen.
-	if (cold > 0.5 and h.hunger > 0.6 or h.hunger > 1.5) and hour > 17.5 and hour < 22.0 and w.rng.chance(0.65):
+	if (cold > 0.5 and h.hunger > 0.6 or h.hunger > 1.5) and hour > 17.5 and hour < 22.0 and w.rng.chance(0.65) and not _foggy():
 		var t := _prey_town(h)
 		if t >= 0 and raid(h, t):
 			return

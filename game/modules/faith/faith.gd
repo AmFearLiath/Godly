@@ -243,7 +243,8 @@ func _on_miracle(e: Dictionary) -> void:
 ## Ruft die Männer eines Rivalendorfs zu den Waffen und schickt sie zum nächsten Haus des Spielers.
 func _raid() -> bool:
 	var own := _own()
-	if own.is_empty() or not foe.raid.is_empty():
+	# Im dichten Nebel verläuft sich jeder Überfall, bevor er beginnt.
+	if Omg.mod("sky") != null and Omg.mod("sky").fog > 0.5 or own.is_empty() or not foe.raid.is_empty():
 		return false
 	var from: Dictionary = own[0]
 	var goal := 0
