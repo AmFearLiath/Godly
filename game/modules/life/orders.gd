@@ -68,7 +68,7 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			if f.get("kind", "") == "bandits" and f.used == "":
 				out.append("chase")
 			out.append("guard")
-		"ground":
+		"ground", "field":
 			if town != null and town.fields.any(func(f: Dictionary) -> bool: return f.at.distance_to(t.at) < 14.0):
 				out.append("field")
 			else:
@@ -76,7 +76,7 @@ func choices(t: Dictionary, c: OmgCreature = null) -> Array[String]:
 			out.append_array(["patrol", "guard"])
 	if t.has("at") and not "chase" in out and t.get("type", "") != "creature" and _quarry(-1, t.at, 18.0) != 0:
 		out.push_front("chase")
-	if c != null and t.get("type", "") in ["person", "building", "ground", "find"]:
+	if c != null and t.get("type", "") in ["person", "building", "ground", "field", "find"]:
 		for e: String in OmgMagic.ELEMENTS:
 			if life.magic.able(c, e):
 				out.append("cast_" + e)

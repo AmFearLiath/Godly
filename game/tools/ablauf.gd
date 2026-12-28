@@ -178,6 +178,70 @@ func _ready() -> void:
 				print("Unterwegs ", folk.rally(990001, 90.0, 40))
 				Omg.mod("discovery").reveal(Vector3(goal.x, 0, goal.y), 70.0)
 				continue
+			"crop":
+				# crop:<reife>:<geerntet>:<abstand>[:<frucht>] setzt den Stand aller Felder und schaut auf eines davon
+				var farm := Omg.mod("settlement")
+				var pick: Dictionary = farm.fields[0]
+				for f in farm.fields:
+					f.ripe = float(p[1])
+					f.cut = float(p[2])
+					pick = f if p.size() > 4 and f.kind == p[4] else pick
+				Omg.mod("discovery").reveal(pick.at, 90.0)
+				Omg.mod("camera").jump(pick.at, float(p[3]), 0.4)
+				await get_tree().create_timer(1.4).timeout
+				continue
+			"harbour":
+				# harbour:<abstand>[:<winkel>] baut am nächsten Ufer einen Hafen und besetzt ihn sofort mit Fischern
+				var port := Omg.mod("settlement")
+				var t: Dictionary = port.towns[0]
+				var id := 0
+				for r in range(40, 420, 6):
+					for k in 24 * int(id == 0):
+						var at: Vector3 = Omg.mod("terrain").on(t.center.x + cos(k * TAU / 24.0) * r, t.center.z + sin(k * TAU / 24.0) * r)
+						if at.y < 1.0 or at.y > 4.0 or id > 0:
+							continue
+						for i in 8:
+							if id == 0 and Omg.mod("works").at_shore(at, i * TAU / 8.0):
+								id = port._raise(at, i * TAU / 8.0, "harbour", "wood", t.id)
+				var b: Object = Omg.mod("structures").list[id]
+				Omg.mod("discovery").reveal(b.at.origin, 90.0)
+				await get_tree().create_timer(2.5).timeout
+				var spots: Array = Omg.mod("works").fishers.spots(id)
+				var n := 0
+				for k in port.people.ids():
+					var f: PackedFloat32Array = port.people.info_f(k)
+					if f[3] > 17.0 and f[3] < 55.0 and n < spots.size():
+						port.people.employ(k, OmgFishers.JOB, OmgFishers.SITES + id * 8 + n)
+						port.people.release(k, spots[n][0].x, spots[n][0].z, 0.0, 0.0)
+						port.people.employ(k, OmgFishers.JOB, OmgFishers.SITES + id * 8 + n)
+						n += 1
+				print("Angelplätze ", spots.size())
+				var tip: Vector3 = b.at * Vector3(0, 0.5, 9.0)
+				Omg.mod("camera").jump(tip, float(p[1]) if p.size() > 1 else 16.0, b.yaw + (float(p[2]) if p.size() > 2 else 0.9))
+				await get_tree().create_timer(2.0).timeout
+				continue
+			"climb":
+				# climb stellt Leute auf die längste Treppe und lässt sie hinaufgehen; die Kamera schaut von der Seite
+				var town := Omg.mod("settlement")
+				var run: Array[Transform3D] = []
+				for w: Array in town.all_ways():
+					var made: Array[Transform3D] = OmgStairs.plan(w[0], w[1], Omg.mod("terrain").height, town.steppable).steps
+					run = made if made.size() > run.size() else run
+				var top: Vector3 = run[mini(run.size() - 1, 60)].origin
+				town.people.set_site(990002, 0, top.x, top.z, 2.0, 40, 0.0, 0)
+				var i := 4
+				for k in town.people.ids():
+					var f: PackedFloat32Array = town.people.info_f(k)
+					if f[3] > 17.0 and f[3] < 55.0 and i < mini(run.size(), 40):
+						town.people.release(k, run[i].origin.x + (i % 3 - 1) * 0.7, run[i].origin.z, 0.0, 0.0)
+						i += 3
+				await get_tree().create_timer(2.0).timeout
+				print("Auf der Treppe ", town.people.rally(990002, 40.0, 40))
+				Omg.mod("discovery").reveal(top, 60.0)
+				var mid: Transform3D = run[mini(run.size() - 1, 22)]
+				Omg.mod("camera").jump(mid.origin, float(p[1]) if p.size() > 1 else 7.0, mid.basis.get_euler().y + (float(p[2]) if p.size() > 2 else 1.2))
+				await get_tree().create_timer(1.3).timeout
+				continue
 			"wild":
 				# wild:<deer|wolf>:<ort> setzt ein Rudel dorthin, wild:raid:<meter> schickt Wölfe so weit vors Dorf,
 				# wild:feast legt ihnen Beute hin, wild:hunt schickt die Kreatur auf das Rudel; Ziele: rudel, wolf

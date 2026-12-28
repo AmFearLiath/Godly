@@ -6,6 +6,7 @@ Götterspiel in Godot 4.8, GDScript und C++. Antworten, Kommentare und Doku auf 
 - `game/framework` Kern `Omg`; `game/modules/<name>` alles übrige. Regeln: `documents/16-sdk.md`.
 - `native/` Bewohnersimulation, Bau mit `cmd //c ".\\bauen.cmd"` im Ordner `native`.
 - `art/` erzeugt Modelle und Texturen. Import: `sh tools/godot.sh --headless res://tools/mesh_import.tscn -- in=… only=…`.
+- Neue oder geänderte Modelle in `models/build` und `models/decor`: danach `sh tools/stufen.sh`.
 
 ## Prüfen
 - `sh tools/pruefen.sh` nach jeder Änderung; neue Klassen vorher mit `sh tools/godot.sh --headless --import` bekannt machen.

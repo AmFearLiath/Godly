@@ -826,8 +826,11 @@ func _effect(c: OmgCreature, size: float) -> void:
 				c.mind.feel("anger", 0.05)
 		"eat_field", "eat_store":
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, -12.0 * c.heft())
+			if c.act == "eat_field":
+				_town.crops.tend(c.pos, 4.0, -0.2)
 		"help_field":
 			_town.people.add_stock(_town.town_at(c.pos).id, 0, 10.0 * c.heft())
+			_town.crops.tend(c.pos, 4.0, 0.06)
 		"feed":
 			var b: Object = _build.list.get(int(c.goal.ref))
 			ok = b != null and _town.people.stock(b.town)[0] > 4.0

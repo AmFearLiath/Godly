@@ -9,9 +9,11 @@ const EASE := 0.20                      ## und hier hört sie wieder auf
 const LEAST := 0.9                      ## so viele Höhenmeter muss sie mindestens überwinden
 const GRID := 0.5
 const FAR := 170.0
+const DEEP := 0.55                      ## Tiefe einer Stufe
 
 var _ground: Node
 var _open: Callable
+var people: Object                      ## Simulation der Bewohner, damit ihre Füße auf den Stufen stehen
 var _ways: Array[Dictionary] = []       ## {line, half, rect, dirty, steps, nodes}
 var _wait := 0.0
 
@@ -82,6 +84,15 @@ static func plan(line: PackedVector2Array, half: float, height: Callable, open: 
 	return out
 
 
+## Trittflächen für die Standhöhe: je Stufe x, z, Drehung, halbe Breite, halbe Tiefe, Oberkante.
+static func treads(steps: Array[Transform3D], half: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for t in steps:
+		var mid := t.origin - t.basis.z.normalized() * DEEP * 0.5
+		out.append_array([mid.x, mid.z, t.basis.orthonormalized().get_euler().y, half + 0.1, DEEP * 0.5, t.origin.y])
+	return out
+
+
 ## Nimmt die Wege der Welt auf: [[Linie, halbe Breite], …].
 func lay(ground: Node, ways: Array, open: Callable) -> void:
 	_ground = ground
@@ -89,6 +100,8 @@ func lay(ground: Node, ways: Array, open: Callable) -> void:
 	for c in get_children():
 		c.queue_free()
 	_ways.clear()
+	if people != null:
+		people.set_treads(-1, PackedFloat32Array())
 	for w in ways:
 		var line: PackedVector2Array = w[0]
 		if line.size() < 2:
@@ -130,6 +143,8 @@ func _build(w: Dictionary) -> void:
 	w.nodes.clear()
 	var made := plan(w.line, w.half, _ground.height, _open)
 	w.steps = made.steps.size()
+	if people != null:
+		people.set_treads(_ways.find(w), treads(made.steps, w.half))
 	if made.steps.is_empty():
 		return
 	var build := Omg.mod("structures")

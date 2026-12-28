@@ -147,3 +147,30 @@ func test_stairs_only_where_it_is_steep() -> void:
 	ok(up.all(func(t: Transform3D) -> bool: return t.basis.z.z < -0.9), "Vorderkanten schauen bergab")
 	var down: Array = OmgStairs.plan(line, 1.5, func(_x: float, z: float) -> float: return 20.0 - z * 0.5, always).steps
 	ok(down.size() == up.size() and down.all(func(t: Transform3D) -> bool: return t.basis.z.z > 0.9), "bergab ebenso")
+
+
+## Wer auf einer Treppe geht, steht auf den Stufen und nicht im Hang darunter.
+func test_feet_on_the_steps() -> void:
+	_begin({"map": "genesis"})
+	var steps := _stairs()
+	var people: Object = _town.people
+	var at := steps[steps.size() / 2].origin - steps[steps.size() / 2].basis.z.normalized() * 0.25
+	var before: float = people.stand(at.x, at.z)
+	people.set_treads(3, OmgStairs.treads(steps, 1.5))
+	near(people.stand(at.x, at.z), at.y, 0.03, "Füße auf der Stufe")
+	ok(before < at.y - 0.02, "ohne Stufe %.2f m tiefer" % (at.y - before))
+	near(people.height(at.x, at.z), before, 0.001, "die Simulation selbst kennt die Treppe nicht")
+	var worst := 0.0
+	for i in steps.size() - 1:
+		# Vor dem Tempel verschwinden die letzten Stufen im Fundament.
+		var to := steps[i + 1].origin
+		if steps[i].origin.distance_to(to) < 1.2 and people.height(to.x, to.z) < to.y:
+			var was: float = people.stand(steps[i].origin.x, steps[i].origin.z)
+			for k in range(1, 11):
+				var q := steps[i].origin.lerp(steps[i + 1].origin, k / 10.0)
+				var now: float = people.stand(q.x, q.z)
+				worst = maxf(worst, absf(now - was))
+				was = now
+	ok(worst < 0.16, "kein Sprung zwischen zwei Stufen, größter Schritt %.2f m" % worst)
+	people.set_treads(-1, PackedFloat32Array())
+	near(people.stand(at.x, at.z), before, 0.001, "ohne Treppe wieder am Boden")

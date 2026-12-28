@@ -25,6 +25,7 @@ var _rng := OmgRng.new()
 var _build: OmgModule
 var _town: OmgModule
 var _ground: OmgModule
+var fishers: OmgFishers                  ## Angelplätze und Laune der Fische
 var _turning: Array = []                ## [Gebäude, Teil, Grundlage] für sich drehende Teile
 
 
@@ -63,10 +64,12 @@ func world_begin(p: Dictionary) -> void:
 		d.clear()
 	power = {"gain": 1.0, "cost": 1.0, "limit": 0.0}
 	_turning.clear()
+	fishers = OmgFishers.new(_town, _build, _ground)
 
 
 func world_ready() -> void:
 	_count()
+	fishers.tick(_spots.get("fish", []), 0)
 
 
 # ---------------------------------------------------------------- Bedarf und Preis
@@ -114,6 +117,7 @@ func sim_tick(_dt: float) -> void:
 		return
 	_count()
 	var beat: int = Omg.tick / 10
+	fishers.tick(_spots.get("fish", []), beat)
 	for id in _build.list.keys():
 		var b: Object = _build.list.get(id)
 		if b == null or b.town < 0 or not info.has(b.kind) or not b.done:
@@ -512,6 +516,7 @@ func load_state(s: Dictionary) -> void:
 	cheer = s.cheer
 	power = s.power
 	_rng.state = s.rng
+	fishers.recall()
 	for t in gifts:
 		_town.people.set_gifts(t, gifts[t])
 	_spots.clear()

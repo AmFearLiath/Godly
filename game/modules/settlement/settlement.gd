@@ -31,6 +31,7 @@ const RES := ["food", "wood", "stone", "goods"]
 var people: Object
 var crowd: OmgCrowd
 var stairs: OmgStairs
+var crops: OmgFields                    ## Wachstum und Ernte der Felder
 var stock: OmgStock
 var names: Dictionary = {}
 var towns: Array[Dictionary] = []
@@ -77,6 +78,7 @@ func world_begin(params: Dictionary) -> void:
 	people = ClassDB.instantiate("OmgPopulation")
 	people.set_seed(int(params.seed))
 	people.callv("set_moves", OmgCrowd.moves())
+	crops = OmgFields.new(fields, people)
 	_rules()
 	people.set_heights(_ground.n, _ground.cell, -_ground.half, _ground.heights)
 	_flow()
@@ -104,6 +106,7 @@ func world_ready() -> void:
 		crowd = OmgCrowd.new()
 		add_child(crowd)
 		stairs = OmgStairs.new()
+		stairs.people = people
 		add_child(stairs)
 	var sky := Omg.mod("sky")
 	people.set_clock(sky.hour if sky != null else 8.0, sky.DAY if sky != null else 480.0)
@@ -129,6 +132,7 @@ func world_end() -> void:
 		stock.queue_free()
 		stock = null
 	people = null
+	crops = null
 	towns.clear()
 	fields.clear()
 	_trodden.clear()
@@ -769,7 +773,7 @@ func _raise(at: Vector3, yaw: float, kind: String, style: String, town: int, don
 	if not k.get("open", false):
 		people.mark_block(at.x, at.z, r * 0.72, 1)
 	var role: int = ROLE.get(k.get("role", ""), 0)
-	if done and role:
+	if done and (role or k.has("yard")):
 		_open(id)
 	elif not done:
 		_projects[id] = float(k.work)
@@ -782,13 +786,14 @@ func _open(id: int) -> void:
 	var b: Object = _build.list[id]
 	var k: Dictionary = _build.info[b.kind]
 	var role: int = ROLE.get(k.get("role", ""), 0)
-	if role == 0:
+	if role == 0 and not k.has("yard"):
 		return
 	_solid(b)
 	if k.has("yard"):
 		# Gelebt wird davor oder auf dem Hof; das Haus selbst ist nur im Weg.
 		var out: Vector3 = b.at * Vector3(0, 0, k.yard[0])
-		people.set_site(id, role, out.x, out.z, k.yard[1], int(k.get("cap", 5)), 1.0, b.town)
+		if role:
+			people.set_site(id, role, out.x, out.z, k.yard[1], int(k.get("cap", 5)), 1.0, b.town)
 		if not k.get("open", false):
 			people.set_site(OmgWorks.BODY + id, 13, b.at.origin.x, b.at.origin.z, maxf(k.w, k.d) / 0.82, 0, 0.0, b.town)
 		return
@@ -835,6 +840,7 @@ func make_field(at: Vector3, town: int) -> int:
 		_flora.take(id)
 	var s := site(FIELD, at, 9.0, 8, 1.0, town)
 	fields.append({"at": at, "site": s, "town": town})
+	crops.fit(fields[-1])
 	return s
 
 
@@ -994,6 +1000,8 @@ func sim_tick(dt: float) -> void:
 		_event(ev[i], ev[i + 1], ev[i + 2], ev[i + 3])
 	if Omg.tick % 10 == 3:
 		_watch_sites()
+	if Omg.tick % 10 == 7:
+		crops.tick(_sky)
 	if Omg.tick % 100 == 40:
 		_plan_ahead()
 
@@ -1030,6 +1038,12 @@ func _treads() -> void:
 				var along: Vector3 = b.at.basis.x.normalized() * _build.info.bridge.w
 				deck = PackedFloat32Array([b.at.origin.x - along.x, b.at.origin.z - along.z, b.at.origin.x + along.x, b.at.origin.z + along.z, 1.9])
 			for p in b.pieces:
+				if p.type == "decor_pier" and p.whole:
+					# Der Steg eines Hafens: Planken zum Stehen und ein Weg hinaus aufs Wasser.
+					var a: Vector3 = p.xf * Vector3(0, 0.6, -0.4)
+					var e: Vector3 = p.xf * Vector3(0, 0.6, 11.0)
+					out.append_array([(a.x + e.x) * 0.5, (a.z + e.z) * 0.5, p.xf.basis.get_euler().y, 1.27, 5.6, a.y])
+					deck = PackedFloat32Array([a.x, a.z, e.x, e.z, 1.1])
 				if not p.whole or not p.type.ends_with("_floor" if bridge else "_found"):
 					continue
 				var box: AABB = _build.box(p.type)
@@ -1306,6 +1320,8 @@ func load_state(s: Dictionary) -> void:
 			if not t.has(k):
 				t[k] = fresh[t.id][k]
 	fields.assign(s.fields)
+	for f in fields:
+		crops.fit(f)
 	_projects = s.projects
 	_site_no = s.sites
 	_rng.state = s.rng

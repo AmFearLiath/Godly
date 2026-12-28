@@ -5,7 +5,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "ground.gdshaderinc"
 uniform sampler2D bones : filter_nearest, repeat_disable;
 uniform sampler2D cloth_n : filter_linear_mipmap, repeat_enable;
-uniform vec4 clips[32];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
+uniform vec4 clips[48];               // erste Zeile, Zeilen, Dauer, Schrittlänge in m (0 = im Stand)
 uniform int detail = 2;               // 2 mit Zwischenbild, 1 ohne Zwischenbild, 0 nur Hauptknochen
 uniform sampler2D ribbon : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
@@ -43,7 +43,7 @@ mat4 play(vec4 c, ivec4 pb, vec4 pw, float look, float phase) {
 int movement(int code,int job){
 	if(code==3 && job==2) return 28;
 	if(code==5) return 29;
-	return code&31;
+	return clamp(code,0,47);
 }
 int implement(int code, int job, int load){
 	if(load>0 && (code==0 || code==1 || code==2 || code==11 || (code>=21 && code<=23))) return 4+load;

@@ -26,7 +26,7 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-20 | Händler und Kundschafter laufen auf berechneten Wegen außerhalb der Bewohnersimulation; der Kundschafter ist ein echter Bewohner und fehlt so lange im Dorf | lange Wege belasten den Takt nicht, Speichern und Netz bleiben einfach | unterwegs reagieren sie kaum auf ihre Umgebung |
 | E-21 | Funde sind Daten (`finds.json`) mit Preis und Folgen je Wahl; Lage aus dem Startwert der Welt | gleiche Funde bei allen Mitspielern, alte Spielstände bekommen sie nachträglich | besondere Wirkungen brauchen eine Funktion |
 | E-22 | Die getragene Kreatur bleibt Teil des Takts und ist kein Physikkörper | wiederholbar und netzfähig | ein Wurf beschädigt keine Gebäude |
-| E-23 | 32 Plätze für Bewegungen der Bewohner; fehlt eine Berufsbewegung, gilt die allgemeine | Bewegungen lassen sich ergänzen, ohne die Simulation anzufassen | mehr als 32 brauchen ein neues Datenformat |
+| E-23 | Feste Plätze für Bewegungen der Bewohner (zuerst 32, seit den Fischern 48); fehlt eine Berufsbewegung, gilt die allgemeine | Bewegungen lassen sich ergänzen, ohne die Simulation anzufassen | mehr als 48 brauchen eine Änderung am Shader |
 | E-24 | Wunder und Verbindungen sind Listen aus Bausteinen (`blocks.json`), der Preis eigener Wunder folgt aus Wirkung und Reichweite | neue Wunder ohne Code, niemand baut sich ein kostenloses | eine wirklich neue Wirkung braucht weiter eine Funktion |
 | E-25 | Eigene Wunder gehören zur Welt, höchstens drei; die Sammlung des Spielers liegt getrennt im Datenordner | Spielstand und Mitspieler haben immer dieselben | im Netz legt nur der Gastgeber welche an |
 | E-26 | Der Zug der Wegelagerer ist ein Punkt auf einem berechneten Weg, die Figuren sind nur Bild | billig, wiederholbar, trotzdem angreifbar | einzelne Wegelagerer lassen sich nicht greifen |
@@ -44,7 +44,10 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-38 | Zweite Kreaturenart ist Entwurf C, der Ringelschweif; gewählt vom Projektgründer am 28.12.2026 | Umriss und Wesen unterscheiden sich klar von Brumm | gleicher Knochen- und Formenvertrag für beide Arten |
 | E-39 | Bewegungen der Bewohner gehen über 0,42 s ineinander über, Wendungen sind in der Geschwindigkeit begrenzt | Sprünge zwischen Gehen und Arbeiten fielen am stärksten auf | der Übergang liegt im nativen Teil, die Zeichnung bekommt nur Mischwerte |
 | E-40 | Wege bilden ein Netz mit einzelnen Einmündungen, Dörfer ein Netz aus Gassen; ab Landschaftsfassung 3 | Wunsch des Projektgründers: keine riesigen Kreuzungen, verschachtelte Dörfer, geschwungene Wege | gilt für neue Welten, bestehende Spielstände behalten Landschaft und Dörfer |
-| E-41 | Treppen entstehen aus Wegverlauf und Gelände und stehen nicht im Spielstand | sie passen immer zum Boden, auch nach Landformung und in alten Welten | Stufen sind Bild, die Simulation läuft auf dem Boden darunter |
+| E-41 | Treppen entstehen aus Wegverlauf und Gelände und stehen nicht im Spielstand | sie passen immer zum Boden, auch nach Landformung und in alten Welten | Stufen sind Bild, die Simulation läuft auf dem Boden darunter; nur beim Zeichnen werden die Füße auf die Stufe gehoben |
+| E-42 | Jedes Feld hat Frucht, Reife und Erntestand (`fields.gd`); wachsende Beete geben 0,8, reife 1,9 des früheren Ertrags | man sieht, wie es um die Versorgung steht, Regen und Wunder lohnen sich sichtbar | der Ertrag schwankt über den Umlauf, im Mittel bleibt er ähnlich |
+| E-43 | Fischer sind ein eigener Beruf mit Einzelplätzen auf Steg und Ufer; der Fang hängt von Laune und Wetter ab, nicht von der Ernte | der Hafen hilft über den Winter, ohne die Felder zu ersetzen | der Hafen ist kein Arbeitsplatz für Bauern mehr |
+| E-44 | Zwischenstufen für ferne Bauteile rechnet das Projekt selbst und legt sie in `models/lods.res` ab | der Import von Godot sprang von 4.664 Dreiecken je Sockel direkt auf 88, also erst sehr weit weg | nach neuen Modellen einmal `sh tools/stufen.sh` |
 
 ## Widersprüche in den Vorgaben
 

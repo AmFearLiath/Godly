@@ -50,7 +50,7 @@
 "does": "trade", "with": [["booth", -2.7, 0, -3.0, 0], ["booth", 2.7, 0, -3.0, 0], ["booth", -3.4, 0, 1.6, 90], ["booth", 3.4, 0, 1.6, -90], ["barrel", 0, 0, -3.6, 0], ["crate", 0.8, 0, -3.7, 20], ["garland", 0, 0, 4.3, 0]]},
 "lodge": {"group": "craft", "form": "house", "w": 3, "d": 2, "work": 24, "style": "wood", "win": 0.3, "role": "lodge", "cap": 4, "edge": true, "plain": true, "guard": 0.1, "needs": {"people": 24},
 "does": "hunt", "with": [["antlers", 0, 2.42, 2.14, 0], ["hiderack", -4.7, 0, 1.5, 55], ["hiderack", -4.9, 0, -1.0, 80], ["smoker", 4.7, 0, 0.3, 0], ["woodpile", 4.5, 0, -1.9, 90]]},
-"harbour": {"group": "craft", "form": "house", "w": 2, "d": 2, "work": 38, "style": "wood", "win": 0.4, "role": "field", "cap": 6, "yard": [3.6, 2.6], "shore": true, "needs": {"people": 40},
+"harbour": {"group": "craft", "form": "house", "w": 2, "d": 2, "work": 38, "style": "wood", "win": 0.4, "yard": [3.6, 2.6], "shore": true, "needs": {"people": 40},
 "does": "fish", "with": [["pier", 0, 0, 3.6, 0], ["barrel", -2.8, 0, 1.4, 0], ["crate", 2.8, 0, 1.2, 10], ["rowboat", 2.9, -0.9, 9.0, 80]]},
 "hall": {"group": "craft", "form": "house", "w": 4, "d": 3, "work": 44, "win": 0.6, "role": "square", "cap": 16, "yard": [4.6, 3.4], "gifts": {"social": 0.2},
 "does": "govern", "govern": 1, "with": [["bannerpole", -4.9, 0, 3.4, 180], ["bannerpole", 4.9, 0, 3.4, 0]]},

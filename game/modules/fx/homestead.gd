@@ -145,8 +145,7 @@ func _prune(group: Dictionary, keep: Dictionary) -> void:
 			group.erase(id)
 
 
-func _wheat(fields: Array, sky: OmgModule, eye: Vector3) -> void:
-	var calendar: bool = sky.calendar_visible()
+func _wheat(fields: Array, _sky: OmgModule, eye: Vector3) -> void:
 	var keep := {}
 	for f in fields:
 		if eye.distance_squared_to(f.at)>136.*136.: continue
@@ -160,10 +159,7 @@ func _wheat(fields: Array, sky: OmgModule, eye: Vector3) -> void:
 			add_child(field)
 			field.position = f.at
 			_fields[f.site] = field
-		var stage := (floori(sky.hour/6.)+int(f.site))%4
-		if calendar:
-			var at: float = sky.season+.04*(int(f.site)%4)
-			stage = 0 if at<.28 or at>=2.46 else 1 if at<.89 else 2 if at<1.53 else 3
+		var stage := mini(int(f.get("ripe",.6)*3.7),3)
 		_fields[f.site].set_instance_shader_parameter("phase",stage)
 	_prune(_fields,keep)
 

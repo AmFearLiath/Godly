@@ -9,13 +9,13 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 | 1 | Spieltest mit Menschen und Ton | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken und Terrassen; Bauten am Horizont, Nutztiere, Kreatur, Felsen, Wurzelballen und Häuser sind da | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
 | 3 | Kreatur vertiefen: zweite Art „Ringelschweif“ ([Entwurf C](presentation/art-c.jpg)), das Modell entsteht in Astras Runde 7, danach Auswahl, Erbgut, Spielstand und Netz; feinere Figuren für dick, dürr und muskulös; Regeln für den Körper, Hochheben, Leine und Pflock, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | zwei Arten leben nebeneinander |
-| 4 | Felder mit sichtbarer Frucht, stärkere Heil- und Regeneffekte; weiche Übergänge der Bewohner sind da | Bildvergleich vorher und nachher |
+| 4 | Astras Früchte, Fischergesten, Heil- und Regeneffekte einbauen (Runde 7 mit Nachtrag); Regeln für Felder und Fischer, weiche Übergänge und Füße auf Stufen sind da | Bildvergleich vorher und nachher |
 | 5 | Wunder ausbauen: eigene Bilder und Klänge je Baustein, Wunder im Netz auch für Mitspieler anlegen; Wunderwerkstatt, 16 Bausteine und Austauschcode sind da | ein eigenes Wunder ist ohne Text erkennbar |
 | 6 | Begebenheiten ausbauen: mehr Geschichten, eigene Bilder, Geschichten zwischen den Dörfern; Gegenwehr, zwölf Begebenheiten mit Folgen, Überlebende mit eigener Geschichte, Funde, Boot, verdeckte Karte und Handel sind da | jede Erkundung erzählt etwas |
 | 7 | Netz: Serverliste, Suche im lokalen Netz, sofortige Vorschau eigener Griffe, Rollen und Bannliste | Test mit vier Spielern über das Internet |
 | 8 | Linux-Server wirklich ausführen, gleiche Inseln auf beiden Systemen nachweisen, Exportvorlagen, automatische Tests bei jedem Push | Server läuft einen Tag durch |
 | 9 | Welt-, Quest- und Kultureditor, danach Kampagne | erste Insel als Kapitel spielbar |
-| 10 | Wild ausbauen: Jagd im Spieltest abstimmen, Fischer am Ufer, begehbares Eis; Jagdhütte mit Fallen, Pirsch, Fellen und Schutz vor Wölfen ist da | Jagd und Fischfang tragen ein Dorf auf verschiedene Weise |
+| 10 | Wild ausbauen: Jagd und Fischfang im Spieltest abstimmen, begehbares Eis; Fischer am Hafen, Jagdhütte mit Fallen, Pirsch, Fellen und Schutz vor Wölfen ist da | Jagd und Fischfang tragen ein Dorf auf verschiedene Weise |
 | 11 | Erzeugte Inseln: weitere Brücken, Flussbetten; eine Brücke nahe dem eigenen Dorf, verzweigte und geschwungene Wege, verschachtelte Dörfer und Treppen sind da | |
 | 12 | Gamepad, Farbmodi, Steuerungsprofile | |
 

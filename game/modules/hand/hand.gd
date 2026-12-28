@@ -242,6 +242,10 @@ func look_under(screen: Vector2) -> Dictionary:
 	var map := Omg.mod("discovery")
 	if map != null and not best.type in ["ground", "creature"] and not map.knows(best.at):
 		return {"type": "ground", "id": 0, "at": g}
+	if town != null and best.type == "ground" and _cam.dist < 160.0:
+		var f: Dictionary = town.crops.under(best.at)
+		if not f.is_empty() and (map == null or map.knows(f.at)):
+			best = {"type": "field", "id": f.site, "at": best.at}
 	return best
 
 
@@ -271,6 +275,7 @@ func label(t: Dictionary) -> String:
 		"creature": return Omg.mod("life").label(t.id)
 		"find": return Omg.mod("finds").label(t.id)
 		"beast": return Omg.mod("wild").label(t.id)
+		"field": return Omg.loc.text("settlement.field." + str(Omg.mod("settlement").crops.find(t.id).get("kind", "wheat")))
 	return ""
 
 
