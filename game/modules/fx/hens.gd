@@ -161,8 +161,8 @@ func _model() -> ArrayMesh:
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.
 	sphere.height = 2.
-	sphere.radial_segments = 10
-	sphere.rings = 5
+	sphere.radial_segments = 14
+	sphere.rings = 7
 	_sphere = sphere.get_mesh_arrays()
 	_part(Vector3(0,.334,-.016),Vector3(.199,.198,.306),CREAM,0,.112)
 	_part(Vector3(0,.438,.164),Vector3(.142,.204,.132),CREAM,1,.29)

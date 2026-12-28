@@ -153,6 +153,10 @@ func _ready() -> void:
 		print("Spielstart ",_c.genome.kind)
 		_view(Vector3(4.59,2.38,-6.14),Vector3(0,1.62,-.06))
 		await _wait(1.13,"ringel")
+	if Omg.args.has("pasture"):
+		await _pasture()
+		await menu.quit()
+		return
 	if Omg.args.has("angles"):
 		Omg.speed = 0.
 		var count := 0
@@ -449,3 +453,41 @@ func _nursery() -> void:
 				c.phase = "think"
 				c.act = ""
 		print("Alter ",age," Kopf ",b.node.body.skeleton.get_bone_pose_scale(b.node.body.bone.head)," Bein ",b.node._leg_length)
+
+func _pasture() -> void:
+	Omg.speed = .0
+	_hand.enabled = false
+	var ground := Omg.mod("terrain")
+	var origin := _here
+	_c.age = .19
+	_c.pos = origin+Vector3(-1.88,0,1.05)
+	_c.was = _c.pos
+	_life.refit(_c)
+	_life._show_at(_c,1.)
+	_c.node.plant_feet()
+	var list := []
+	for kind in ["cow","sheep","dog","cat"]:
+		var pen := preload("res://modules/fx/fauna.gd").new()
+		add_child(pen)
+		pen.setup(kind,3)
+		list.append(pen)
+		var d: Vector2 = {"cow":Vector2(.42,.34),"sheep":Vector2(1.6,-1.23),"dog":Vector2(3.21,-.44),"cat":Vector2(2.68,-1.28)}[kind]
+		for i in 3:
+			var p: Vector3 = ground.on(origin.x+d.x-i*3.47,origin.z+d.y+3.46*i)
+			var xf := Transform3D(Basis(Vector3.UP,.97-i*.71).scaled(Vector3.ONE*(1.-.18*i)),p)
+			pen.pose(i,xf,0 if i==0 else 3,i*.13)
+		pen.multimesh.visible_instance_count = 3
+	for item in [["pasture6",6.,.12],["pasture28",28.,.39],["calf",3.42,.51],["lamb",2.4,.15],["pets",2.63,-.43]]:
+		var target := origin+Vector3(0,.94,0)
+		if item[0]=="lamb": target = list[1].multimesh.get_instance_transform(0).origin+Vector3.UP*.47
+		if item[0]=="pets": target = list[2].multimesh.get_instance_transform(0).origin+Vector3(.0,.32,-.49)
+		if item[0]=="calf": target = list[0].multimesh.get_instance_transform(0).origin+Vector3.UP*.96
+		var offset := Vector3(sin(item[2]),.24 if item[1]<10. else .71,-cos(item[2])).normalized()
+		_cam.node.global_position = target+offset*item[1]
+		_cam.node.look_at(target)
+		await _wait(.75,item[0])
+	var cow: Object = list[0]
+	cow.pose(0,cow.multimesh.get_instance_transform(0),3,.25,.0)
+	_cam.node.global_position = origin+Vector3(-.2,1.5,-4.)
+	_cam.node.look_at(origin+Vector3.UP*.67)
+	await _wait(.8,"grazing")
