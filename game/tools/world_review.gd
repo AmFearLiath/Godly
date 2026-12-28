@@ -16,6 +16,37 @@ func _ready() -> void:
 	sky.frozen = true
 	await get_tree().create_timer(3.5).timeout
 	var town: Vector3 = ground.place("village")
+	if Omg.args.has("farm"):
+		sky.hour = 10.1
+		hud.shown = false
+		Omg.mod("hand").enabled = false
+		var guide := Omg.mod("advisors")
+		guide.set_process(false)
+		for actor in guide.figures.values(): actor.hide()
+		Omg.mod("discovery").reveal(town,650.)
+		cam.set_process(false)
+		Omg.speed = .0
+		var fields: Array = Omg.mod("settlement").fields
+		assert(fields.size()>=3)
+		var center := Vector3.ZERO
+		for i in fields.size():
+			var f: Dictionary = fields[i]
+			f.kind = ["wheat","cabbage","pumpkin"][i%3]
+			f.ripe = 1. if i<3 else [.02,.38,.72][i%3]
+			if i<3: center += f.at/3.
+			print(f.kind," ",f.at," Reife ",f.ripe)
+		_close(cam,center,Vector3(.0,59.,62.),.2)
+		await _photo("acres",1.77)
+		for i in 3:
+			var f: Dictionary = fields[i]
+			_close(cam,f.at,Vector3(3.2,3.8,5.3),.2)
+			await _photo(f.kind,1.26)
+			f.ripe = .0
+			await _photo(f.kind+"0",.84)
+			f.ripe = .52
+			await _photo(f.kind+"5",1.25)
+		await menu.quit()
+		return
 	if Omg.args.has("steps"):
 		sky.hour = 10.1
 		hud.shown = false

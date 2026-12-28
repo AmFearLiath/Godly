@@ -123,6 +123,12 @@ void fragment() {
 	if (w_road > 0.01) { Lay a = smp(wp.xz * 0.31, 2.0); Lay b = smp(rot * wp.xz * 0.083 + 0.37, 2.0); float lu = dot(a.c, vec3(0.3, 0.55, 0.15)); a.c = mix(a.c, a.c * 0.52, smoothstep(0.24, 0.55, lu)); a.c = mix(a.c, b.c * 0.80, 0.42) * vec3(0.80, 0.735, 0.68) * (0.72 + 0.50 * nz.r); a.c = mix(a.c, a.c * vec3(0.62, 0.56, 0.52), cv.b); float cobble = smoothstep(.56,.99,s.g + (nz.g-.5)*.91 + (nf.r-.5)*.53) * (1.-cv.b);
 		if (cobble>.01) paving(a,wp.xz,cobble,nf,dist);
 		if (dist<48. && s.g>.07 && cv.b<.15) roadside(a,wp.xz,s.g,cobble,tint,nf,dist);
+		if (cv.b>.08 && dist<79.) {
+			float ridge = sin(wp.x*13.09+nf.g+nf.b*.61);
+			float furrow = cv.b*(1.-smoothstep(27.,79.,dist));
+			a.c *= 1.+ridge*furrow*.23;
+			a.n.x -= cos(wp.x*13.09+nf.g+nf.b*.61)*furrow*.31;
+		}
 		add(c, n, r, a, w_road * 1.2); }
 	if (w_sand > 0.01) { Lay a = smp(wp.xz * 0.21, 3.0); float wt = smoothstep(0.8, 0.1, wp.y); a.c *= mix(1.0, 0.62, wt); a.r = mix(a.r, 0.35, wt); a.c = mix(a.c, a.c * vec3(0.42, 0.34, 0.34), sp.y); add(c, n, r, a, w_sand); }
 	if (w_ash > 0.01) { Lay a = smp(wp.xz * 0.19, 4.0); Lay b = smp(rot * wp.xz * 0.06, 2.0); a.c = mix(vec3(0.050, 0.044, 0.044), vec3(0.13, 0.105, 0.095), a.h * nz.r) * (0.6 + b.h); add(c, n, r, a, w_ash * 1.1); }

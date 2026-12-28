@@ -3,7 +3,7 @@ extends Node3D
 ## jederzeit wieder aus der sichtbaren Welt aufbauen, ohne eigenen Spielstand.
 const NEAR := 65.
 const LIMIT := 8
-var _crop: ArrayMesh
+var _plants := preload("res://modules/fx/crops.gd").new()
 var _fields := {}
 var _frames := {}
 var _smoke: Array[GPUParticles3D] = []
@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 	var settlement := Omg.mod("settlement")
 	var sky := Omg.mod("sky")
 	if settlement and sky:
-		_wheat(settlement.fields,sky,eye)
+		_plant(settlement.fields,sky,eye)
 	var build := Omg.mod("structures")
 	if build and build.draw:
 		if not build.draw.child_entered_tree.is_connected(_prop):
@@ -145,57 +145,39 @@ func _prune(group: Dictionary, keep: Dictionary) -> void:
 			group.erase(id)
 
 
-func _wheat(fields: Array, sky: OmgModule, eye: Vector3) -> void:
-	var calendar: bool = sky.calendar_visible()
+func _plant(fields: Array, sky: OmgModule, eye: Vector3) -> void:
 	var keep := {}
 	for f in fields:
-		if eye.distance_squared_to(f.at)>136.*136.: continue
+		var distance := eye.distance_squared_to(f.at)
+		if distance>136.*136.: continue
 		keep[f.site] = true
-		if not _fields.has(f.site):
-			if _crop==null: _crop = _ears()
-			var field := MeshInstance3D.new()
-			field.mesh = _crop
+		var field: MultiMeshInstance3D = _fields.get(f.site)
+		if not field:
+			field = MultiMeshInstance3D.new()
 			field.extra_cull_margin = 8.
 			field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(field)
 			field.position = f.at
 			_fields[f.site] = field
-		var stage := (floori(sky.hour/6.)+int(f.site))%4
-		if calendar:
-			var at: float = sky.season+.04*(int(f.site)%4)
-			stage = 0 if at<.28 or at>=2.46 else 1 if at<.89 else 2 if at<1.53 else 3
-		_fields[f.site].set_instance_shader_parameter("phase",stage)
+		var bed := _plants.bed(f.get("kind","wheat"),distance>47.*47.,_crop_mat)
+		if field.multimesh!=bed: field.multimesh = bed
+		# Bei alten Feldern ohne Reifewert bleibt der Kalender die Rückfallebene.
+		var mature := clampf(float(f.get("ripe",.0)),.0,1.)
+		if not f.has("ripe"):
+			var season: float = sky.season+.04*(int(f.site)%4)
+			mature = smoothstep(.1,1.56,season)*(1.-smoothstep(2.31,2.54,season)) if sky.calendar_visible() else .29+.21*((floori(sky.hour/6.)+int(f.site))%4)
+		var last := float(field.get_meta("last",-1.))
+		if absf(mature-last)<.0001: continue
+		field.set_meta("last",mature)
+		if last<.0 or _calm or mature<last-.28:
+			field.set_instance_shader_parameter("ripe",mature)
+		else:
+			field.create_tween().tween_method(_grow.bind(field),last,mature,.49)
 	_prune(_fields,keep)
 
 
-func _ears() -> ArrayMesh:
-	# Ein gemeinsames Netz für alle Äcker. UV ist der Fußpunkt des Halms.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(_crop_mat)
-	st.set_normal(Vector3.UP)
-	for i in 41:
-		for j in 52:
-			var r := fposmod((i*71+j*23)*.618034,1.)
-			var u := Vector2((i-20)*.475+r*.114,(j-25.5)*.298+.085*cos(i*21+j*8))
-			st.set_uv(u)
-			for k in 3:
-				var a := r*6.28+k*2.31
-				var side := Vector2(cos(a),sin(a))
-				var top := u+side*(.053 if k==0 else .22)
-				var h := 1. if k==0 else .52+.25*r
-				st.set_color(Color(r,0.,0.))
-				var wide := side.orthogonal()*(.021 if k==0 else .054)
-				for v in [u-wide,u+wide,top]:
-					st.add_vertex(Vector3(v.x,h if v==top else 0.,v.y))
-				if k!=0: continue
-				st.set_color(Color(r,0.,1.))
-				for n in 2:
-					for k2 in [0,1,2,2,1,3]:
-						var p: Vector2 = top+wide*[.0,-1.62,1.62,.31][k2]
-						st.add_vertex(Vector3(p.x,[.803,.942,.942,1.124][k2],p.y))
-					wide = wide.orthogonal()
-	return st.commit()
+func _grow(t: float, field: MultiMeshInstance3D) -> void:
+	field.set_instance_shader_parameter("ripe",t)
 
 
 func _chimney() -> GPUParticles3D:
