@@ -1,6 +1,7 @@
 extends "res://modules/fx/horizon.gd"
 ## Mittlere Entfernung. Z zeigt von der Mühle über das Wasser.
-var _used: Array[Vector4] = []
+var _sites: Dictionary[MeshInstance3D, float] = {}
+var _pending := {}
 var _wheel: MeshInstance3D
 var _calm := false
 var _town: OmgModule
@@ -15,6 +16,8 @@ func populate() -> void:
 	_material.shader = preload("res://shaders/hillside.gdshader")
 	_option("access/reduced_motion",Omg.config.get_value("access/reduced_motion"))
 	Omg.config.changed.connect(_option)
+	_ground.changed.connect(_changed)
+	_build.raised.connect(_raised)
 	_mill_site(_town.towns[0].center)
 	for t in _town.towns:
 		_hills(t.center)
@@ -37,16 +40,44 @@ func _process(dt: float) -> void:
 
 func _free(p: Vector3,r: float) -> bool:
 	if maxf(absf(p.x),absf(p.z))>_ground.half-r-4.: return false
-	for a in _used:
-		if Vector2(a.x-p.x,a.y-p.z).length()<r+a.z+5.: return false
+	for site in _sites:
+		var offset: Vector3 = site.position-p
+		if Vector2(offset.x,offset.z).length()<r+_sites[site]+5.: return false
 	if _ground.is_wet(p.x,p.z) or _town.way_under(p,r): return false
 	if _ground.ground_at("cover",p.x,p.z).b>.17: return false
 	return _build.near(p,r).is_empty()
 
 
-func _place(key: String,reach: float) -> MeshInstance3D:
+# Wenn eine Gasse verlängert wird, haben der neue Weg und die Bauplätze Vorrang.
+func _raised(id: int) -> void:
+	var b: Object = _build.list.get(id)
+	if b: _changed(Rect2(Vector2(b.at.origin.x,b.at.origin.z),Vector2.ZERO).grow(b.radius))
+
+
+func _changed(area: Rect2) -> void:
+	for site in _sites:
+		if not site.visible or _pending.has(site): continue
+		var p := Vector2(site.position.x,site.position.z)
+		if not area.grow(_sites[site]).has_point(p): continue
+		if _pending.is_empty(): _check_sites.call_deferred()
+		_pending[site] = true
+
+
+func _check_sites() -> void:
+	if not is_inside_tree(): return
+	for site: MeshInstance3D in _pending:
+		var p := site.position
+		var r := _sites[site]
+		if _town.way_under(p,r) or not _build.near(p,r).is_empty() or absf(_ground.height(p.x,p.z)-p.y)>1.2:
+			site.hide()
+			if site.name=="Mill": _wheel.hide()
+	_pending.clear()
+
+
+func _place(key: String,reach: float,radius := .0) -> MeshInstance3D:
 	_finish(key)
 	var instance := get_child(-1) as MeshInstance3D
+	if radius>0.: _sites[instance] = radius
 	instance.visibility_range_begin = .0
 	instance.visibility_range_end = reach
 	instance.visibility_range_end_margin = 16.
@@ -69,8 +100,7 @@ func _hills(home: Vector3) -> void:
 		if not built and up.y>.77 and up.y<.969 and _free(p,10.6):
 			_begin(p,Vector3(up.x,0,up.z))
 			_terrace()
-			_place("Terrace",237.)
-			_used.append(Vector4(p.x,p.z,10.6,0))
+			_place("Terrace",237.,10.6)
 			built = true
 	if score>4. and _free(summit,5.4):
 		_begin(summit,home-summit)
@@ -79,8 +109,7 @@ func _hills(home: Vector3) -> void:
 			var q := Vector3.BACK.rotated(Vector3.UP,j*2.4)*3.94
 			q.y = _height(q)
 			_drum(q-Vector3.UP*.43,.56,.395,.67+.26*sin(float(j)),CAP,5)
-		_place("Lookout",394.)
-		_used.append(Vector4(summit.x,summit.z,5.4,0))
+		_place("Lookout",394.,5.4)
 
 
 func _terrace() -> void:
@@ -131,7 +160,6 @@ func _mill_site(home: Vector3) -> void:
 			best = cost
 	if not at.is_finite(): return
 	_begin(at,front)
-	_used.append(Vector4(at.x,at.z,6.6,0))
 	_mill(water-at.y)
 
 
@@ -180,7 +208,7 @@ func _mill(level: float) -> void:
 	_drum(Vector3(2.,8.59,-1.),.57,.57,.29,CAP,6)
 	_wall(Vector3(-.51,2.25,-2.94),Vector3(.51,2.25,-2.94),-.21,.79,wood)
 	_wall(Vector3(-.23,level+2.35,3.16),Vector3(.23,level+2.35,4.98),level+1.93,.36,DARK)
-	_place("Mill",278.)
+	_place("Mill",278.,6.6)
 	_begin(_face*Vector3(0,level+2.14,4.36),_face.basis.z)
 	var u := Vector3.BACK
 	for i in 24:

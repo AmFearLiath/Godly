@@ -167,6 +167,17 @@ func _ready() -> void:
 		add_child(bridge)
 		_close(cam,bridge.position,Vector3(11.,5.,23.),-2.)
 		await _photo("viaduct")
+		# Nur die Ansicht versetzen, die Straßen und die Spielwelt bleiben unverändert.
+		var ways: Array = Omg.mod("settlement").all_ways()
+		if not ways.is_empty():
+			var road: Vector2 = ways[0][0][0]
+			for site: MeshInstance3D in hill._sites:
+				assert(site.visible)
+				site.position = ground.on(road.x,road.y)
+			hill._changed(Rect2(road,Vector2.ONE))
+			await get_tree().process_frame
+			for c in hill.get_children(): assert(not c.visible)
+			print("Gasse frei, ausgeblendet ",hill.get_child_count())
 		await menu.quit()
 		return
 	if Omg.args.has("gables"):
