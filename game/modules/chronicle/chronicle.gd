@@ -199,7 +199,7 @@ func _write(k: String, r: Dictionary, e: Dictionary) -> bool:
 	return true
 
 
-## Werte einer Regel: „town:feld“, „person:feld“, „building:feld“ oder ein Text mit {feldern}.
+## Werte einer Regel: „town:feld“, „person:feld“, „beast:feld“, „building:feld“ oder ein Text mit {feldern}.
 func _value(spec: String, e: Dictionary) -> Variant:
 	var at := spec.find(":")
 	if at > 0:
@@ -207,6 +207,7 @@ func _value(spec: String, e: Dictionary) -> Variant:
 		match spec.left(at):
 			"town": return _town.town(id).get("name", "")
 			"person": return _town.full_name(id)
+			"beast": return Omg.mod("life").label(id)
 			"building": return "@structures.kind." + str(_build.list[id].kind)
 	var out := spec.format(e)
 	return int(out) if out.is_valid_int() else out
@@ -449,7 +450,7 @@ func _command(a: Array) -> String:
 		celebrate(h[int(a[1]) % h.size() if a.size() > 1 else 0])
 	elif rules.has(a[0]):
 		var life := Omg.mod("life")
-		var pet: int = life.list.keys()[0] if rules[a[0]].has("pet") and life != null and not life.list.is_empty() else 0
+		var pet: int = life.own().id if rules[a[0]].has("pet") and life != null and not life.list.is_empty() else 0
 		var some := {"town": t.name, "folk": int(_town.people.summary(t.id)[0]), "n": 7, "rank": "@ascent.rank.2", "what": "@structures.kind.cathedral", "title": "@tales.goat.title", "from": t.name, "a": _town.full_name(1), "b": _town.full_name(2), "how": "", "name": life.label(pet) if pet > 0 else ""}
 		if rules[a[0]].has("text"):
 			some.what = "treasure"

@@ -986,5 +986,12 @@
 		"mood": {
 			"fear": 0.9
 		}
-	}
+	},
+	"nurse": {"needs": {"lonely": -0.35, "bored": -0.1}, "base": 0.0, "time": 5, "pose": "nuzzle", "show": "cradle", "kinds": ["creature"], "trait": {"affection": 0.3}},
+	"trail": {"needs": {"lonely": -0.4, "bored": -0.15}, "base": 0.0, "time": 3, "pose": "look", "show": "trail", "kinds": ["creature"]},
+	"coach": {"needs": {"bored": -0.3, "lonely": -0.2}, "base": -0.04, "time": 6, "pose": "dig", "show": "teach", "kinds": ["creature"], "trait": {"affection": 0.15, "calm": 0.1}},
+	"vigil": {"needs": {"lonely": -0.3}, "base": 0.0, "time": 10, "pose": "sit", "show": "vigil", "kinds": ["creature"], "trait": {"affection": 0.2}},
+	"farewell": {"needs": {"fatigue": -0.1}, "base": 0.0, "time": 18, "pose": "sit", "kinds": ["spot"]},
+	"limp": {"needs": {}, "base": 0.0, "time": 1, "pose": "stand", "kinds": ["den"]},
+	"recover": {"needs": {"fatigue": -0.2}, "base": 0.0, "time": 15, "pose": "lie", "show": "weary", "kinds": ["self"]}
 }

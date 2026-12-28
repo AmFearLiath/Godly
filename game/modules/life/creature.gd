@@ -14,7 +14,12 @@ var was := Vector3.ZERO
 var yaw := 0.0
 var yaw_was := 0.0
 var speed := 0.0
-var age := 1.2                          ## Tage
+var age := 1.2                          ## Wachstum in Tagen, abhängig von der Weltregel `creature_growth`
+var lived := 1.2                        ## wirklich erlebte Tage, siehe OmgKin
+var stage := ""                         ## Lebensabschnitt: cub, young, prime oder elder
+var spent := 0.0                        ## Tage bis zur Erholung nach einer Erschöpfung, 0 heißt gesund
+var ends := -1.0                        ## Tage bis zum Abschied, -1 heißt: noch lange nicht
+var mate := 0                           ## fester Partner
 var health := 1.0
 var act := ""                           ## laufende Handlung
 var goal: Dictionary = {}
@@ -77,7 +82,7 @@ func bulk() -> Array:
 
 
 func pack() -> Dictionary:
-	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side, "soul": soul, "wind": wind, "poise": poise}
+	return {"id": id, "name": name, "female": female, "mother": mother, "father": father, "genome": genome.pack(), "mind": mind.pack(), "pos": from if phase in ["held", "fall"] else pos, "yaw": yaw, "age": age, "health": health, "wooed": wooed, "orders": orders, "might": might, "fat": fat, "craft": craft, "lead": lead, "plan": plan, "fuel": fuel, "side": side, "soul": soul, "wind": wind, "poise": poise, "lived": lived, "stage": stage, "spent": spent, "ends": ends, "mate": mate}
 
 
 static func unpack(d: Dictionary) -> OmgCreature:
@@ -89,6 +94,11 @@ static func unpack(d: Dictionary) -> OmgCreature:
 	c.mind.unpack(d.mind)
 	for k in ["id", "name", "female", "mother", "father", "pos", "yaw", "age", "health"]:
 		c.set(k, d[k])
+	c.lived = d.get("lived", c.age)
+	c.stage = d.get("stage", "")
+	c.spent = d.get("spent", 0.0)
+	c.ends = d.get("ends", -1.0)
+	c.mate = d.get("mate", 0)
 	c.wooed = d.get("wooed", 0)
 	c.orders = d.get("orders", [])
 	c.might = d.get("might", 0.0)

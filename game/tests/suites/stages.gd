@@ -91,8 +91,10 @@ func test_needs_and_room_are_explained() -> void:
 	_rich()
 	eq(works.stages.missing(id), [], "mit Holz schon")
 	var b: Object = build.list[id]
-	build.raise("house", b.at * Vector3(0, 0, 7.0), 0.0, {"style": "wood", "town": 0})
-	eq(works.stages.missing(id)[0], "works.grow.room", "ein Haus davor steht im Weg")
+	var target: Vector3 = build.stage(b.kind, b.style, 2)[0].p
+	build.raise("house", b.at * target, 0.0, {"style": "wood", "town": 0})
+	var blocked: Array = works.stages.missing(id)
+	ok(not blocked.is_empty() and blocked[0] == "works.grow.room", "ein Haus am Bauplatz steht im Weg")
 
 
 func test_damage_rests_only_the_broken_stage() -> void:
@@ -155,12 +157,14 @@ func test_shape_follows_the_gods_nature() -> void:
 	_open()
 	var id := _put("den", 3)
 	var axes: Dictionary = Omg.mod("alignment").axes
-	for how in [[1.0, 1, "decor_planter"], [-1.0, 2, "decor_brazier"]]:
+	for how in [[1.0, 1, "_light"], [-1.0, 2, "_dark"], [0.0, 0, ""]]:
 		for a in axes:
 			axes[a] = how[0]
 		simulate(25.0)
 		eq(build.list[id].lean, how[1], "Gesinnung %.0f" % how[0])
-		ok(build.list[id].pieces.any(func(p: Object) -> bool: return p.type == how[2]), "%s steht jetzt am Heim" % how[2])
+		for part in ["bed", "awning", "shelf"]:
+			var expected := "decor_beast_den_" + str(part) + str(how[2])
+			ok(build.list[id].pieces.any(func(p: Object) -> bool: return p.type == expected), "%s steht jetzt am Heim" % expected)
 	ok(is_equal_approx(build.whole(id), 1.0), "nichts ging dabei verloren")
 
 

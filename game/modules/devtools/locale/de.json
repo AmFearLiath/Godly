@@ -72,5 +72,10 @@
 	"devtools.lean.light": "gütig",
 	"devtools.lean.dark": "schrecklich",
 	"devtools.body.wind": "Ausdauer",
-	"devtools.body.poise": "Geschick"
+	"devtools.body.poise": "Geschick",
+	"devtools.lived": "Lebensjahre / Lebensspanne",
+	"devtools.spent": "Erschöpfen",
+	"devtools.rested": "Ausgeruht",
+	"devtools.farewell": "Abschied",
+	"devtools.cub": "Junges dazu"
 }

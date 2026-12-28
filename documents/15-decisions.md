@@ -77,6 +77,11 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-71 | Fremde Pakete enthalten nur Daten, keine Skripte, Shader oder Godot-Dateien | Szenen und Ressourcen können Code mitbringen | wer Code schreibt, nutzt weiter `mods/` auf eigene Verantwortung |
 | E-72 | Drei Agenten mit festen Bereichen: Claude Technik und Abnahme, Astra Gestaltung, Gemini Studio | Entlastung ohne Überschneidung | Anträge und Verträge kosten Zeit, bevor gebaut wird; Regeln in `atelier/README.md` |
 | E-73 | Bauten zählen ihre Nummern und ihre Zeit in jeder Welt neu | dieselbe Welt ergab beim zweiten Start im selben Prozess andere Nummern, Vergleiche waren wertlos | |
+| E-74 | Die Sterblichkeit der Kreatur ist eine Weltregel mit drei Stufen: Unsterblich, Erschöpfung, Vergänglich. Voreinstellung ist Unsterblich (Freigabe des Projektgründers vom 28.12.2026) | wer sein Tier nie verlieren will, muss es nicht; wer Linien und Abschiede mag, bekommt sie | alte Spielstände bleiben unsterblich, die Regel lässt sich im Spiel ändern |
+| E-75 | Kein Tier geht ohne Vorwarnung: Zwischen dem Ende der Lebensspanne und dem Abschied liegt immer ein ganzer Tag, auch nach einem Regelwechsel | der Verlust soll berühren, nicht ärgern | Wunden töten nie, sie erschöpfen nur |
+| E-76 | Lebensalter (`lived`) und Wachstum (`age`) sind getrennt | die Weltregel für schnelleres Wachstum verkürzt so nicht das Leben | ältere Stände übernehmen das Wachstum als Alter |
+| E-77 | Nachfolger ist der älteste lebende Nachkomme; ohne Nachkommen bleibt ein letztes Ei am Nest | die Linie des Spielers reißt nie ganz ab | der Spieler darf jederzeit ein anderes Tier erwählen |
+| E-78 | Der Stammbaum ist ein Sternbild am Himmel des Göttersaals, keine Tabelle | passt zur Göttersimulation, Verstorbene haben dort einen Platz | gezeigt werden höchstens 28 Tiere, die nächsten Verwandten zuerst |
 
 ## Widersprüche in den Vorgaben
 

@@ -102,5 +102,10 @@
 	"worlds.awaken": "Ascent",
 	"worlds.awaken.tip": "Whether miracles awaken as your believers grow in number, and kindness or terror has real consequences",
 	"worlds.holidays": "Holidays",
-	"worlds.holidays.tip": "Whether villages celebrate the anniversaries of great events"
+	"worlds.holidays.tip": "Whether villages celebrate the anniversaries of great events",
+	"worlds.mortality": "Creature mortality",
+	"worlds.mortality.tip": "Immortal: your animal ages but never dies. Exhaustion: deadly wounds cost it several days at home. Mortal: it dies of old age, and its young carry on the line.",
+	"worlds.mortality.eternal": "Immortal",
+	"worlds.mortality.weary": "Exhaustion",
+	"worlds.mortality.mortal": "Mortal"
 }

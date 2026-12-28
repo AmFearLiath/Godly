@@ -126,7 +126,7 @@ Der Eintrag gehört in `modules/chronicle/chronicle.json`, dazu die Texte `chron
 
 - `on` und `if`: Ereignis und Bedingung; ein Feld mit Liste passt auf jeden Wert darin, `seen` und `count` sind Mindestwerte. `during: ["year", "famine"]` verlangt, dass das Dorf dort gerade eingetragen ist.
 - Ort: `town` (Feld mit der Dorfnummer oder `"pos"`), `building`, `person`, `home` (eigenes Hauptdorf), `any` (auch fremde Dörfer), `pet` (Feld mit der Kreatur), `private` (nur im Lebenslauf der Kreatur).
-- `args`: Werte für den Text. `{feld}` übernimmt ein Feld, `@schlüssel.{feld}` wird erst beim Lesen übersetzt, `town:feld`, `person:feld` und `building:feld` liefern Namen. `{town}`, `{folk}`, `{name}` und `{count}` gibt es immer. Ganze Zahlen wachsen beim Weitererzählen.
+- `args`: Werte für den Text. `{feld}` übernimmt ein Feld, `@schlüssel.{feld}` wird erst beim Lesen übersetzt, `town:feld`, `person:feld` `beast:feld` und `building:feld` liefern Namen. `{town}`, `{folk}`, `{name}` und `{count}` gibt es immer. Ganze Zahlen wachsen beim Weitererzählen.
 - Wiederholung: `merge` (Tage, in denen Gleiches nur gezählt wird), `once`, `first` (nur das erste Mal je Wert), `add` (Feld, das sich summiert).
 - `theme` wählt das Denkmal: `good`, `dark`, `beast`. Weltregel `holidays` schaltet Feiertage ab.
 
@@ -201,7 +201,7 @@ Klänge lädt das Spiel aus `assets/sfx` als OGG oder WAV; fehlt einer, bleibt e
 
 ## Kreaturenarten
 
-`life/species.json` beschreibt jede Art: `name` (Vorgabe für das Namensfeld), `puppet` (Skript der Darstellung, erbt von `OmgPuppet`), `bulk` (drei Kugeln für Hinterleib, Brust und Kopf: x, y, z, Radius je Meter Körpermaß), `hull` (Kapsel: Radius, Länge, Höhe, Versatz), `genes` (Verschiebung der Mittelwerte) und `likes` (Zuschlag je Handlung).
+`life/species.json` beschreibt jede Art: `name` (Vorgabe für das Namensfeld), `puppet` (Skript der Darstellung, erbt von `OmgPuppet`), `bulk` (drei Kugeln für Hinterleib, Brust und Kopf: x, y, z, Radius je Meter Körpermaß), `hull` (Kapsel: Radius, Länge, Höhe, Versatz), `genes` (Verschiebung der Mittelwerte) `likes` (Zuschlag je Handlung) und `names` (zwei Listen: weibliche und männliche Namen für Junge; sind alle vergeben, folgen römische Zahlen).
 
 - Die Art steht im Erbgut: `creature.genome.kind`, `OmgGenome.wild(rng, "ringel")`. Erbgut ohne Angabe ist `brumm`, unbekannte Arten werden abgelehnt.
 - Beim Weltstart zählt `Omg.world.creature_kind`. `shell.choose(params)` zeigt vorher die Auswahlbühne.
@@ -264,6 +264,18 @@ Das Modul `ascent` macht aus Gläubigen Macht. Es gilt nur in Welten mit `Omg.wo
 - Eine Tat in `acts.json` darf `show` nennen: die Haltung der Puppe. Kennt die Puppe sie nicht, spielt die Grundbewegung.
 - `wind` (Ausdauer) und `poise` (Geschick) wachsen durch Laufen, Tragen, Parcours und Kletterwand; siehe `physique.gd`.
 
+## Lebenslauf und Familie
+
+`life/kin.gd` (`OmgKin`, erreichbar als `Omg.mod("life").kin`) führt Alter, Erschöpfung, Abschied, Fürsorge und Partnerwahl.
+
+- **Alter:** `creature.lived` zählt Tage, `OmgKin.years(tier)` Weltjahre, `span` die Lebensspanne aus dem Gen `longevity`, `stage` nennt `cub`, `young`, `prime` oder `elder`, `frail` geht im Alter von 0 bis 1. Die Puppe ergraut über `aged(0..1)`. `age` ist nur das Wachstum.
+- **Weltregel `mortality`:** `OmgKin.rule()` liefert `ETERNAL`, `WEARY` oder `MORTAL`, Konsole `rule mortality 2`. Wunden immer über `kin.wound(tier, menge, grund)` zufügen, nie `health` selbst senken; `kin.soothe(tier, tage)` verkürzt die Erschöpfung.
+- **Das eigene Tier:** `life.own()` statt `life.list.values()[0]`. Es kann `null` sein, wenn das Tier gegangen ist und das Ei noch liegt. Handlungen: `creature_chosen {id}`, `creature_name {id, name}`.
+- **Verwandtschaft:** `parents`, `siblings`, `young`, `generation`, `related`, `heir`. Alles liest das Stammbuch `life.book`, das auch Verstorbene behält (`died`, `years`, `grave`).
+- **Verhalten:** Eltern versorgen (`nurse`) und unterrichten (`coach`) Junge, geben Gelerntes und Gesinnung weiter, gute wie schlechte. Partner müssen sich gegenseitig mögen und bleiben sich treu.
+- Ereignisse: `creature_stage`, `creature_paired`, `creature_spent`, `creature_recovered`, `creature_farewell`, `creature_died`, `generation`.
+- Bilder: Der Fotoschritt `kin[:jahre[:spent]]` in `tools/ablauf.gd` stellt eine Familie über vier Generationen auf, `kin:end` lässt das eigene Tier gehen.
+
 ## Kost der Kreatur
 
 `OmgDiet` in `life/diet.gd` entscheidet nach der Gesinnung: `side(moral)` nennt `good`, `mid` oder `bad`, `eats(kreatur, handlung)`, was in Frage kommt. Neue Nahrung ist eine Handlung in `acts.json` und eine Zeile dort.
@@ -303,7 +315,7 @@ Welten entstehen aus Startwert, Einstellungen und Fassung. Jede Änderung am Erg
 
 ## Regeln einer Welt
 
-`Omg.rule("births", 1.0)` liest eine Regel. Neue Regeln kommen mit `"rule": true` in `worlds/settings.json`; sie erscheinen dann unter „Neue Welt“ und lassen sich in der Konsole mit `rule births 1.5` ändern. Ein Server startet mit `seed=…` oder `world=OMG1-…`.
+`Omg.rule("births", 1.0)` liest eine Regel. Neue Regeln kommen mit `"rule": true` in `worlds/settings.json`; sie erscheinen dann unter „Neue Welt“ (mit `"of": […]` als Auswahl benannter Stufen, gespeichert wird deren Nummer) und lassen sich in der Konsole mit `rule births 1.5` ändern. Ein Server startet mit `seed=…` oder `world=OMG1-…`.
 
 ## Entwicklerwerkzeuge
 

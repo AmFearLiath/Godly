@@ -110,6 +110,7 @@ func _nearest(c: OmgCreature, pack: Dictionary) -> OmgCreature:
 
 func _partner(c: OmgCreature) -> void:
 	_peer = Vector3.INF
+	_parent=false
 	if not _free(c): return
 	var life := Omg.mod("life")
 	if not life or life.list.size()<2: return
@@ -120,6 +121,7 @@ func _partner(c: OmgCreature) -> void:
 	_reach = Vector3(delta.x,0,delta.z).normalized()
 	_lead = c.id<p.id
 	_near = delta.z<-.4 and p.pos.distance_to(c.pos)<(p.made+c.made)*1.98
+	_parent=_near and c.id in [p.mother,p.father] and p.age<.42 and c.act!="sleep"
 	_shared = (float(Omg.tick)/Omg.SIM_HZ+Omg._acc)+mini(c.id,p.id)*2.2
 
 
@@ -184,7 +186,37 @@ func sample(c: OmgCreature) -> void:
 		var to: Vector3 = c.goal.pos-c.pos
 		_to_go = Vector2(to.x,to.z).length()/maxf(c.size(),.1)
 	act = c.act if c.phase=="do" or weight else ""
+	if c.phase=="do":
+		act=OmgMind.acts.get(c.act,{}).get("show",act)
+		if act=="greet" and c.soul.get("friends",{}).get("p%d"%int(c.goal.get("ref",0)),[0.])[0]>=OmgSoul.CLOSE:
+			act="greet_friend"
+		if act=="bathe" and (c.soul.get("scared","")=="water" or c.soul.get("dread",{}).get("water",.0)>.44):
+			act="fuss"
+	if _parent:
+		act="cradle"
+	elif _refuse>.0 and c.speed<.46 and not weight and c.phase not in ["fall","held","carry"]:
+		act="refuse"
+	# Ein wirklicher Schatz bleibt in der Obhut des Spiels. Die Pfoten zeichnen nur das Absetzen nach.
+	var bearing:=c.phase=="carry" and c.act=="treasure" and is_instance_valid(c.load_)
+	if _carrying and not bearing:
+		_set_down=1.69
+	_carrying=bearing
+	has_treasure=bearing or _set_down>.0 or (act=="treasure" and c.goal.get("kind","") in ["tree","toy","hoard"])
+	if act=="admire" and c.goal.get("kind","")=="hoard": has_treasure=true
+	if bearing or (_set_down>.0 and act.is_empty()): act="treasure"
 	_left = c.left
+	_target=c.goal.get("pos",Vector3.INF) if act in ["admire","greet_friend","cradle","tease"] else Vector3.INF
+	if _parent:
+		_target=_peer
+		_peer=Vector3.INF
+	if act in ["feed","cure"] and not is_instance_valid(_care):
+		var works:=Omg.mod("structures")
+		var place: Object=works.list.get(c.goal.get("ref",0)) if works else null
+		var fx:=Omg.mod("fx")
+		if place and fx and place.kind in ["feeder","beastbath"]:
+			var folk: Dictionary=Omg.mod("settlement").town(place.town)
+			_care=fx.festival(c.pos,folk.get("folk","vale")=="mist","feed" if act=="feed" else "brush")
+			if _care: _care.attend(c)
 	if act == "feed":
 		var life := Omg.mod("life")
 		_meat = life.has_method("fare") and life.call("fare",int(c.goal.get("ref",0)),c) == "meat"
@@ -212,7 +244,7 @@ func sample(c: OmgCreature) -> void:
 	tired = smoothstep(.47,1.,c.mind.need.fatigue)
 	_joy = c.mind.mood.joy
 	var land := Omg.mod("terrain")
-	_bath = act=="cure" or (land and c.air<.1 and land.is_wet(c.pos.x,c.pos.z))
+	_bath = act in ["bathe","cure"] or (land and c.air<.1 and land.is_wet(c.pos.x,c.pos.z))
 	var sky := Omg.mod("sky")
 	if sky:
 		_snow = 1.-smoothstep(.0,.75,absf(sky.season-3.))
@@ -634,6 +666,8 @@ func advance(dt: float, airborne: float, pace: float) -> void:
 	ash = move_toward(ash,power if element=="fire" else .0,dt*(.64 if element=="fire" else .045+wet*.52))
 	ice = move_toward(ice,_snow*minf(1.,.47+_rain),dt*.37)
 	if together: _duet(_duet_weight)
+	_story(_action,dt)
+	_set_down=maxf(.0,_set_down-dt)
 	for i in 2: paw[i] = (paw[i] as Vector3).lerp(_offset[i]*motion,1.-exp(-dt*19.))
 	shift *= motion
 	roll *= motion
@@ -691,3 +725,189 @@ func _habit(t: float) -> void:
 			tongue += (.83+.09*sin(t*8.))*span
 			twist -= .29*span
 			ear += .52*span
+
+
+## Eigene Intervalle bleiben relativ zur tatsächlichen Dauer der Handlung.
+const QUIRKS := {
+	"treasure":"pride","admire":"treasure","hide":"idea","sulk":"jealousy",
+	"refuse":"defiance","mimic":"curiosity","tease":"boredom","bathe":"joy",
+	"fuss":"fear","greet_friend":"friend","mourn":"friend","cradle":"friend","startle":"fear"
+}
+var story := .0
+var length := 3.8
+var mood_icon := ""
+var icon_left := .0
+var _again := .0
+var _previous := ""
+var has_treasure:=false
+var _parent:=false
+var _care: Node3D
+var _carrying:=false
+var _set_down:=.0
+var _target := Vector3.INF
+var _gesture := Vector2.ZERO
+
+
+func thought(icon: String) -> void:
+	if _again>.0 or icon.is_empty(): return
+	mood_icon=icon
+	icon_left=2.26
+	_again=18.
+
+
+func _story(act_time: float, dt: float) -> void:
+	_again=maxf(.0,_again-dt)
+	icon_left=maxf(.0,icon_left-dt)
+	if not QUIRKS.has(act):
+		if not act.is_empty() and act_time<.06 and _again<=0.:
+			thought({"sleep":"sleep","drink":"thirst","feed":"hunger","ask_meal":"hunger","eat_bush":"hunger","rest":"boredom","study":"curiosity","heave":"pride"}.get(act,""))
+		story=.0
+		_previous=""
+		return
+	if act!=_previous:
+		length=clampf(_left,1.65,7.) if _left>.0 else 3.8
+		_previous=act
+		thought(QUIRKS[act])
+	story=clampf(act_time/length,0.,1.)
+	if act=="refuse" and _refuse>.0:
+		story=1.-_refuse
+	elif act=="cradle" and _parent:
+		story=fmod(act_time/length,1.)
+	elif act=="treasure" and _carrying:
+		story=.077
+	elif act=="treasure" and _set_down>.0:
+		story=lerpf(.28,1.,1.-_set_down/1.69)
+	var u:=story
+	var swell:=smoothstep(.0,.11,u)*(1.-smoothstep(.91,1.,u))
+	var late:=smoothstep(.53,.73,u)
+	var tap:=sin(PI*smoothstep(.33,.56,u))
+	var beat:=sin(5.*TAU*u)
+	var hop:=sin(PI*smoothstep(.53,.75,u))
+	if _target.is_finite() and act in ["admire","greet_friend","cradle","tease"]:
+		focus=_target
+	match act:
+		"treasure":
+			var down:=sin(PI*smoothstep(.08,.58,u))
+			tilt-=.81*down
+			shift+=Vector3(.0,-.34*down,.27*late)
+			jaw+=.34*(1.-late)
+			_offset[1]=Vector3(-.2,.26,-.77)*sin(PI*smoothstep(.44,.69,u))
+			grin+=.98*late
+			tail+=.83*late
+			ear+=.59*late
+			nod+=.21*late*sin(23.*u)
+		"admire":
+			twist+=.53*sin(u*TAU)*swell
+			nod-=.51*tap
+			shift+=Vector3(0,-.33,-.41)*tap
+			surprise+=.68*swell
+			tail+=.45*late
+		"hide":
+			yaw+=sin(smoothstep(.0,.31,u)*TAU)*.91
+			var dig:=sin(PI*smoothstep(.18,.84,u))
+			for j in 2:
+				var p:=u*44.+PI*j
+				_offset[j]=Vector3((j-.5)*.11,.38+.32*cos(p),-.39+.59*sin(p))*dig
+			shift+=Vector3(.08*beat,-.26,.0)*dig
+			tilt-=.67*dig
+			ear-=.44*dig
+			surprise+=1.17*smoothstep(.77,.85,u)
+			grin+=.48*late
+		"sulk":
+			var peek:=sin(PI*smoothstep(.51,.89,u))
+			ear-=.73*swell
+			yaw+=1.1*peek
+			tilt-=.29*swell
+			lid+=.51*swell-.4*peek
+			twist-=.28*peek
+			quiet=swell
+		"refuse":
+			var flop:=smoothstep(.64,.83,u)
+			for j in 2: _offset[j]=Vector3((j-.5)*.61,.04,-.35)*swell
+			yaw+=.79*beat*(1.-flop)*swell
+			shift.z+=.24*swell
+			roll+=.52*flop
+			fierce+=.74*swell
+			ear-=.47*swell
+		"mimic":
+			var hand:=Omg.mod("hand")
+			var mirror:=Vector2(sin(12.*u),cos(12.*u))
+			if hand and hand.enabled and is_instance_valid(hand.root):
+				var cam: Camera3D=hand.root.get_viewport().get_camera_3d()
+				if cam:
+					var v: Vector2=cam.unproject_position(hand.root.global_position)/cam.get_viewport().get_visible_rect().size
+					mirror=(v-Vector2(.5,.5)).clampf(-.5,.5)*2.
+			_gesture=_gesture.lerp(mirror,1.-exp(-dt*5.2))
+			twist+=.45*_gesture.x*swell
+			roll+=.12*beat*swell
+			grin+=.62*swell
+			for i in 2:
+				var t:=u*TAU*1.72-.87*i
+				_offset[i]=Vector3((i-.5)*.61+_gesture.x*.39,1.24+.39*sin(t)-.42*_gesture.y,-.32+.22*cos(t))*swell
+		"tease","greet_friend":
+			var friend:=act=="greet_friend"
+			var leap:=sin(PI*smoothstep(.04,.31,u)) if friend else hop
+			jump=leap
+			shift+=Vector3(.0,.27*leap,-.45*tap+.34*late)
+			surprise+=swell*.77
+			jaw+=.2*swell
+			grin+=.72*swell
+			ear+=.68*late
+			tail+=swell
+			nod+=.18*beat*swell
+			if not friend: _offset[1]=Vector3(-.17,.54,-.74)*tap
+			if friend: tilt+=.54*late
+		"bathe","fuss":
+			var happy:=act=="bathe"
+			var wave:=swell*(1.-late)
+			for j in 2:
+				var p:=u*25.+j*PI
+				_offset[j]=Vector3((j-.5)*.49,.53+.44*cos(p),-.37+.43*sin(p))*wave if happy else Vector3((j-.5)*.4,.74,-.64)*swell
+			roll+=.18*beat*wave if happy else .05*sin(67.*u)*swell
+			yaw+=(.57*late if happy else .31)*sin(u*57.)*swell
+			ear+=(.47 if happy else -.72)*swell
+			surprise+=(.5 if happy else 1.24)*swell
+			wince+=.75*late if happy else .21
+			grin+=.89*swell if happy else .0
+		"mourn":
+			ear-=.94*swell
+			tilt-=.54*swell
+			quiet=swell
+			lid+=.62*swell
+			shift.y-=.088*swell
+			tail=.0
+		"cradle":
+			var lick:=maxf(.0,sin(u*TAU*3.))*swell
+			yaw-=.57*swell
+			twist-=.28*swell
+			tongue+=.91*lick
+			jaw+=.25*lick
+			tilt+=.44*swell+.17*lick
+			lid-=.77*swell
+			_offset[1]=Vector3(-.49,.19,-.4)*swell
+			shift.z-=.21*tap
+		"startle":
+			var leap:=sin(PI*smoothstep(.0,.32,u))
+			jump=leap
+			ear-=.97*swell
+			jaw+=.39*leap
+			shift+=Vector3(-.24,.26,.4)*leap
+			surprise+=1.27*swell
+			tilt+=.46*late
+			yaw+=.47*late
+			twist-=.47*late
+
+
+func stance(normal: String) -> String:
+	match act:
+		"admire","mourn","mimic": return "sit"
+		"sulk": return "sit" if story>.32 else "stand"
+		"hide": return "dig" if story>.22 and story<.77 else "look"
+		"refuse": return "lie" if story>.68 else "stand"
+		"greet_friend": return "lie" if story>.41 else "stand"
+		"tease": return "cower" if story<.39 else "look"
+		"bathe","fuss": return "sit"
+		"cradle": return "lie"
+		"startle": return "cower" if story>.31 else "stand"
+		"treasure": return "stand"
+	return normal

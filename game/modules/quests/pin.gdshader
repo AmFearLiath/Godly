@@ -12,6 +12,8 @@ void vertex() {
 	float t = calm ? 0. : TIME;
 	if (ring < .5) {
 		float a = t * 1.6;
+		float dist = length((MODELVIEW_MATRIX*vec4(0.,0.,0.,1.)).xyz);
+		VERTEX *= 1.+.135*smoothstep(56.,131.,dist);
 		mat2 turn = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 		VERTEX.xz = turn * VERTEX.xz;
 		NORMAL.xz = turn * NORMAL.xz;
@@ -28,6 +30,11 @@ void fragment() {
 	vec3 n = normalize(NORMAL);
 	float shine = .62 + .38 * dot(n, normalize(vec3(-.35, .8, .5))) + .55 * pow(1. - abs(dot(n, VIEW)), 2.);
 	float t = calm ? .4 : fract(TIME * .7);
-	ALBEDO = ring < .5 ? tint.rgb * shine * 1.25 : tint.rgb * 1.3;
+	float crown=1.-smoothstep(.026,.073,abs(edge));
+	float facet=pow(max(0.,dot(reflect(-VIEW,n),normalize(vec3(.32,.54,.8)))),10.);
+	float fire=pow(max(0.,1.-abs(dot(n,VIEW))),4.);
+	vec3 gold=vec3(2.2,1.23,.31);
+	vec3 gem=mix(tint.rgb*shine*1.35,gold,crown*.88)+vec3(1.,.87,.67)*(facet*1.4+fire*.93);
+	ALBEDO = ring < .5 ? gem : mix(tint.rgb * 1.35,gold,.3);
 	ALPHA = (ring < .5 ? .96 : (1. - t) * smoothstep(0., .4, edge) * smoothstep(1., .75, edge)) * mix(1., .34, behind);
 }

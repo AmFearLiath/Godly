@@ -20,6 +20,20 @@ const POSES := {
 	"dig": [0.42, 0.0, -0.6, 0.1, 0.5, 0.2, 0.0],
 	"look": [0.0, 0.0, 0.3, 0.05, 0.4, 0.5, 0.0],
 	"cower": [0.62, 0.35, -0.4, 0.05, -0.7, -0.9, 0.2],
+	# Ruheposition zwischen den Bewegungen. Die Phasen bestimmt acting.stance für beide Körper.
+	"treasure": [.08,.02,-.27,.12,.43,.46,.0],
+	"admire": [-.08,.7,-.18,.06,.36,.33,.0],
+	"hide": [.28,.11,-.36,.1,.25,.48,.0],
+	"sulk": [.02,.69,-.32,.0,-.52,-.65,.18],
+	"refuse": [.22,.1,.22,.11,-.3,-.56,.0],
+	"mimic": [-.18,.67,.34,.23,.82,.39,.0],
+	"tease": [.34,.06,-.34,.08,.51,.5,.0],
+	"bathe": [.05,.63,.1,.18,.7,.14,.0],
+	"fuss": [.26,.54,.11,.08,-.32,-.61,.12],
+	"greet_friend": [.54,.72,-.38,.22,.82,.39,.0],
+	"mourn": [.1,.74,-.61,.0,-.8,-.81,.32],
+	"cradle": [.63,.86,-.57,.14,.27,.25,.08],
+	"startle": [.62,.39,-.31,.1,-.74,-.87,.13],
 }
 
 var acting := preload("res://modules/fx/acting.gd").new()
@@ -35,6 +49,8 @@ var fear := 0.0
 var air := 0.0                          ## Höhe über dem Boden, wenn es getragen wird oder fliegt
 var fat := 0.0                          ## sichtbare Leibesfülle -1..1, folgt `build` weich
 var brawn := 0.0                        ## sichtbare Muskeln 0..1
+var grey := 0.0                         ## sichtbares Alter 0..1
+var _coat := Color.WHITE
 var _gene := Vector4(1, 1, 0.5, 0)      ## Fell laut Erbgut, vor Hunger und Pflege
 var kick := 0.35                        ## wie heftig es dabei strampelt
 var ground := Callable()                ## (x, z) -> Höhe
@@ -62,6 +78,7 @@ var _landing := 3.
 var _seated := false
 var _flex := .0
 var _props: Node3D
+var _story: Node3D
 var _shoulders := false
 var _follow := Vector2.ZERO
 var _lag := Vector2.ZERO
@@ -120,7 +137,7 @@ func dress(genome: OmgGenome) -> void:
 	body.shape(7, g.call("ears"))
 	var v := body
 	v.paint("disc", 0.70)
-	v.paint("coat", Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
+	_tint(Color.from_hsv(g.call("coat_h"), 0.42 - g.call("coat_l") * 0.25, 0.10 + g.call("coat_l") * 0.87))
 	v.paint("belly", Color.from_hsv(0.10, 0.16, g.call("belly_l")))
 	v.paint("stripe", Color.from_hsv(g.call("stripe_h"), 0.35, g.call("stripe_l")))
 	_gene = Vector4(g.call("fur"), g.call("dense"), g.call("pattern"), g.call("gloss"))
@@ -138,6 +155,18 @@ func build(fat_: float, brawn_: float) -> void:
 	fat = lerpf(fat, fat_, k)
 	brawn = lerpf(brawn, brawn_, k)
 	_figure()
+
+
+## Ergraut mit dem Alter, siehe `aged` in coat.gdshaderinc.
+func aged(k: float) -> void:
+	if absf(grey - k) > 0.01 or k == 0.0 and grey > 0.0:
+		grey = k
+		_tint(_coat)
+
+
+func _tint(c: Color) -> void:
+	_coat = c
+	body.paint("coat", Color(c, 1.0 - grey))
 
 
 func _figure() -> void:
@@ -186,7 +215,7 @@ func _process(delta: float) -> void:
 	_tempo = 1.0 / sqrt(maxf(size, 0.6) / 0.9)
 	_t += delta * lerpf(1.0, _tempo, 0.7)
 	acting.advance(delta,smoothstep(.04,.75,air/maxf(.1,size)),_tempo)
-	var want: Array = POSES[pose]
+	var want: Array = POSES.get(acting.stance(pose),POSES.stand)
 	var k := 1.0 - exp(-delta * 5.0 * lerpf(1.0, _tempo, 0.6))
 	for i in 7:
 		_p[i] = lerpf(_p[i], want[i], k)
@@ -217,6 +246,15 @@ func _process(delta: float) -> void:
 		_props = preload("res://modules/fx/morsel.gd").new()
 		add_child(_props)
 	if _props: _props.move_props(self,delta)
+	if not _story and (acting._previous!="" or acting.icon_left>.0):
+		_story=preload("res://modules/fx/keepsake.gd").new()
+		add_child(_story)
+	if _story:
+		_story.animate(self,delta)
+		if acting._previous=="" and acting.icon_left<=.0 and absf(wrapf(_story.twist,-PI,PI))<.002:
+			body.rotation.y=.0
+			_story.queue_free()
+			_story=null
 
 
 ## Gangart nach Tempo und Beinlänge: Riesen gehen noch, wo Kleine längst galoppieren.

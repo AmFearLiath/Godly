@@ -102,5 +102,10 @@
 	"worlds.awaken": "Aufstieg",
 	"worlds.awaken.tip": "Ob Wunder erst mit der Zahl deiner Gläubigen erwachen und Güte oder Schrecken spürbare Folgen haben",
 	"worlds.holidays": "Feiertage",
-	"worlds.holidays.tip": "Ob Dörfer die Jahrestage großer Ereignisse feiern"
+	"worlds.holidays.tip": "Ob Dörfer die Jahrestage großer Ereignisse feiern",
+	"worlds.mortality": "Sterblichkeit der Kreatur",
+	"worlds.mortality.tip": "Unsterblich: Dein Tier altert, stirbt aber nie. Erschöpfung: Tödliche Wunden kosten es einige Tage im Heim. Vergänglich: Es stirbt im hohen Alter, und seine Jungen führen die Linie weiter.",
+	"worlds.mortality.eternal": "Unsterblich",
+	"worlds.mortality.weary": "Erschöpfung",
+	"worlds.mortality.mortal": "Vergänglich"
 }

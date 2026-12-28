@@ -190,7 +190,7 @@ func _heir() -> Dictionary:
 	var out := {"axes": Omg.mod("alignment").axes.duplicate() if Omg.mod("alignment") != null else {}, "pet": {}}
 	var life := Omg.mod("life")
 	if life != null and not life.list.is_empty():
-		out.pet = life.list.values()[0].pack().duplicate(true)
+		out.pet = life.own().pack().duplicate(true)
 	return out
 
 

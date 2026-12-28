@@ -128,7 +128,7 @@ func set_rule(key: String, value: Variant) -> bool:
 	var s: Dictionary = info[key]
 	if not Omg.world.has("rules"):
 		Omg.world.rules = {}
-	Omg.world.rules[key] = bool(value) if s.std is bool else clampf(float(value), s.from, s.to)
+	Omg.world.rules[key] = bool(value) if s.std is bool else (clampi(int(value), 0, s.of.size() - 1) if s.has("of") else clampf(float(value), s.from, s.to))
 	Omg.events.send("rule_changed", {"key": key})
 	return true
 

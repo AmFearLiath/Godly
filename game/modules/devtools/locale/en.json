@@ -72,5 +72,10 @@
 	"devtools.lean.light": "kind",
 	"devtools.lean.dark": "terrible",
 	"devtools.body.wind": "Stamina",
-	"devtools.body.poise": "Nimbleness"
+	"devtools.body.poise": "Nimbleness",
+	"devtools.lived": "Years lived / lifespan",
+	"devtools.spent": "Exhaust",
+	"devtools.rested": "Rested",
+	"devtools.farewell": "Farewell",
+	"devtools.cub": "Add a cub"
 }

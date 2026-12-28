@@ -374,7 +374,7 @@ func _set_stage(what: String, o: Dictionary) -> bool:
 			var life := Omg.mod("life")
 			if life == null or life.list.is_empty():
 				return false
-			var c: OmgCreature = life.list.values()[0]
+			var c: OmgCreature = life.own()
 			var at: Vector3 = Omg.mod("terrain").place("quarry")
 			o.egg = life.lay(OmgGenome.wild(_rng, c.genome.kind), at, {"female": not c.female, "age": 0.75}).id
 		"wake_rival":

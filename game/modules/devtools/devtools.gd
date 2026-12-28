@@ -373,6 +373,14 @@ func _build_creature() -> Control:
 			life.refit(c)
 			years.text = "%.1f  (%.1f)" % [x, c.size()]))
 		genes.add_child(years)
+		genes.add_child(OmgStyle.label("devtools.lived", "Small"))
+		var span := OmgStyle.label("", "Small")
+		var told := func() -> void: span.text = "%.1f / %.1f, %s" % [OmgKin.years(c), OmgKin.span(c) / OmgKin.year(), OmgLoc.t("life.stage." + OmgKin.stage(c))]
+		told.call()
+		genes.add_child(_slider(0.0, OmgKin.YEARS * 2.0, OmgKin.years(c), func(x: float) -> void:
+			c.lived = x * OmgKin.year()
+			told.call()))
+		genes.add_child(span)
 		for e: Array in [["fat", -1.0], ["might", 0.0], ["wind", 0.0], ["poise", 0.0]]:
 			genes.add_child(OmgStyle.label("devtools.body." + e[0], "Small"))
 			var shown := OmgStyle.label("", "Small")
@@ -442,6 +450,29 @@ func _build_creature() -> Control:
 	row.add_child(OmgStyle.button("devtools.offend", func() -> void:
 		if life.list.has(now.id):
 			life.soul.offend(life.list[now.id], "unfair")))
+	v.add_child(row)
+	# Lebenslauf: Regel der Welt, Zusammenbruch, Abschied und eine Beispielfamilie.
+	row = HBoxContainer.new()
+	row.add_child(OmgStyle.button("devtools.spent", func() -> void:
+		if life.list.has(now.id):
+			life.kin.collapse(life.list[now.id], "wound")))
+	row.add_child(OmgStyle.button("devtools.rested", func() -> void:
+		if life.list.has(now.id):
+			life.kin.soothe(life.list[now.id], 99.0)))
+	row.add_child(OmgStyle.button("devtools.farewell", func() -> void:
+		if life.list.has(now.id):
+			life.kin.depart(life.list[now.id], "age")))
+	row.add_child(OmgStyle.button("devtools.cub", func() -> void:
+		var c: OmgCreature = life.list.get(now.id)
+		if c != null:
+			var o: Dictionary = {"age": 0.1, "mother": c.id if c.female else c.mate, "father": c.mate if c.female else c.id}
+			var other: OmgCreature = life.list.get(c.mate)
+			life.create(OmgGenome.child(c.genome, other.genome if other != null else OmgGenome.wild(OmgRng.new(Time.get_ticks_usec()), c.genome.kind), OmgRng.new(Time.get_ticks_usec())), c.pos + Vector3(4, 0, 2), o)))
+	v.add_child(row)
+	row = HBoxContainer.new()
+	row.add_child(OmgStyle.label("worlds.mortality", "Small"))
+	for i in 3:
+		row.add_child(OmgStyle.button("worlds.mortality." + ["eternal", "weary", "mortal"][i], func() -> void: Omg.actions.request("rule", {"key": "mortality", "value": i})))
 	v.add_child(row)
 	row = HBoxContainer.new()
 	for kind: String in OmgGenome.species:

@@ -28,12 +28,15 @@ const BLESSINGS := {"kind": ["affection", "social", "calm"], "strong": ["size", 
 const MOST := 8                         ## so viele Kreaturen trägt eine Insel
 
 var list: Dictionary = {}
-## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female}
+## Stammbuch aller je geborenen Kreaturen: id -> {name, mother, father, born, female, kind, coat},
+## nach dem Abschied dazu {died, day, how, years, grave, moral}
 var book: Dictionary = {}
 var orders := OmgOrders.new(self)
 var magic := OmgMagic.new(self)
 var lift := OmgLift.new(self)
 var soul := OmgSoul.new(self)            ## Wesen jedes Tiers
+var kin := OmgKin.new(self)              ## Lebensalter, Familie, Abschied und Nachfolge
+var chosen := 0                         ## das Tier des Gottes; 0 heißt: das erste
 var leash := OmgLeash.new(self)          ## Führen und Anbinden
 var tethers: Node3D                     ## sichtbare Leinen am Pflock und in fremder Hand
 var menu: OmgOrderMenu
@@ -65,6 +68,13 @@ func setup() -> void:
 	Omg.events.define("order_refused", {"id": TYPE_INT, "kind": TYPE_STRING, "why": TYPE_STRING})
 	Omg.events.define("creature_known", {"id": TYPE_INT, "what": TYPE_STRING})
 	Omg.events.define("creature_memory", {"id": TYPE_INT, "what": TYPE_STRING, "args": TYPE_DICTIONARY, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_stage", {"id": TYPE_INT, "stage": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_paired", {"a": TYPE_INT, "b": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_spent", {"id": TYPE_INT, "why": TYPE_STRING, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_recovered", {"id": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_farewell", {"id": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("creature_died", {"id": TYPE_INT, "how": TYPE_STRING, "years": TYPE_INT, "pos": TYPE_VECTOR3})
+	Omg.events.define("generation", {"id": TYPE_INT, "n": TYPE_INT, "pos": TYPE_VECTOR3})
 	Omg.events.define("prank", {"id": TYPE_INT, "what": TYPE_STRING, "pos": TYPE_VECTOR3})
 	Omg.events.define("leash", {"id": TYPE_INT, "state": TYPE_STRING})
 	Omg.events.define("slap", {"id": TYPE_INT, "power": TYPE_FLOAT})
@@ -80,6 +90,17 @@ func start() -> void:
 		list[e.id].plan = e.plan
 		Omg.events.send("notice", {"key": "life.plan.now." + (e.plan if e.plan != "" else "free"), "args": {"name": list[e.id].name}, "tone": ""})
 		return true, {"right": "act", "rate": 3.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id) and e.get("plan") in OmgDiet.PLANS})
+	Omg.actions.define("creature_name", func(e: Dictionary, _who: int) -> bool:
+		var now := clean_name(e.name)
+		if now == "":
+			return false
+		list[e.id].name = now
+		book[e.id].name = now
+		return true, {"right": "act", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id) and e.get("name") is String and e.name.length() < 200})
+	Omg.actions.define("creature_chosen", func(e: Dictionary, _who: int) -> bool:
+		chosen = e.id
+		Omg.events.send("notice", {"key": "life.chosen", "args": {"name": list[e.id].name}, "tone": "good"})
+		return true, {"right": "act", "rate": 2.0, "check": func(e: Dictionary, _who: int) -> bool: return e.get("id") is int and list.has(e.id)})
 	Omg.actions.define("fare", func(e: Dictionary, _who: int) -> bool:
 		if e.fare == "auto":
 			fares.erase(e.id)
@@ -167,7 +188,9 @@ func world_ready() -> void:
 func world_end() -> void:
 	list.clear()
 	book.clear()
+	kin.forget()
 	blessing = ""
+	chosen = 0
 	fares.clear()
 	_next = 1
 	_root.queue_free()
@@ -181,15 +204,17 @@ func create(genome: OmgGenome, at: Vector3, o: Dictionary = {}) -> OmgCreature:
 	_next += 1
 	c.genome = genome
 	c.mind = OmgMind.new(genome, _rng.u32())
-	c.name = str(o.get("name", "Nr. %d" % c.id))
 	c.female = o.get("female", _rng.chance(0.5))
+	c.name = str(o.name) if o.has("name") else kin.name_for(genome.kind, c.female, _rng)
 	c.mother = int(o.get("mother", 0))
 	c.father = int(o.get("father", 0))
 	c.age = float(o.get("age", 1.2))
+	c.lived = float(o.get("lived", c.age))
+	c.stage = OmgKin.stage(c)
 	c.pos = _ground.on(at.x, at.z)
 	c.was = c.pos
 	c.soul = OmgSoul.born(c, _rng, [c.mother, c.father].map(func(p: int) -> Dictionary: return list[p].soul if list.has(p) else {}))
-	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind}
+	book[c.id] = {"name": c.name, "mother": c.mother, "father": c.father, "born": Omg.tick, "female": c.female, "kind": genome.kind, "coat": coat(genome)}
 	_enter(c)
 	hatched.emit(c)
 	return c
@@ -202,7 +227,7 @@ func inherit(d: Dictionary) -> OmgCreature:
 		return null
 	var was: OmgCreature = list.values()[0]
 	var p := d.duplicate(true)
-	p.merge({"id": was.id, "pos": was.pos, "yaw": was.yaw, "mother": 0, "father": 0, "wooed": 0, "orders": [], "lead": {}}, true)
+	p.merge({"id": was.id, "pos": was.pos, "yaw": was.yaw, "mother": 0, "father": 0, "wooed": 0, "orders": [], "lead": {}, "mate": 0, "spent": 0.0, "ends": -1.0}, true)
 	p.mind.merge({"recent": [], "episodes": []}, true)
 	# Freunde, Schätze und Lieblingsplatz bleiben auf der alten Insel, die Erinnerung an sie nicht.
 	if p.has("soul"):
@@ -217,9 +242,38 @@ func inherit(d: Dictionary) -> OmgCreature:
 	list.erase(was.id)
 	c.was = c.pos
 	soul.recall(c, "voyage")
-	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind}, true)
+	book[c.id].merge({"name": c.name, "female": c.female, "kind": c.genome.kind, "coat": coat(c.genome)}, true)
 	_enter(c)
 	return c
+
+
+## Das Tier des Gottes: das erwählte, sonst das erste.
+func own() -> OmgCreature:
+	return list.get(chosen, null if list.is_empty() else list.values()[0])
+
+
+## Nimmt ein Tier aus der Welt, im Stammbuch bleibt es stehen.
+func remove(c: OmgCreature) -> void:
+	list.erase(c.id)
+	if c.node != null:
+		c.node.queue_free()
+	c.shell.queue_free()
+
+
+## Fellfarbe für Stammbaum und Anzeige.
+static func coat(g: OmgGenome) -> Color:
+	if g.kind == "ringel":
+		return Color.from_hsv(0.10 + (g.get_("coat_h") - 0.07) * 0.28, 0.58, 0.86)
+	return Color.from_hsv(g.get_("coat_h"), 0.42 - g.get_("coat_l") * 0.25, 0.16 + g.get_("coat_l") * 0.84)
+
+
+## Namen von Spielern: kurz, eine Zeile, keine Auszeichnung.
+static func clean_name(text: String) -> String:
+	var out := ""
+	for ch in text.strip_edges().replace("[", "").replace("]", "").replace("{", "").replace("}", "").replace("@", ""):
+		if ch.unicode_at(0) >= 32:
+			out += ch
+	return out.left(16).strip_edges()
 
 
 func _enter(c: OmgCreature) -> void:
@@ -359,35 +413,8 @@ func _brood() -> void:
 			var fx := Omg.mod("fx")
 			if fx != null:
 				fx.burst("magic", at + Vector3.UP, 1.2)
-			for p in [c.mother, c.father]:
-				if list.has(p):
-					soul.like(list[p], "c", c.id, 0.5)
-					soul.recall(list[p], "child", {"who": c.name})
+			kin.arrived(c, d.get("heir", false))
 			Omg.events.send("hatched", {"id": c.id, "mother": c.mother, "father": c.father})
-
-
-## Partner in Sichtweite, mit dem ein Tier Nachwuchs haben könnte.
-func _mate(c: OmgCreature) -> OmgCreature:
-	if c.age < ADULT or c.health < 0.6:
-		return null
-	for o: OmgCreature in list.values():
-		if o != c and o.genome.kind == c.genome.kind and o.female != c.female and o.age >= ADULT and o.pos.distance_to(c.pos) < SIGHT * 2.0 and not c.id in [o.mother, o.father] and not o.id in [c.mother, c.father]:
-			return o
-	return null
-
-
-## Balz geglückt: Das Weibchen legt nach genug gemeinsamer Zeit ein Ei.
-func _court(c: OmgCreature) -> void:
-	var o: OmgCreature = list.get(int(c.goal.ref))
-	if o == null or _mate(c) == null:
-		return
-	o.mind.feel("joy", 0.2)
-	var ma := c if c.female else o
-	var pa := o if c.female else c
-	ma.wooed += 1
-	if ma.wooed >= 3 and list.size() < MOST:
-		ma.wooed = -6
-		lay(bless(OmgGenome.child(ma.genome, pa.genome, _rng)), ma.pos + Vector3(2.5, 0, 2.5), {"mother": ma.id, "father": pa.id})
 
 
 ## Verbraucht den wartenden Segen: Die passenden Anlagen beider Stränge werden stärker.
@@ -435,7 +462,7 @@ func hurt(at: Vector3, r: float, amount: float) -> void:
 		var reach := r + 1.2 * c.made
 		var d := Vector2(c.pos.x - at.x, c.pos.z - at.z).length()
 		if d < reach:
-			c.health = maxf(c.health - amount * (1.0 - d / reach * 0.5), 0.1)
+			kin.wound(c, amount * (1.0 - d / reach * 0.5))
 			c.mind.feel("fear", 0.35 * (1.2 - c.mind.genes.courage))
 			c.mind.feel("anger", 0.3 * c.mind.genes.aggression)
 			if c.act == "sleep":
@@ -467,6 +494,8 @@ func praise(id: int, amount: float) -> void:
 	if c == null or absf(amount) < 0.005:
 		return
 	soul.praised(c, amount)
+	if amount > 0.0:
+		kin.soothe(c, amount * 0.05)
 	c.mind.reward(amount, c.pos, 1.6 if Omg.mod("works") != null and Omg.mod("works").spot("teach", c.pos, 80.0) != null else 1.0)
 	if c.phase == "do" and amount < -0.2 and c.act != "sleep":
 		_end(c)
@@ -482,7 +511,7 @@ func _show(at: Vector3, act: String) -> void:
 
 
 func label(id: int) -> String:
-	return list[id].name if list.has(id) else ""
+	return list[id].name if list.has(id) else str(book.get(id, {}).get("name", ""))
 
 
 ## Gründe der letzten Entscheidung, übersetzt und nach Gewicht sortiert.
@@ -501,6 +530,8 @@ func explain(id: int, count := 4) -> Array:
 # ---------------------------------------------------------------- Wahrnehmen
 
 func _options(c: OmgCreature) -> Array:
+	if c.spent > 0.0:
+		return kin.weary(c)
 	var out: Array = []
 	var add := func(act: String, kind: String, pos: Vector3, ref: Variant = 0) -> void:
 		out.append({"act": act, "kind": kind, "pos": pos, "ref": ref, "dist": Vector2(pos.x - c.pos.x, pos.z - c.pos.z).length()})
@@ -551,7 +582,7 @@ func _options(c: OmgCreature) -> Array:
 				add.call(e[1], e[2], b.at * Vector3(0, 0, 5.0 if e[1] == "practice" and b.kind != "spellyard" else e[3]), b.id)
 				if e[1] == "cure":
 					out[-1].push = ["hurt", (1.0 - c.health) * 1.3 + c.mind.mood.stress * 0.4]
-	var love := _mate(c)
+	var love := kin.match_(c)
 	if love != null:
 		add.call("court", "creature", love.pos, love.id)
 	var here: Dictionary = _town.town_at(c.pos) if _town != null else {}
@@ -598,9 +629,11 @@ func _options(c: OmgCreature) -> Array:
 			add.call("chase", "wolf", wild.pack_at(pack), pack)
 			out[-1].push = ["wolves", 0.3]
 	out.append_array(magic.options(c, here, _build))
-	soul.options(c, func(act: String, kind: String, pos: Vector3, ref: int, push: Array) -> void:
+	var put := func(act: String, kind: String, pos: Vector3, ref: int, push: Array) -> void:
 		add.call(act, kind, pos, ref)
-		out[-1].push = push)
+		out[-1].push = push
+	soul.options(c, put)
+	kin.options(c, put)
 	out = out.filter(func(o: Dictionary) -> bool: return OmgDiet.eats(c, o.act))
 	OmgDiet.guide(c, out)
 	out.append_array(orders.options(c))
@@ -733,16 +766,19 @@ func sim_tick(dt: float) -> void:
 		_step(list[id], dt)
 	if Omg.tick % 10 == 2:
 		_brood()
-		for id in list:
+		for id in list.keys():
 			orders.tick(list[id])
 			soul.tick(list[id])
 			_watch_side(list[id])
+			kin.tick(list[id])               # als Letztes: Danach ist es vielleicht nicht mehr da
 
 
 func _step(c: OmgCreature, dt: float) -> void:
 	c.was = c.pos
 	c.yaw_was = c.yaw
 	c.age += dt / DAY * float(Omg.rule("creature_growth"))
+	c.lived += dt / DAY
+	var frail := OmgKin.frail(c)
 	var size := c.size()
 	var gait := c.gait()
 	if size > c.made * 1.04:
@@ -751,9 +787,14 @@ func _step(c: OmgCreature, dt: float) -> void:
 	var cold: float = (_sky.night * 0.5 + _sky.rain * 0.6 + _sky.along(_sky.COLD) * 0.5) if _sky != null else 0.0
 	c.mind.tick(dt, asleep, cold * OmgPhysique.chill(c))
 	_body(c, OmgPhysique.tick(c, dt))
+	if frail > 0.0 and not asleep:
+		c.mind.need.fatigue = minf(c.mind.need.fatigue + dt * 0.0006 * frail, 1.0)
 	var weak: float = maxf(c.mind.need.hunger, c.mind.need.thirst)
 	c.attend = maxf(c.attend - dt, 0.0)
-	c.health = clampf(c.health + dt * (0.002 * c.genome.get_("immunity") if weak < 0.8 else -0.003), 0.1, 1.0)
+	if weak < 0.8:
+		c.health = clampf(c.health + dt * 0.002 * c.genome.get_("immunity"), 0.1, 1.0)
+	else:
+		kin.wound(c, dt * 0.003, "hunger")
 	if c.phase in ["held", "fall"]:
 		lift.step(c, dt)
 		c.pos.y = _ground.height(c.pos.x, c.pos.z)
@@ -815,7 +856,7 @@ func _reach(c: OmgCreature, size: float) -> float:
 		"self": return 1e9
 		"house": return _build.list[c.goal.ref].radius + 1.6 * size if _build.list.has(c.goal.ref) else 5.0
 		"hand": return 5.0 * size
-		"creature": return 3.4 * size
+		"creature": return 1.7 * (size + (list[int(c.goal.ref)].size() if list.has(int(c.goal.ref)) else size))
 		"gang", "wolf": return 5.0 + 2.0 * size
 		"deer": return 2.4 * size + 1.5
 		"place" when c.act.begins_with("spell_"): return 9.0 + 2.6 * size
@@ -898,6 +939,8 @@ func _walk(c: OmgCreature, dt: float, size: float) -> void:
 	elif c.act == "hunt":
 		# Erst pirschen, auf den letzten Metern losstürmen.
 		pace = (3.2 if d > 30.0 else 5.6) * gait
+	elif c.act == "limp":
+		pace = 1.05 * gait
 	elif c.act == "come":
 		pace = leash.pace(c, d) if c.goal.has("lead") else 6.5 * gait
 	elif d > 26.0 * gait:
@@ -1027,7 +1070,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 			if ok:
 				_things.remove(t)
 		"court":
-			_court(c)
+			kin.court(c)
 		"hunt":
 			ok = Omg.mod("wild").pounce(int(c.goal.ref), prowess(c), c.pos, c.id)
 			if not ok:
@@ -1121,7 +1164,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 				_flora.plant(["oak", "birch", "blossom", "pine"][c.mind.rng.below(4)], at, c.mind.rng.between(0.8, 1.2), 0.3, c.mind.rng.f() * TAU)
 		"fight":
 			ok = _town.people.impact(at.x, at.z, 1.4, 0.7).size() > 0
-			c.health = maxf(c.health - 0.05 / c.heft(), 0.1)
+			kin.wound(c, 0.05 / c.heft())
 		"tribute":
 			var b: Object = _build.list.get(int(c.goal.ref))
 			ok = b != null
@@ -1147,7 +1190,7 @@ func _effect(c: OmgCreature, size: float) -> void:
 				c.stuck = 0.0
 				return
 	if ok and c.act != "treasure":
-		ok = soul.act(c)
+		ok = kin.act(c) and soul.act(c)
 	if ok:
 		var hunger: float = c.mind.need.hunger
 		var fills: float = OmgDiet.FARES[kost].fills if c.act == "feed" else -float(a.needs.get("hunger", 0.0))
@@ -1262,6 +1305,7 @@ func _process(_delta: float) -> void:
 		n.anger = c.mind.mood.anger
 		n.fear = c.mind.mood.fear
 		n.build(c.fat, c.might)
+		n.aged(OmgKin.frail(c))
 		n.pose = _pose(c.act) if c.phase == "do" else ("cower" if c.mind.mood.fear > 0.75 else "stand")
 		var hand := Omg.mod("hand")
 		if c.phase == "do" and c.goal.kind != "self":
@@ -1287,7 +1331,7 @@ func dismiss() -> bool:
 	return false
 
 
-const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "wind", "poise", "held", "air", "air_was", "fly", "patience", "from", "soul"]
+const LIVE := ["pos", "yaw", "age", "health", "act", "goal", "phase", "left", "stuck", "tries", "best", "way", "speed", "pause", "attend", "wooed", "orders", "might", "fat", "craft", "lead", "plan", "fuel", "side", "wind", "poise", "held", "air", "air_was", "fly", "patience", "from", "soul", "lived", "stage", "spent", "ends", "mate", "name"]
 
 
 func sync_extra() -> bool:
@@ -1319,7 +1363,9 @@ func sync_apply(s: Dictionary) -> void:
 		c.mind.unpack(d.mind)
 		c.load_ = Omg.mod("things").by_id(d.load)
 	book = s.all.book
+	kin.forget()
 	blessing = s.all.blessing
+	chosen = s.all.get("chosen", 0)
 	fares = s.all.fares
 	_cleared = s.all.get("cleared", true)
 	_next = s.all.next
@@ -1327,7 +1373,7 @@ func sync_apply(s: Dictionary) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "blessing": blessing, "fares": fares, "rng": _rng.state, "cleared": _cleared}
+	return {"list": list.values().map(func(c: OmgCreature) -> Dictionary: return c.pack()), "book": book, "next": _next, "chosen": chosen, "blessing": blessing, "fares": fares, "rng": _rng.state, "cleared": _cleared}
 
 
 func load_state(s: Dictionary) -> void:
@@ -1343,7 +1389,13 @@ func load_state(s: Dictionary) -> void:
 			continue
 		_enter(c)
 	book = s.book
+	kin.forget()
+	# Ältere Stände führen keine Fellfarbe im Stammbuch.
+	for c: OmgCreature in list.values():
+		if book.has(c.id):
+			book[c.id].coat = book[c.id].get("coat", coat(c.genome))
 	blessing = s.get("blessing", "")
+	chosen = s.get("chosen", 0)
 	fares = s.get("fares", {})
 	_cleared = s.get("cleared", false)
 	_next = s.next
@@ -1354,6 +1406,8 @@ func load_state(s: Dictionary) -> void:
 func alerts() -> Array:
 	var out: Array = []
 	for c: OmgCreature in list.values():
+		if c.spent > 0.0 or c.ends >= 0.0:
+			out.append({"id": "kin:%d" % c.id, "pos": c.pos, "sign": "paw", "tone": "bad" if c.spent > 0.0 else "", "level": 1, "text": "alerts.spent" if c.spent > 0.0 else "alerts.farewell", "args": {"name": c.name}})
 		for i in c.orders.size():
 			var o: Dictionary = c.orders[i]
 			out.append({"id": "order:%d:%d" % [c.id, i], "pos": o.at, "sign": OmgOrderMenu.SIGNS.get(o.kind, "paw"), "tone": OmgOrders.KINDS[o.kind].tone, "level": 0, "text": "alerts.order", "args": {"name": c.name, "what": Omg.loc.text("life.order." + o.kind)}})

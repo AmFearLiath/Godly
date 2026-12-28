@@ -7,5 +7,7 @@
 	"alerts.raid": "Überfall auf {town}",
 	"alerts.fire": "Feuer in {town}",
 	"alerts.fires": "{n} Brände in {town}",
-	"alerts.order": "{name}: {what}"
+	"alerts.order": "{name}: {what}",
+	"alerts.spent": "{name} braucht Ruhe",
+	"alerts.farewell": "{name} nimmt Abschied"
 }

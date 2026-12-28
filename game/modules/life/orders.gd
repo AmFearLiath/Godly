@@ -97,6 +97,9 @@ static func build_grade(id: int) -> int:
 func give(c: OmgCreature, kind: String, ref: int, at: Vector3, again: bool) -> bool:
 	if not KINDS.has(kind):
 		return false
+	if c.spent > 0.0:
+		_refuse(c, kind, "spent")
+		return false
 	while c.orders.size() >= MOST:
 		c.orders.pop_front()
 	# An der Hand geführt, wird es für einen Auftrag losgelassen; am Pflock bleibt es.
@@ -126,7 +129,7 @@ func _quarry(ref: int, at: Vector3, r: float) -> int:
 
 ## Zuschlag, mit dem ein Auftrag in die Abwägung geht.
 func pull(c: OmgCreature, act: String, kind: String) -> float:
-	return 0.34 + c.mind.mood.bond * 0.75 + c.mind.value(act, kind) * 0.2 - c.mind.mood.anger * 0.5 - c.mind.mood.fear * 0.3
+	return 0.34 + 0.10 * OmgKin.frail(c) + c.mind.mood.bond * 0.75 + c.mind.value(act, kind) * 0.2 - c.mind.mood.anger * 0.5 - c.mind.mood.fear * 0.3
 
 
 ## Möglichkeiten aus den offenen Aufträgen. Erledigtes und Unmögliches fällt heraus.
@@ -258,6 +261,11 @@ func finished(c: OmgCreature) -> void:
 			return
 
 
+func _refuse(c: OmgCreature, kind: String, why: String) -> void:
+	Omg.events.send("order_refused", {"id": c.id, "kind": kind, "why": why})
+	Omg.events.send("notice", {"key": "life.refused", "args": {"name": c.name, "what": Omg.loc.text("life.order." + kind), "why": Omg.loc.text("life.why." + why)}, "tone": ""})
+
+
 ## Einmal je Sekunde: Bleibt ein Auftrag liegen, sagt das Tier, was ihm gerade wichtiger ist.
 func tick(c: OmgCreature) -> void:
 	for o in c.orders:
@@ -283,6 +291,5 @@ func tick(c: OmgCreature) -> void:
 			if not c.lead.is_empty() and Vector2(o.at.x - c.lead.at.x, o.at.z - c.lead.at.z).length() > life.leash.room(c):
 				why = "leash"
 			o.wait = -60
-			Omg.events.send("order_refused", {"id": c.id, "kind": o.kind, "why": why})
-			Omg.events.send("notice", {"key": "life.refused", "args": {"name": c.name, "what": Omg.loc.text("life.order." + o.kind), "why": Omg.loc.text("life.why." + why)}, "tone": ""})
+			_refuse(c, o.kind, why)
 			return

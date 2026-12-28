@@ -166,6 +166,7 @@ func _heal(e: Dictionary, at: Vector3, r: float, force: float) -> void:
 		for c in Omg.mod("life").list.values():
 			if c.pos.distance_to(at) < r:
 				c.health = minf(c.health + e.power * 1.25 * force, 1.0)
+				Omg.mod("life").kin.soothe(c, 0.5 * e.power * force)
 
 
 func _bless(e: Dictionary, at: Vector3, r: float, _f: float) -> void:

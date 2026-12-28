@@ -8,7 +8,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 |---|---|---|
 | 1 | Spieltest mit Menschen und Ton, dabei besonders Startsequenz, die sechs Kapitel der Kampagne, Tempo der sechs Ränge und Preise je Gesinnung | Beobachtungen in Kapitel 14 eingetragen, Balance angepasst |
 | 2 | Bildqualität an die Vorlagen heranführen: fünf offene Punkte in [Kapitel 19](19-art-bible.md), beginnend mit Brücken und Terrassen; Bauten am Horizont, Nutztiere, Kreatur, Felsen, Wurzelballen und Häuser sind da | Vergleichsbild neben jeder Vorlage, Bildrate bleibt über 60 |
-| 3 | Kreatur vertiefen nach [Kapitel 20](20-living-world.md), als Nächstes Generationen: Alter, Fürsorge, Geschwister, Stammbaum; Wesen, acht Gebäude mit Stufen und Chronik sind da; später eigene Fähigkeiten je Art, Spiel und Streit zwischen Kreaturen, später Kämpfe gegen Kreaturen anderer Götter (Idee des Projektgründers); Kinderstube und Eier je Art, Kost nach Gesinnung, Pflegeplan, Training, zwei Arten mit Auswahl, Erbgut, Spielstand und Netz, Körper nach Haltung, Hochheben, Leine und Pflock, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | man erkennt am Verhalten, welche Art man vor sich hat |
+| 3 | Kreatur vertiefen nach [Kapitel 20](20-living-world.md), als Nächstes Völkerkultur und Situationskomik; Wesen, acht Gebäude mit Stufen, Chronik und Generationen mit Stammbaum sind da; später eigene Fähigkeiten je Art, Spiel und Streit zwischen Kreaturen, später Kämpfe gegen Kreaturen anderer Götter (Idee des Projektgründers); Kinderstube und Eier je Art, Kost nach Gesinnung, Pflegeplan, Training, zwei Arten mit Auswahl, Erbgut, Spielstand und Netz, Körper nach Haltung, Hochheben, Leine und Pflock, Wegsuche, Zauberkunst, Schule und Genomheiligtum sind da | man erkennt am Verhalten, welche Art man vor sich hat |
 | 4 | Völker und Götter: Nebelvolk in guter und böser Baukunst (Astra, Runde 9), eigene Bauten und Feste je Volk, Verhandlungen im Spieltest abstimmen; Nebelvolk, Verhandeln mit Grollmar, Felder und Fischer sind da | jedes Volk spielt sich anders, nicht nur im Bild |
 | 5 | Wunder ausbauen: eigene Bilder und Klänge je Baustein, Wunder im Netz auch für Mitspieler anlegen; Wunderwerkstatt, 16 Bausteine und Austauschcode sind da | ein eigenes Wunder ist ohne Text erkennbar |
 | 6 | Begebenheiten ausbauen: mehr Geschichten, eigene Bilder, Geschichten zwischen den Dörfern; Gegenwehr, zwölf Begebenheiten mit Folgen, Überlebende mit eigener Geschichte, Funde, Boot, verdeckte Karte und Handel sind da | jede Erkundung erzählt etwas |
@@ -23,7 +23,7 @@ Reihenfolge nach Nutzen für das Spielgefühl. Ein Punkt gilt als fertig, wenn F
 
 - Woher sollen gute Sprecher für die Berater kommen?
 - Lizenz des Spiels und Prüfung von Name und Marke.
-- Zahl der Arten über zwei hinaus, Sterblichkeit der Kreatur (Vorschlag in Kapitel 20), Länge der Kampagne (G-034 bis G-036).
+- Zahl der Arten über zwei hinaus, Länge der Kampagne (G-034 bis G-036). Die Sterblichkeit der Kreatur ist entschieden, siehe E-74.
 
 ## Risiken
 
