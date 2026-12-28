@@ -65,10 +65,15 @@ var _rocking := false
 var _expression := RandomNumberGenerator.new()
 
 
+func _model() -> String:
+	return "kreatur"
+
+
 func setup(genome: OmgGenome) -> void:
-	body = OmgBody.make("res://assets/bodies/kreatur.res")
+	var base := "res://assets/bodies/"+_model()
+	body = OmgBody.make(base+".res")
 	add_child(body)
-	body.add_fell("res://assets/bodies/kreatur_fell.res")
+	body.add_fell(base+"_fell.res")
 	for l in LEGS:
 		_rest[l] = [body.rest(l + "1"), body.rest(l + "2"), body.rest(l + "3")]
 		_feet.append([Vector3.ZERO, Vector3.ZERO, false, 0.0])

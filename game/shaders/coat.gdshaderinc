@@ -14,9 +14,10 @@ instance uniform vec4 state : instance_index(4) = vec4(0.0, 0.0, 0.0, 0.0);     
 instance uniform vec4 spell : instance_index(9) = vec4(0.);
 instance uniform vec2 breeze : instance_index(10) = vec2(0.);
 instance uniform float lean : instance_index(13) = 0.;
+instance uniform float ringel : instance_index(14) = 0.;
 float brushed(vec3 p){
 	if(breeze.x<.0) return breeze.x*smoothstep(1.7,2.1,p.y)*(1.-smoothstep(.0,.6,abs(p.z+.7)));
-	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6)));
+	return breeze.x*smoothstep(2.35,2.61,p.y)*(1.-smoothstep(.0,.54,abs(p.z+1.6-.61*ringel)));
 }
 vec3 element_light(vec3 p,float grain){
 	if(spell.w<=.001) return vec3(0.);
@@ -29,6 +30,10 @@ vec3 element_light(vec3 p,float grain){
 vec3 coat_color(vec4 z, vec4 n) {
 	float k = z.b * mix(0.35, 1.25, gene.z) * smoothstep(0.15, 0.75, n.r + z.b * 0.45);
 	vec3 c = mix(coat.rgb, belly.rgb, clamp(z.g * 1.15 - 0.08 + (n.b - 0.5) * 0.22, 0.0, 1.0));
+	if(ringel>.5) {
+		k = smoothstep(.08,.91,z.b);
+		c = mix(c,vec3(.008,.66,.68),smoothstep(.06,.68,z.a));
+	}
 	return mix(c, stripe.rgb, clamp(k, 0.0, 1.0) * (1.0 - z.g * 0.6));
 }
 // Witterung und Gesinnung; tip: 0 Wurzel, 1 Spitze
@@ -40,6 +45,7 @@ vec3 coat_state(vec3 c, float tip, float y, vec4 n) {
 // Leuchtzeichnung: x Kern, y Hof
 vec2 coat_mark(vec3 p, float area) {
 	if (area < 0.01) return vec2(0.0);
+	if(ringel>.5) return vec2(area*.46,area*.24);
 	vec2 u = p.y > 2.30 && abs(p.x) < 0.32 ? vec2(0.5 + (p.x + 0.4) / 0.8 * 0.5, -1.0 - p.z) : vec2((p.z + 1.5) / 3.0 * 0.5, (2.4 - p.y) / 2.2);
 	return texture(mark_tex, u).rg * area;
 }

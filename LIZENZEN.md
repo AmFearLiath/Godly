@@ -22,6 +22,7 @@ Stand: 28. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Kurze Fanfaren triumph_good und triumph_bad | Mit OpenAI Sound KI-erzeugte Instrumentalaufnahmen, jeweils 3,8 Sekunden. | eigen |
 | Kitz, Wildbewegungen, Geweih- und Wolfszeichen, Aufnahmen aus Runde 6 | Eigene prozedurale Geometrie, Animation und Vektorgrafik mit KI-Unterstützung, Spielbilder aus Godot. Die fünf Wildlaute wolfruf, wolfknurr, wolfjaul, rehschreck und hufe wurden mit OpenAI Sound KI-erzeugt. | eigen |
 | Jagdhütte und Wurfbewegung | Geweih, Spannrahmen und Räucherofen aus eigenen Blender-Skripten in art/staetten.py überarbeitet. Kleidung, Bewegung und Flug mit KI-Unterstützung am vorhandenen Skelett und Speermodell entwickelt. | eigen |
+| Ringelschweif | Eigene, mit KI-Unterstützung programmierte Geometrie, Fell, Gesichtsformen, Materialien und Bewegungen nach Studie art-c aus diesem Projekt. Quelle art/ringel.py und puppet_ringel.gd. Bildproben aus Godot. | eigen |
 | Kreaturenstudien art-a, art-b, art-c | Mit OpenAI ImageGen KI-erzeugte Konzeptbilder für die Auswahl der zweiten Art. | eigen |
 | Winterwasser, Spuren, Traufe, geräumte Eingänge und Ausstattung der Jägerhütte | Eigene prozedurale Modelle und Shader mit KI-Unterstützung, Rinde auf vorhandener Materialgrundlage. | eigen |
 | Brumms Pfote, Jagd, Gesichtsbewegungen und Fellfasern | Eigene Animation am vorhandenen Skelett und Shader mit KI-Unterstützung. | eigen |

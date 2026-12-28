@@ -49,6 +49,49 @@ func _view(offset: Vector3, focus: Vector3) -> void:
 	_cam.node.look_at(_here+focus*_c.size())
 
 
+## Tauscht nur die Darstellung in der isolierten Testpartie aus.
+func _ringel() -> void:
+	var bear := _c.node
+	var n := OmgPuppetRingel.new()
+	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	n.ground = bear.ground
+	bear.get_parent().add_child(n)
+	n.setup(_c.genome)
+	for key in bear.body.bone:
+		assert(n.body.bone.get(key)==bear.body.bone[key],key)
+	for mesh in [n.body.view.mesh,n.body.fell.mesh]:
+		assert(mesh.get_blend_shape_count()==11)
+	_c.node = n
+	n.global_transform = bear.global_transform
+	n.size = _c.size()
+	n.plant_feet()
+	bear.hide()
+	if not Omg.args.has("vergleich"):
+		bear.queue_free()
+		return
+	_hand.enabled = false
+	Omg.speed = .0
+	_view(Vector3(-9.,4.,-12.65)/n.size,Vector3(.0,1.52,-.09))
+	await _wait(1.)
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid,true)
+	var costs := [[],[]]
+	for mode in [0,1,1,0,1,0,0,1]:
+		bear.visible = mode==0
+		n.visible = mode==1
+		_c.node = n if mode==1 else bear
+		_c.node.plant_feet()
+		for i in 125:
+			await get_tree().process_frame
+			if i>=25: costs[mode].append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		if costs[mode].size()==100:
+			await _wait(.0,"art"+str(mode))
+	for a in costs: a.sort()
+	print("GPU-Median ganze Szene bei 16 m in ms, Brumm ",costs[0][200]," Ringel ",costs[1][200])
+	_c.node = n
+	bear.queue_free()
+
+
 func _ready() -> void:
 	if OS.get_environment("OMG_DATA").is_empty():
 		get_tree().quit(2)
@@ -93,6 +136,13 @@ func _ready() -> void:
 	await _wait(.9)
 	_c.node.plant_feet()
 	if Omg.args.has("calm"): Omg.config.set_value("access/reduced_motion",true)
+	if Omg.args.has("ringel"):
+		await _ringel()
+		if Omg.args.has("vergleich"):
+			await menu.quit()
+			return
+		_view(Vector3(4.59,2.38,-6.14),Vector3(0,1.62,-.06))
+		await _wait(1.13,"ringel")
 	if Omg.args.has("figure"):
 		_hand.enabled = false
 		Omg.speed = 0.
@@ -211,6 +261,9 @@ func _remote() -> void:
 
 func _gestures() -> void:
 	var face: Vector2 = _cam.node.unproject_position(_here+Vector3(0,2.29,-1.59)*_c.size())
+	if _c.node is OmgPuppetRingel:
+		face = _cam.node.unproject_position(_hand.bond._joint(_c,"head")*Vector3(0,-.14,-.33))
+		print("Kopf ",_hand.bond._joint(_c,"head").origin," Ziel ",face)
 	var reach := get_viewport().get_visible_rect().size.x*.056
 	_move(face)
 	await _wait(.66,"before")

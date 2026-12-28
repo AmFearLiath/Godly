@@ -218,7 +218,11 @@ func _process(delta: float) -> void:
 
 func _joint(c: OmgCreature, key: String) -> Transform3D:
 	var b := c.node.body
-	return b.global_transform*b.skeleton.get_bone_global_pose(b.bone[key])
+	var joint := b.global_transform*b.skeleton.get_bone_global_pose(b.bone[key])
+	if key=="neck" and c.node is OmgPuppetRingel:
+		# Das schmale Halsband liegt im weißen Kragen unter dem Bart.
+		joint = joint.translated_local(Vector3(0,-.106,.094)).scaled_local(Vector3(.76,.79,.78))
+	return joint
 
 
 func _hover(c: OmgCreature, delta: float) -> void:
