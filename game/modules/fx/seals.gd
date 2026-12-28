@@ -3,6 +3,11 @@ extends Node3D
 ## Je Wirkort höchstens ein bodennahes Siegel und ein gemeinsamer
 ## Schwarm. Sechs wiederverwendete Plätze, im Leerlauf kein Prozess.
 const LIMIT := 6
+# Reihenfolge entspricht den Bewegungen im Schwarm. Eigene Erweiterungen dürfen
+# weitere Bausteine anmelden, ohne die Zuordnung zu verschieben.
+const BLOCKS := ["heal","bless","rain","douse","plant","stock","mend","cheer","belief","calm","warm","grove","strike","ignite","blast","storm"]
+const ART := ["heal","star","rain","douse","leaf","food","build","mood","faith","moon","sun","forest","lightning","brazier","blast","storm"]
+const INK := ["acff86","ffdd74","8cdfff","7fe2ff","a7ed69","ffcf62","ffb867","ff9bbd","fff1b3","b2b4ff","ffb05b","57e79e","90caff","ff833c","ff6844","baa3ff"]
 # Lichtfäden, Segensregen, Nebel, Blätter, Funken, Lichtsäule, Girlande, Sturm.
 const ACCENTS := {"heal":1,"food":2,"forest":4,"fireball":5}
 const PAIRS := {
@@ -36,6 +41,8 @@ func _ready() -> void:
 		_swarm.set_instance_transform(i,Transform3D.IDENTITY)
 	# Auch überlagerte Siegel einer Wunderkette belegen fertige Plätze.
 	for i in LIMIT: _slot()
+	var magic := Omg.mod("miracles")
+	if magic: magic.child_entered_tree.connect(_window)
 	set_process(false)
 
 
@@ -63,24 +70,76 @@ var _signs: SubViewport
 func prepare_signs() -> void:
 	if _signs!=null: return
 	_signs = SubViewport.new()
-	_signs.size = Vector2i(512,512)
+	_signs.size = Vector2i(512,1024)
 	_signs.disable_3d = true
 	_signs.transparent_bg = true
 	_signs.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_signs)
-	for i in OmgBlocks.SIGNS.size():
-		var glyph := OmgGlyph.make(OmgBlocks.SIGNS[i],116.)
+	var all := OmgBlocks.SIGNS+ART
+	for i in all.size():
+		var glyph := OmgGlyph.make(all[i],116.,Color.WHITE if i<16 else Color(INK[i-16]))
 		glyph.size = Vector2.ONE*116.
 		glyph.position = Vector2(6+(i%4)*128,6+(i/4)*128)
 		_signs.add_child(glyph)
 	_mesh.material.set_shader_parameter("signs",_signs.get_texture())
+	_swarm.mesh.material.set_shader_parameter("signs",_signs.get_texture())
+
+
+func _window(node: Node) -> void:
+	if node is CanvasLayer: _decorate.call_deferred(node)
+
+
+func _decorate(node: Node) -> void:
+	if not is_instance_valid(node): return
+	if node is OmgForge:
+		prepare_signs()
+		var form := node as OmgForge
+		form._list.child_entered_tree.connect(_row.bind(form))
+		for row in form._list.get_children(): _row(row,form)
+		var popup := form._more.get_popup()
+		popup.add_theme_constant_override("icon_max_width",24)
+		popup.about_to_popup.connect(_icons.bind(form,popup))
+		return
+	for child in node.get_children(): _decorate(child)
+
+
+func _icons(form: OmgForge, popup: PopupMenu) -> void:
+	var keys: Array = form._m.blocks.specs.keys()
+	for i in keys.size():
+		var at := BLOCKS.find(keys[i])
+		if at<0: continue
+		var cell := AtlasTexture.new()
+		cell.atlas = _signs.get_texture()
+		cell.region = Rect2((at%4)*128,512+(at/4)*128,128,128)
+		popup.set_item_icon(i+1,cell)
+		popup.set_item_icon_modulate(i+1,Color(.78,.68,.58))
+
+
+func _row(row: Node, form: OmgForge) -> void:
+	if not row is HBoxContainer or row.get_index()>=form.def.effects.size(): return
+	var at := BLOCKS.find(form.def.effects[row.get_index()]["do"])
+	if at<0: return
+	var icon := OmgGlyph.make(ART[at],24.,Color(INK[at]).darkened(.39))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	row.move_child(icon,0)
+
 
 
 func illuminate(e: Dictionary) -> void:
 	var spell: Dictionary = Omg.mod("miracles").info.get(e.kind,{})
 	if not spell.is_empty():
 		var icon := OmgBlocks.SIGNS.find(spell.get("sign","")) if spell.get("own",false) else -1
-		mark(e.pos,spell.radius,Color(str(spell.tint)),ACCENTS.get(Omg.mod("miracles").element(e.kind),0),.62,icon)
+		var parts := Vector4(-1.,-1.,-1.,-1.)
+		var effects: Array = spell.get("effects",[])
+		for i in mini(4,effects.size()):
+			var id := BLOCKS.find(effects[i]["do"])
+			parts[i] = id
+			if id==0:
+				OmgCrowd.recover(e.pos,spell.radius)
+		if icon<0 and parts.x>=0.: icon = 16+int(parts.x)
+		var mood: int = ACCENTS.get(Omg.mod("miracles").element(e.kind),0)
+		mark(e.pos,spell.radius,Color(str(spell.tint)),mood,.46 if e.kind in ["heal","rain"] else .62,icon,parts)
 
 
 func combo(e: Dictionary) -> void:
@@ -89,7 +148,7 @@ func combo(e: Dictionary) -> void:
 		mark(e.pos,e.radius,Color(entry[1]),entry[0],.36)
 
 
-func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1) -> void:
+func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, icon := -1, parts := Vector4(-1.,-1.,-1.,-1.)) -> void:
 	var calm: bool = Omg.config.get_value("access/reduced_motion")
 	var tint := color.srgb_to_linear()
 	var seal := _pool[_next]
@@ -108,13 +167,14 @@ func mark(at: Vector3, radius: float, color: Color, motif: int, rate := .62, ico
 	seal.set_instance_shader_parameter("age",0.)
 	seal.visible = true
 	var rays := _rays[_next]
-	rays.visible = motif>0 and not calm
+	rays.visible = (motif>0 or parts.x>=0.) and not calm
 	if rays.visible:
 		rays.position = at
 		rays.extra_cull_margin = radius+32.
 		rays.set_instance_shader_parameter("dye",tint)
 		rays.set_instance_shader_parameter("reach",radius)
 		rays.set_instance_shader_parameter("motif",motif)
+		rays.set_instance_shader_parameter("parts",parts)
 		rays.set_instance_shader_parameter("age",0.)
 	_speed[_next] = rate
 	_time[_next] = 0.

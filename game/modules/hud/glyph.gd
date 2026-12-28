@@ -141,6 +141,27 @@ func _draw() -> void:
 			draw_circle(p.call(0,.31),s*.247,c,true,-1,true)
 			for i in 4:
 				draw_circle(p.call((i-1.5)*.436,-.49+.18*absf(i-1.5)),s*.094,c,true,-1,true)
+		"douse":
+			poly.call([[0,-.96],[.58,-.06],[.59,.41],[.31,.72],[-.31,.72],[-.59,.41],[-.58,-.06]],c)
+			draw_arc(p.call(0,.14),.205*s,.51,2.77,14,c.darkened(.56),w,true)
+			draw_line(p.call(-.77,.8),p.call(.77,.8),c,w*.74,true)
+		"faith":
+			for side in [-1.,1.]:
+				poly.call([[.07*side,.88],[.06*side,-.41],[.19*side,-.73],[.32*side,.14],[.75*side,-.24],[.57*side,.48]],c)
+			draw_circle(p.call(0,-.68),.112*s,c,true,-1,true)
+		"blast":
+			var rim := PackedVector2Array()
+			for i in 18:
+				rim.append(o+Vector2.from_angle(i*PI/9.)*s*(.212 if i%2 else .48))
+			draw_colored_polygon(rim,c)
+			draw_circle(o,.12*s,c.darkened(.53),true,-1,true)
+		"storm":
+			for j in 3:
+				var pos: Vector2 = p.call(-.13+.14*j,-.49+.43*j)
+				var width := s*(.41-.079*j)
+				draw_line(pos-Vector2(width,0),pos+Vector2(width,0),c,w*1.35,true)
+				draw_arc(pos+Vector2(width,-w),w,-PI*.5,PI*.5,12,c,w*.81,true)
+			draw_line(p.call(.29,.72),p.call(.48,.72),c,w,true)
 		"wolf":
 			poly.call([[-.72,-.86],[-.3,-.44],[.3,-.44],[.72,-.86],[.7,.02],[.3,.42],[.12,.84],[-.12,.84],[-.3,.42],[-.7,.02]],c)
 			poly.call([[-.3,-.44],[.3,-.44],[.1,.3],[-.1,.3]],c.lightened(.38))

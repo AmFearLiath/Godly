@@ -30,11 +30,12 @@ void fragment(){
 	float fade = (1.-smoothstep(.50,1.,age))*(1.-smoothstep(.995,1.,d));
 	ALBEDO = tint.rgb*(power*2.7+.17*wave+.045) + vec3(.57)*power*power;
 	if(symbol>=0){
-		// 16 Zeichen der Werkstatt, mit Abstand zum nächsten Feld.
+		// 16 Zeichen und 16 Bausteine der Werkstatt, mit Abstand zum nächsten Feld.
 		vec2 cell=vec2(float(symbol%4),float(symbol/4));
-		vec2 uv=clamp(p*.97+.5,vec2(.02),vec2(.98));
-		float icon=texture(signs,(cell+uv)*.25).a;
-		float ring=line(d-.514,.006,aa)+.37*line(d-.546,.003,aa);
+		vec2 uv=clamp(p*(symbol>=16?1.63:.97)+.5,vec2(.02),vec2(.98));
+		float icon=texture(signs,(cell+uv)*vec2(.25,.125)).a;
+		float rim=symbol>=16?.311:.514;
+		float ring=line(d-rim,.006,aa)+.37*line(d-rim-.032,.003,aa);
 		float rune=(icon+.58*ring)*smoothstep(.0,.13,age);
 		ALBEDO+=tint.rgb*(.86*rune+.22*wave)+vec3(.07)*rune;
 	}

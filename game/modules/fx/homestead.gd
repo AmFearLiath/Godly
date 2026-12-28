@@ -21,10 +21,28 @@ var _struck := {}
 
 func _ready() -> void:
 	Omg.events.on("building_hit",_hit)
+	Omg.events.on("miracle",_water)
 
 
 func _exit_tree() -> void:
 	Omg.events.off("building_hit",_hit)
+	Omg.events.off("miracle",_water)
+
+
+var _shower: Tween
+
+func _water(e: Dictionary) -> void:
+	var spell: Dictionary = Omg.mod("miracles").info.get(e.kind,{})
+	for part in spell.get("effects",[]):
+		if part["do"]!="rain": continue
+		if _shower: _shower.kill()
+		_shower = create_tween()
+		_shower.tween_method(_refresh.bind(e.pos,spell.radius),0.,1.,8.)
+		break
+
+
+func _refresh(t: float, at: Vector3, radius: float) -> void:
+	_crop_mat.set_shader_parameter("water",Vector4(at.x,at.z,radius if t<1. else .0,t))
 
 
 func _hit(e: Dictionary) -> void:

@@ -5,6 +5,9 @@ instance uniform float age = 0.;
 instance uniform float reach = 10.;
 instance uniform vec4 dye = vec4(1.);
 instance uniform int motif = 0;
+uniform sampler2D signs : filter_linear,repeat_disable;
+instance uniform vec4 parts=vec4(-1.);
+varying flat float picture;
 varying flat vec3 state;
 float hash(float n){ return fract(n*.1071*fract(n*.0893)*131.77); }
 void vertex(){
@@ -53,6 +56,33 @@ void vertex(){
 	}else{
 		a+=age*.47;
 	}
+	picture=-1.;
+	if(parts.x>=0.){
+		int effect=int(parts[INSTANCE_ID%4]);
+		if(effect<0) effect=int(parts.x);
+		bool rune=INSTANCE_ID%13==0;
+		float arc=4.*t*(1.-t);
+		if(effect==0){ h=t*8.; radius*=.9-.48*t; a+=t*1.84; }
+		if(effect==1){ h=4.+sin(a+age*6.); a+=age*3.; radius=.45+.21*rnd; }
+		if(effect==2){ h=(1.-t)*17.; size=vec2(.19,3.8); }
+		if(effect==3){ h=arc*2.7; radius*=1.-t; size=vec2(.36,.71); }
+		if(effect==4){ h=t*4.2; a+=t*.92; size=vec2(.41,.89); }
+		if(effect==5){ h=9.*(1.-t)*(1.-t); size=vec2(.51,.68); }
+		if(effect==6){ h=floor(t*6.)*.73; a=floor(a*2.)*.5; size=vec2(1.13,.42); }
+		if(effect==7){ h=2.+arc*4.; a+=age*2.4; radius*=t; size=vec2(.61,.8); }
+		if(effect==8){ h=t*15.; radius*=1.-t; size=vec2(.34,3.1); }
+		if(effect==9){ h=.4+sin(t*3.14); radius=t; size=vec2(.81,.29); }
+		if(effect==10){ h=2.+sin(a*4.+age*7.); radius=.71; size=vec2(.24,2.9); }
+		if(effect==11){ h=t*10.; radius=.84; size=vec2(.39,4.2); }
+		if(effect==12){ h=(1.-t)*14.; radius*=.28; size=vec2(.15,5.); }
+		if(effect==13){ h=t*t*7.; radius*=.67; a+=t; size=vec2(.47,1.9); }
+		if(effect==14){ h=arc*3.; radius=sqrt(t); size=vec2(.58,.58); }
+		if(effect==15){ a+=age*9.; h=t*9.; radius=.14+t*.69; size=vec2(.23,1.52); }
+		if(rune){
+			picture=float(effect);
+			size=vec2(clamp(reach*.105,.87,1.93));
+		}
+	}
 	vec2 disk=vec2(cos(a),sin(a))*radius*reach;
 	vec2 xz=MODEL_MATRIX[3].xz+disk;
 	VERTEX=vec3(disk.x,h+.22+height_at(xz)-MODEL_MATRIX[3].y,disk.y);
@@ -66,7 +96,12 @@ void fragment(){
 	float fade=smoothstep(.0,.13,age)*(1.-smoothstep(.59,1.,age));
 	vec3 hue=dye.rgb;
 	float v=0.;
-	if(motif==3){
+	if(picture>=0.){
+		vec2 cell=vec2(mod(picture,4.),4.+floor(picture/4.));
+		vec4 stamp=texture(signs,(cell+UV)*vec2(.25,.125));
+		v=stamp.a;
+		hue=stamp.rgb*1.72;
+	}else if(motif==3){
 		float n=texture(omg_noise,UV*.63+state.yz*.4+age*.25).g;
 		v=(1.-smoothstep(.04,.51+n*.67,d))*.24;
 	}else if(motif==4 || motif==7){

@@ -26,6 +26,29 @@ func _ready() -> void:
 	cam.set_process(false)
 	Omg.mod("hand").enabled = false
 	var spot: Vector3 = ground.on(town.x+95.,town.z+50.)
+	if Omg.args.has("magic"):
+		magic.open_forge()
+		await _photo("forge")
+		var form: OmgForge = magic._window.get_child(0).get_child(0)
+		form._more.show_popup()
+		await _photo("menu")
+		form._more.get_popup().hide()
+		magic.close_forge()
+		var field: Vector3 = Omg.mod("settlement").fields[0].at
+		for k in ["rain","heal","food","lightning"]:
+			var at := field if k=="rain" else town
+			_close(cam,at,Vector3(11,21,32),1.)
+			magic.cast(k,at,true)
+			await _photo("wonder"+k,.84)
+			await get_tree().create_timer(1.63).timeout
+		var seals: OmgSeals = Omg.mod("fx")._seals
+		for i in 4:
+			var parts := Vector4(4*i,4*i+1,4*i+2,4*i+3)
+			seals.mark(town,16.,Color("ffd771"),1,.58,16+4*i,parts)
+			await _photo("runes"+str(i),.75)
+			await get_tree().create_timer(1.).timeout
+		await menu.quit()
+		return
 	print(Omg.tools.run("season 3"))
 	var houses := Omg.mod("structures")
 	var count := 0

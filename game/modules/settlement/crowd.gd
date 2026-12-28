@@ -26,6 +26,25 @@ static func _calm(key: String, on: Variant) -> void:
 
 
 ## Sichtbares Dorf und Alarmort. Die Einzelfiguren verwenden dieselben Materialien.
+static func recover(at: Vector3, radius: float) -> void:
+	var crowd: OmgCrowd = Omg.mod("settlement").crowd if Omg.mod("settlement") else null
+	if not crowd or Omg.config.get_value("access/reduced_motion"): return
+	if crowd._recovery: crowd._recovery.kill()
+	crowd._recovery = crowd.create_tween()
+	crowd._recovery.tween_method(crowd._rise.bind(at,radius),.0,1.,2.15)
+
+
+var _recovery: Tween
+
+func _rise(t: float, at: Vector3, radius: float) -> void:
+	for m in _mats:
+		m.set_shader_parameter("cure",Vector4(at.x,at.z,radius if t<1. else 0.,t))
+
+
+func _exit_tree() -> void:
+	_rise(1.,Vector3.ZERO,0.)
+
+
 static func notice(area: Vector4, signal_at: Vector3) -> void:
 	for m in _mats:
 		m.set_shader_parameter("notice",area)

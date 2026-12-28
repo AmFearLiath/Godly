@@ -22,6 +22,7 @@ Stand: 27. Dezember 2026. Für das Spiel selbst ist noch **keine Lizenz** festge
 | Winterwasser, Spuren, Traufe, geräumte Eingänge und Ausstattung der Jägerhütte | Eigene prozedurale Modelle und Shader mit KI-Unterstützung, Rinde auf vorhandener Materialgrundlage. | eigen |
 | Brumms Pfote, Jagd, Gesichtsbewegungen und Fellfasern | Eigene Animation am vorhandenen Skelett und Shader mit KI-Unterstützung. | eigen |
 | Dorfporträts, Umhang und Tücher, Kinder beim Spiel | Ergänzungen an Geometrie, Material und Bewegung, Drachen und Schneeball prozedural mit KI-Unterstützung. | eigen |
+| Bausteine der Wunderwerkstatt und Regen auf dem Acker | Eigene Vektorzeichen, Shader, Bewegungen und Abwandlungen der vorhandenen Spielsymbole mit KI-Unterstützung. | eigen |
 | Werkzeuge, geknotete Tücher und Licht bei böser Gesinnung | Eigene Änderungen an prozeduralen Modellen, Materialien und Licht mit KI-Unterstützung. Vergleichsbilder der dritten Runde aus Godot. | eigen |
 | Jahreszeiten – Laub, Blüten, Wiesen, Schneedecken, Kragen, Atem, Pollen, Glühwürmchen und Flocken | Bestehende Spielmodelle und Materialien, prozedurale Shader und Geometrie mit KI-Unterstützung programmiert. Vergleichsbilder direkt aus der Spielkamera in Godot 4.8. | eigen |
 | Ortssiegel, Randpfeile, Kartenpuls und Lichtsäule | Eigene prozedurale Zeichnungen und Shader mit KI-Unterstützung auf der Basis von markers.gd, atlas.gd und beacon.gdshader. Bildproben aus Godot mit gestellten Meldungen. | eigen |

@@ -12,6 +12,7 @@ uniform sampler2D hide_a : source_color, filter_linear_mipmap,repeat_enable;
 uniform sampler2D weave : source_color,filter_linear_mipmap,repeat_enable;
 uniform int figure;
 uniform bool calm=false;
+uniform vec4 cure=vec4(0.);
 uniform vec4 notice = vec4(0.0); // Dorf x,z, Stärke, Anlass
 uniform vec3 alarm_at = vec3(0.0);
 instance uniform bool injured = false;
@@ -203,6 +204,15 @@ void vertex() {
 		VERTEX.y-=.151*hitch*smoothstep(.22,1.,lp.y);
 		VERTEX.x+=.107*hitch*smoothstep(.55,1.6,lp.y);
 		if(pb.x>=19 && pb.x<=22) VERTEX.y+=.135*hitch*(1.-smoothstep(.1,.76,lp.y));
+	}
+	if(cure.z>.01 && upper && !scout && !outlaw){
+		float zone=distance(MODEL_MATRIX[3].xz,cure.xy)/cure.z;
+		float t=cure.w-.23*zone;
+		float lift=smoothstep(.02,.29,t)*(1.-smoothstep(.45,.77,t));
+		float rise=lift*(1.-smoothstep(.79,1.,zone))*smoothstep(.63,1.51,lp.y);
+		VERTEX.y+=.112*rise;
+		VERTEX.z-=.084*rise;
+		if(arm>.5) VERTEX.y+=.25*rise*smoothstep(.21,.76,abs(lp.x));
 	}
 	if(respond>0. || ringer){
 		float s=sign(lp.x);
