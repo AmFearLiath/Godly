@@ -888,8 +888,8 @@ func _online() -> bool:
 
 ## Als Gast gehört die Welt jemand anderem; der eigene Spielstand bleibt unberührt.
 func _autosave() -> void:
-	if Omg.authority:
-		Omg.saves.save(OmgCampaign.SLOT if Omg.world.has("campaign") else "auto")
+	if Omg.authority and not Omg.saves.save(OmgCampaign.SLOT if Omg.world.has("campaign") else "auto"):
+		_notice("core.save.failed", "bad")
 
 
 func _notice(key: String, tone: String, args := {}) -> void:

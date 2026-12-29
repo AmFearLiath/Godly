@@ -181,3 +181,31 @@ func test_look_changes_calmly() -> void:
 	Omg.look.changed.disconnect(on_look)
 	OmgStyle.theme.changed.disconnect(on_theme)
 	Omg.look.aim(0.0, 0.0, true)
+
+
+## Volle Festplatte: Die Nebendatei kommt nur zum Teil oder leer an. Der gute Stand und seine Sicherung bleiben.
+func test_a_full_disk_keeps_the_last_save() -> void:
+	var file: String = Omg.saves.dir().path_join("test_voll.omg")
+	var snap := {"world": {"seed": 5}, "tick": 1, "modules": {}}
+	Omg.saves.write(file, snap)
+	snap.tick = 2
+	Omg.saves.write(file, snap)
+	for part in [0, 20, 60]:
+		var f := FileAccess.open(file + ".tmp", FileAccess.WRITE)
+		f.store_buffer(FileAccess.get_file_as_bytes(file).slice(0, part))
+		f.close()
+		ok(not Omg.saves._swap(file + ".tmp", file, 5000), "%d Bytes gelten nicht als gespeichert" % part)
+		eq(Omg.saves.last_error, "space", "Grund genannt")
+		ok(not FileAccess.file_exists(file + ".tmp"), "Rest aufgeräumt")
+	eq(Omg.saves.read(file).get("tick"), 2, "letzter Stand unversehrt")
+	eq(Omg.saves.read(file + ".bak").get("tick"), 1, "Sicherung unversehrt")
+	# Eine schon geleerte Datei darf die gute Sicherung nicht verdrängen.
+	FileAccess.open(file, FileAccess.WRITE).close()
+	snap.tick = 3
+	ok(Omg.saves.write(file, snap), "wieder Platz")
+	eq(Omg.saves.read(file + ".bak").get("tick"), 1, "gute Sicherung bleibt")
+	FileAccess.open(file, FileAccess.WRITE).close()
+	FileAccess.open(file + ".bak", FileAccess.WRITE).close()
+	ok(not Omg.saves.slots().any(func(s: Dictionary) -> bool: return s.slot == "test_voll"), "leere Stände stehen nicht in der Liste")
+	DirAccess.remove_absolute(file)
+	DirAccess.remove_absolute(file + ".bak")

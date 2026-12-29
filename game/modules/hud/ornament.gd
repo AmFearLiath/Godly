@@ -98,7 +98,9 @@ static func _paint(b: Button, mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("active",b.button_pressed)
 	b.draw_rect(Rect2(Vector2.ZERO,b.size).grow(11.),Color.WHITE)
 	for child in b.get_children():
-		child.modulate = Color("a8a4aa") if b.disabled else Color.WHITE
+		# Godot hängt den Hinweistext als Fenster an den Knopf; der lässt sich nicht einfärben.
+		if child is CanvasItem:
+			child.modulate = Color("a8a4aa") if b.disabled else Color.WHITE
 
 
 ## Die Piktogramme nutzen den Platz vor der Beschriftung. Die jeweils

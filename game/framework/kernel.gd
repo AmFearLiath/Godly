@@ -136,6 +136,11 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if look == null:
+		# Beim Beenden kann ein letztes Bild ohne Erscheinungsbild kommen; eine Meldung genügt.
+		push_error("Kern ohne Erscheinungsbild, Ablauf angehalten")
+		set_process(false)
+		return
 	look.advance(delta)
 	if world.is_empty() or speed <= 0.0:
 		return

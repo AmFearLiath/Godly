@@ -7,6 +7,7 @@ extends RefCounted
 
 const MAGIC := 0x53474D4F
 const FILE_VERSION := 1
+const HEAD := 42                        ## Bytes vor den eigentlichen Daten
 
 var last_error := ""
 
@@ -67,14 +68,15 @@ func load_slot(slot: String) -> bool:
 func slots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for f in DirAccess.get_files_at(dir()):
-		if f.ends_with(".omg"):
+		if f.ends_with(".omg") and (_sound(dir().path_join(f)) or _sound(dir().path_join(f + ".bak"))):
 			out.append({"slot": f.get_basename(), "time": FileAccess.get_modified_time(dir().path_join(f))})
 	out.sort_custom(func(a, b): return a.time > b.time)
 	return out
 
 
 ## Schreibt erst in eine Nebendatei und tauscht dann, damit ein Absturz nie den
-## letzten guten Stand zerstört.
+## letzten guten Stand zerstört. Ist die Nebendatei nicht vollständig angekommen, etwa weil die
+## Festplatte voll ist, bleibt alles, wie es war.
 func write(file: String, snap: Dictionary) -> bool:
 	last_error = ""
 	var raw := var_to_bytes(snap)
@@ -87,11 +89,36 @@ func write(file: String, snap: Dictionary) -> bool:
 	f.store_16(FILE_VERSION)
 	f.store_32(raw.size())
 	f.store_buffer(_sha(raw))
-	f.store_buffer(raw.compress(FileAccess.COMPRESSION_ZSTD))
+	var packed := raw.compress(FileAccess.COMPRESSION_ZSTD)
+	f.store_buffer(packed)
 	f.close()
-	if FileAccess.file_exists(file):
+	return _swap(tmp, file, HEAD + packed.size())
+
+
+## Setzt die fertige Nebendatei an ihren Platz. Nur ein brauchbarer alter Stand wird zur Sicherung;
+## sonst verdrängte ein beschädigter den letzten guten.
+func _swap(tmp: String, file: String, size: int) -> bool:
+	if _length(tmp) != size or not _sound(tmp):
+		last_error = "space"
+		DirAccess.remove_absolute(tmp)
+		return false
+	if _sound(file):
 		DirAccess.rename_absolute(file, file + ".bak")
-	return DirAccess.rename_absolute(tmp, file) == OK
+	if DirAccess.rename_absolute(tmp, file) != OK:
+		last_error = "open"
+		return false
+	return true
+
+
+static func _length(file: String) -> int:
+	var f := FileAccess.open(file, FileAccess.READ)
+	return f.get_length() if f != null else -1
+
+
+## Schneller Blick auf Kopf und Länge; die Prüfsumme liest erst das Laden.
+static func _sound(file: String) -> bool:
+	var f := FileAccess.open(file, FileAccess.READ)
+	return f != null and f.get_length() > HEAD and f.get_32() == MAGIC
 
 
 ## Liest einen Stand; ist er beschädigt, kommt die Sicherung zum Zug.
@@ -108,7 +135,7 @@ func _read_one(file: String) -> Dictionary:
 	if f == null:
 		last_error = "missing"
 		return {}
-	if f.get_length() < 42 or f.get_32() != MAGIC or f.get_16() > FILE_VERSION:
+	if f.get_length() < HEAD or f.get_32() != MAGIC or f.get_16() > FILE_VERSION:
 		last_error = "format"
 		return {}
 	var size := f.get_32()
