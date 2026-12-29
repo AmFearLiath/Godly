@@ -1046,6 +1046,15 @@ func _find(what: String) -> Vector3:
 		return town.town(int(what.substr(4))).center
 	if what == "ueberfall":
 		return Omg.mod("structures").list[Omg.mod("faith").foe.raid.house].at.origin
+	if what in ["heim", "ruine"]:
+		# ein Wohnhaus des eigenen Dorfs, oder was am stärksten zerstört ist
+		var houses: Dictionary = Omg.mod("structures").list
+		var worst: int = town.towns[0].homes[1]
+		if what == "ruine":
+			for k: int in houses:
+				if Omg.mod("structures").whole(k) < Omg.mod("structures").whole(worst) and Omg.mod("structures").fallen(k).size() > 0:
+					worst = k
+		return houses[worst].at.origin + Vector3.UP
 	if what == "beiname":
 		# wer durch einen Vorfall zuletzt einen Beinamen bekommen hat
 		return town.person(Omg.mod("mishaps").fame.keys()[-1]).pos + Vector3.UP

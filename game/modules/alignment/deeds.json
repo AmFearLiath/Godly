@@ -31,6 +31,8 @@
 		"offering": {"order": 0.02, "tradition": 0.03},
 		"sacrifice": {"mercy": -0.1, "selfless": -0.08, "order": 0.02},
 		"plunder": {"mercy": -0.05, "selfless": -0.07, "tradition": -0.02},
+		"repair": {"mercy": 0.03, "selfless": 0.04, "order": 0.02},
+		"pardon": {"mercy": 0.024, "peace": 0.036, "order": 0.024},
 		"poach": {"mercy": -0.03, "peace": -0.02, "order": -0.02},
 		"feast": {"selfless": 0.04, "peace": 0.03, "mercy": 0.02},
 		"wonder": {"tradition": 0.03, "order": 0.02},

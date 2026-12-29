@@ -1,0 +1,13 @@
+{
+	"mending.command": "mend [Nummer] setzt ein Haus wieder zusammen, mend hit [Wucht] beschädigt das nächste",
+	"mending.key": "U: wieder aufbauen ({n} Kraft)",
+	"mending.busy": "Die Trümmer fliegen zurück. U: anhalten",
+	"mending.lack": "Den Bauleuten fehlt: {what}",
+	"mending.menu": "Wieder aufbauen ({n} Kraft)",
+	"mending.stop": "Wiederaufbau anhalten",
+	"mending.weak": "Deine Kraft reicht nicht für den Rest. Die Bewohner bauen von Hand weiter.",
+	"mending.nothing": "Hier ist nichts kaputt.",
+	"mending.alert": "{kind} in {town} liegt in Trümmern",
+	"mending.hint": "Ein Versehen? Zeig auf die Trümmer und drück U, dann baust du das Haus wieder auf.",
+	"mending.from": "Gehört zu: {what}"
+}

@@ -202,5 +202,7 @@
 	"chronicle.learned.told.3": "They say {town} invented it all and the others copied it.",
 	"chronicle.learned.day": "Day of the second cake",
 	"chronicle.mishap.title": "{title}",
-	"chronicle.mishap.true": "{story}"
+	"chronicle.mishap.true": "{story}",
+	"chronicle.mended.title": "{what}, good as new",
+	"chronicle.mended.true": "In {town} the rubble rose from the ground and became whole again: {what}. Nobody had to look for a single nail."
 }

@@ -89,6 +89,9 @@ Jede Entscheidung mit Grund und Preis. Änderungen als neue Zeile ergänzen, alt
 | E-83 | Komik entsteht aus Bausteinen (Tat, Ding, Zeuge, Irrtum), nicht aus fertigen Szenen | 38 Taten und 33 Irrtümer ergeben Hunderte Paare, jeder neue Baustein passt zu vielen alten | Sätze müssen mit jedem Ding und jeder Person stimmen, auch grammatisch |
 | E-84 | Jede Tat, jeder Irrtum und jedes Ding ruht nach dem Einsatz eine Spielstunde; passt nichts, bleibt es still | ein Witz, der sich wiederholt, ist keiner | sehr kleine Kataloge ergäben lange Pausen |
 | E-85 | Der Gott klärt Missverständnisse nicht mit einer Schaltfläche, sondern mit dem, was er ohnehin tut: ein Zeichen geben, das Ding nehmen oder nichts | keine neue Bedienung, und Untätigkeit ist auch eine Antwort | ein zufälliges Wunder in der Nähe zählt mit |
+| E-86 | Der Gott macht Zerstörtes mit den vorhandenen Trümmern wieder ganz, jedes Stück an seinen alten Platz; ein noch gehaltenes Teil rastet beim Loslassen kostenlos ein | ein Versehen lässt sich in Sekunden zurücknehmen, ohne die Zeit zurückzudrehen | Folgen für Menschen bleiben bestehen |
+| E-87 | Wiederaufbau kostet Kraft, für gute Götter weniger; die Gesinnung erholt sich höchstens um einen Teil dessen, was der Schaden gekostet hat, Lob gibt es erst für das fertige Haus | Güte lohnt sich, Zerstören und Aufbauen nie | jedes Haus merkt sich, welcher Bruch auf den Gott zurückgeht, auch Nachstürzendes und Brände |
+| E-88 | Ein Spielstand ersetzt den alten erst, wenn die neue Datei vollständig auf der Platte liegt | bei voller Festplatte gingen sonst Stand und Sicherung zugleich verloren | beim Speichern wird kurz doppelter Platz gebraucht |
 
 ## Widersprüche in den Vorgaben
 

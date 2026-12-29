@@ -209,6 +209,12 @@ func cost(k: String, at := Vector3.INF) -> float:
 	return c
 
 
+## Faktor auf jeden Preis göttlicher Kraft: Weltregel, eigenes Wesen (1 gütig, -1 grausam) und Akademien.
+func share(nature: float) -> float:
+	var works := Omg.mod("works")
+	return float(Omg.rule("miracle_cost")) * _favour(nature) * (works.power.cost if works != null else 1.0)
+
+
 ## Fassungsvermögen der göttlichen Kraft; große Heiligtümer erweitern es.
 func limit() -> float:
 	var up := Omg.mod("ascent")
@@ -459,6 +465,7 @@ func strike(at: Vector3, energy: float, r: float) -> void:
 	var flora := Omg.mod("flora")
 	var town := Omg.mod("settlement")
 	if build != null:
+		build.accuse(at, r, 0.5)
 		build.strike(at + Vector3.UP * 1.5, energy, r, Vector3.UP * 3.0)
 		for id in build.near(at, r):
 			build.ignite(id, 0.45)

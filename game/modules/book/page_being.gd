@@ -7,7 +7,7 @@ const DEEDS := {
 	"good": [["miracle_heal", "heal"], ["miracle_rain", "rain"], ["miracle_food", "food"], ["gift", "leaf"], ["rescue", "people"], ["treaty", "faith"]],
 	"bad": [["wrath", "fireball"], ["weather_storm", "storm"], ["throw", "throw"], ["ruin", "blast"], ["sacrifice", "horns"], ["oathbreak", "cross"]],
 }
-const SIGN := {"weather_clear": "sun", "weather_rain": "rain", "weather_fog": "fog", "mercy": "heal", "growth": "forest", "feast": "mood", "creature_good": "paw", "creature_bad": "paw", "plunder": "sword", "threat": "horns", "poach": "people", "offering": "faith", "wonder": "star"}
+const SIGN := {"weather_clear": "sun", "weather_rain": "rain", "weather_fog": "fog", "mercy": "heal", "growth": "forest", "feast": "mood", "creature_good": "paw", "creature_bad": "paw", "plunder": "sword", "threat": "horns", "poach": "people", "offering": "faith", "wonder": "star", "repair": "build", "pardon": "build"}
 
 var book: OmgBook
 var hall: OmgHall

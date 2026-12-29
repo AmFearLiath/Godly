@@ -100,5 +100,17 @@
 	"advisors.say.mishap_true.3.2": "True is whatever everyone copies. It says so on my door.",
 	"advisors.say.mishap_taken.1.1": "You cannot just take away the thing they were talking about!",
 	"advisors.say.mishap_taken.1.2": "Oh yes. And now they talk twice as much.",
-	"advisors.say.mishap_taken.2.1": "Nice piece. What do you want with it? Asking for a friend."
+	"advisors.say.mishap_taken.2.1": "Nice piece. What do you want with it? Asking for a friend.",
+	"advisors.say.mend_hint.1.1": "Oh no! That was an accident, wasn't it?",
+	"advisors.say.mend_hint.1.2": "Point at the house and press U. Every stone will fly back to its place!",
+	"advisors.say.mend_hint.1.3": "Or you could call it a roof terrace.",
+	"advisors.say.mended_own.1.1": "Good as new! And luckily the cat was out for a walk.",
+	"advisors.say.mended_own.1.2": "For once something gets properly broken, and then this.",
+	"advisors.say.mended_own.2.1": "Knock it over, pick it up, be adored. That's a business model.",
+	"advisors.say.mended_own.2.2": "No. That's called an apology.",
+	"advisors.say.mended_own.3.1": "They're counting the spoons. All accounted for.",
+	"advisors.say.mended_own.3.2": "There's even one extra. The neighbour had it.",
+	"advisors.say.mended_gift.1.1": "You gave them their home back! Look, they're waving!",
+	"advisors.say.mended_gift.2.1": "But that wasn't even you. Why are you tidying up?",
+	"advisors.say.mended_gift.2.2": "Because it helps, Grimm. Look it up, under H."
 }

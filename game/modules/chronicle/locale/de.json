@@ -202,5 +202,7 @@
 	"chronicle.learned.told.3": "Man erzählt, {town} habe das alles erfunden, und die anderen hätten es sich abgeschaut.",
 	"chronicle.learned.day": "Tag des zweiten Kuchens",
 	"chronicle.mishap.title": "{title}",
-	"chronicle.mishap.true": "{story}"
+	"chronicle.mishap.true": "{story}",
+	"chronicle.mended.title": "{what}, wie neu",
+	"chronicle.mended.true": "In {town} hoben sich die Trümmer vom Boden und wurden wieder: {what}. Niemand musste einen Nagel suchen."
 }

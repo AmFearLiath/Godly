@@ -30,7 +30,7 @@ Nötig ist Godot 4.8. Die nativen Bibliotheken für Windows und Linux liegen bei
 
 - **Spielen:** `spielen.cmd`. Liegt Godot woanders, vorher `set GODOT=<Pfad>` setzen.
 - **Eigener Server:** `server.cmd port=27420 pass=geheim`
-- **Bedienung:** Linke Maustaste greift und wirft, auf freiem Boden zieht sie die Welt. Rechte Maustaste dreht, das Mausrad zoomt. Tasten 1 bis 6 wählen Wunder, der Hammer öffnet die Bauleiste, „Land“ die Landformung, Leertaste hält an, F läuft schneller, F10 öffnet die Entwicklerwerkzeuge.
+- **Bedienung:** Linke Maustaste greift und wirft, auf freiem Boden zieht sie die Welt. Rechte Maustaste dreht, das Mausrad zoomt. Tasten 1 bis 6 wählen Wunder, der Hammer öffnet die Bauleiste, „Land“ die Landformung, U baut Zerstörtes wieder auf, Leertaste hält an, F läuft schneller, F10 öffnet die Entwicklerwerkzeuge.
 - **Prüfen:** `sh tools/pruefen.sh`, `sh tools/test.sh`, `sh tools/netztest.sh`
 
 ## Dokumentation

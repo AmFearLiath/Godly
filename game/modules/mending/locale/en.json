@@ -1,0 +1,13 @@
+{
+	"mending.command": "mend [number] puts a building back together, mend hit [force] damages the nearest one",
+	"mending.key": "U: rebuild ({n} power)",
+	"mending.busy": "The rubble is flying back. U: stop",
+	"mending.lack": "The builders are short of: {what}",
+	"mending.menu": "Rebuild ({n} power)",
+	"mending.stop": "Stop rebuilding",
+	"mending.weak": "You lack the power for the rest. The villagers carry on by hand.",
+	"mending.nothing": "Nothing is broken here.",
+	"mending.alert": "{kind} in {town} lies in ruins",
+	"mending.hint": "An accident? Point at the rubble and press U to rebuild the house.",
+	"mending.from": "Belongs to: {what}"
+}

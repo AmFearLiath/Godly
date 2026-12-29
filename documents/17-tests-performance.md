@@ -58,6 +58,7 @@
 | customs | Küche, Zeichen, Feste mit Wunsch, eigener Bau, übernommene Sitten, Weltregel, Speichern | 11 | 59 |
 | mishaps | kleine Vorfälle: jeder Baustein verwendbar, Zuschauer kommen, stehen Schlange oder laufen im Kreis, Zeichen, weggenommenes Ding, Aufklärung, Folgen, Beiname, Chronik, Weltregel, Speichern | 11 | 165 |
 | mishaps_hour | 36000 echte Takte: rund neun Vorfälle, keine Tat, kein Irrtum und kein Ding zweimal | 1 | 29 |
+| mending | Trümmer fliegen zurück, Preis nach Wesen und Schuld, Kraft geht aus, Teil in der Hand rastet ein, gelegter Brand, kein Gewinn durch Zerstören, Speichern mitten im Flug, alte Stände | 9 | 51 |
 
 **Netztest:** falsches Passwort, zwölf Arten ungültiger Wünsche und Dauerfeuer werden abgelehnt. Wunder, auch selbst gebaute, Greifen, Werfen und ein Feuerball wirken auf allen Rechnern gleich, ein laufender Vorfall kommt mit der Welt an und bleibt überall derselbe. In rund 150 bis 200 Takten gab es keine ungewollte Abweichung, drei absichtlich eingebaute wurden gefunden und berichtigt. Empfang 10 bis 18 kB/s je Spieler, eigene Handlung nach 0,21 bis 0,31 s, mit 80 ms Verzögerung nach rund 0,36 s. Welt beitreten: 1,4 MB.
 
@@ -89,6 +90,10 @@ Mit Völkerkultur am 28. Dezember: 42 Reihen, 332 Tests, 5430 Prüfungen, 0 Fehl
 Mit kleinen Vorfällen am 28. Dezember: 44 Reihen, 344 Tests, 5690 Prüfungen, 0 Fehler. Das Modul `mishaps` kostet im Mittel 7 µs je Takt. Der Takt, in dem ein Vorfall entsteht, dauert auf einem nebenher belasteten Rechner bis zu 10 ms, das ist alle fünf bis acht Minuten einmal. Vorher waren es bis zu 35 ms, weil Modelle erst dann geladen und alle Plätze der Schlange einzeln geprüft wurden. Bildraten wurden nicht neu gemessen, weil nebenher andere Rechenläufe liefen.
 
 **Verbindungsabbruch beim Beitreten, behoben:** Stockte ein Mitspieler beim Aufbau der Welt länger als die Geduld von ENet, trennte der Server ihn wortlos, und er spielte allein weiter. Die Frist beträgt jetzt mindestens 20 Sekunden (`PATIENCE` in `net.gd`). Gegenprobe mit neun Sekunden Stocken: vorher beide Teilnehmer verloren, jetzt 30 Prüfungen ohne Fehler. `netztest.sh` meldet Fehler nun auch als Endcode.
+
+Mit Wiederaufbau am 29. Dezember: 45 Reihen, 354 Tests, 5817 Prüfungen, 0 Fehler, dazu der Netztest mit und ohne Verzögerung. Bildraten wurden nicht neu gemessen, weil nebenher andere Rechenläufe liefen.
+
+**Leerer Spielstand bei voller Festplatte, behoben:** Fehlte der Platz, überschrieb das Speichern Stand und Sicherung mit leeren Dateien. Jetzt wird die neue Datei erst geprüft und dann getauscht; schlägt das fehl, bleibt der alte Stand und eine Meldung erscheint. Leere Stände stehen nicht mehr im Menü. Test `core`.
 
 Mit Göttersaal, Kampagne, Wesen, Gebäudestufen und Chronik am 28. Dezember auf „hoch“, ein Lauf ohne andere Programme: Dorf aus 85 m 83, Dorf aus 28 m 75, Lichtung 99, ausgewachsene Kreatur aus 16 m 75, Gewitter 86 Bilder je Sekunde, 547 bis 551 MB Grafikspeicher. Das Buch der Erinnerung lief mit 136 Bildern je Sekunde, gemessen in einem kleinen Fenster (1100 × 700).
 

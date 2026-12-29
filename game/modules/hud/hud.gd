@@ -778,6 +778,11 @@ func _show_target() -> void:
 	var t: Dictionary = hand.target
 	if hand.held != null and is_instance_valid(hand.held):
 		t = {"type": "thing", "ref": hand.held, "id": 0}
+	elif t.get("type", "ground") == "ground" and Omg.mod("mending") != null:
+		# Eine eingestürzte Ruine hat keine Wände mehr, auf die man zeigen könnte.
+		var ruin: int = Omg.mod("mending").aimed(t)
+		if ruin > 0:
+			t = {"type": "building", "id": ruin}
 	var good: bool = t.get("type", "ground") in ["person", "creature", "building", "thing", "stock", "find", "beast", "field"] and hand.enabled
 	if good:
 		var same: bool = _target.get("type") == t.type and _target.get("id") == t.id and _target.get("ref") == t.get("ref")
@@ -807,6 +812,12 @@ func _show_target() -> void:
 				_line(OmgLoc.t("hud.flying"))
 			elif is_instance_valid(t.ref) and t.ref.kind == "goods":
 				_line(OmgLoc.t("hud.amount", {"n": int(t.ref.data.amount)}))
+			elif is_instance_valid(t.ref) and t.ref.kind == "piece" and Omg.mod("mending") != null:
+				var home: int = Omg.mod("mending").origin(t.ref)
+				if home > 0:
+					_line(OmgLoc.t("mending.from", {"what": OmgLoc.t("structures.kind." + Omg.mod("structures").list[home].kind)}))
+					for text in Omg.mod("mending").about(home):
+						_line(text)
 			elif is_instance_valid(t.ref) and t.ref.kind == "prop":
 				_line(Omg.mod("mishaps").hint(t.ref.id))
 			elif is_instance_valid(t.ref) and t.ref.kind == "beast":
@@ -820,6 +831,9 @@ func _show_target() -> void:
 				_meter("hud.condition", Omg.mod("structures").whole(t.id), "good")
 				if b.fire > 0.02:
 					_meter("hud.fire", b.fire, "bad")
+				if Omg.mod("mending") != null:
+					for text in Omg.mod("mending").about(t.id):
+						_line(text)
 				if b.kind == "harbour" and b.done and Omg.mod("works") != null:
 					for text in Omg.mod("works").fishers.about(t.id):
 						_line(text)

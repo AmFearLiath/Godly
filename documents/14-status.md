@@ -1,6 +1,6 @@
 # 14 · Stand der Umsetzung
 
-Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
+Stand: 29. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sagt, was wirklich läuft, was geprüft ist und was fehlt. „Geprüft“ heißt: Es gibt einen Test oder eine Messung, siehe [17 – Tests und Leistung](17-tests-performance.md). Ohne Prüfung gibt es keine Bewertung.
 
 **Einordnung:** Die Phasen 1 bis 3 (Analyse, Framework, technischer Nachweis) sind abgeschlossen. Phase 4 (Vertical Slice) ist spielbar: ein Einstieg mit Aufgaben, drei Dörfer, ein gegnerischer Gott, Bauen, Landformung, Kreaturenaufträge und erzeugte Welten. Abgenommen ist sie nicht. Bisher hat nur der Projektgründer gespielt, seine Rückmeldungen sind eingearbeitet. Eine Solo-Kampagne mit sechs Kapiteln ist da, aber noch von niemandem durchgespielt. Alles über zwei Völker und zwei Kreaturenarten hinaus fehlt.
 
@@ -14,7 +14,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | Fluss und Wasserfall | erfüllt: Fluss, See, Meer, 36 m hoher Wasserfall mit Gischt |
 | Tageszeit und Wetter | erfüllt: Tag, Nacht, Wolken, Nebel, Regen, Schnee, Gewitter |
 | Hand mit Wurfphysik | erfüllt, Jolt, mehrere Hände zugleich |
-| Gebäudezerstörung | erfüllt, Tragwerk je Bauteil, Bewohner reparieren |
+| Gebäudezerstörung | erfüllt, Tragwerk je Bauteil, Bewohner und Gott bauen wieder auf |
 | Fließende Gesinnung von Welt und Oberfläche | erfüllt für Himmel, Licht, Pflanzen, Hand, Gebäudestil und Oberfläche; Stätten haben noch keine göttliche und höllische Fassung |
 | Netztest mit zwei Spielern | erfüllt, siehe Kapitel 17 |
 | Über 10.000 abstrakte Agenten | erfüllt, 10.000 in 3 bis 11 ms je Simulationsschritt, zehn Schritte je Sekunde |
@@ -39,7 +39,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-014 | umgesetzt | sechs Achsen, Test `divine`; spürbare Folgen für Preise, Zuzug, Kraft und fremde Dörfer, erklärt in der Startsequenz und im Fenster „Dein Weg“, Test `ascent` |
 | G-015 | teilweise | 113 Beraterzeilen, Intro, kleine Vorfälle aus 38 Taten, 28 Dingen und 33 Irrtümern; ob es lustig ist, hat noch kein Mensch beurteilt |
 | G-016 | umgesetzt | siehe [16 – SDK](16-sdk.md) |
-| G-017, G-041 | umgesetzt | 3180 Texte, Deutsch und Englisch vollständig, Test `texts` |
+| G-017, G-041 | umgesetzt | 3207 Texte, Deutsch und Englisch vollständig, Test `texts` |
 | G-018 | umgesetzt | [LIZENZEN.md](../LIZENZEN.md) |
 | G-019 | umgesetzt | Weiterspielen und Laden führen zu exakt derselben Welt, Test `repeat` |
 | G-020 | teilweise | Wetter, Feuer, Wachstum, Geländeverformung; Jahreszeiten mit Ernte, Heizen, Frieren und eigenem Wetter, Test `year`; Hirsche und Wölfe leben in Rudeln, jagen, fliehen und vermehren sich, Test `wild`; Felder reifen durch Pflege und Regen und werden abgeerntet, Test `farm`; Fischer angeln am Hafen, Test `fish`; weitere Tierarten fehlen |
@@ -55,7 +55,7 @@ Stand: 28. Dezember 2026, Version 0.1.0, Zweig `entwicklung`. Dieses Kapitel sag
 | G-034 bis G-036 | offen | Entscheidungen des Projektgründers |
 | G-040 | umgesetzt | |
 | G-042 | umgesetzt | 44 baubare Bauten mit Bedarf, Aufgabe und Wirkung, darunter Jagdhütte (Test `hunt`), Heilbad, Schule, Wunderarena und Genomheiligtum für die Kreatur, Test `works`; göttliche und höllische Fassungen fehlen |
-| G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren; Tests `world`, `shared` |
+| G-043 | umgesetzt | Tragwerk je Bauteil, Trümmer greifbar, Bewohner löschen und reparieren, der Gott setzt Ruinen selbst wieder zusammen (Taste U oder T); Tests `world`, `shared`, `mending` |
 | G-044 | umgesetzt | kleiner Start mit 24 Bewohnern, Wachstum, Bekehrung durch Gutes, Furcht oder Handel, Familien ziehen um, Siedler kommen per Boot, Test `journeys`; unbekanntes Land liegt unter Wolken, Kreatur, Händler und Kundschafter decken es auf, Test `discovery`; sechs Arten von Funden mit je einer guten und einer bösen Wahl, Wegelagerer als Gefahr, die sichtbar ins Dorf ziehen und unterwegs aufzuhalten sind, bei Tag stellen sich ihnen Bewohner entgegen, Test `finds`; Zeichen über dem Ort, Randpfeil, Glocke und Karte zeigen, wo etwas los ist, Test `alerts` |
 | G-045 | umgesetzt | Aufträge mit Abwägung, Ablehnung und Begründung, Lernen aus Lob und Strafe, Test `life`; Leine an der Hand oder am Pflock, Jagd auf Wegelagerer, Test `leash`; Jagd auf Wild und Vertreiben von Wölfen, Test `wild` |
 | G-046 | teilweise | heben, senken, glätten, ebnen, Rampen und Terrassen, Rückgängig, Kosten, Test `land`; Flussbetten und neue Wasserflächen fehlen |
@@ -128,6 +128,7 @@ Schulnoten im Vergleich zum Anspruch aus Kapitel 00, streng gemeint. Ohne Prüfu
 - Gerufenes Wetter gilt immer für die ganze Insel. Preise und Wirkung auf die Stimmung sind geschätzt. Im Nebel bricht kein neuer Überfall auf; einer, der schon unterwegs ist, kehrt nicht um.
 - Trampelpfade folgen dem 6-Meter-Raster der Wegsuche. Eine erste eigene Straße entsteht nach gut zwei Spieltagen, ungenutzte brauchen rund 13 Tage zum Zuwachsen.
 - Eine geworfene Kreatur verletzt sich selbst, richtet aber an Häusern keinen Schaden an.
+- Wiederaufbau durch den Gott: Preise (rund 8 bis 17 Kraft für eine Hütte oder ein Wohnhaus, höchstens 90 für ein Großbauwerk, eigener Schaden zur Hälfte) sind gerechnet, nicht im Spieltest erprobt. Wer beim Unglück verletzt wurde oder starb, kommt dadurch nicht zurück. Schaden durch die eigene Kreatur zählt als fremder, außer wenn sie Feuer speit. Eigene Klänge und Bilder fehlen, es klingen die vorhandenen Bretter.
 - Felder: Reife, Ernte, Regen, Feuer und Fraß wirken und stehen im Spielstand, Weizen, Kohl und Kürbis sehen verschieden aus. Im Mittel bringt ein Feld im Test 1,10-mal so viel wie das frühere gleichförmige; ob das die Versorgung zu leicht macht, muss ein Spieltest zeigen.
 - Fischer gibt es nur mit einem Hafen, also ab 40 Bewohnern. Der Fischbestand kann nicht leergefischt werden, und auf zugefrorenem Wasser wird vorerst weiter wie im Sommer geangelt.
 - Ringelschweif unterscheidet sich in Anlagen (neugieriger, verspielter, gelehriger, kleiner, weniger ruhig) und Vorlieben. Wie stark man das beim Spielen merkt, muss ein Spieltest zeigen. Eigene Handlungen, die nur eine Art kann, gibt es nicht.

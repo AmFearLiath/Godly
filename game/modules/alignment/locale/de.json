@@ -35,5 +35,7 @@
 	"alignment.deed.feast": "Feste",
 	"alignment.deed.wonder": "Staunen",
 	"alignment.deed.creature_good": "Gutes von deinem Tier",
-	"alignment.deed.creature_bad": "Böses von deinem Tier"
+	"alignment.deed.creature_bad": "Böses von deinem Tier",
+	"alignment.deed.repair": "Wiederaufbau",
+	"alignment.deed.pardon": "Wiedergutmachung"
 }

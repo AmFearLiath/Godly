@@ -35,5 +35,7 @@
 	"alignment.deed.feast": "feasts",
 	"alignment.deed.wonder": "wonder",
 	"alignment.deed.creature_good": "your creature's kindness",
-	"alignment.deed.creature_bad": "your creature's mischief"
+	"alignment.deed.creature_bad": "your creature's mischief",
+	"alignment.deed.repair": "rebuilding",
+	"alignment.deed.pardon": "making amends"
 }

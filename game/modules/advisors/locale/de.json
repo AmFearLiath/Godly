@@ -100,5 +100,17 @@
 	"advisors.say.mishap_true.3.2": "Wahr ist, was alle nachmachen. Steht bei mir an der Tür.",
 	"advisors.say.mishap_taken.1.1": "Du kannst ihnen nicht einfach den Gesprächsstoff wegnehmen!",
 	"advisors.say.mishap_taken.1.2": "Doch. Und jetzt reden sie doppelt so viel.",
-	"advisors.say.mishap_taken.2.1": "Schönes Stück. Was willst du damit? Ich frage für einen Freund."
+	"advisors.say.mishap_taken.2.1": "Schönes Stück. Was willst du damit? Ich frage für einen Freund.",
+	"advisors.say.mend_hint.1.1": "Oh nein! Das war doch bestimmt ein Versehen, oder?",
+	"advisors.say.mend_hint.1.2": "Zeig auf das Haus und drück U. Dann fliegt jeder Stein an seinen Platz zurück!",
+	"advisors.say.mend_hint.1.3": "Oder du nennst es Dachterrasse.",
+	"advisors.say.mended_own.1.1": "Wie neu! Und die Katze war zum Glück gerade spazieren.",
+	"advisors.say.mended_own.1.2": "Da macht man einmal etwas richtig kaputt, und dann das.",
+	"advisors.say.mended_own.2.1": "Umwerfen, aufheben, beliebt sein. Das ist ja ein Geschäftsmodell.",
+	"advisors.say.mended_own.2.2": "Nein. Das nennt man Entschuldigung.",
+	"advisors.say.mended_own.3.1": "Sie zählen gerade die Löffel nach. Es sind alle da.",
+	"advisors.say.mended_own.3.2": "Es ist sogar einer mehr. Den hatte der Nachbar.",
+	"advisors.say.mended_gift.1.1": "Du hast ihnen ihr Zuhause zurückgegeben! Schau, sie winken!",
+	"advisors.say.mended_gift.2.1": "Das warst du doch gar nicht. Wieso räumst du dann auf?",
+	"advisors.say.mended_gift.2.2": "Weil es hilft, Grimm. Schlag es nach, unter H."
 }

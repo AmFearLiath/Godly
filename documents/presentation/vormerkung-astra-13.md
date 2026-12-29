@@ -39,6 +39,12 @@ Kurz, ohne verständliche Sprache: Raunen einer kleinen Menge (Schleife), gemein
 
 Tusche wie die übrigen: eine Runde Leute, andächtig um einen Eimer. Eines genügt für alle Vorfälle, Regel `mishap`.
 
+## 6 · Wiederaufbau durch den Gott
+
+Trümmer heben ab und fliegen an ihren alten Platz zurück (Modul `mending`). Zurzeit leihen sie sich Bretterklang und Funken. Gebraucht werden: ein Schweif für das fliegende Teil, hell und dunkel; ein Einrasten je Stoff (Holz, Stein, Dach), das sich in der Tonhöhe steigern lässt; ein Schlussakkord mit kurzem Leuchten, wenn das Haus steht; ein erleichtertes „Ah“ der Umstehenden. Zeichen für Karte und Menü: ein Haus aus Splittern.
+
+Ansehen: `sh tools/bild.sh ablauf probe plan="play,look:heim:30,cmd:mend hit 400,wait:2,on:ruine,wait:1,key:U,wait:1,shot"`. Aufhänger ist das Ereignis `mended`.
+
 ## Ansehen
 
 - Im Spiel F10, Seite „Missverständnisse“, oder in der Konsole `mishap queue - 0 barrel` (Irrtum, Tat, Dorf, Ding; `-` steht für „egal“), danach `mishap true`, `clear` oder `taken`.

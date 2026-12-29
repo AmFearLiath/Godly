@@ -16,6 +16,7 @@ const EXPECTED_CATALOGUES := [
 	"life/acts",
 	"life/genes",
 	"life/species",
+	"mending/prices",
 	"miracles/blocks",
 	"miracles/miracles",
 	"miracles/pairs",

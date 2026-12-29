@@ -1,0 +1,13 @@
+{
+	"prices": {
+		"file": "prices.json",
+		"version": 1,
+		"shape": "map",
+		"entry": {
+			"per_work": {"type": "float", "must": true, "min": 0},
+			"least": {"type": "float", "must": true, "min": 0},
+			"most": {"type": "float", "must": true, "min": 0},
+			"own": {"type": "float", "must": true, "min": 0, "max": 1}
+		}
+	}
+}

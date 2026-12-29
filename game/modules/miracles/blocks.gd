@@ -272,6 +272,7 @@ func _ignite(e: Dictionary, at: Vector3, r: float, _f: float) -> void:
 		var p := at + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * r * sqrt((i + 0.5) / 9.0)
 		for id in Omg.mod("structures").near(p, 3.0):
 			Omg.mod("structures").ignite(id, e.power)
+			Omg.mod("structures").accuse(p, 3.0)
 		for id in Omg.mod("flora").around(p, 5.0, "wood"):
 			Omg.mod("flora").ignite(id)
 		if Omg.mod("fx") != null:

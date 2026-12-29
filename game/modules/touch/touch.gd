@@ -144,6 +144,10 @@ func _drop(e: Dictionary, who: int) -> void:
 	var speed := v.length()
 	var p := t.global_position
 	var low: float = p.y - _ground.height(p.x, p.z)
+	if t.kind == "piece" and speed < 3.5 + e.view * 0.03 and Omg.mod("mending") != null and Omg.mod("mending").snap(t):
+		Omg.mod("things").remove(t)
+		dropped.emit(who, t, 0.0)
+		return
 	if speed < 3.5 + e.view * 0.03 and low < maxf(4.0, e.view * 0.10) and e.lift < 1.0:
 		if t.kind == "person":
 			t.data.harm = 0.0

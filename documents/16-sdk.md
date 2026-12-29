@@ -70,7 +70,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 | terrain | `height`, `normal`, `water`, `place(ort)`, `sculpt`, `flatten`, `paint` |
 | flora | `around(ort, radius, eigenschaft)`, `plant`, `uproot`, `ignite`, `bless` |
 | things | `make(art, daten, lage, schwung)`, Signale `hit`, `settled`, `splash` |
-| structures | `raise(art, ort, drehung)`, `strike`, `tear`, `ignite`, `restyle`, `whole`; Zierrat ohne Spielwirkung in `trim.gd` |
+| structures | `raise(art, ort, drehung)`, `strike`, `tear`, `ignite`, `restyle`, `whole`, `accuse(ort, umkreis, schuld)` (was hier gleich bricht, war der Gott), `fallen(haus)`, `put_back(haus, teil)`; Zierrat ohne Spielwirkung in `trim.gd` |
 | settlement | `person(id)`, `lift`, `put`, `give`, `deed(tat, ort, …)`, `people` (nativ) |
 | life | `create`, `breed`, `orders.give`, `leash` (Handlungen `leash`, `leash_tie`, `leash_off`), `praise`, `explain(id)`, `refit(kreatur)` nach einer Altersänderung |
 | camera | `jump`, `fly`, `solids`: Körper, in die die Kamera nie eintaucht, als `Callable() -> [[Ort, Radius], …]` |
@@ -90,6 +90,7 @@ Der Test `repeat` deckt Verstöße auf und nennt die erste abweichende Stelle. I
 | chronicle | `note(art, werte, ort, dorf, tier)`, `book(tier, nur_sagen)`, `truth(e)`, `told(e)`, `holidays(dorf)`; Ereignisse `chronicle`, `saga`, `holiday`; Regeln in `chronicle.json` |
 | customs | `ways(dorf, "dishes"/"signs"/"feasts")`, `mood(dorf)`, `dread(dorf)`, `begin(dorf, fest)`, `describe(dorf)`; Ereignisse `custom`, `omen`, `custom_learned`; Regeln je Volk in `settlement/folks.json` |
 | mishaps | `now` (laufender Vorfall), `mood(dorf)`, `nickname(person)`, `tell(args)`, `show_now()`, `force(irrtum, tat, dorf, ding)`; Ereignis `mishap` mit `step` `start`, `true`, `clear` oder `taken`; Bausteine in `mishaps.json` |
+| mending | `mend(haus)` beginnt oder hält an, `cost(haus)`, `aimed(ziel)` (gemeintes Haus unter der Hand), `about(haus)`, `snap(ding)`; Aktion `mend`, Ereignis `mended` mit `own` und `whole`; Preise in `prices.json` |
 | year | `frost`, `famine` je Dorf, `outlook()`; Ereignisse `season_changed`, `hardship` |
 | alerts | fragt `alerts() -> Array` jedes Moduls ab: `{id, pos, sign, tone, text, args, level, open}`; `view()`, `open(id)`, `jump()` |
 | touch | `held(spieler)`, `take`, `nearest` |

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Auftragswahl am Mauszeiger (T): zeigt nur, was zum Ziel unter der Hand passt.
 ## Bewusst schlicht; die Gestaltung liegt bei der Oberfläche.
 
-const SIGNS := {"grow": "stone", "tourney": "star", "grand": "sword", "lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone", "heave": "stone", "devour": "food", "": "paw", "slim": "leaf", "round": "food", "strong": "sword", "auto": "paw", "mixed": "food", "fruit": "leaf", "honey": "sun", "meat": "deer"}
+const SIGNS := {"menu": "sun", "grow": "stone", "tourney": "star", "grand": "sword", "lead":"paw", "free":"paw", "tie":"paw", "chase":"sword", "hunt":"deer", "hunt_all":"deer", "hunt_spare":"leaf", "rescue": "people", "salvage": "wood", "restore": "sun", "drain": "lightning", "share": "food", "keep": "grab", "settle": "people", "hire": "sword", "bury": "leaf", "grind": "paw", "honour": "star", "topple": "stone", "heave": "stone", "devour": "food", "": "paw", "slim": "leaf", "round": "food", "strong": "sword", "auto": "paw", "mixed": "food", "fruit": "leaf", "honey": "sun", "meat": "deer"}
 
 var _box: PanelContainer
 var _list: VBoxContainer
@@ -26,6 +26,7 @@ func _ready() -> void:
 func open(target: Dictionary, at: Vector2) -> void:
 	close()
 	var life := Omg.mod("life")
+	_mend(target)
 	_uses(target)
 	_choices(target)
 	var kinds: Array[String] = []
@@ -69,6 +70,18 @@ func open(target: Dictionary, at: Vector2) -> void:
 			close()))
 	_list.add_child(OmgStyle.label("life.orders.hint", "Small"))
 	_show(at)
+
+
+## Liegt etwas in Trümmern, steht der Wiederaufbau ganz oben.
+func _mend(target: Dictionary) -> void:
+	var mending := Omg.mod("mending")
+	var id: int = mending.aimed(target) if mending != null and target.get("type", "") in ["building", "ground", "thing"] else 0
+	if id == 0:
+		return
+	_list.add_child(OmgStyle.label("structures.kind." + str(Omg.mod("structures").list[id].kind), "Strong"))
+	_list.add_child(_button("mending.stop" if mending.jobs.has(id) else "mending.menu", func() -> void:
+		Omg.actions.request("mend", {"id": id})
+		close(), {"n": ceili(mending.cost(id))}))
 
 
 ## Was der Gott mit dem Gebäude unter der Hand selbst tun kann, etwa ein Fest ausrufen.

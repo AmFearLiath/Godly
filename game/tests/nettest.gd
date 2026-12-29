@@ -152,6 +152,15 @@ func _client() -> void:
 		Omg.actions.request("drop", {"v": Vector3(0, -20, 0), "lift": 9.0, "view": 40.0})
 		await _wait(4.0)
 		ok(_missing() > gone, "Feuerball hat auch hier Bauteile zerstört (%d auf %d fehlend)" % [gone, _missing()])
+		# Wiedergutmachen: Die Trümmer fliegen auf allen Rechnern an ihren Platz zurück.
+		var ruin := 0
+		for id in build.near(aim, 8.0):
+			if ruin == 0 and build.fallen(id).size() > 0:
+				ruin = id
+		var low: float = build.whole(ruin)
+		Omg.actions.request("mend", {"id": ruin})
+		await _wait(5.0)
+		ok(ruin > 0 and build.whole(ruin) > low, "Wiederaufbau wirkt über den Server (%.2f auf %.2f)" % [low, build.whole(ruin)])
 		# Absichtliche Abweichung: der Server muss sie bemerken und berichtigen.
 		Omg.mod("miracles").power += 7.0
 		Omg.mod("flora").take(Omg.mod("flora").around(home, 200.0, "wood")[0])

@@ -59,12 +59,16 @@ class Building:
 	var used := 0                       ## höchste Stufe, die schon einmal fertig war
 	var lean := 0                       ## Fassung der Teile: 0 neutral, 1 gütig, 2 schrecklich
 	var redress := false                ## noch nicht alle Teile tragen diese Fassung
+	var own := 0                        ## fehlende Teile, die der Gott selbst zerbrochen hat
+	var guilt := 0.0                    ## wie schwer ihm das angerechnet wurde, 0..1
+	var blame := -1                     ## bis zu diesem Takt gilt jeder Bruch als seine Folge
 
 
 var info: Dictionary = {}
 var list: Dictionary = {}
 var root: Node3D
 var draw: OmgInstances
+const BLAME := 300                      ## Takte, in denen Nachstürzendes noch zur Tat zählt
 const TRIM_FAR := [130.0, 180.0, 230.0, 260.0]    ## Sichtweite des Zierrats je Grafikstufe
 var trim: OmgInstances                  ## Sockel, Banner, Efeu und Vorräte (trim.gd)
 var _next := 1
@@ -536,12 +540,21 @@ func near(at: Vector3, r: float) -> Array[int]:
 
 func _on_hit(t: OmgThing, other: RID, at: Vector3, energy: float) -> void:
 	if of_body(other) >= 0 and energy > 0.4:
+		accuse(at, clampf(pow(energy, 0.34) * 0.5, 0.5, 5.0))
 		var n := strike(at, energy, clampf(pow(energy, 0.34) * 0.5, 0.5, 5.0), t.before * 0.35)
 		if n > 0:
 			Omg.events.send("ruin", {"pos": at, "count": n})
+			accuse(at, 1.0, clampf(n / 8.0, 0.15, 1.0))
 	if t.burning > 0.0:
 		for id in near(at, 1.5):
 			ignite(id, 0.2)
+
+
+## Was hier in den nächsten Augenblicken bricht, geht auf den Gott zurück, auch wenn es erst nachstürzt.
+func accuse(at: Vector3, r: float, guilt := 0.0) -> void:
+	for id in near(at, r):
+		list[id].blame = Omg.tick + BLAME
+		list[id].guilt = minf(list[id].guilt + guilt, 1.0)
 
 
 ## Schlag gegen Gebäude: verteilt Wucht auf nahe Teile. Liefert die Zahl gebrochener Teile.
@@ -577,6 +590,8 @@ func strike(at: Vector3, energy: float, r: float, push := Vector3.ZERO) -> int:
 
 func _after(b: Building, at: Vector3, mat: String, n: int) -> void:
 	broke.emit(b.id, at, mat, n)
+	if Omg.tick <= b.blame:
+		b.own += n
 	b.done = false
 	_shaky[b.id] = true
 	changed.emit(b.id)
@@ -599,6 +614,7 @@ func tear(id: int, at: Vector3) -> OmgThing:
 	if best < 0:
 		return null
 	var mat: String = STYLES[b.pieces[best].style].sound
+	b.blame = Omg.tick + BLAME
 	var t := _release(b, best, Vector3.ZERO)
 	_after(b, at, mat, 1)
 	return t
@@ -607,7 +623,7 @@ func tear(id: int, at: Vector3) -> OmgThing:
 func _release(b: Building, i: int, velocity: Vector3) -> OmgThing:
 	var p := b.pieces[i]
 	_unset(b, i)
-	return _things.make("piece", {"type": p.type, "style": p.style, "burn": p.burn}, p.xf, velocity, Vector3(_rng.normal(), _rng.normal() * 0.5, _rng.normal()) * minf(velocity.length() * 0.3, 2.5))
+	return _things.make("piece", {"type": p.type, "style": p.style, "burn": p.burn, "of": b.id, "no": i}, p.xf, velocity, Vector3(_rng.normal(), _rng.normal() * 0.5, _rng.normal()) * minf(velocity.length() * 0.3, 2.5))
 
 
 func _loose(d: Dictionary) -> Dictionary:
@@ -693,6 +709,10 @@ func sim_tick(dt: float) -> void:
 		var b: Building = list[id]
 		if b.fire > 0.0:
 			b.fire = clampf(b.fire + dt * (0.03 - wet * 0.10), 0.0, 1.0)
+			# Ein Brand, den der Gott gelegt hat, bleibt seiner, auch auf dem Nachbardach.
+			var his := Omg.tick <= b.blame
+			if his:
+				b.blame = Omg.tick + BLAME
 			var i := _rng.below(b.pieces.size())
 			for n in 3:
 				var p := b.pieces[(i + n * 7) % b.pieces.size()]
@@ -707,6 +727,8 @@ func sim_tick(dt: float) -> void:
 				for o in near(b.at.origin, 3.0):
 					if o != id and _rng.chance(0.12 * b.fire):
 						ignite(o, 0.15)
+						if his:
+							list[o].blame = Omg.tick + BLAME
 		if b.aim != "" and Omg.tick % 3 == 0:
 			_morph(b)
 		if b.redress and Omg.tick % 5 == 0:
@@ -738,11 +760,68 @@ func build_to(id: int, share: float) -> void:
 	open.sort_custom(func(x: int, y: int) -> bool: return b.pieces[x].xf.origin.y < b.pieces[y].xf.origin.y - 0.01)
 	for i in mini(want - have, open.size()):
 		_set_piece(b, open[i], 0.8)
+	b.own = mini(b.own, maxi(b.pieces.size() - want, 0))
 	if want >= b.pieces.size():
-		b.done = true
-		b.used = b.level
-		finished.emit(id)
-		Omg.events.send("building_done", {"id": id, "kind": b.kind, "pos": b.at.origin})
+		_finish(b)
+
+
+func _finish(b: Building, quiet := false) -> void:
+	b.done = true
+	b.used = b.level
+	b.own = 0
+	b.guilt = 0.0
+	finished.emit(b.id)
+	if not quiet:
+		Omg.events.send("building_done", {"id": b.id, "kind": b.kind, "pos": b.at.origin})
+
+
+# ---------------------------------------------------------------- Wieder zusammensetzen
+
+## Teile, die schon einmal standen und jetzt fehlen, von unten nach oben. Bestellte Ausbauten und
+## Neubauten gehören nicht dazu, die bleiben Sache der Bauleute.
+func fallen(id: int) -> Array[int]:
+	var out: Array[int] = []
+	var b: Building = list.get(id)
+	if b == null:
+		return out
+	for i in b.pieces.size():
+		if not b.pieces[i].whole and b.pieces[i].stage <= b.used:
+			out.append(i)
+	out.sort_custom(func(x: int, y: int) -> bool:
+		var a := b.pieces[x].xf.origin.y
+		var c := b.pieces[y].xf.origin.y
+		return x < y if absf(a - c) < 0.01 else a < c)
+	return out
+
+
+## Setzt ein gefallenes Teil an seinen Platz zurück. Steht danach alles, ist das Haus wieder fertig.
+func put_back(id: int, i: int, quiet := false) -> bool:
+	var b: Building = list.get(id)
+	if b == null or i < 0 or i >= b.pieces.size() or b.pieces[i].whole or b.pieces[i].stage > b.used:
+		return false
+	_set_piece(b, i, 1.0)
+	if quiet:
+		# Gerade noch rechtzeitig: Was schon wankte, wird neu geprüft, statt trotzdem zu fallen.
+		_falls = _falls.filter(func(f: Array) -> bool: return f[1] != id)
+		_shaky[id] = true
+	for p in b.pieces:
+		if not p.whole:
+			return true
+	_finish(b, quiet)
+	return true
+
+
+## Nimmt Ruß und Risse von allem, was steht.
+func freshen(id: int) -> void:
+	var b: Building = list.get(id)
+	if b == null:
+		return
+	b.fire = 0.0
+	for i in b.pieces.size():
+		if b.pieces[i].whole:
+			b.pieces[i].hp = _hold(b.pieces[i])
+			b.pieces[i].burn = 0.0
+			_tint(b, i)
 
 
 ## Beginnt die Verwandlung in einen anderen Baustil, Teil für Teil.
@@ -786,7 +865,7 @@ func save_state() -> Dictionary:
 			kits.append(b.pieces[i].type)
 			burn.append(b.pieces[i].burn)
 			hp.append(b.pieces[i].hp)
-		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done, "level": b.level, "used": b.used, "lean": b.lean})
+		out.append({"id": id, "kind": b.kind, "style": b.style, "at": b.at.origin, "yaw": b.yaw, "seed": b.seed_, "town": b.town, "gone": gone, "types": kits, "burn": burn, "hp": hp, "fire": b.fire, "aim": b.aim, "done": b.done, "level": b.level, "used": b.used, "lean": b.lean, "own": b.own, "guilt": b.guilt, "blame": b.blame})
 	return {"list": out, "next": _next, "rng": _rng.state, "time": _time, "falls": _falls, "shaky": _shaky.keys()}
 
 
@@ -840,6 +919,9 @@ func load_state(s: Dictionary) -> void:
 		b.done = e.done
 		b.used = int(e.get("used", b.level if e.done or e.gone.size() * 2 < e.types.size() else 0))
 		b.lean = int(e.get("lean", 0))
+		b.own = int(e.get("own", 0))
+		b.guilt = float(e.get("guilt", 0.0))
+		b.blame = int(e.get("blame", -1))
 		b.redress = true
 	# Die Reihenfolge bestimmt, wer zuerst würfelt.
 	list = order

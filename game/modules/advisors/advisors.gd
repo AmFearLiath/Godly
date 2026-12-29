@@ -8,7 +8,7 @@ signal hushed
 signal guided                           ## die Einführung ist vorbei
 
 const GUIDE := ["welcome", "move", "tree", "stroke", "miracle", "path", "free"]
-const REST := {"gift": 45.0, "throw": 25.0, "ruin": 30.0, "heal": 50.0, "fireball": 40.0, "forest": 60.0, "lightning": 45.0, "rain": 60.0, "food": 60.0, "creature_good": 90.0, "creature_bad": 40.0, "birth": 200.0, "legend": 160.0, "divine": 900.0, "infernal": 900.0, "idle": 150.0, "hungry": 120.0, "hungry_early": 120.0, "lean_good": 900.0, "lean_bad": 900.0, "bare": 240.0, "wolves": 300.0, "body_fat": 400.0, "body_thin": 300.0, "body_strong": 600.0, "diet_good": 600.0, "diet_mid": 600.0, "diet_bad": 600.0, "spring": 900.0, "summer": 900.0, "autumn": 900.0, "winter": 900.0, "fire": 60.0, "mishap_true": 150.0, "mishap_taken": 150.0}
+const REST := {"gift": 45.0, "throw": 25.0, "ruin": 30.0, "heal": 50.0, "fireball": 40.0, "forest": 60.0, "lightning": 45.0, "rain": 60.0, "food": 60.0, "creature_good": 90.0, "creature_bad": 40.0, "birth": 200.0, "legend": 160.0, "divine": 900.0, "infernal": 900.0, "idle": 150.0, "hungry": 120.0, "hungry_early": 120.0, "lean_good": 900.0, "lean_bad": 900.0, "bare": 240.0, "wolves": 300.0, "body_fat": 400.0, "body_thin": 300.0, "body_strong": 600.0, "diet_good": 600.0, "diet_mid": 600.0, "diet_bad": 600.0, "spring": 900.0, "summer": 900.0, "autumn": 900.0, "winter": 900.0, "fire": 60.0, "mend_hint": 9000.0, "mended_own": 90.0, "mended_gift": 120.0, "mishap_true": 150.0, "mishap_taken": 150.0}
 
 ## Anlässe, die ein laufendes Gespräch unterbrechen dürfen.
 const URGENT := ["story", "throw", "ruin", "fire", "fireball", "lightning", "creature_bad", "hungry", "hungry_early", "bare", "wolves", "body_thin", "spent", "farewell"]
@@ -58,6 +58,7 @@ func start() -> void:
 		if e.type == "person":
 			remark("throw"))
 	on.call("ruin", func(e: Dictionary) -> void: if e.count > 2: remark("ruin"))
+	on.call("mended", func(e: Dictionary) -> void: if e.whole and e.count > 8: remark("mended_own" if e.own else "mended_gift"))
 	on.call("miracle", func(e: Dictionary) -> void:
 		if e.god != 0:
 			return
@@ -155,6 +156,16 @@ func _step(done: String) -> void:
 	if guide >= GUIDE.size() - 1:
 		guide = -1
 		guided.emit()
+
+
+## Hat dieses Thema in dieser Welt schon jemand angesprochen?
+func heard(topic: String) -> bool:
+	return _heard.has(topic + ".1")
+
+
+## Können die Berater jetzt gleich etwas sagen?
+func at_ease() -> bool:
+	return enabled and not staged and guide < 0 and not talking() and Omg.config.get_value("game/advisors", true)
 
 
 ## Kommentar zu einem Anlass, mit Ruhezeit je Anlass. Während der Einführung schweigen sie dazu.
